@@ -1,0 +1,177 @@
+export type TrackId = 'uiux' | 'brand'
+
+export type TaskStatus = 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS'
+
+export type AppView = 'onboarding' | 'workspace' | 'logs' | 'ignium'
+
+export interface DecisionOption {
+  id: string
+  code: string
+  title: string
+  tradeoff: string
+  detail: string
+}
+
+export interface BriefMetric {
+  label: string
+  value: string
+  note?: string
+  status?: 'normal' | 'warning' | 'critical'
+}
+
+export interface TaskScenario {
+  id: string
+  order: number
+  timeSlot: string
+  shortLabel: string
+  channel: 'EMAIL' | 'SLACK' | 'URGENT_ALERT' | 'APPROVAL'
+  senderName: string
+  senderRole: string
+  senderEmail: string
+  subject: string
+  summary: string
+  briefParagraphs: string[]
+  referenceTitle: string
+  referenceCaption: string
+  referenceImage: string
+  metricsTitle: string
+  metrics: BriefMetric[]
+  constraints: string[]
+  decisionPrompt: string
+  decisionMultiSelect?: boolean
+  options: DecisionOption[]
+  rationalePrompt: string
+  rationalePlaceholder: string
+  deliverablePrompt: string
+  deliverablePlaceholder: string
+  quickQuestions: string[]
+  isTwist?: boolean
+  twistBannerTitle?: string
+  twistBannerBody?: string
+}
+
+export interface DesignerTrack {
+  id: TrackId
+  code: string
+  title: string
+  englishTitle: string
+  company: string
+  teamName: string
+  leadName: string
+  leadTitle: string
+  leadEmail: string
+  leadAvatar: string
+  heroImage: string
+  summary: string
+  focusAreas: string[]
+  tasks: TaskScenario[]
+}
+
+export interface AttachedImage {
+  dataUrl: string
+  base64: string
+  mimeType: string
+  fileName: string
+  width: number
+  height: number
+  sizeKb: number
+}
+
+export interface CompetencyScores {
+  problemDefinition: number
+  visualCraft: number
+  designRationale: number
+  communication: number
+}
+
+export interface LeadReview {
+  verdict: 'PASS' | 'REVISE'
+  headline: string
+  summary: string
+  strengths: string[]
+  improvements: string[]
+  visualCritique: string
+  nextAction: string
+  scores: CompetencyScores
+  modelUsed: string
+  reviewedAt: string
+}
+
+export interface TaskSubmission {
+  id: string
+  taskId: string
+  attempt: number
+  submittedAt: string
+  virtualTime: string
+  selectedOptionIds: string[]
+  checkedConstraints: string[]
+  rationale: string
+  deliverableNotes: string
+  attachedImage?: AttachedImage | null
+  review: LeadReview
+}
+
+export interface ChatMessage {
+  id: string
+  taskId: string
+  role: 'candidate' | 'lead'
+  content: string
+  taggedHint?: string
+  timestamp: string
+  virtualTime: string
+}
+
+export interface ProcessLogEntry {
+  id: string
+  timestamp: string
+  virtualTime: string
+  stageLabel: string
+  category: 'CLOCK_IN' | 'BRIEF' | 'QUESTION' | 'SUBMIT' | 'REVIEW' | 'TWIST' | 'IGNIUM'
+  title: string
+  detail: string
+  status?: 'PASS' | 'PENDING' | 'REVISE'
+}
+
+export interface InterviewPoint {
+  title: string
+  starSummary: string
+  evidenceTimestamp: string
+}
+
+export interface IgniumReport {
+  certificateId: string
+  issuedAt: string
+  overallGrade: 'S' | 'A+' | 'A' | 'B+'
+  leadClosingNote: string
+  processHighlight: string
+  crisisAssessment: string
+  interviewTalkingPoints: InterviewPoint[]
+  growthRecommendations: string[]
+  twistTimeLabel?: string
+  modelUsed: string
+}
+
+export interface TaskDraft {
+  selectedOptionIds: string[]
+  checkedConstraints: string[]
+  rationale: string
+  deliverableNotes: string
+  attachedImage: AttachedImage | null
+}
+
+export interface SimulationSession {
+  candidateName: string
+  trackId: TrackId
+  startedAt: string
+  virtualMinutesFromNine: number
+  activeTaskId: string
+  twistTriggerAfterStep: 1 | 2 | 3
+  twistTimeMinutes: number
+  twistUnlocked: boolean
+  twistAcknowledged: boolean
+  drafts: Record<string, TaskDraft>
+  submissions: Record<string, TaskSubmission[]>
+  chatByTask: Record<string, ChatMessage[]>
+  logs: ProcessLogEntry[]
+  igniumReport: IgniumReport | null
+}

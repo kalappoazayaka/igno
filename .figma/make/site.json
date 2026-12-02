@@ -1,0 +1,12 @@
+{
+  "title": "IGNO — Enter, prepared. | 대학과 취준생을 위한 AI 가상 모의근무 플랫폼",
+  "description": "경력이 없어 멈춰 있던 신입의 첫 출근을 입사 전에 미리 경험합니다. 데이터 정제부터 AI 팀장의 돌발 지시, 과정 로그 기반 IGNIUM 인증서까지 IGNO가 함께합니다.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  },
+  "language": "ko"
+}

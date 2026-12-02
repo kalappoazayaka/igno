@@ -1,0 +1,1166 @@
+/* ==========================================================================
+   IGNO Intro — Responsive Layer
+   Loaded after intro.css and site.css. It never changes the desktop design;
+   it only adapts the same editorial experience to tablets and phones.
+
+   Breakpoints
+     <= 1080px  Tablet          (single-column grids, rail kept on the edge)
+     <=  800px  Mobile large    (floating rail moves to the thumb zone)
+     <=  560px  Phone           (compact type scale, card-style tables)
+     <=  380px  Small phone     (final tightening)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Comfortable Korean reading on every screen
+   - keep-all: never split a Korean word in the middle (e.g. "출근" -> "출 / 근")
+   - break-word: only long tokens (emails, IDs) may break, and only to avoid overflow
+   - pretty / balance: no lonely last-line words, balanced headline lines
+   -------------------------------------------------------------------------- */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#intro-root {
+  overflow-x: clip;
+}
+
+.br-desktop {
+  display: inline;
+}
+
+#intro-root,
+#intro-root * {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+
+#intro-root p,
+#intro-root li,
+#intro-root dd,
+#intro-root td,
+#intro-root .cap-body,
+#intro-root .story-prose,
+#intro-root .value-summary,
+#intro-root .value-extra-inner,
+#intro-root .ws-dossier-desc,
+#intro-root .paper-sheet-body,
+#intro-root .manifesto-prose,
+#intro-root .footer-lead,
+#intro-root .hero-lead {
+  text-wrap: pretty;
+}
+
+#intro-root h1,
+#intro-root h2,
+#intro-root h3,
+#intro-root h4,
+#intro-root .hero-slogan-line,
+#intro-root .manifesto-title,
+#intro-root .about-title,
+#intro-root .values-title,
+#intro-root .carousel-title,
+#intro-root .footer-headline,
+#intro-root .story-heading,
+#intro-root .cap-heading,
+#intro-root .value-name,
+#intro-root .ws-dossier-title,
+#intro-root .film-quote,
+#intro-root .manifesto-pull {
+  text-wrap: balance;
+}
+
+/* Long single tokens (file names, cert numbers, e-mails) may break anywhere */
+#intro-root .paper-sheet-meta,
+#intro-root .pilot-feedback,
+#intro-root .footer-copy,
+#intro-root .ws-log-text {
+  overflow-wrap: anywhere;
+}
+
+/* Section numbers, counters, and numeric metrics never split across lines */
+#intro-root .idx,
+#intro-root .value-num,
+#intro-root .menu-link-num,
+#intro-root .carousel-counter,
+#intro-root .v-score,
+#intro-root .ws-kpi dd,
+#intro-root .cert-metric-row strong,
+#intro-root .specimen-price,
+#intro-root .cap-kicker,
+#intro-root .film-top > span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. Tablet  (<= 1080px)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .hero-copy {
+    max-width: 760px;
+  }
+
+  .workstation-grid {
+    min-height: 0;
+  }
+
+  .story-slide {
+    min-height: 0;
+  }
+
+  .values-lead {
+    max-width: 620px;
+  }
+
+  .evidence-band {
+    gap: 36px;
+  }
+
+  .ws-log-list {
+    max-height: 260px;
+  }
+
+  .footer-bottom {
+    gap: 20px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Mobile large  (<= 800px)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 800px) {
+  :root {
+    --gutter: 20px;
+    --gutter-right: 20px;
+  }
+
+  /* Collapse desktop-only headline line breaks so Korean flows naturally */
+  .br-desktop {
+    display: none;
+  }
+
+  /* Allow horizontal touch swiping without fighting vertical page scroll */
+  .story-viewport,
+  .ws-stage,
+  .film-frame {
+    touch-action: pan-y;
+  }
+
+  /* ---- Floating chrome: rail moves from the right edge to the thumb zone ---- */
+  .side-controls {
+    top: auto;
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: none;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .menu-pill {
+    width: auto;
+    height: 44px;
+    padding: 0 18px;
+    flex-direction: row;
+    gap: 3px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 6px 18px #14141426;
+  }
+
+  .sound-toggle {
+    width: 44px;
+    height: 44px;
+    box-shadow: 0 6px 18px #1414141a;
+  }
+
+  /* Move home symbol pill to bottom-left thumb zone so top reading area stays clear */
+  .symbol-pill {
+    top: auto;
+    left: calc(14px + env(safe-area-inset-left));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translateY(16px);
+    box-shadow: 0 6px 18px #1414141a;
+  }
+
+  .symbol-pill.is-shown {
+    transform: translateY(0);
+  }
+
+  /* Toasts float above content near the top, away from the thumb rail */
+  .toast-stack {
+    top: calc(12px + env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+  }
+
+  .toast {
+    max-width: none;
+  }
+
+  /* ---- Menu overlay ---- */
+  .menu-overlay {
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: calc(20px + env(safe-area-inset-top)) var(--gutter) calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .menu-body {
+    padding: 28px 0;
+    gap: 28px;
+  }
+
+  .menu-link {
+    padding: 14px 0;
+    min-height: 52px;
+    align-items: center;
+  }
+
+  .menu-link:hover {
+    padding-left: 0;
+  }
+
+  .menu-link-title {
+    font-size: clamp(19px, 5.2vw, 26px);
+  }
+
+  .menu-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 9px;
+  }
+
+  /* ---- Story reel modal ---- */
+  .video-modal {
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    align-items: stretch;
+  }
+
+  .film-frame {
+    padding: 22px 20px 24px;
+    gap: 20px;
+    justify-content: space-between;
+  }
+
+  .film-stage {
+    min-height: 0;
+    flex: 1;
+    padding: 28px 0;
+  }
+
+  .film-quote {
+    font-size: clamp(26px, 7vw, 36px);
+    line-height: 1.28;
+  }
+
+  .film-caption {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .film-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .film-progress-bars {
+    justify-content: center;
+  }
+
+  .film-nav-buttons > .btn {
+    flex: 1;
+    height: 44px;
+  }
+
+  /* ---- Section rhythm ---- */
+  .manifesto,
+  .paradox,
+  .workstation-section,
+  .principles,
+  .adoption {
+    padding-top: 72px;
+    padding-bottom: 88px;
+  }
+
+  .section-label {
+    margin-bottom: 36px;
+    flex-wrap: nowrap;
+    gap: 10px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+
+  .section-label-left {
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+
+  .section-label-left > span:last-child {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .section-label > span:last-child {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ---- Hero ---- */
+  .hero {
+    min-height: 100svh;
+    padding: calc(88px + env(safe-area-inset-top)) var(--gutter) 96px;
+  }
+
+  .hero::after {
+    background: radial-gradient(ellipse 90% 70% at 50% 50%, #fdfbf7fa 0%, #fdfbf7ee 55%, #fdfbf700 100%);
+  }
+
+  /* Drifting cards stay as a quiet backdrop at the corners only */
+  .cloud-card {
+    width: 150px;
+    padding: 10px 12px;
+    opacity: 0.5;
+    filter: none;
+  }
+
+  .cloud-card.is-dark-card {
+    background: var(--ivory);
+    color: var(--charcoal);
+    border-color: var(--border);
+  }
+
+  .cloud-card-title {
+    font-size: 15px;
+  }
+
+  .cloud-card-sub {
+    display: none;
+  }
+
+  .hero-copy {
+    gap: 20px;
+  }
+
+  .hero-slogan-lockup {
+    gap: 14px;
+  }
+
+  .hero-slogan-line {
+    font-size: clamp(40px, 11vw, 64px);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .hero-lockup {
+    font-size: clamp(34px, 9vw, 48px);
+  }
+
+  .hero-sub-slogan {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-sub-divider {
+    display: none;
+  }
+
+  .hero-lead {
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 34em;
+  }
+
+  .enter-button {
+    width: 152px;
+    height: 60px;
+    font-size: 13px;
+  }
+
+  /* ---- Manifesto ---- */
+  .manifesto-top {
+    margin-bottom: 36px;
+  }
+
+  .manifesto-title {
+    font-size: clamp(30px, 7.6vw, 48px);
+    line-height: 1.24;
+    letter-spacing: -0.03em;
+  }
+
+  .role-line {
+    margin-top: 28px;
+    gap: 12px;
+    font-size: clamp(24px, 7vw, 40px);
+  }
+
+  .role-window {
+    min-width: 4.6em;
+  }
+
+  .manifesto-note {
+    margin-top: 48px;
+    gap: 20px;
+  }
+
+  .manifesto-pull {
+    font-size: 18px;
+  }
+
+  .manifesto-prose {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  /* ---- Paradox & evidence ---- */
+  .about-intro {
+    margin: 28px 0 48px;
+    gap: 16px;
+  }
+
+  .about-title {
+    font-size: clamp(26px, 6.6vw, 40px);
+    line-height: 1.3;
+  }
+
+  .cap-heading {
+    font-size: 22px;
+    margin: 16px 0 12px;
+  }
+
+  .cap-body {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .evidence-band {
+    margin-top: 48px;
+  }
+
+  .evidence-copy > p {
+    font-size: 15px !important;
+    line-height: 1.85 !important;
+  }
+
+  .evidence-callout {
+    font-size: 14px;
+  }
+
+  /* Validity bars: label + score on one line, bar underneath */
+  .v-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name score"
+      "track track";
+    gap: 8px 12px;
+    padding: 14px;
+    border-color: var(--line);
+  }
+
+  .v-name {
+    grid-area: name;
+    font-size: 14px;
+  }
+
+  .v-score {
+    grid-area: score;
+    font-size: 20px;
+  }
+
+  .v-track {
+    grid-area: track;
+  }
+
+  /* ---- Workstation ---- */
+  .carousel-head {
+    margin-bottom: 28px;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .carousel-title {
+    font-size: clamp(34px, 9vw, 52px);
+  }
+
+  .carousel-controls {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+
+  .carousel-counter {
+    text-align: left;
+    order: -1;
+    margin-right: auto;
+    min-width: auto;
+  }
+
+  .circle-nav {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ws-stage {
+    scroll-margin-top: 72px;
+  }
+
+  .ws-topbar {
+    gap: 10px;
+  }
+
+  .ws-env-label {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .paper-sheet {
+    padding: 20px 18px;
+  }
+
+  .paper-sheet-title {
+    font-size: 17px;
+  }
+
+  .paper-sheet-body {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .paper-attach {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .paper-attach .btn {
+    width: 100%;
+    height: 46px;
+  }
+
+  /* KPI cards become compact label / value rows */
+  .ws-kpi-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .ws-kpi {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .ws-kpi dt {
+    margin-bottom: 0;
+    font-size: 12px;
+  }
+
+  .ws-kpi dd {
+    font-size: 22px;
+  }
+
+  .ws-choice {
+    padding: 16px;
+  }
+
+  .ws-choice span {
+    font-size: 14px;
+  }
+
+  .ws-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .ws-footer-bar .btn {
+    width: 100%;
+    height: 46px;
+  }
+
+  .ws-input,
+  .ws-textarea {
+    font-size: 16px; /* prevents iOS auto-zoom on focus */
+  }
+
+  .ws-dossier-top {
+    letter-spacing: 0.12em;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .ws-dossier-top > span {
+    white-space: nowrap;
+  }
+
+  .ws-dossier-title {
+    font-size: clamp(24px, 6.4vw, 32px);
+    line-height: 1.22;
+  }
+
+  .ws-dossier-desc {
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+
+  .ws-outcome-pill {
+    margin-top: 6px;
+  }
+
+  /* Larger tap targets for the line indicators */
+  .carousel-dots {
+    gap: 6px;
+    margin-top: 28px;
+  }
+
+  .carousel-dot {
+    height: 32px;
+    padding: 0 4px;
+    width: 40px;
+  }
+
+  .carousel-dot.is-active {
+    width: 64px;
+  }
+
+  /* ---- Principles accordion ---- */
+  .values-heading {
+    margin-bottom: 40px;
+    gap: 20px;
+  }
+
+  .values-title {
+    font-size: clamp(32px, 8.4vw, 48px);
+    line-height: 1.12;
+  }
+
+  .values-lead {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .value-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: baseline;
+    padding: 22px 4px;
+  }
+
+  .value-item.active .value-row {
+    padding: 26px 14px 16px;
+  }
+
+  .value-num {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 0;
+    font-size: 15px;
+  }
+
+  .value-name {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 21px;
+  }
+
+  .value-toggle {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .value-summary {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 14.5px;
+  }
+
+  .value-extra-inner {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  /* ---- Adoption carousel ---- */
+  .story-visual {
+    padding: 28px 0;
+  }
+
+  .story-copy {
+    padding: 28px 0 32px;
+    gap: 14px;
+  }
+
+  .specimen-card {
+    padding: 22px 20px;
+    gap: 18px;
+  }
+
+  .specimen-price {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+
+  .specimen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .story-heading {
+    font-size: clamp(24px, 6.6vw, 34px);
+    line-height: 1.3;
+  }
+
+  .story-prose {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .story-meta-row {
+    flex-wrap: nowrap;
+    gap: 8px;
+    letter-spacing: 0.12em;
+  }
+
+  .story-meta-row > span {
+    white-space: nowrap;
+  }
+
+  /* ---- Contact footer ---- */
+  .contact-footer {
+    min-height: 0;
+    padding-top: 80px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)); /* room for the floating rail */
+  }
+
+  .footer-headline {
+    font-size: clamp(32px, 8.6vw, 52px);
+    line-height: 1.16;
+  }
+
+  .footer-lead {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .pilot-form {
+    margin-top: 36px;
+  }
+
+  .plan-pill-btn {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .pilot-input-row {
+    gap: 4px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .pilot-line-input {
+    font-size: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #fdfbf773;
+  }
+
+  .pilot-line-input::placeholder {
+    font-size: 12px;
+  }
+
+  .pilot-submit {
+    margin-top: 14px;
+    height: 48px;
+    border: 1px solid #fdfbf766;
+    border-radius: var(--radius-sm);
+  }
+
+  .footer-bottom {
+    padding-top: 48px;
+  }
+
+  .footer-links {
+    gap: 18px;
+  }
+
+  .footer-links a,
+  .back-top {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 680px) {
+  .section-label > span:last-child {
+    display: none;
+  }
+
+  .specimen-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Phone  (<= 560px)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 560px) {
+  /* Only two quiet corner cards remain behind the slogan */
+  .cloud-card {
+    display: none;
+  }
+
+  .cloud-card:first-child,
+  .cloud-card:nth-child(5) {
+    display: block;
+  }
+
+  .cloud-card:first-child {
+    top: 7% !important;
+    right: 6% !important;
+    left: auto !important;
+  }
+
+  .cloud-card:nth-child(5) {
+    top: auto !important;
+    bottom: 10% !important;
+    left: 6% !important;
+    right: auto !important;
+  }
+
+  .ws-dossier-top > span:last-child,
+  .story-meta-row > span:last-child {
+    display: none;
+  }
+
+  .specimen-metric dd[style*="28px"] {
+    font-size: clamp(20px, 6vw, 26px) !important;
+    white-space: nowrap;
+  }
+
+  .manifesto-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .inline-pill-badge span {
+    font-size: 9px;
+  }
+
+  /* ---- Sensor table becomes stacked log cards ---- */
+  .ws-table-wrap {
+    border: 0;
+    overflow: visible;
+  }
+
+  .ws-table,
+  .ws-table tbody {
+    display: block;
+  }
+
+  .ws-table thead {
+    display: none;
+  }
+
+  .ws-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "id chip"
+      "shift volt"
+      "act act";
+    gap: 6px 12px;
+    align-items: center;
+    padding: 14px;
+    margin-bottom: 8px;
+    border: 1px solid #fdfbf72b;
+    border-radius: 8px;
+  }
+
+  .ws-table td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .ws-table td:nth-child(1) {
+    grid-area: id;
+    font-weight: 500;
+  }
+
+  .ws-table td:nth-child(2) {
+    grid-area: shift;
+    font-size: 12px;
+    color: #fdfbf78c;
+  }
+
+  .ws-table td:nth-child(3) {
+    grid-area: volt;
+    justify-self: end;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .ws-table td:nth-child(4) {
+    grid-area: chip;
+    justify-self: end;
+  }
+
+  .ws-table td:nth-child(5) {
+    grid-area: act;
+    padding-top: 6px;
+    font-size: 12px;
+  }
+
+  .ws-table td:nth-child(5) .btn {
+    width: 100%;
+    height: 42px;
+  }
+
+  /* ---- IGNIUM certificate metrics: label / value rows ---- */
+  .cert-metric-row {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .cert-metric-row > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* ---- Comparison table inside accordion becomes stacked cards ---- */
+  .mini-compare,
+  .mini-compare tbody {
+    display: block;
+  }
+
+  .mini-compare thead {
+    display: none;
+  }
+
+  .mini-compare tr {
+    display: block;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mini-compare td {
+    display: grid;
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 0;
+    font-size: 14px;
+  }
+
+  .mini-compare td:first-child {
+    display: block;
+    padding-bottom: 8px;
+    font-weight: 500;
+    color: var(--charcoal);
+  }
+
+  .mini-compare td:nth-child(2)::before {
+    content: "직무 강의";
+  }
+
+  .mini-compare td:nth-child(3)::before {
+    content: "코딩테스트";
+  }
+
+  .mini-compare td:nth-child(4)::before {
+    content: "IGNO";
+  }
+
+  .mini-compare td:not(:first-child)::before {
+    font-size: 12px;
+    color: var(--stone);
+  }
+
+  .mini-compare .is-igno {
+    background: transparent;
+  }
+
+  .specimen-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .story-tag-pill,
+  .ws-outcome-pill {
+    border-radius: 8px;
+    line-height: 1.5;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .paper-sheet-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ws-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-bottom {
+    padding-top: 40px;
+  }
+
+  .footer-links {
+    justify-content: flex-start;
+    gap: 6px 20px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Small phone  (<= 380px)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 380px) {
+  :root {
+    --gutter: 16px;
+    --gutter-right: 16px;
+  }
+
+  .hero-slogan-line {
+    font-size: 36px;
+  }
+
+  .hero-lockup {
+    font-size: 30px;
+  }
+
+  .menu-pill {
+    padding: 0 14px;
+  }
+
+  .circle-nav {
+    width: 44px;
+    height: 44px;
+  }
+
+  .paper-sheet {
+    padding: 18px 14px;
+  }
+
+  .plan-pill-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Short landscape phones: let the hero breathe instead of cramming
+   -------------------------------------------------------------------------- */
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero {
+    min-height: auto;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+
+  .cloud {
+    display: none;
+  }
+
+  .video-modal {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Touch devices: no sticky hover states after a tap
+   -------------------------------------------------------------------------- */
+
+@media (hover: none) {
+  .enter-button:hover {
+    background: var(--ivory);
+    color: var(--charcoal);
+    transform: none;
+  }
+
+  .enter-button:active {
+    background: var(--charcoal);
+    color: var(--ivory);
+  }
+
+  .menu-pill:hover,
+  .sound-toggle:hover,
+  .hero-lockup:hover {
+    transform: none;
+  }
+
+  .symbol-pill.is-shown:hover {
+    background: #fdfbf7d4;
+    color: var(--charcoal);
+    border-color: var(--line);
+  }
+
+  @media (max-width: 800px) {
+    .symbol-pill.is-shown:hover {
+      transform: translateY(0);
+    }
+  }
+
+  @media (min-width: 801px) {
+    .symbol-pill.is-shown:hover {
+      transform: translate(-50%, 0);
+    }
+  }
+
+  .circle-nav:hover {
+    background: transparent;
+    color: var(--ivory);
+    border-color: #fdfbf766;
+  }
+
+  .adoption .circle-nav:hover {
+    background: transparent;
+    color: var(--charcoal);
+    border-color: var(--line);
+  }
+
+  .circle-nav:active,
+  .adoption .circle-nav:active {
+    background: var(--ivory);
+    color: var(--charcoal);
+  }
+
+  .adoption .circle-nav:active {
+    background: var(--charcoal);
+    color: var(--ivory);
+  }
+
+  .v-row:hover:not(.is-selected) {
+    background: transparent;
+    border-color: var(--line);
+  }
+
+  .role-window:hover {
+    background: transparent;
+    color: inherit;
+  }
+
+  .btn:hover:not(:disabled) {
+    gap: 10px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

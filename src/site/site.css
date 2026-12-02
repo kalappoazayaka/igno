@@ -1,0 +1,241 @@
+/* Guidebook overlay and the small additions the intro page needs to open it. */
+
+.gb-overlay {
+  background: var(--charcoal);
+  color: var(--ivory);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  position: fixed;
+  transform: translateY(102%);
+  /* Stay hidden from focus and screen readers once the slide-out finishes. */
+  transition:
+    transform 0.8s var(--ease-editorial),
+    visibility 0s linear 0.8s;
+  visibility: hidden;
+  z-index: 240;
+}
+
+.gb-overlay.is-open {
+  transform: none;
+  transition: transform 0.8s var(--ease-editorial);
+  visibility: visible;
+}
+
+.gb-overlay-bar {
+  align-items: center;
+  border-bottom: 1px solid var(--line-light);
+  color: #fdfbf78c;
+  display: grid;
+  font-size: 10px;
+  font-weight: 500;
+  gap: 16px;
+  grid-template-columns: 1fr auto 1fr;
+  letter-spacing: 0.22em;
+  padding: 14px var(--gutter);
+  text-transform: uppercase;
+}
+
+.gb-overlay-title {
+  color: var(--ivory);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.gb-overlay-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  justify-self: end;
+}
+
+.gb-overlay-newtab {
+  color: #fdfbf7b8;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.gb-overlay-newtab:hover {
+  color: var(--ivory);
+}
+
+.gb-overlay-close {
+  justify-self: end;
+}
+
+.gb-overlay-frame {
+  background: var(--ivory);
+  flex: 1;
+  position: relative;
+}
+
+.gb-overlay-frame iframe {
+  border: 0;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+/* ---------- Index menu: two calm columns instead of one crowded stack ---------- */
+
+.menu-overlay {
+  overflow-y: auto;
+}
+
+.menu-body {
+  align-items: end;
+  display: grid;
+  gap: clamp(40px, 7vw, 120px);
+  grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.5fr);
+  margin: auto 0;
+  padding: 48px 0;
+}
+
+.menu-intro {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.menu-intro-kicker {
+  color: #fdfbf766;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.menu-intro-title {
+  font-family: var(--serif);
+  font-size: clamp(64px, 8vw, 120px);
+  font-style: italic;
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+}
+
+.menu-intro-lead {
+  color: #fdfbf7a6;
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 22em;
+  word-break: keep-all;
+}
+
+/* Guidebook & Workstation entries: secondary pills, not another index row. */
+.menu-guide-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.menu-link.menu-guide {
+  border: 1px solid #fdfbf738;
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  margin-top: 0;
+  padding: 11px 18px;
+  text-transform: uppercase;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.menu-link.menu-guide--primary {
+  background: var(--ivory);
+  border-color: var(--ivory);
+  color: var(--charcoal);
+}
+
+.menu-link.menu-guide--primary:hover {
+  background: #ebe9e4;
+  border-color: #ebe9e4;
+  color: var(--charcoal);
+}
+
+.menu-link.menu-guide:hover {
+  background: var(--ivory);
+  color: var(--charcoal);
+  padding-left: 18px;
+}
+
+.menu-nav {
+  margin: 0;
+}
+
+.menu-link {
+  padding: 15px 0;
+}
+
+.menu-link-main {
+  gap: 18px;
+}
+
+.menu-link-num {
+  font-size: 13px;
+  min-width: 20px;
+}
+
+.menu-link-title {
+  font-size: clamp(22px, 2.4vw, 32px);
+}
+
+.menu-link-sub {
+  font-size: 10px;
+  text-align: right;
+}
+
+.footer-guide-link {
+  text-decoration: underline;
+  text-decoration-color: #fdfbf759;
+  text-underline-offset: 4px;
+  transition: color 180ms ease;
+}
+
+.footer-guide-link:hover {
+  color: var(--ivory);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 1080px) {
+  .menu-body {
+    align-items: start;
+    gap: 36px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menu-intro-title {
+    font-size: clamp(52px, 10vw, 80px);
+  }
+}
+
+@media (max-width: 800px) {
+  .menu-intro-lead {
+    display: none;
+  }
+
+  .menu-link-sub {
+    display: none;
+  }
+
+  .gb-overlay-bar {
+    grid-template-columns: 1fr auto;
+    padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 12px;
+  }
+
+  .gb-overlay-close {
+    min-height: 40px;
+  }
+
+  .gb-overlay-title {
+    display: none;
+  }
+}

@@ -1,0 +1,853 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { KeyRound, X } from 'lucide-react'
+import { Header } from '@/workstation/components/Header'
+import { OnboardingView } from '@/workstation/components/OnboardingView'
+import { WorkspaceView } from '@/workstation/components/WorkspaceView'
+import { ProcessLogView } from '@/workstation/components/ProcessLogView'
+import { IgniumReportView } from '@/workstation/components/IgniumReportView'
+import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
+import {
+  ApiClientError,
+  checkServerHealth,
+  clearBrowserGeminiKey,
+  getBrowserGeminiKey,
+  requestIgniumReport,
+  requestLeadChat,
+  requestTaskReview,
+  setBrowserGeminiKey,
+  type ApiMode,
+} from '@/workstation/services/api'
+import type {
+  AppView,
+  ChatMessage,
+  CompetencyScores,
+  ProcessLogEntry,
+  SimulationSession,
+  TaskDraft,
+  TaskStatus,
+  TaskSubmission,
+  TrackId,
+} from '@/workstation/types/simulation'
+import { formatVirtualTime } from '@/workstation/utils/image'
+
+const STORAGE_KEY = 'igno_designer_simulation_v1'
+
+const EMPTY_DRAFT: TaskDraft = {
+  selectedOptionIds: [],
+  checkedConstraints: [],
+  rationale: '',
+  deliverableNotes: '',
+  attachedImage: null,
+}
+
+function makeId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+}
+
+function rollRandomTwist(): { twistTriggerAfterStep: 1 | 2 | 3; twistTimeMinutes: number } {
+  const steps: Array<1 | 2 | 3> = [1, 2, 3]
+  const twistTriggerAfterStep = steps[Math.floor(Math.random() * steps.length)]
+  const [min, max] =
+    twistTriggerAfterStep === 1
+      ? [70, 112] // 10:10 ~ 10:52
+      : twistTriggerAfterStep === 2
+        ? [252, 348] // 13:12 ~ 14:48
+        : [445, 508] // 16:25 ~ 17:28
+  const twistTimeMinutes = Math.floor(Math.random() * (max - min + 1)) + min
+  return { twistTriggerAfterStep, twistTimeMinutes }
+}
+
+function getScheduledMinute(task: { timeSlot: string; isTwist?: boolean }, twistTimeMinutes: number): number {
+  if (task.isTwist) return twistTimeMinutes
+  if (task.timeSlot === '09:00') return 0
+  if (task.timeSlot === '11:00') return 120
+  if (task.timeSlot === '16:00') return 420
+  return 0
+}
+
+function loadSavedSession(): SimulationSession | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as SimulationSession
+    if (!parsed?.candidateName || !parsed?.trackId || !DESIGNER_TRACKS[parsed.trackId]) {
+      return null
+    }
+    if (!parsed.twistTriggerAfterStep || typeof parsed.twistTimeMinutes !== 'number') {
+      const fallback = parsed.twistUnlocked
+        ? { twistTriggerAfterStep: 2 as const, twistTimeMinutes: 300 }
+        : rollRandomTwist()
+      return {
+        ...parsed,
+        ...fallback,
+      }
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+export default function App() {
+  const [session, setSession] = useState<SimulationSession | null>(() => loadSavedSession())
+  const [view, setView] = useState<AppView>(() => (loadSavedSession() ? 'workspace' : 'onboarding'))
+  const [apiMode, setApiMode] = useState<ApiMode>('server')
+  const [geminiConfigured, setGeminiConfigured] = useState<boolean | null>(null)
+  const [hasBrowserKey, setHasBrowserKey] = useState<boolean>(() => Boolean(getBrowserGeminiKey()))
+  const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false)
+  const [apiKeyDraft, setApiKeyDraft] = useState<string>(() => getBrowserGeminiKey())
+
+  const [isReviewLoading, setIsReviewLoading] = useState(false)
+  const [reviewError, setReviewError] = useState<{ message: string; detail?: string } | null>(null)
+  const [isChatLoading, setIsChatLoading] = useState(false)
+  const [chatError, setChatError] = useState<string | null>(null)
+  const [isIgniumLoading, setIsIgniumLoading] = useState(false)
+  const [igniumError, setIgniumError] = useState<{ message: string; detail?: string } | null>(null)
+
+  // Check backend health once on mount (falls back to static-byok when no Express backend is present)
+  useEffect(() => {
+    checkServerHealth()
+      .then((res) => {
+        setApiMode(res.mode)
+        setGeminiConfigured(res.geminiConfigured)
+      })
+      .catch(() => setGeminiConfigured(null))
+  }, [])
+
+  // Persist session to localStorage (safely omitting huge base64 data if quota exceeded)
+  useEffect(() => {
+    if (!session) {
+      window.localStorage.removeItem(STORAGE_KEY)
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+    } catch {
+      // Fallback: strip base64 blobs so session progress & logs never fail to persist
+      const lightSession: SimulationSession = {
+        ...session,
+        drafts: Object.fromEntries(
+          Object.entries(session.drafts).map(([k, d]) => [k, { ...d, attachedImage: null }]),
+        ),
+        submissions: Object.fromEntries(
+          Object.entries(session.submissions).map(([k, list]) => [
+            k,
+            list.map((s) => ({ ...s, attachedImage: null })),
+          ]),
+        ),
+      }
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lightSession))
+      } catch {
+        // Ignore storage quota errors silently
+      }
+    }
+  }, [session])
+
+  // Gentle virtual workday ticker (+1 virtual minute every 45 real seconds while active)
+  useEffect(() => {
+    if (!session || view === 'ignium') return
+    const timer = window.setInterval(() => {
+      setSession((prev) => {
+        if (!prev || prev.virtualMinutesFromNine >= 540) return prev
+        return { ...prev, virtualMinutesFromNine: prev.virtualMinutesFromNine + 1 }
+      })
+    }, 45000)
+    return () => window.clearInterval(timer)
+  }, [session, view])
+
+  const twistTimeLabel = useMemo(() => {
+    if (!session) return '??:??'
+    return formatVirtualTime(session.twistTimeMinutes)
+  }, [session])
+
+  const activeTrack = useMemo(() => {
+    if (!session) return null
+    const baseTrack = DESIGNER_TRACKS[session.trackId]
+    const regularTasks = baseTrack.tasks.filter((t) => !t.isTwist)
+    const baseTwist = baseTrack.tasks.find((t) => t.isTwist)
+    if (!baseTwist) return baseTrack
+
+    const hydratedTwist = {
+      ...baseTwist,
+      timeSlot: session.twistUnlocked ? twistTimeLabel : '??:??',
+      referenceTitle: session.twistUnlocked ? `${twistTimeLabel} ${baseTwist.referenceTitle}` : baseTwist.referenceTitle,
+      twistBannerTitle: `${twistTimeLabel} ${baseTwist.twistBannerTitle}`,
+    }
+
+    const insertIdx = Math.min(Math.max(1, session.twistTriggerAfterStep), regularTasks.length)
+    const orderedTasks = [
+      ...regularTasks.slice(0, insertIdx),
+      hydratedTwist,
+      ...regularTasks.slice(insertIdx),
+    ].map((t, idx) => ({ ...t, order: idx + 1 }))
+
+    return {
+      ...baseTrack,
+      tasks: orderedTasks,
+    }
+  }, [session, twistTimeLabel])
+
+  const taskStatuses = useMemo<Record<string, TaskStatus>>(() => {
+    if (!session || !activeTrack) return {}
+    const map: Record<string, TaskStatus> = {}
+    activeTrack.tasks.forEach((task, idx) => {
+      const subs = session.submissions[task.id] ?? []
+      const latest = subs[subs.length - 1]
+      if (latest?.review.verdict === 'PASS') {
+        map[task.id] = 'PASS'
+      } else if (latest?.review.verdict === 'REVISE') {
+        map[task.id] = 'REVISE'
+      } else if (idx === 0) {
+        map[task.id] = 'PENDING'
+      } else {
+        const prevTask = activeTrack.tasks[idx - 1]
+        const prevPassed = map[prevTask.id] === 'PASS'
+        if (!prevPassed) {
+          map[task.id] = 'LOCKED'
+        } else if (task.isTwist && !session.twistAcknowledged) {
+          map[task.id] = 'LOCKED'
+        } else {
+          map[task.id] = 'PENDING'
+        }
+      }
+    })
+    return map
+  }, [session, activeTrack])
+
+  const allTasksPassed = useMemo(() => {
+    if (!activeTrack) return false
+    return activeTrack.tasks.every((t) => taskStatuses[t.id] === 'PASS')
+  }, [activeTrack, taskStatuses])
+
+  const averageScores = useMemo<CompetencyScores>(() => {
+    if (!session || !activeTrack) {
+      return { problemDefinition: 0, visualCraft: 0, designRationale: 0, communication: 0 }
+    }
+    const passedReviews = activeTrack.tasks
+      .map((t) => {
+        const subs = session.submissions[t.id] ?? []
+        return subs[subs.length - 1]?.review
+      })
+      .filter((r): r is NonNullable<typeof r> => Boolean(r))
+
+    if (passedReviews.length === 0) {
+      return { problemDefinition: 0, visualCraft: 0, designRationale: 0, communication: 0 }
+    }
+    const sum = passedReviews.reduce(
+      (acc, r) => ({
+        problemDefinition: acc.problemDefinition + r.scores.problemDefinition,
+        visualCraft: acc.visualCraft + r.scores.visualCraft,
+        designRationale: acc.designRationale + r.scores.designRationale,
+        communication: acc.communication + r.scores.communication,
+      }),
+      { problemDefinition: 0, visualCraft: 0, designRationale: 0, communication: 0 },
+    )
+    const count = passedReviews.length
+    return {
+      problemDefinition: Math.round(sum.problemDefinition / count),
+      visualCraft: Math.round(sum.visualCraft / count),
+      designRationale: Math.round(sum.designRationale / count),
+      communication: Math.round(sum.communication / count),
+    }
+  }, [session, activeTrack])
+
+  const handleStartWorkday = (candidateName: string, trackId: TrackId) => {
+    const track = DESIGNER_TRACKS[trackId]
+    const nowIso = new Date().toISOString()
+    const firstTask = track.tasks[0]
+    const twistRoll = rollRandomTwist()
+
+    const initialLogs: ProcessLogEntry[] = [
+      {
+        id: makeId('log'),
+        timestamp: nowIso,
+        virtualTime: '09:00',
+        stageLabel: '출근 완료',
+        category: 'CLOCK_IN',
+        title: `${candidateName} 사원 출근 완료 (${track.title})`,
+        detail: `${track.company} · ${track.teamName} 배정 (${track.leadName} ${track.leadTitle})`,
+        status: 'PASS',
+      },
+      {
+        id: makeId('log'),
+        timestamp: nowIso,
+        virtualTime: '09:02',
+        stageLabel: `${firstTask.timeSlot} ${firstTask.shortLabel}`,
+        category: 'BRIEF',
+        title: `오전 브리프 수신 및 열람`,
+        detail: firstTask.subject,
+        status: 'PENDING',
+      },
+    ]
+
+    setSession({
+      candidateName,
+      trackId,
+      startedAt: nowIso,
+      virtualMinutesFromNine: 2,
+      activeTaskId: firstTask.id,
+      twistTriggerAfterStep: twistRoll.twistTriggerAfterStep,
+      twistTimeMinutes: twistRoll.twistTimeMinutes,
+      twistUnlocked: false,
+      twistAcknowledged: false,
+      drafts: {},
+      submissions: {},
+      chatByTask: {},
+      logs: initialLogs,
+      igniumReport: null,
+    })
+    setReviewError(null)
+    setChatError(null)
+    setIgniumError(null)
+    setView('workspace')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleReset = () => {
+    if (
+      session &&
+      !window.confirm('현재 진행 중인 모의근무 세션과 과정 로그를 초기화하고 트랙 선택 화면으로 돌아갈까요?')
+    ) {
+      return
+    }
+    setSession(null)
+    setReviewError(null)
+    setChatError(null)
+    setIgniumError(null)
+    setView('onboarding')
+  }
+
+  const handleSelectTask = (taskId: string) => {
+    if (!session || !activeTrack) return
+    const task = activeTrack.tasks.find((t) => t.id === taskId)
+    if (!task) return
+    setReviewError(null)
+    setChatError(null)
+    setSession((prev) => (prev ? { ...prev, activeTaskId: taskId } : prev))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleUpdateDraft = (taskId: string, patch: Partial<TaskDraft>) => {
+    setSession((prev) => {
+      if (!prev) return prev
+      const current = prev.drafts[taskId] ?? EMPTY_DRAFT
+      return {
+        ...prev,
+        drafts: {
+          ...prev.drafts,
+          [taskId]: { ...current, ...patch },
+        },
+      }
+    })
+  }
+
+  const handleSubmitTask = async (taskId: string) => {
+    if (!session || !activeTrack) return
+    const taskIndex = activeTrack.tasks.findIndex((t) => t.id === taskId)
+    const task = taskIndex >= 0 ? activeTrack.tasks[taskIndex] : undefined
+    if (!task) return
+
+    const draft = session.drafts[taskId] ?? EMPTY_DRAFT
+    const existingSubs = session.submissions[taskId] ?? []
+    const attempt = existingSubs.length + 1
+    const previousReview = existingSubs[existingSubs.length - 1]?.review
+    const selectedOptions = task.options.filter((o) => draft.selectedOptionIds.includes(o.id))
+
+    setIsReviewLoading(true)
+    setReviewError(null)
+
+    const scheduledStart = getScheduledMinute(task, session.twistTimeMinutes)
+    const submitVirtualTime = formatVirtualTime(Math.max(session.virtualMinutesFromNine, scheduledStart + 18))
+
+    try {
+      const review = await requestTaskReview({
+        candidateName: session.candidateName,
+        trackTitle: activeTrack.title,
+        leadName: activeTrack.leadName,
+        leadTitle: activeTrack.leadTitle,
+        task,
+        attempt,
+        selectedOptions,
+        checkedConstraints: draft.checkedConstraints,
+        rationale: draft.rationale,
+        deliverableNotes: draft.deliverableNotes,
+        previousReview,
+        attachedImage: draft.attachedImage,
+      })
+
+      const nowIso = new Date().toISOString()
+      const newSubmission: TaskSubmission = {
+        id: makeId('sub'),
+        taskId,
+        attempt,
+        submittedAt: nowIso,
+        virtualTime: submitVirtualTime,
+        selectedOptionIds: [...draft.selectedOptionIds],
+        checkedConstraints: [...draft.checkedConstraints],
+        rationale: draft.rationale,
+        deliverableNotes: draft.deliverableNotes,
+        attachedImage: draft.attachedImage,
+        review,
+      }
+
+      setSession((prev) => {
+        if (!prev) return prev
+        const nextTask = activeTrack.tasks[taskIndex + 1]
+        const shouldUnlockTwist = Boolean(nextTask?.isTwist) && review.verdict === 'PASS' && !prev.twistUnlocked
+
+        const nextVirtualMin =
+          review.verdict === 'PASS'
+            ? nextTask
+              ? Math.max(prev.virtualMinutesFromNine, getScheduledMinute(nextTask, prev.twistTimeMinutes))
+              : 540
+            : Math.min(535, Math.max(prev.virtualMinutesFromNine + 12, scheduledStart + 30))
+
+        const newLogs: ProcessLogEntry[] = [
+          {
+            id: makeId('log'),
+            timestamp: nowIso,
+            virtualTime: submitVirtualTime,
+            stageLabel: `${task.timeSlot} ${task.shortLabel}`,
+            category: 'SUBMIT',
+            title: `${attempt}차 시안·의도 제출${draft.attachedImage ? ' (시안 이미지 포함)' : ''}`,
+            detail: `선택안: ${selectedOptions.map((o) => o.code).join(', ')} · 의도 ${draft.rationale.trim().length}자`,
+            status: 'PENDING',
+          },
+          {
+            id: makeId('log'),
+            timestamp: nowIso,
+            virtualTime: formatVirtualTime(nextVirtualMin),
+            stageLabel: `${task.timeSlot} ${task.shortLabel}`,
+            category: 'REVIEW',
+            title: `${activeTrack.leadName} ${activeTrack.leadTitle} 판정 — ${review.verdict} (${review.headline})`,
+            detail: `역량 점수: 문제정의 ${review.scores.problemDefinition} · 시각 ${review.scores.visualCraft} · 논리 ${review.scores.designRationale} · 소통 ${review.scores.communication}`,
+            status: review.verdict,
+          },
+        ]
+
+        if (shouldUnlockTwist && nextTask) {
+          const twistLabel = formatVirtualTime(prev.twistTimeMinutes)
+          newLogs.push({
+            id: makeId('log'),
+            timestamp: nowIso,
+            virtualTime: twistLabel,
+            stageLabel: `${twistLabel} 돌발 업무`,
+            category: 'TWIST',
+            title: `${twistLabel} 예고 없는 긴급 돌발 업무 도착`,
+            detail: nextTask.twistBannerTitle || nextTask.subject,
+            status: 'REVISE',
+          })
+        }
+
+        return {
+          ...prev,
+          virtualMinutesFromNine: nextVirtualMin,
+          twistUnlocked: prev.twistUnlocked || shouldUnlockTwist,
+          submissions: {
+            ...prev.submissions,
+            [taskId]: [...(prev.submissions[taskId] ?? []), newSubmission],
+          },
+          logs: [...prev.logs, ...newLogs],
+        }
+      })
+    } catch (err) {
+      const apiErr = err instanceof ApiClientError ? err : null
+      setReviewError({
+        message: apiErr?.message || (err instanceof Error ? err.message : '팀장 리뷰 요청에 실패했습니다.'),
+        detail: apiErr?.detail,
+      })
+    } finally {
+      setIsReviewLoading(false)
+    }
+  }
+
+  const handleSendChat = async (taskId: string, question: string) => {
+    if (!session || !activeTrack) return
+    const task = activeTrack.tasks.find((t) => t.id === taskId)
+    if (!task) return
+
+    const nowIso = new Date().toISOString()
+    const vTime = formatVirtualTime(session.virtualMinutesFromNine)
+    const candidateMsg: ChatMessage = {
+      id: makeId('msg'),
+      taskId,
+      role: 'candidate',
+      content: question,
+      timestamp: nowIso,
+      virtualTime: vTime,
+    }
+
+    const prevHistory = session.chatByTask[taskId] ?? []
+    setChatError(null)
+    setIsChatLoading(true)
+
+    setSession((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        chatByTask: {
+          ...prev.chatByTask,
+          [taskId]: [...(prev.chatByTask[taskId] ?? []), candidateMsg],
+        },
+        logs: [
+          ...prev.logs,
+          {
+            id: makeId('log'),
+            timestamp: nowIso,
+            virtualTime: vTime,
+            stageLabel: `${task.timeSlot} ${task.shortLabel}`,
+            category: 'QUESTION',
+            title: '팀장에게 실무 제약조건 질의',
+            detail: question,
+          },
+        ],
+      }
+    })
+
+    try {
+      const res = await requestLeadChat({
+        candidateName: session.candidateName,
+        trackTitle: activeTrack.title,
+        leadName: activeTrack.leadName,
+        leadTitle: activeTrack.leadTitle,
+        task,
+        question,
+        history: [...prevHistory, candidateMsg],
+      })
+
+      const replyMsg: ChatMessage = {
+        id: makeId('msg'),
+        taskId,
+        role: 'lead',
+        content: res.reply,
+        taggedHint: res.taggedHint,
+        timestamp: new Date().toISOString(),
+        virtualTime: formatVirtualTime(session.virtualMinutesFromNine + 1),
+      }
+
+      setSession((prev) => {
+        if (!prev) return prev
+        return {
+          ...prev,
+          virtualMinutesFromNine: Math.min(540, prev.virtualMinutesFromNine + 1),
+          chatByTask: {
+            ...prev.chatByTask,
+            [taskId]: [...(prev.chatByTask[taskId] ?? []), replyMsg],
+          },
+        }
+      })
+    } catch (err) {
+      setChatError(err instanceof Error ? err.message : '팀장 응답을 불러오지 못했습니다.')
+    } finally {
+      setIsChatLoading(false)
+    }
+  }
+
+  const handleAcknowledgeTwist = () => {
+    if (!session || !activeTrack) return
+    const twistTask = activeTrack.tasks.find((t) => t.isTwist)
+    if (!twistTask) return
+    const nowIso = new Date().toISOString()
+    const twistLabel = formatVirtualTime(session.twistTimeMinutes)
+    const ackTime = formatVirtualTime(session.twistTimeMinutes + 2)
+
+    setSession((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        twistAcknowledged: true,
+        activeTaskId: twistTask.id,
+        virtualMinutesFromNine: Math.max(prev.virtualMinutesFromNine, prev.twistTimeMinutes + 2),
+        logs: [
+          ...prev.logs,
+          {
+            id: makeId('log'),
+            timestamp: nowIso,
+            virtualTime: ackTime,
+            stageLabel: `${twistLabel} 돌발 업무`,
+            category: 'TWIST',
+            title: '긴급 돌발 브리프 확인 및 대응 착수',
+            detail: twistTask.subject,
+            status: 'PENDING',
+          },
+        ],
+      }
+    })
+    setReviewError(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const generateIgnium = useCallback(async () => {
+    if (!session || !activeTrack) return
+    setIsIgniumLoading(true)
+    setIgniumError(null)
+
+    const submissionsSummary = activeTrack.tasks.map((task) => {
+      const subs = session.submissions[task.id] ?? []
+      const last = subs[subs.length - 1]
+      return {
+        timeSlot: task.timeSlot,
+        taskTitle: task.shortLabel,
+        attempts: subs.length,
+        verdict: last?.review.verdict ?? 'PENDING',
+        selectedDecisions: (last?.selectedOptionIds ?? []).map(
+          (id) => task.options.find((o) => o.id === id)?.title ?? id,
+        ),
+        rationaleExcerpt: (last?.rationale ?? '').slice(0, 220),
+        leadSummary: last?.review.summary ?? '',
+        hasImage: Boolean(last?.attachedImage),
+      }
+    })
+
+    const clarificationCount = Object.values(session.chatByTask).reduce(
+      (acc, arr) => acc + arr.filter((c) => c.role === 'candidate').length,
+      0,
+    )
+    const revisionCount = Object.values(session.submissions).reduce(
+      (acc, arr) => acc + arr.filter((s) => s.review.verdict === 'REVISE').length,
+      0,
+    )
+
+    try {
+      const report = await requestIgniumReport({
+        candidateName: session.candidateName,
+        trackTitle: activeTrack.title,
+        leadName: activeTrack.leadName,
+        leadTitle: activeTrack.leadTitle,
+        averageScores,
+        submissionsSummary,
+        processLogs: session.logs,
+        clarificationCount,
+        revisionCount,
+        twistTimeLabel,
+      })
+
+      setSession((prev) => {
+        if (!prev) return prev
+        return {
+          ...prev,
+          virtualMinutesFromNine: 540,
+          igniumReport: report,
+          logs: [
+            ...prev.logs,
+            {
+              id: makeId('log'),
+              timestamp: report.issuedAt,
+              virtualTime: '18:00',
+              stageLabel: '18:00 IGNIUM',
+              category: 'IGNIUM',
+              title: `IGNIUM 인증서 발급 완료 (${report.certificateId})`,
+              detail: `종합 등급 ${report.overallGrade} · 과정 로그 무결성 검증 완료`,
+              status: 'PASS',
+            },
+          ],
+        }
+      })
+    } catch (err) {
+      const apiErr = err instanceof ApiClientError ? err : null
+      setIgniumError({
+        message: apiErr?.message || (err instanceof Error ? err.message : 'IGNIUM 리포트 생성에 실패했습니다.'),
+        detail: apiErr?.detail,
+      })
+    } finally {
+      setIsIgniumLoading(false)
+    }
+  }, [session, activeTrack, averageScores, twistTimeLabel])
+
+  const handleOpenIgnium = () => {
+    setView('ignium')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (session && !session.igniumReport && !isIgniumLoading) {
+      void generateIgnium()
+    }
+  }
+
+  const handleExitToIntro = () => {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'igno:close-workstation' }, window.location.origin)
+    } else {
+      window.location.href = import.meta.env.BASE_URL
+    }
+  }
+
+  const handleSaveBrowserKey = (event: FormEvent) => {
+    event.preventDefault()
+    setBrowserGeminiKey(apiKeyDraft)
+    const configured = Boolean(apiKeyDraft.trim())
+    setHasBrowserKey(configured)
+    if (apiMode === 'static-byok') {
+      setGeminiConfigured(configured)
+    }
+    setReviewError(null)
+    setChatError(null)
+    setIgniumError(null)
+    setApiKeyModalOpen(false)
+  }
+
+  const handleClearBrowserKey = () => {
+    clearBrowserGeminiKey()
+    setApiKeyDraft('')
+    setHasBrowserKey(false)
+    if (apiMode === 'static-byok') {
+      setGeminiConfigured(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[var(--ivory)] text-[var(--charcoal)]">
+      <Header
+        view={view}
+        session={session}
+        allTasksPassed={allTasksPassed}
+        apiMode={apiMode}
+        hasBrowserKey={hasBrowserKey}
+        onNavigate={(next) => {
+          setView(next)
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+        onReset={handleReset}
+        onOpenIgnium={handleOpenIgnium}
+        onExitToIntro={handleExitToIntro}
+        onOpenApiKeyModal={() => {
+          setApiKeyDraft(getBrowserGeminiKey())
+          setApiKeyModalOpen(true)
+        }}
+      />
+
+      <main>
+        {!session || !activeTrack || view === 'onboarding' ? (
+          <OnboardingView
+            apiMode={apiMode}
+            geminiConfigured={geminiConfigured}
+            onStartWorkday={handleStartWorkday}
+            onOpenApiKeyModal={() => {
+              setApiKeyDraft(getBrowserGeminiKey())
+              setApiKeyModalOpen(true)
+            }}
+          />
+        ) : view === 'logs' ? (
+          <ProcessLogView
+            track={activeTrack}
+            session={session}
+            allTasksPassed={allTasksPassed}
+            onBackToWorkspace={() => setView('workspace')}
+            onOpenIgnium={handleOpenIgnium}
+          />
+        ) : view === 'ignium' ? (
+          <IgniumReportView
+            track={activeTrack}
+            session={session}
+            averageScores={averageScores}
+            twistTimeLabel={twistTimeLabel}
+            isGenerating={isIgniumLoading}
+            generateError={igniumError}
+            onRetryGenerate={() => void generateIgnium()}
+            onBackToWorkspace={() => setView('workspace')}
+            onResetTrack={handleReset}
+          />
+        ) : (
+          <WorkspaceView
+            track={activeTrack}
+            session={session}
+            twistTimeLabel={twistTimeLabel}
+            taskStatuses={taskStatuses}
+            allTasksPassed={allTasksPassed}
+            isReviewLoading={isReviewLoading}
+            reviewError={reviewError}
+            isChatLoading={isChatLoading}
+            chatError={chatError}
+            onSelectTask={handleSelectTask}
+            onUpdateDraft={handleUpdateDraft}
+            onSubmitTask={(taskId) => void handleSubmitTask(taskId)}
+            onSendChat={(taskId, q) => void handleSendChat(taskId, q)}
+            onAcknowledgeTwist={handleAcknowledgeTwist}
+            onOpenLogs={() => setView('logs')}
+            onOpenIgnium={handleOpenIgnium}
+          />
+        )}
+      </main>
+
+      {/* Static-Hosting Browser BYOK Modal (only shown when visitor opens API Key Settings) */}
+      {apiKeyModalOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/65 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Gemini API 키 설정"
+        >
+          <form
+            onSubmit={handleSaveBrowserKey}
+            className="w-full max-w-md border border-[var(--charcoal)] bg-[var(--ivory)] p-6 shadow-sm"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
+              <div>
+                <span className="igno-overline">STATIC HOSTING · BYOK</span>
+                <h2 className="font-serif-editorial mt-1 flex items-center gap-2 text-xl font-bold text-[var(--charcoal)]">
+                  <KeyRound className="h-4 w-4" />
+                  <span>Gemini API 키 설정</span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setApiKeyModalOpen(false)}
+                className="p-1 text-[var(--muted)] hover:text-[var(--charcoal)]"
+                aria-label="닫기"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-4 text-[13px] leading-relaxed text-[var(--graphite)]">
+              GitHub Pages 정적 웹에서는 서버 환경변수를 사용할 수 없어, 본인의 Gemini API 키를 입력하면 AI 팀장
+              리뷰와 실시간 질의가 즉시 동작합니다. 키는 현재 브라우저의{' '}
+              <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장되며 다른
+              서버로 전송되지 않습니다.
+            </p>
+
+            <div className="mt-4">
+              <label htmlFor="browser-gemini-key" className="block text-[12.5px] font-medium text-[var(--charcoal)]">
+                Gemini API Key
+              </label>
+              <input
+                id="browser-gemini-key"
+                type="password"
+                value={apiKeyDraft}
+                onChange={(e) => setApiKeyDraft(e.target.value)}
+                placeholder="AIza... 또는 AQ..."
+                autoComplete="off"
+                className="igno-input mt-1.5"
+              />
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
+              {hasBrowserKey ? (
+                <button
+                  type="button"
+                  onClick={handleClearBrowserKey}
+                  className="igno-btn igno-btn--ghost text-[12.5px] text-[var(--revise)]"
+                >
+                  저장된 키 삭제
+                </button>
+              ) : (
+                <span />
+              )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setApiKeyModalOpen(false)}
+                  className="igno-btn igno-btn--secondary igno-btn--sm"
+                >
+                  취소
+                </button>
+                <button type="submit" className="igno-btn igno-btn--primary igno-btn--sm">
+                  저장하기
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  )
+}

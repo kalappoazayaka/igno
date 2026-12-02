@@ -1,0 +1,309 @@
+import { AlertTriangle, ArrowLeft, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
+import { IgnoLockup, StatusChip } from '@/workstation/components/IgnoBrand'
+import type { CompetencyScores, DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
+import { formatClockTimestamp } from '@/workstation/utils/image'
+
+interface IgniumReportViewProps {
+  track: DesignerTrack
+  session: SimulationSession
+  averageScores: CompetencyScores
+  twistTimeLabel: string
+  isGenerating: boolean
+  generateError: { message: string; detail?: string } | null
+  onRetryGenerate: () => void
+  onBackToWorkspace: () => void
+  onResetTrack: () => void
+}
+
+export function IgniumReportView({
+  track,
+  session,
+  averageScores,
+  twistTimeLabel,
+  isGenerating,
+  generateError,
+  onRetryGenerate,
+  onBackToWorkspace,
+  onResetTrack,
+}: IgniumReportViewProps) {
+  const report = session.igniumReport
+  const totalAttempts = Object.values(session.submissions).reduce((acc, s) => acc + s.length, 0)
+  const revisionCount = Object.values(session.submissions).reduce(
+    (acc, s) => acc + s.filter((item) => item.review.verdict === 'REVISE').length,
+    0,
+  )
+  const questionCount = Object.values(session.chatByTask).reduce(
+    (acc, c) => acc + c.filter((m) => m.role === 'candidate').length,
+    0,
+  )
+  const overallAvg = Math.round(
+    (averageScores.problemDefinition +
+      averageScores.visualCraft +
+      averageScores.designRationale +
+      averageScores.communication) /
+      4,
+  )
+
+  const issuedDate = new Date(report?.issuedAt || new Date().toISOString()).toLocaleDateString('ko-KR', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+
+  const fallbackCertId = `IGNIUM-2026-${track.id === 'uiux' ? 'UX' : 'BR'}${String(
+    session.startedAt.replace(/\D/g, '').slice(-4) || '0902',
+  )}`
+
+  return (
+    <div className="igno-enter mx-auto max-w-[1140px] px-4 pb-20 pt-6 md:px-10 md:pb-24 md:pt-10">
+      {/* Top Action Bar (hidden when printing) */}
+      <div className="no-print flex flex-col gap-3 border-b border-[var(--charcoal)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <button
+          type="button"
+          onClick={onBackToWorkspace}
+          className="igno-btn igno-btn--secondary igno-btn--sm w-full sm:w-auto"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>워크스페이스 보기</span>
+        </button>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5">
+          <button
+            type="button"
+            onClick={onResetTrack}
+            className="igno-btn igno-btn--secondary igno-btn--sm w-full sm:w-auto"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>다른 트랙 도전하기</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="igno-btn igno-btn--primary igno-btn--sm w-full sm:w-auto"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span>인증서 인쇄 / PDF 저장</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ================= DARK CHARCOAL IGNIUM OFFICIAL CERTIFICATE ================= */}
+      <section className="print-break-avoid mt-6 border border-[var(--charcoal)] bg-[var(--charcoal)] p-5 text-[var(--ivory)] sm:p-8 md:mt-8 md:p-12">
+        <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[var(--line-light)] pb-6 md:pb-8">
+          <div>
+            <IgnoLockup reverse size="md" />
+            <p className="mt-4 text-[10.5px] tracking-[0.22em] text-[var(--ivory)]/65">
+              IGNIUM · VERIFIED PROCESS CERTIFICATE
+            </p>
+            <h1 className="font-serif-editorial mt-2 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+              디자이너 실무 과정 검증 인증서
+            </h1>
+          </div>
+
+          <div className="text-left md:text-right">
+            <StatusChip status="PASS" label="결재 승인 · 과정 무결성 검증" dark />
+            <div className="tabular-nums mt-3 text-[12px] tracking-[0.12em] text-[var(--ivory)]/75">
+              {report?.certificateId || fallbackCertId}
+            </div>
+            <div className="tabular-nums mt-1 text-[11.5px] text-[var(--ivory)]/55">
+              발급일 {issuedDate} · 09:00—18:00 완주
+            </div>
+          </div>
+        </div>
+
+        {/* Recipient & Quantitative Competency Matrix */}
+        <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-6">
+            <div className="text-[10.5px] tracking-[0.2em] text-[var(--ivory)]/55">CERTIFIED CANDIDATE</div>
+            <div className="font-serif-editorial mt-2 text-2xl font-bold sm:text-3xl">{session.candidateName}</div>
+            <div className="mt-1.5 text-[13.5px] text-[var(--ivory)]/80 sm:text-[14px]">
+              {track.title} · {track.company} ({track.teamName})
+            </div>
+            <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--ivory)]/75">
+              위 지원자는 IGNO 가상 모의근무 환경에서 오전 브리프 감사, 핵심 시안 및 의도 제출, {twistTimeLabel}{' '}
+              예고 없는 돌발 업무 대응, 최종 핸드오프 기안까지의 전 과정을 직접 수행하고 AI 팀장({track.leadName}{' '}
+              {track.leadTitle})의 최종 승인을 획득하였음을 타임스탬프 과정 로그로 증명합니다.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-px border border-[var(--line-light)] bg-[var(--line-light)] sm:grid-cols-2 md:col-span-6">
+            {[
+              { label: '종합 역량 지수', value: `${overallAvg}점`, sub: report ? `등급 ${report.overallGrade}` : '4대 역량 평균' },
+              { label: `${twistTimeLabel} 돌발 대응`, value: 'PASS', sub: '트레이드오프 조율 통과' },
+              { label: '문제 정의 / 디자인 논리', value: `${averageScores.problemDefinition} · ${averageScores.designRationale}`, sub: '100점 만점 기준' },
+              { label: '시각 완성도 / 커뮤니케이션', value: `${averageScores.visualCraft} · ${averageScores.communication}`, sub: `제출 ${totalAttempts}회 · 질의 ${questionCount}회` },
+            ].map((cell) => (
+              <div key={cell.label} className="bg-[var(--charcoal)] p-4">
+                <div className="text-[10.5px] tracking-[0.08em] text-[var(--ivory)]/60">{cell.label}</div>
+                <div className="tabular-nums font-serif-editorial mt-1.5 text-2xl font-bold text-[var(--ivory)]">
+                  {cell.value}
+                </div>
+                <div className="mt-1 text-[11px] text-[var(--ivory)]/55">{cell.sub}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Footer Signature Line */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line-light)] pt-6 text-[12px] text-[var(--ivory)]/70">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[var(--pass-dark)]" />
+            <span>
+              과정 로그 {session.logs.length}건 · 수정 반영 {revisionCount}회 · 과정 로그 무결성 검증 완료
+            </span>
+          </div>
+          <div className="font-serif-editorial italic text-[var(--ivory)]">
+            Signed by {track.leadName}, {track.leadTitle} — IGNO
+          </div>
+        </div>
+      </section>
+
+      {/* ================= AI EXECUTIVE SUMMARY & INTERVIEW POINTS ================= */}
+      <section className="mt-8 border border-[var(--border)] bg-[var(--ivory)] p-5 sm:p-6 md:mt-10 md:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+          <div>
+            <span className="igno-overline">AI TEAM LEAD EXECUTIVE REPORT</span>
+            <h2 className="igno-heading mt-1">종합 평가 및 면접·자소서 어필 포인트</h2>
+          </div>
+          {report && (
+            <span className="tabular-nums text-[11.5px] text-[var(--muted)]">
+              평가관: {track.leadName} {track.leadTitle}
+            </span>
+          )}
+        </div>
+
+        {isGenerating && (
+          <div className="mt-6 space-y-4">
+            <div className="flex items-center gap-2 text-[13.5px] font-medium text-[var(--charcoal)]">
+              <RefreshCw className="h-4 w-4 animate-spin" />
+              <span>하루 동안의 타임스탬프 과정 로그를 분석해 IGNIUM 종합 리포트를 작성하고 있습니다...</span>
+            </div>
+            <div className="igno-skeleton h-20 w-full" />
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="igno-skeleton h-32" />
+              <div className="igno-skeleton h-32" />
+              <div className="igno-skeleton h-32" />
+            </div>
+          </div>
+        )}
+
+        {!isGenerating && generateError && (
+          <div className="mt-6 border border-[var(--revise-border)] bg-[var(--revise-bg)] p-5">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--revise)]" />
+              <div>
+                <p className="text-[14px] font-semibold text-[var(--revise)]">
+                  AI 종합 총평 생성에 실패했습니다
+                </p>
+                <p className="mt-1 text-[13px] text-[var(--charcoal)]">{generateError.message}</p>
+                {generateError.detail && (
+                  <p className="mt-1 font-mono text-[11px] text-[var(--muted)]">{generateError.detail}</p>
+                )}
+                <button
+                  type="button"
+                  onClick={onRetryGenerate}
+                  className="igno-btn igno-btn--secondary igno-btn--sm mt-3"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>종합 리포트 다시 생성하기</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!isGenerating && report && (
+          <div className="mt-6 space-y-8">
+            {/* Lead Closing Note */}
+            <div className="grid gap-6 md:grid-cols-12">
+              <div className="md:col-span-7">
+                <div className="igno-overline mb-2">팀장 총평</div>
+                <p className="igno-editorial-body text-[var(--charcoal)]">{report.leadClosingNote}</p>
+              </div>
+              <div className="space-y-4 border-t border-[var(--border)] pt-5 md:col-span-5 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                <div>
+                  <div className="igno-overline">PROCESS HIGHLIGHT</div>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+                    {report.processHighlight}
+                  </p>
+                </div>
+                <div className="border-t border-[var(--border)] pt-3">
+                  <div className="igno-overline">{twistTimeLabel} CRISIS RESPONSE</div>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+                    {report.crisisAssessment}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Interview / Cover Letter STAR Talking Points */}
+            <div className="print-break-avoid border-t border-[var(--border)] pt-6">
+              <div className="igno-overline mb-4">INTERVIEW &amp; RESUME EVIDENCE (STAR)</div>
+              <div className="grid gap-4 md:grid-cols-3">
+                {report.interviewTalkingPoints.map((pt, idx) => (
+                  <div key={idx} className="border border-[var(--border)] bg-[var(--sand)] p-5">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--muted)]">
+                      <span className="tabular-nums font-semibold text-[var(--charcoal)]">POINT 0{idx + 1}</span>
+                      <span className="tabular-nums">{pt.evidenceTimestamp}</span>
+                    </div>
+                    <h3 className="font-serif-editorial mt-2 text-[17px] font-bold leading-snug text-[var(--charcoal)]">
+                      {pt.title}
+                    </h3>
+                    <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--graphite)]">
+                      {pt.starSummary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Pre-employment Growth Recommendations */}
+            <div className="border-t border-[var(--border)] pt-6">
+              <div className="igno-overline mb-3">PRE-EMPLOYMENT NEXT STEPS</div>
+              <ul className="grid gap-3 md:grid-cols-2">
+                {report.growthRecommendations.map((rec, i) => (
+                  <li key={i} className="border-l-2 border-[var(--charcoal)] pl-3.5 text-[13.5px] text-[var(--graphite)]">
+                    {rec}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* ================= VERIFIED TIMESTAMPED LOG ARCHIVE ================= */}
+      <section className="mt-10 border-t border-[var(--charcoal)] pt-6">
+        <div className="flex items-baseline justify-between">
+          <div>
+            <span className="igno-overline">VERIFIED AUDIT TRAIL</span>
+            <h2 className="igno-heading mt-1">전체 타임스탬프 과정 로그 ({session.logs.length}건)</h2>
+          </div>
+          <span className="tabular-nums text-[12px] text-[var(--muted)]">
+            {track.company} · {session.candidateName}
+          </span>
+        </div>
+
+        <div className="mt-5 divide-y divide-[var(--border)] border-y border-[var(--border)] text-[13px]">
+          {session.logs.map((log) => (
+            <div key={log.id} className="grid grid-cols-12 gap-3 py-3">
+              <div className="tabular-nums col-span-3 font-medium text-[var(--charcoal)] sm:col-span-2">
+                {log.virtualTime}{' '}
+                <span className="block text-[11px] font-normal text-[var(--stone)]">
+                  {formatClockTimestamp(log.timestamp)}
+                </span>
+              </div>
+              <div className="col-span-9 sm:col-span-10">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11.5px] font-medium text-[var(--muted)]">[{log.stageLabel}]</span>
+                  <span className="font-medium text-[var(--charcoal)]">{log.title}</span>
+                </div>
+                <p className="mt-0.5 text-[12.5px] text-[var(--muted)]">{log.detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}

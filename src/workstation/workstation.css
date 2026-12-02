@@ -1,0 +1,479 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   IGNO Design System Vol. 01 — Editorial Workplace Tokens
+   Reference: https://tokens-movie-69140613.figma.site/#design-system
+   70% Ivory · 20% Charcoal · 10% Neutrals · <=2% Functional Status
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --ivory: #fdfbf7;
+  --charcoal: #141414;
+
+  /* Neutrals */
+  --sand: #f3efe7;
+  --stone-surface: #eee8dd;
+  --mist: #ebe9e4;
+  --border: #d8d5ce;
+  --stone: #8d8a84;
+  --muted: #5c5a55;
+  --graphite: #3a3936;
+  --line: rgba(20, 20, 20, 0.2);
+  --line-light: rgba(253, 251, 247, 0.2);
+
+  /* Functional Semantic Colors (Always paired with explicit text label + dot) */
+  --pass: #2f5d46;
+  --pass-bg: rgba(47, 93, 70, 0.09);
+  --pass-border: rgba(47, 93, 70, 0.42);
+  --pass-dark: #86c9a5;
+
+  --pending: #9a6a1f;
+  --pending-bg: rgba(154, 106, 31, 0.09);
+  --pending-border: rgba(154, 106, 31, 0.42);
+  --pending-dark: #d9a54a;
+
+  --revise: #9b3b2e;
+  --revise-bg: rgba(155, 59, 46, 0.09);
+  --revise-border: rgba(155, 59, 46, 0.42);
+  --revise-dark: #e6887a;
+
+  /* Typography */
+  --serif: 'Bodoni Moda', 'Noto Serif KR', Georgia, serif;
+  --sans: 'DM Sans', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-sm: 6px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--ivory);
+    color: var(--charcoal);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--ivory);
+    color: var(--charcoal);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: clip;
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--charcoal);
+    outline-offset: 2px;
+  }
+}
+
+::selection {
+  background-color: var(--charcoal);
+  color: var(--ivory);
+}
+
+/* Typography Helpers */
+.font-serif-editorial {
+  font-family: var(--serif);
+}
+
+.font-sans-ui {
+  font-family: var(--sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.igno-overline {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.igno-display-xl {
+  font-family: var(--serif);
+  font-size: clamp(30px, 6vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 400;
+}
+
+.igno-display-l {
+  font-family: var(--serif);
+  font-size: clamp(24px, 4.5vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
+.igno-heading {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.3vw, 32px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.igno-editorial-body {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+/* IGNO Inverted Two-Block Lockup (Exact Guidebook Spec) */
+.igno-lockup {
+  display: inline-flex;
+  align-items: stretch;
+  line-height: 1;
+  user-select: none;
+}
+
+.igno-lockup-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--charcoal);
+  color: var(--ivory);
+  border: 1px solid var(--charcoal);
+  padding: 0.2em 0.24em;
+}
+
+.igno-lockup-word {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--ivory);
+  color: var(--charcoal);
+  border: 1px solid var(--charcoal);
+  border-left: 0;
+  padding: 0.2em 0.34em 0.2em 0.24em;
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.085em;
+  line-height: 0.75;
+}
+
+.igno-lockup--reverse .igno-lockup-mark {
+  background-color: var(--ivory);
+  color: var(--charcoal);
+  border-color: var(--ivory);
+}
+
+.igno-lockup--reverse .igno-lockup-word {
+  background-color: var(--charcoal);
+  color: var(--ivory);
+  border-color: var(--ivory);
+  border-left: 0;
+}
+
+/* IGNO Buttons (height 48px / 36px sm, radius 6px, 1px architectural border) */
+.igno-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--charcoal);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 200ms var(--ease-editorial), color 200ms var(--ease-editorial),
+    gap 200ms var(--ease-editorial), opacity 200ms ease;
+}
+
+.igno-btn:hover:not(:disabled) {
+  gap: 14px;
+}
+
+.igno-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.igno-btn--sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.igno-btn--primary {
+  background-color: var(--charcoal);
+  color: var(--ivory);
+}
+
+.igno-btn--primary:hover:not(:disabled) {
+  background-color: var(--graphite);
+  border-color: var(--graphite);
+}
+
+.igno-btn--secondary {
+  background-color: transparent;
+  color: var(--charcoal);
+}
+
+.igno-btn--secondary:hover:not(:disabled) {
+  background-color: var(--mist);
+}
+
+.igno-btn--reverse {
+  background-color: var(--ivory);
+  color: var(--charcoal);
+  border-color: var(--ivory);
+}
+
+.igno-btn--reverse:hover:not(:disabled) {
+  background-color: var(--sand);
+}
+
+.igno-btn--ghost {
+  height: auto;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--charcoal);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--border);
+}
+
+.igno-btn--ghost:hover:not(:disabled) {
+  text-decoration-color: var(--charcoal);
+}
+
+/* IGNO Inputs */
+.igno-input,
+.igno-textarea {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.igno-input {
+  height: 46px;
+  padding: 0 14px;
+}
+
+.igno-textarea {
+  padding: 13px 14px;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.igno-input:focus,
+.igno-textarea:focus {
+  outline: none;
+  border-color: var(--charcoal);
+  box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.08);
+}
+
+.igno-input--error,
+.igno-textarea--error {
+  border-color: var(--revise);
+}
+
+.igno-input--error:focus,
+.igno-textarea--error:focus {
+  border-color: var(--revise);
+  box-shadow: 0 0 0 3px rgba(155, 59, 46, 0.12);
+}
+
+/* IGNO Status Chips (Strict 28px pill, 6px dot + explicit Korean/English label) */
+.igno-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.igno-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.igno-chip--pass {
+  color: var(--pass);
+  background-color: var(--pass-bg);
+  border-color: var(--pass-border);
+}
+
+.igno-chip--pending {
+  color: var(--pending);
+  background-color: var(--pending-bg);
+  border-color: var(--pending-border);
+}
+
+.igno-chip--revise {
+  color: var(--revise);
+  background-color: var(--revise-bg);
+  border-color: var(--revise-border);
+}
+
+.igno-chip--neutral {
+  color: var(--charcoal);
+  background-color: transparent;
+  border-color: var(--border);
+}
+
+.igno-chip--pass-dark {
+  color: var(--pass-dark);
+  background-color: rgba(134, 201, 165, 0.1);
+  border-color: rgba(134, 201, 165, 0.36);
+}
+
+.igno-chip--pending-dark {
+  color: var(--pending-dark);
+  background-color: rgba(217, 165, 74, 0.1);
+  border-color: rgba(217, 165, 74, 0.36);
+}
+
+.igno-chip--revise-dark {
+  color: var(--revise-dark);
+  background-color: rgba(230, 136, 122, 0.1);
+  border-color: rgba(230, 136, 122, 0.36);
+}
+
+/* IGNO Signature Rising Stair Progress (.stairs) */
+.igno-stair-done {
+  background-color: var(--charcoal);
+  border: 1px solid var(--charcoal);
+}
+
+.igno-stair-current {
+  background-color: var(--ivory);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--charcoal) 0px,
+    var(--charcoal) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+  border: 1px solid var(--charcoal);
+}
+
+.igno-stair-revise {
+  background-color: var(--revise-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--revise) 0px,
+    var(--revise) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+  border: 1px solid var(--revise);
+}
+
+.igno-stair-todo {
+  background-color: transparent;
+  border: 1px solid var(--border);
+}
+
+/* Subtle Editorial Shimmer for AI Review Loading */
+@keyframes ignoPulse {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.igno-skeleton {
+  background-color: var(--mist);
+  animation: ignoPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes ignoFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.igno-enter {
+  animation: ignoFadeIn 220ms var(--ease-editorial) both;
+}
+
+/* Print / PDF Styling for IGNIUM Certificate */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fdfbf7 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
