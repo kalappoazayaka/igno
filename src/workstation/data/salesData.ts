@@ -440,7 +440,13 @@ export function calculatePromoRoiPct(promoRevenue: number, promoCost: number): n
 export function gradeTargetSelection(
   selectedIds: string[],
   groundTruthIds: string[],
-): { accuracyPct: number; hits: string[]; missed: string[]; falsePositives: string[] } {
+): {
+  accuracyPct: number
+  hits: string[]
+  missed: string[]
+  falsePositives: string[]
+  denominator: number
+} {
   const uniqueSelected = Array.from(new Set(selectedIds))
   const truthSet = new Set(groundTruthIds)
   const hits = uniqueSelected.filter((id) => truthSet.has(id))
@@ -448,12 +454,13 @@ export function gradeTargetSelection(
   const missed = groundTruthIds.filter((id) => !uniqueSelected.includes(id))
 
   if (groundTruthIds.length === 0) {
-    return { accuracyPct: 100, hits, missed, falsePositives }
+    return { accuracyPct: 100, hits, missed, falsePositives, denominator: 0 }
   }
-  // Exact set precision/recall balance: reward every hit and penalize missed or extra false selections
-  const unionSize = new Set([...uniqueSelected, ...groundTruthIds]).size
-  const accuracyPct = unionSize > 0 ? Math.round((hits.length / unionSize) * 100) : 0
-  return { accuracyPct, hits, missed, falsePositives }
+  // Intuitive accuracy: hits / max(selected count, ground-truth count).
+  // E.g. 2 right + 1 wrong out of 3 => 2/3 = 67%; selecting extra items increases the denominator to prevent spam-selecting.
+  const denominator = Math.max(uniqueSelected.length, groundTruthIds.length)
+  const accuracyPct = denominator > 0 ? Math.round((hits.length / denominator) * 100) : 0
+  return { accuracyPct, hits, missed, falsePositives, denominator }
 }
 
 export function formatKrwShort(amount: number): string {

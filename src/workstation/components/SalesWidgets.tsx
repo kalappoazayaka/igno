@@ -669,6 +669,7 @@ export function SalesReportInputs({
             sub: `${r.budget_krw || '(빈값)'} · need ${r.need_score}`,
           }))
 
+    const targetCount = cfg.groundTruthTargetIds?.length ?? 3
     const toggleId = (id: string) => {
       const exists = selected.includes(id)
       const next = exists ? selected.filter((x) => x !== id) : [...selected, id]
@@ -677,14 +678,32 @@ export function SalesReportInputs({
 
     return (
       <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/40 p-4">
-        <div className="mb-2.5 flex items-baseline justify-between gap-2">
+        <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-[13px] font-semibold text-[var(--charcoal)]">
             정량 검증 · {cfg.targetLabel || '대상 ID 선택'} <span className="text-[var(--revise)]">*</span>
           </span>
-          <span className="tabular-nums text-[11.5px] font-medium text-[var(--charcoal)]">
-            {selected.length}건 선택됨
+          <span
+            className={`tabular-nums text-[11.5px] font-semibold ${
+              selected.length === targetCount
+                ? 'text-[var(--pass)]'
+                : selected.length > targetCount
+                  ? 'text-[var(--revise)]'
+                  : 'text-[var(--charcoal)]'
+            }`}
+          >
+            {selected.length} / {targetCount}곳 선택됨
+            {selected.length > targetCount ? ' (초과 선택 시 정확도 감점)' : ''}
           </span>
         </div>
+
+        <p className="mb-3 border-l-2 border-[var(--charcoal)]/40 bg-[var(--ivory)] px-2.5 py-1.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+          <strong className="font-semibold text-[var(--charcoal)]">정확도 계산 방식:</strong>{' '}
+          <code className="bg-[var(--sand)] px-1 py-0.5 text-[11px] text-[var(--charcoal)]">
+            정답 적중 수 ÷ max(내가 고른 수, 정답 {targetCount}개) × 100
+          </code>{' '}
+          (예: {targetCount}개 중 {targetCount - 1}개 정답 · 1개 오답 시{' '}
+          {Math.round(((targetCount - 1) / targetCount) * 100)}%)
+        </p>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {items.map((item) => {
@@ -821,13 +840,28 @@ export function SalesReportInputs({
  * Right-Pane Quantitative Ground-Truth Auto-Grading Summary Card
  */
 export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitativeEval }) {
+  const hasTargetEval = typeof salesEval.targetAccuracyPct === 'number'
+  const selectedIds = salesEval.selectedTargetIds ?? []
+  const truthIds = salesEval.groundTruthTargetIds ?? []
+  const truthSet = new Set(truthIds)
+  const hits = salesEval.targetHits ?? selectedIds.filter((id) => truthSet.has(id))
+  const falsePositives = salesEval.targetFalsePositives ?? selectedIds.filter((id) => !truthSet.has(id))
+  const missed = salesEval.targetMissed ?? truthIds.filter((id) => !selectedIds.includes(id))
+  const denom = salesEval.targetDenominator ?? Math.max(selectedIds.length, truthIds.length)
+
   return (
     <div className="border border-[var(--charcoal)] bg-[var(--sand)] px-3.5 py-3">
-      <div className="mb-1.5 flex items-center justify-between gap-2">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.12em] text-[var(--charcoal)]">
           <Sparkles className="h-3 w-3" />
-          <span>AUTO-GRADING METRICS</span>
+          <span>정량 자동 채점 결과</span>
         </div>
+        {hasTargetEval && (
+          <StatusChip
+            status={(salesEval.targetAccuracyPct ?? 0) >= 100 ? 'PASS' : 'PENDING'}
+            label={`정확도 ${salesEval.targetAccuracyPct}% (${hits.length}/${denom})`}
+          />
+        )}
         {typeof salesEval.marginPassed === 'boolean' && (
           <StatusChip
             status={salesEval.marginPassed ? 'PASS' : 'REVISE'}
@@ -842,16 +876,67 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
         )}
       </div>
 
-      <p className="text-[12.5px] font-medium text-[var(--charcoal)]">{salesEval.summaryLine}</p>
+      <p className="text-[12.5px] font-semibold text-[var(--charcoal)]">{salesEval.summaryLine}</p>
 
-      {typeof salesEval.targetAccuracyPct === 'number' && salesEval.selectedTargetIds && (
-        <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-[var(--graphite)]">
-          <span>선택: {salesEval.selectedTargetIds.join(', ') || '없음'}</span>
-          {salesEval.groundTruthTargetIds && (
-            <span className="text-[var(--muted)]">
-              (정답: {salesEval.groundTruthTargetIds.join(', ')})
-            </span>
-          )}
+      {salesEval.formulaNote && (
+        <div className="mt-1.5 border border-[var(--border)] bg-[var(--ivory)] px-2.5 py-1.5 text-[11px] text-[var(--graphite)]">
+          <span className="font-semibold text-[var(--charcoal)]">계산식: </span>
+          <span className="tabular-nums">{salesEval.formulaNote}</span>
+        </div>
+      )}
+
+      {hasTargetEval && (
+        <div className="mt-2.5 space-y-2">
+          <div className="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+            <div className="border border-[var(--pass-border)] bg-[var(--pass-bg)] px-2 py-1.5">
+              <div className="text-[10px] text-[var(--pass)]">정답 적중</div>
+              <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--pass)]">
+                {hits.length}건
+              </div>
+            </div>
+            <div className="border border-[var(--border)] bg-[var(--ivory)] px-2 py-1.5">
+              <div className="text-[10px] text-[var(--muted)]">놓친 정답</div>
+              <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--charcoal)]">
+                {missed.length}건
+              </div>
+            </div>
+            <div className="border border-[var(--revise-border)] bg-[var(--revise-bg)] px-2 py-1.5">
+              <div className="text-[10px] text-[var(--revise)]">오답 선택</div>
+              <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--revise)]">
+                {falsePositives.length}건
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-1 text-[11px] text-[var(--graphite)]">
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="font-medium text-[var(--charcoal)]">내 선택:</span>
+              {selectedIds.length === 0 ? (
+                <span className="text-[var(--muted)]">없음</span>
+              ) : (
+                selectedIds.map((id) => {
+                  const ok = truthSet.has(id)
+                  return (
+                    <span
+                      key={id}
+                      className={`tabular-nums border px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                        ok
+                          ? 'border-[var(--pass-border)] bg-[var(--pass-bg)] text-[var(--pass)]'
+                          : 'border-[var(--revise-border)] bg-[var(--revise-bg)] text-[var(--revise)]'
+                      }`}
+                    >
+                      {id} {ok ? '✓' : '✕'}
+                    </span>
+                  )
+                })
+              )}
+            </div>
+            {missed.length > 0 && (
+              <div className="text-[var(--muted)]">
+                놓친 정답: <span className="tabular-nums font-medium text-[var(--charcoal)]">{missed.join(', ')}</span>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

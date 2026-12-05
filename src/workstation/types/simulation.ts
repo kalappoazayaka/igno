@@ -141,6 +141,10 @@ export interface SalesQuantitativeEval {
   targetAccuracyPct?: number
   selectedTargetIds?: string[]
   groundTruthTargetIds?: string[]
+  targetHits?: string[]
+  targetMissed?: string[]
+  targetFalsePositives?: string[]
+  targetDenominator?: number
   calculatedMarginPct?: number
   marginPassed?: boolean
   proposedPrice?: number
@@ -148,6 +152,7 @@ export interface SalesQuantitativeEval {
   submittedRoiPct?: number
   expectedRoiPct?: number
   roiPassed?: boolean
+  formulaNote?: string
   summaryLine: string
 }
 

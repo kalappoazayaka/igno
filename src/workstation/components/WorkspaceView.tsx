@@ -2,12 +2,15 @@ import { useRef, useState, type DragEvent, type FormEvent } from 'react'
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowDown,
   ArrowRight,
   Check,
   CheckSquare,
   ChevronDown,
   ChevronUp,
+  Compass,
   FileImage,
+  HelpCircle,
   Lock,
   Mail,
   MessageSquare,
@@ -104,6 +107,8 @@ export function WorkspaceView({
   const [mobileScheduleOpen, setMobileScheduleOpen] = useState(false)
   const [selectedAttemptIdx, setSelectedAttemptIdx] = useState<number | null>(null)
   const [showRefPanel, setShowRefPanel] = useState(true)
+  const [showWorkspaceGuide, setShowWorkspaceGuide] = useState(true)
+  const [showScoringGuide, setShowScoringGuide] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [uploadError, setUploadError] = useState('')
   const [validationError, setValidationError] = useState('')
@@ -238,8 +243,111 @@ export function WorkspaceView({
 
   const ChannelIcon = channelMeta.icon
 
+  const jumpToSection = (section: 'brief' | 'data' | 'submit' | 'review') => {
+    if (section === 'review') {
+      setRightTab('review')
+      setMobilePane('review')
+    } else {
+      setMobilePane('work')
+      if (section === 'data') {
+        setShowRefPanel(true)
+      }
+    }
+    const targetId =
+      section === 'brief'
+        ? 'ws-step-brief'
+        : section === 'data'
+          ? 'ws-step-data'
+          : section === 'submit'
+            ? 'ws-step-submit'
+            : 'ws-step-review'
+    window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 40)
+  }
+
+  const viewedAvgScore = viewedSubmission
+    ? Math.round(
+        (viewedSubmission.review.scores.problemDefinition +
+          viewedSubmission.review.scores.visualCraft +
+          viewedSubmission.review.scores.designRationale +
+          viewedSubmission.review.scores.communication) /
+          4,
+      )
+    : null
+
   return (
     <div className="igno-enter mx-auto max-w-[1520px] px-4 pb-16 pt-4 md:px-8 md:pt-6">
+      {/* First-Time Spatial Workflow Orientation Bar */}
+      <div className="mb-4 border border-[var(--charcoal)] bg-[var(--ivory)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--sand)] px-4 py-2.5 sm:px-5">
+          <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--charcoal)]">
+            <Compass className="h-3.5 w-3.5 shrink-0" />
+            <span>이 화면 진행 순서 (1 → 2 → 3 → 4 클릭 시 바로 이동)</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowWorkspaceGuide((prev) => !prev)}
+            className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--muted)] hover:text-[var(--charcoal)]"
+          >
+            <span>{showWorkspaceGuide ? '안내 접기' : '진행 순서 펼치기'}</span>
+            {showWorkspaceGuide ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+
+        {showWorkspaceGuide && (
+          <div className="grid grid-cols-2 gap-px border-t border-[var(--border)] bg-[var(--border)] lg:grid-cols-4">
+            {[
+              {
+                key: 'brief' as const,
+                step: 'STEP ①',
+                title: '과제 · 메일 읽기',
+                desc: '가운데 상단에서 팀장 지시와 조건 확인',
+              },
+              {
+                key: 'data' as const,
+                step: 'STEP ②',
+                title: isSales ? '데이터 표 · 계산기' : '참고 자료 · 지표 확인',
+                desc: isSales
+                  ? '표에서 오류·빈칸 필터링 및 수치 계산'
+                  : '참고 시안과 필수 수치 기준 확인',
+              },
+              {
+                key: 'submit' as const,
+                step: 'STEP ③',
+                title: '아래 답안 작성 · 제출',
+                desc: isSales
+                  ? '선택지 · 정답 ID/수치 · 근거 입력 후 제출'
+                  : '선택지 · 이유 작성(이미지 첨부 선택) 후 제출',
+              },
+              {
+                key: 'review' as const,
+                step: 'STEP ④',
+                title: '오른쪽 AI 팀장 채점',
+                desc: '자동 점수·피드백 확인 및 제출 전 1:1 질문',
+              },
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => jumpToSection(item.key)}
+                className="flex flex-col items-start bg-[var(--ivory)] px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--sand)]/65"
+              >
+                <span className="tabular-nums text-[10px] font-semibold tracking-[0.14em] text-[var(--muted)]">
+                  {item.step}
+                </span>
+                <span className="mt-0.5 text-[12.5px] font-semibold text-[var(--charcoal)]">
+                  {item.title}
+                </span>
+                <span className="mt-0.5 text-[11px] leading-snug text-[var(--muted)]">
+                  {item.desc}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Sales 5-Step Pipeline Stepper (Sales Tracks Only) */}
       {isSales && track.pipelineSteps && (
         <SalesPipelineStepper
@@ -606,7 +714,7 @@ export function WorkspaceView({
         {/* ================= CENTER WORK STAGE: BRIEF & HYBRID SUBMISSION ================= */}
         <section className={`${mobilePane === 'work' ? 'block' : 'hidden'} min-w-0 space-y-6 lg:col-span-5 lg:block`}>
           {/* Authentic Mail / Slack Brief Header */}
-          <article className="border border-[var(--border)] bg-[var(--ivory)]">
+          <article id="ws-step-brief" className="scroll-mt-20 border border-[var(--border)] bg-[var(--ivory)]">
             <div
               className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-[11.5px] sm:px-5 ${
                 activeTask.isTwist
@@ -614,7 +722,10 @@ export function WorkspaceView({
                   : 'border-[var(--border)] bg-[var(--sand)] text-[var(--muted)]'
               }`}
             >
-              <div className="flex items-center gap-2 font-medium">
+              <div className="flex flex-wrap items-center gap-2 font-medium">
+                <span className="bg-[var(--charcoal)] px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[var(--ivory)]">
+                  STEP ①
+                </span>
                 <ChannelIcon className="h-3.5 w-3.5" />
                 <span>{channelMeta.tag}</span>
                 <span>·</span>
@@ -662,15 +773,22 @@ export function WorkspaceView({
               )}
 
               {/* Collapsible Reference Visual & Workplace Metrics */}
-              <div className="mt-6 border-t border-[var(--border)] pt-4">
+              <div id="ws-step-data" className="mt-6 scroll-mt-20 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setShowRefPanel((prev) => !prev)}
                   className="flex w-full items-center justify-between text-left"
                 >
                   <div>
-                    <span className="igno-overline">ATTACHMENT &amp; METRICS</span>
-                    <div className="mt-0.5 text-[13.5px] font-semibold text-[var(--charcoal)]">
+                    <div className="flex items-center gap-2">
+                      <span className="bg-[var(--charcoal)] px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[var(--ivory)]">
+                        STEP ②
+                      </span>
+                      <span className="igno-overline">
+                        {isSales ? '데이터 표 · 계산기 · 기준 수치' : '참고 시안 · 핵심 지표'}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[13.5px] font-semibold text-[var(--charcoal)]">
                       {activeTask.referenceTitle}
                     </div>
                   </div>
@@ -776,15 +894,39 @@ export function WorkspaceView({
                   })}
                 </div>
               </div>
+
+              {/* Quick Jump to Submission Form */}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
+                <span className="text-[12px] text-[var(--muted)]">
+                  과제와 자료를 확인했다면 아래 입력 폼에서 답안을 작성하세요.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => jumpToSection('submit')}
+                  className="igno-btn igno-btn--secondary igno-btn--sm"
+                >
+                  <span>STEP ③ 답안 작성하러 가기</span>
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </article>
 
           {/* Hybrid Submission Workspace Form */}
-          <form onSubmit={handleFormSubmit} className="border-t-2 border-[var(--charcoal)] bg-[var(--ivory)] pt-5">
+          <form
+            id="ws-step-submit"
+            onSubmit={handleFormSubmit}
+            className="scroll-mt-20 border-t-2 border-[var(--charcoal)] bg-[var(--ivory)] pt-5"
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <span className="igno-overline">WORK SUBMISSION</span>
-                <h2 className="font-serif-editorial mt-1 text-[20px] font-bold text-[var(--charcoal)]">
+                <div className="flex items-center gap-2">
+                  <span className="bg-[var(--charcoal)] px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[var(--ivory)]">
+                    STEP ③
+                  </span>
+                  <span className="igno-overline">WORK SUBMISSION · 여기서 답안을 작성해 제출합니다</span>
+                </div>
+                <h2 className="font-serif-editorial mt-1.5 text-[20px] font-bold text-[var(--charcoal)]">
                   {isSales ? '영업 의사결정 및 보고서 제출' : '의사결정 및 시안 제출'}
                 </h2>
               </div>
@@ -839,7 +981,7 @@ export function WorkspaceView({
                           {opt.detail}
                         </p>
                         <p className="mt-1.5 text-[12px] text-[var(--muted)]">
-                          트레이드오프: {opt.tradeoff}
+                          장단점: {opt.tradeoff}
                         </p>
                       </div>
                     </button>
@@ -1037,13 +1179,28 @@ export function WorkspaceView({
 
         {/* ================= RIGHT RAIL: AI LEAD REVIEW & CLARIFICATION CHAT ================= */}
         <aside
+          id="ws-step-review"
           className={`${
             mobilePane === 'review' || mobilePane === 'chat' ? 'block' : 'hidden'
-          } min-w-0 lg:sticky lg:top-20 lg:col-span-4 lg:block`}
+          } min-w-0 scroll-mt-20 lg:sticky lg:top-20 lg:col-span-4 lg:block`}
         >
           <div className="border border-[var(--border)] bg-[var(--ivory)]">
             {/* Lead Header + Tab Switch */}
-            <div className="border-b border-[var(--border)] bg-[var(--sand)] px-4 pt-4 sm:px-5">
+            <div className="border-b border-[var(--border)] bg-[var(--sand)] px-4 pt-3.5 sm:px-5">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="bg-[var(--charcoal)] px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[var(--ivory)]">
+                    STEP ④
+                  </span>
+                  <span className="text-[11px] font-semibold text-[var(--charcoal)]">
+                    AI 팀장 채점 · 1:1 질문
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--pass)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--pass)]" />
+                  <span>온라인</span>
+                </span>
+              </div>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <img
@@ -1056,14 +1213,10 @@ export function WorkspaceView({
                       {track.leadName} · {track.leadTitle}
                     </div>
                     <div className="text-[11.5px] text-[var(--muted)]">
-                      {aiProvider === 'claude' ? 'Claude' : 'Gemini'} AI 팀장 · 실시간 멀티모달 피드백
+                      {aiProvider === 'claude' ? 'Claude' : 'Gemini'} AI 팀장 · 실시간 채점 및 질문 응답
                     </div>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--pass)]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--pass)]" />
-                  <span>온라인</span>
-                </span>
               </div>
 
               <div className="mt-4 hidden gap-6 border-t border-[var(--border)] lg:flex">
@@ -1110,7 +1263,8 @@ export function WorkspaceView({
                     <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--charcoal)]">
                       <RefreshCw className="h-4 w-4 animate-spin" />
                       <span>
-                        {track.leadName} {track.leadTitle}가 시안과 의도를 검토하고 있습니다...
+                        {track.leadName} {track.leadTitle}가{' '}
+                        {isSales ? '보고서와 정량 수치를' : '시안과 의도를'} 검토하고 있습니다...
                       </span>
                     </div>
                     <div className="igno-skeleton h-5 w-2/3" />
@@ -1254,7 +1408,14 @@ export function WorkspaceView({
 
                     {/* 4-Competency Architectural Score Bars */}
                     <div className="border-t border-[var(--border)] pt-4">
-                      <div className="igno-overline mb-3">COMPETENCY SCORES</div>
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <span className="igno-overline">4대 역량 점수 (각 100점)</span>
+                        {viewedAvgScore !== null && (
+                          <span className="tabular-nums text-[12px] font-semibold text-[var(--charcoal)]">
+                            평균 {viewedAvgScore} / 100점
+                          </span>
+                        )}
+                      </div>
                       <div className="space-y-2.5">
                         {[
                           {
@@ -1289,6 +1450,52 @@ export function WorkspaceView({
                             </div>
                           </div>
                         ))}
+                      </div>
+
+                      {/* Transparent Scoring Breakdown Disclosure */}
+                      <div className="mt-3 border-t border-[var(--border)] pt-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setShowScoringGuide((prev) => !prev)}
+                          className="flex w-full items-center justify-between text-[11.5px] font-medium text-[var(--muted)] hover:text-[var(--charcoal)]"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <HelpCircle className="h-3.5 w-3.5" />
+                            <span>점수 산정 및 카운트 기준 보기</span>
+                          </span>
+                          {showScoringGuide ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        {showScoringGuide && (
+                          <div className="mt-2 space-y-1.5 bg-[var(--sand)]/60 p-3 text-[11.5px] leading-relaxed text-[var(--graphite)]">
+                            {isSales ? (
+                              <>
+                                <p>
+                                  <strong className="text-[var(--charcoal)]">① 정량 자동 카운트:</strong>{' '}
+                                  선별 정확도는{' '}
+                                  <code className="bg-[var(--ivory)] px-1">적중 수 ÷ max(선택 수, 정답 수) × 100</code>
+                                  으로 계산되며, 견적 과제는 마진율 25% 이상, ROI 과제는 정답(+52.0% ±2%p) 기준 충족 여부를 자동 판정합니다.
+                                </p>
+                                <p>
+                                  <strong className="text-[var(--charcoal)]">② AI 4대 역량(각 25% 균등 평균):</strong>{' '}
+                                  선택안 적합성·정량 결과·필수 조건 반영·서술 논리를 항목별 0~100점으로 평가해 평균을 산출합니다.
+                                </p>
+                              </>
+                            ) : (
+                              <p>
+                                <strong className="text-[var(--charcoal)]">① AI 4대 역량(각 25% 균등 평균):</strong>{' '}
+                                선택한 전략, 필수 제약 조건 충족, 근거 서술(및 첨부 시안)을 항목별 0~100점으로 채점해 평균을 냅니다.
+                              </p>
+                            )}
+                            <p>
+                              <strong className="text-[var(--charcoal)]">통과(PASS) · 인증서 반영:</strong>{' '}
+                              핵심 제약과 정량 기준을 충족하면 PASS로 다음 과제가 열리며, 최종 IGNIUM 종합 점수는 완료된 4개 과제의 4대 역량 전체 평균입니다.
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -1349,33 +1556,62 @@ export function WorkspaceView({
                   <div className="space-y-4 py-2">
                     <StatusChip status="PENDING" label="제출 대기 중" />
                     <p className="text-[13.5px] leading-relaxed text-[var(--graphite)]">
-                      중앙 브리프를 검토한 뒤 실무 의사결정과 디자인 의도를 제출하면{' '}
+                      왼쪽 중앙에서 <strong className="font-semibold text-[var(--charcoal)]">STEP ①~③</strong>을 순서대로 작성해 제출하면{' '}
                       <strong className="font-semibold text-[var(--charcoal)]">
                         {track.leadName} {track.leadTitle}
                       </strong>
-                      가 실제 현업 기준으로 <span className="font-medium text-[var(--pass)]">PASS</span> 또는{' '}
+                      가{' '}
+                      {isSales
+                        ? '정량 자동 채점과 실무 보고 기준으로 '
+                        : '실제 현업 디자인 기준으로 '}
+                      <span className="font-medium text-[var(--pass)]">PASS</span> 또는{' '}
                       <span className="font-medium text-[var(--revise)]">REVISE</span> 판정을 내려드립니다.
                     </p>
 
+                    {isSales && (
+                      <div className="border border-[var(--border)] bg-[var(--sand)]/55 p-3 text-[12px] leading-relaxed text-[var(--graphite)]">
+                        <div className="mb-1.5 font-semibold text-[var(--charcoal)]">
+                          정량 자동 채점 카운트 방식
+                        </div>
+                        <ul className="space-y-1 text-[11.5px]">
+                          <li>
+                            • <strong>선별 정확도:</strong>{' '}
+                            <code className="bg-[var(--ivory)] px-1">정답 적중 수 ÷ max(선택 수, 정답 수) × 100</code>{' '}
+                            (예: 3개 중 2개 적중·1개 오답 = 67%)
+                          </li>
+                          <li>
+                            • <strong>수익성 기준:</strong> B2B 마진율{' '}
+                            <span className="tabular-nums font-semibold">25.0% 이상</span> / 유통 순 ROI{' '}
+                            <span className="tabular-nums font-semibold">+52.0% (±2%p)</span>
+                          </li>
+                        </ul>
+                      </div>
+                    )}
+
                     <div className="border-t border-[var(--border)] pt-4">
-                      <div className="igno-overline mb-2.5">EVALUATION RUBRIC</div>
+                      <div className="igno-overline mb-2.5">AI 4대 역량 채점 기준 (각 100점 · 균등 평균)</div>
                       <ul className="space-y-2 text-[12.5px] text-[var(--muted)]">
                         {isSales ? (
                           <>
-                            <li>01 · 명단·실적표 정리 — 오류·빈칸·중복 찾아내기</li>
-                            <li>02 · 수익성 지키기 — 목표 이익률(25%) · 행사 수익률(+52%) 계산</li>
-                            <li>03 · 협상 논리 — 돌발 할인·클레임 대안 조건 설득력</li>
-                            <li>04 · 실무 보고 — 고객·팀장 설득 글쓰기</li>
+                            <li>01 · 명단·실적표 정리(25%) — 오류·빈칸·중복 식별 및 선별 정확도</li>
+                            <li>02 · 수익성 지키기(25%) — 목표 이익률(25%) · 행사 수익률(+52%) 준수</li>
+                            <li>03 · 협상 논리(25%) — 돌발 할인·클레임 대안 조건 설득력</li>
+                            <li>04 · 실무 보고(25%) — 고객·팀장 설득 글쓰기 및 필수 조건 반영</li>
                           </>
                         ) : (
                           <>
-                            <li>01 · 문제 파악 — 핵심 원인과 현실 제약 조건 찾기</li>
-                            <li>02 · 화면·시각 완성도 — 글자 크기·대비·여백의 일관성</li>
-                            <li>03 · 판단 논리 — 대안 선택의 이유와 설득력</li>
-                            <li>04 · 협업 전달력 — 개발팀·인쇄소가 바로 일할 수 있는 정리</li>
+                            <li>01 · 문제 파악(25%) — 핵심 원인과 현실 제약 조건 파악</li>
+                            <li>02 · 화면·시각 완성도(25%) — 글자 크기·대비·여백의 일관성</li>
+                            <li>03 · 판단 논리(25%) — 대안 선택의 이유와 설득력</li>
+                            <li>04 · 협업 전달력(25%) — 개발팀·인쇄소가 바로 일할 수 있는 정리</li>
                           </>
                         )}
                       </ul>
+                      <p className="mt-3 border-t border-[var(--border)] pt-2.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+                        <strong className="text-[var(--charcoal)]">통과 기준:</strong> 필수 제약과 정량 기준을 만족하고 근거가 구체적이면{' '}
+                        <span className="font-semibold text-[var(--pass)]">PASS</span>, 보완이 필요하면{' '}
+                        <span className="font-semibold text-[var(--revise)]">REVISE</span>(횟수 제한 없이 재제출 가능)로 안내됩니다.
+                      </p>
                     </div>
                   </div>
                 )}

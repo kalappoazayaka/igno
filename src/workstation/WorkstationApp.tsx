@@ -418,7 +418,12 @@ export default function App() {
         targetAccuracyPct: graded.accuracyPct,
         selectedTargetIds: selectedIds,
         groundTruthTargetIds: cfg.groundTruthTargetIds,
-        summaryLine: `타깃 선별 정확도 ${graded.accuracyPct}% (정답 일치 ${graded.hits.length}/${cfg.groundTruthTargetIds.length}건 · 오선택 ${graded.falsePositives.length}건)`,
+        targetHits: graded.hits,
+        targetMissed: graded.missed,
+        targetFalsePositives: graded.falsePositives,
+        targetDenominator: graded.denominator,
+        formulaNote: `정답 적중(${graded.hits.length}) ÷ max(선택 ${selectedIds.length}개, 정답 ${cfg.groundTruthTargetIds.length}개) × 100 = ${graded.accuracyPct}%`,
+        summaryLine: `선별 정확도 ${graded.accuracyPct}% (적중 ${graded.hits.length}/${graded.denominator} · 누락 ${graded.missed.length}건 · 오답 선택 ${graded.falsePositives.length}건)`,
       }
     } else if (cfg?.inputMode === 'quote-margin') {
       const cost = cfg.defaultCost ?? 52_000_000
@@ -433,7 +438,8 @@ export default function App() {
         marginPassed,
         proposedPrice: price,
         discountRate: discount,
-        summaryLine: `제안가 ${(price / 10_000).toLocaleString()}만 원 (할인 ${discount}%) · 마진율 ${marginPct.toFixed(1)}% [${marginPassed ? '25% 기준 PASS' : '25% 미달 FAIL'}]`,
+        formulaNote: `(제안가 ${(price / 10_000).toLocaleString()}만 - 원가 ${(cost / 10_000).toLocaleString()}만) ÷ 제안가 × 100 = ${marginPct.toFixed(1)}% (기준 ≥ ${targetMargin}%)`,
+        summaryLine: `제안가 ${(price / 10_000).toLocaleString()}만 원 (할인 ${discount}%) · 마진율 ${marginPct.toFixed(1)}% [${marginPassed ? `${targetMargin}% 기준 PASS` : `${targetMargin}% 미달 FAIL`}]`,
       }
     } else if (cfg?.inputMode === 'promo-roi') {
       const expected = cfg.expectedNetRoiPct ?? 52.0
@@ -444,6 +450,7 @@ export default function App() {
         submittedRoiPct: submittedRoi,
         expectedRoiPct: expected,
         roiPassed,
+        formulaNote: `(총 행사 매출 - 총 행사비) ÷ 총 행사비 × 100 · 정답 +${expected.toFixed(1)}% (±${tol}%p 이내 PASS)`,
         summaryLine: `제출 순 판촉 ROI ${submittedRoi >= 0 ? `+${submittedRoi.toFixed(1)}` : submittedRoi.toFixed(1)}% (정답 +${expected.toFixed(1)}%, ±${tol}%p 허용) [${roiPassed ? 'PASS' : '오차 초과 FAIL'}]`,
       }
     }
