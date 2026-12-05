@@ -61,6 +61,23 @@ export function OnboardingView({
         </div>
       )}
 
+      {geminiConfigured === false && apiMode === 'supabase' && (
+        <div className="mb-6 flex items-start gap-3 border border-[var(--pending-border)] bg-[var(--pending-bg)] px-4 py-3.5 text-sm text-[var(--charcoal)]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pending)]" />
+          <div>
+            <p className="font-medium text-[var(--pending)]">
+              Supabase AI 백엔드(igno-ai)에 API 키 시크릿이 아직 등록되지 않았습니다.
+            </p>
+            <p className="mt-0.5 text-[13px] text-[var(--graphite)]">
+              출근 및 워크스페이스 체험은 즉시 가능하지만, AI 팀장 리뷰·질의·IGNIUM 총평 생성을 사용하려면 Supabase
+              Edge Function Secrets에{' '}
+              <code className="bg-[var(--ivory)] px-1.5 py-0.5 text-xs">GEMINI_API_KEY</code> 또는{' '}
+              <code className="bg-[var(--ivory)] px-1.5 py-0.5 text-xs">ANTHROPIC_API_KEY</code>를 등록해 주세요.
+            </p>
+          </div>
+        </div>
+      )}
+
       {geminiConfigured === false && apiMode === 'server' && (
         <div className="mb-6 flex items-start gap-3 border border-[var(--pending-border)] bg-[var(--pending-bg)] px-4 py-3.5 text-sm text-[var(--charcoal)]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pending)]" />

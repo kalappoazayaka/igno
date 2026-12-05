@@ -10,8 +10,11 @@ import type {
   TaskScenario,
 } from '@/workstation/types/simulation'
 
-export type ApiMode = 'server' | 'static-byok'
+export type ApiMode = 'server' | 'supabase' | 'static-byok'
 export type AiProvider = 'gemini' | 'claude'
+
+const SUPABASE_FUNCTION_URL = (import.meta.env.VITE_SUPABASE_FUNCTION_URL || '').trim().replace(/\/+$/, '')
+const SUPABASE_PUBLISHABLE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim()
 
 const BROWSER_PROVIDER_STORAGE = 'igno_browser_ai_provider_v1'
 const BROWSER_GEMINI_KEY_STORAGE = 'igno_browser_gemini_key_v1'
@@ -101,19 +104,28 @@ export function clearBrowserApiKey(provider: AiProvider): void {
   }
 }
 
-async function postJson<T>(url: string, body: unknown): Promise<T> {
+function getSupabaseHeaders(): Record<string, string> {
+  return SUPABASE_PUBLISHABLE_KEY ? { apikey: SUPABASE_PUBLISHABLE_KEY } : {}
+}
+
+async function postJson<T>(
+  url: string,
+  body: unknown,
+  extraHeaders?: Record<string, string>,
+  networkErrorMessage = 'API 서버(localhost:3001)에 연결할 수 없습니다. 백엔드 서버가 실행 중인지 확인한 뒤 다시 시도해 주세요.',
+): Promise<T> {
   let response: Response
   try {
     response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(extraHeaders ?? {}),
+      },
       body: JSON.stringify(body),
     })
   } catch {
-    throw new ApiClientError(
-      'API 서버(localhost:3001)에 연결할 수 없습니다. 백엔드 서버가 실행 중인지 확인한 뒤 다시 시도해 주세요.',
-      'NETWORK_ERROR',
-    )
+    throw new ApiClientError(networkErrorMessage, 'NETWORK_ERROR')
   }
 
   const payload = await response.json().catch(() => null)
@@ -138,36 +150,78 @@ export async function checkServerHealth(): Promise<{
   aiConfigured: boolean
   primaryModel: string
 }> {
-  try {
-    const response = await fetch('/api/health')
-    const contentType = response.headers.get('content-type') || ''
-    if (response.ok && contentType.includes('application/json')) {
-      const data = (await response.json()) as {
-        ok?: boolean
-        provider?: AiProvider
-        geminiConfigured?: boolean
-        claudeConfigured?: boolean
-        aiConfigured?: boolean
-        primaryModel?: string
-      }
-      if (data?.ok) {
-        detectedMode = 'server'
-        const provider: AiProvider = data.provider === 'claude' ? 'claude' : 'gemini'
-        const geminiConfigured = Boolean(data.geminiConfigured)
-        const claudeConfigured = Boolean(data.claudeConfigured)
-        return {
-          ok: true,
-          mode: 'server',
-          provider,
-          geminiConfigured,
-          claudeConfigured,
-          aiConfigured: Boolean(data.aiConfigured ?? (geminiConfigured || claudeConfigured)),
-          primaryModel: data.primaryModel || GEMINI_PRIMARY_MODEL,
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+
+  if (isLocalHost || !SUPABASE_FUNCTION_URL) {
+    try {
+      const response = await fetch('/api/health')
+      const contentType = response.headers.get('content-type') || ''
+      if (response.ok && contentType.includes('application/json')) {
+        const data = (await response.json()) as {
+          ok?: boolean
+          provider?: AiProvider
+          geminiConfigured?: boolean
+          claudeConfigured?: boolean
+          aiConfigured?: boolean
+          primaryModel?: string
+        }
+        if (data?.ok) {
+          detectedMode = 'server'
+          const provider: AiProvider = data.provider === 'claude' ? 'claude' : 'gemini'
+          const geminiConfigured = Boolean(data.geminiConfigured)
+          const claudeConfigured = Boolean(data.claudeConfigured)
+          return {
+            ok: true,
+            mode: 'server',
+            provider,
+            geminiConfigured,
+            claudeConfigured,
+            aiConfigured: Boolean(data.aiConfigured ?? (geminiConfigured || claudeConfigured)),
+            primaryModel: data.primaryModel || GEMINI_PRIMARY_MODEL,
+          }
         }
       }
+    } catch {
+      // Fall through to Supabase or static BYOK mode
     }
-  } catch {
-    // Fall through to static BYOK mode when no backend server exists (e.g. GitHub Pages)
+  }
+
+  if (SUPABASE_FUNCTION_URL) {
+    try {
+      const response = await fetch(`${SUPABASE_FUNCTION_URL}/health`, {
+        headers: getSupabaseHeaders(),
+      })
+      const contentType = response.headers.get('content-type') || ''
+      if (response.ok && contentType.includes('application/json')) {
+        const data = (await response.json()) as {
+          ok?: boolean
+          provider?: AiProvider
+          geminiConfigured?: boolean
+          claudeConfigured?: boolean
+          aiConfigured?: boolean
+          primaryModel?: string
+        }
+        if (data?.ok) {
+          detectedMode = 'supabase'
+          const provider: AiProvider = data.provider === 'claude' ? 'claude' : 'gemini'
+          const geminiConfigured = Boolean(data.geminiConfigured)
+          const claudeConfigured = Boolean(data.claudeConfigured)
+          return {
+            ok: true,
+            mode: 'supabase',
+            provider,
+            geminiConfigured,
+            claudeConfigured,
+            aiConfigured: Boolean(data.aiConfigured ?? (geminiConfigured || claudeConfigured)),
+            primaryModel: data.primaryModel || GEMINI_PRIMARY_MODEL,
+          }
+        }
+      }
+    } catch {
+      // Fall through to static BYOK mode when Supabase Edge Function is unreachable
+    }
   }
 
   detectedMode = 'static-byok'
@@ -390,6 +444,16 @@ export async function requestTaskReview(params: {
     return res.review
   }
 
+  if (detectedMode === 'supabase') {
+    const res = await postJson<{ review: LeadReview }>(
+      `${SUPABASE_FUNCTION_URL}/review-task`,
+      params,
+      getSupabaseHeaders(),
+      'Supabase AI 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    )
+    return res.review
+  }
+
   try {
     const {
       candidateName,
@@ -525,6 +589,15 @@ export async function requestLeadChat(params: {
     return postJson('/api/lead-chat', params)
   }
 
+  if (detectedMode === 'supabase') {
+    return postJson(
+      `${SUPABASE_FUNCTION_URL}/lead-chat`,
+      params,
+      getSupabaseHeaders(),
+      'Supabase AI 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    )
+  }
+
   try {
     const { candidateName, trackTitle, leadName, leadTitle, task, question, history } = params
     const systemInstruction = `당신은 "${trackTitle}" 팀의 ${leadName} ${leadTitle}입니다.
@@ -605,6 +678,16 @@ export async function requestIgniumReport(params: {
 }): Promise<IgniumReport> {
   if (detectedMode === 'server') {
     const res = await postJson<{ report: IgniumReport }>('/api/generate-ignium', params)
+    return res.report
+  }
+
+  if (detectedMode === 'supabase') {
+    const res = await postJson<{ report: IgniumReport }>(
+      `${SUPABASE_FUNCTION_URL}/generate-ignium`,
+      params,
+      getSupabaseHeaders(),
+      'Supabase AI 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    )
     return res.report
   }
 
