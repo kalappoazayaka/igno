@@ -258,7 +258,7 @@ async function generateClaudeStructuredJson<T>(
       },
       body: JSON.stringify({
         model,
-        max_tokens: 2048,
+        max_tokens: 8192,
         system: systemInstruction,
         messages: [{ role: "user", content: contentBlocks }],
         output_config: {
@@ -290,6 +290,10 @@ async function generateClaudeStructuredJson<T>(
       throw lastError;
     }
 
+    if (payload?.stop_reason === "max_tokens") {
+      throw new Error("Claude AI 팀장 응답이 길어져 중간에 끊겼습니다. 잠시 후 다시 시도해 주세요.");
+    }
+
     const blocks = Array.isArray(payload?.content) ? payload.content : [];
     const text = blocks
       .filter((b: { type?: string; text?: string }) => b.type === "text" && typeof b.text === "string")
@@ -299,7 +303,12 @@ async function generateClaudeStructuredJson<T>(
     if (!text) {
       throw new Error("Claude AI 팀장 응답 본문이 비어 있습니다.");
     }
-    return { data: JSON.parse(text) as T, modelUsed: model };
+    const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    try {
+      return { data: JSON.parse(cleaned) as T, modelUsed: model };
+    } catch {
+      throw new Error("Claude AI 팀장 응답을 JSON으로 해석하는 중 오류가 발생했습니다. 다시 시도해 주세요.");
+    }
   }
 
   throw lastError ?? new Error("사용 가능한 Claude 모델 응답을 받지 못했습니다.");
@@ -692,7 +701,8 @@ Deno.serve(async (req: Request) => {
 4. 판정 기준:
    - 서술이 지나치게 짧거나(추상적·일반론 위주), 핵심 제약조건·돌발 이슈의 트레이드오프를 누락했거나, 실무 설득력이 부족하면 반드시 "REVISE"를 부여하고 무엇을 고쳐서 재제출해야 하는지 구체적으로 지시하세요.
    - 문제 정의·의사결정 근거·실무 적용 가능성이 탄탄하거나, 이전 REVISE 피드백을 성실히 반영해 개선되었다면 "PASS"를 부여하세요.
-5. 점수는 과장하지 말고 55~96 범위에서 근거 있게 부여하세요.`;
+5. 점수는 과장하지 말고 55~96 범위에서 근거 있게 부여하세요.
+6. 각 필드는 실무 리뷰처럼 핵심만 간결하게 작성하세요: headline 40자 이내, summary 2~3문장, strengths·improvements 각 2~3개(항목당 1~2문장), visualCritique 2~3문장, nextAction 1문장.`;
 
       const promptText = [
         `[과제 정보]`,
@@ -814,7 +824,8 @@ Deno.serve(async (req: Request) => {
 
       const systemInstruction = `당신은 "${trackTitle}" 팀의 ${leadName} ${leadTitle}입니다.
 신입 디자이너 "${candidateName}" 사원이 슬랙/사내 메신저로 업무 맥락이나 제약 조건에 대해 질문했습니다.
-정답을 통째로 떠먹여 주지 말고, 실제 현업 팀장처럼 우선순위 기준·이해관계자 맥락·검토 포인트를 명확하고 현실적으로 답변하세요.`;
+정답을 통째로 떠먹여 주지 말고, 실제 현업 팀장처럼 우선순위 기준·이해관계자 맥락·검토 포인트를 명확하고 현실적으로 답변하세요.
+답변은 핵심 위주로 3~5문장 이내로 간결하게 작성하세요.`;
 
       const historyText = history
         .slice(-6)
@@ -911,7 +922,8 @@ Deno.serve(async (req: Request) => {
 
       const systemInstruction = `당신은 IGNO 플랫폼의 시니어 디자인 리드(${leadName}, ${leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
 결과물 자체보다 "지원자가 하루 동안 어떤 순서로 문제를 정의하고, 피드백을 반영하며, ${twistLabel}에 발생한 돌발 상황에 대응했는지"의 과정 로그를 근거로 IGNIUM 공식 리포트를 작성하세요.
-면접/자기소개서 어필 포인트(interviewTalkingPoints)는 반드시 실제 로그의 시각과 행동을 인용해 지원자가 즉시 면접 답변으로 활용할 수 있게 구체적으로 작성합니다.`;
+면접/자기소개서 어필 포인트(interviewTalkingPoints)는 반드시 실제 로그의 시각과 행동을 인용해 지원자가 즉시 면접 답변으로 활용할 수 있게 구체적으로 작성합니다.
+각 항목은 핵심 근거 중심으로 간결하게 작성하세요(leadClosingNote 3~4문장, processHighlight·crisisAssessment 각 2문장, interviewTalkingPoints 3개 각 2~3문장, growthRecommendations 2개).`;
 
       const prompt = [
         `[지원자] ${candidateName} · ${trackTitle}`,
