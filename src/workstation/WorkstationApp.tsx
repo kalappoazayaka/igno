@@ -9,12 +9,16 @@ import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
 import {
   ApiClientError,
   checkServerHealth,
-  clearBrowserGeminiKey,
-  getBrowserGeminiKey,
+  clearBrowserApiKey,
+  detectProviderFromKey,
+  getBrowserAiProvider,
+  getBrowserApiKey,
   requestIgniumReport,
   requestLeadChat,
   requestTaskReview,
-  setBrowserGeminiKey,
+  setBrowserAiProvider,
+  setBrowserApiKey,
+  type AiProvider,
   type ApiMode,
 } from '@/workstation/services/api'
 import type {
@@ -92,10 +96,12 @@ export default function App() {
   const [session, setSession] = useState<SimulationSession | null>(() => loadSavedSession())
   const [view, setView] = useState<AppView>(() => (loadSavedSession() ? 'workspace' : 'onboarding'))
   const [apiMode, setApiMode] = useState<ApiMode>('server')
-  const [geminiConfigured, setGeminiConfigured] = useState<boolean | null>(null)
-  const [hasBrowserKey, setHasBrowserKey] = useState<boolean>(() => Boolean(getBrowserGeminiKey()))
+  const [aiProvider, setAiProvider] = useState<AiProvider>(() => getBrowserAiProvider())
+  const [aiConfigured, setAiConfigured] = useState<boolean | null>(null)
+  const [hasBrowserKey, setHasBrowserKey] = useState<boolean>(() => Boolean(getBrowserApiKey()))
   const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false)
-  const [apiKeyDraft, setApiKeyDraft] = useState<string>(() => getBrowserGeminiKey())
+  const [modalProvider, setModalProvider] = useState<AiProvider>(() => getBrowserAiProvider())
+  const [apiKeyDraft, setApiKeyDraft] = useState<string>(() => getBrowserApiKey())
 
   const [isReviewLoading, setIsReviewLoading] = useState(false)
   const [reviewError, setReviewError] = useState<{ message: string; detail?: string } | null>(null)
@@ -109,9 +115,13 @@ export default function App() {
     checkServerHealth()
       .then((res) => {
         setApiMode(res.mode)
-        setGeminiConfigured(res.geminiConfigured)
+        setAiProvider(res.provider)
+        setAiConfigured(res.aiConfigured)
+        if (res.mode === 'static-byok') {
+          setHasBrowserKey(Boolean(getBrowserApiKey(res.provider)))
+        }
       })
-      .catch(() => setGeminiConfigured(null))
+      .catch(() => setAiConfigured(null))
   }, [])
 
   // Persist session to localStorage (safely omitting huge base64 data if quota exceeded)
@@ -671,13 +681,30 @@ export default function App() {
     }
   }
 
+  const openApiKeyModal = () => {
+    const active = getBrowserAiProvider()
+    setModalProvider(active)
+    setApiKeyDraft(getBrowserApiKey(active))
+    setApiKeyModalOpen(true)
+  }
+
+  const handleSwitchModalProvider = (next: AiProvider) => {
+    setModalProvider(next)
+    setApiKeyDraft(getBrowserApiKey(next))
+  }
+
   const handleSaveBrowserKey = (event: FormEvent) => {
     event.preventDefault()
-    setBrowserGeminiKey(apiKeyDraft)
+    const detected = detectProviderFromKey(apiKeyDraft)
+    const targetProvider = detected ?? modalProvider
+    setBrowserAiProvider(targetProvider)
+    setBrowserApiKey(targetProvider, apiKeyDraft)
     const configured = Boolean(apiKeyDraft.trim())
+    setAiProvider(targetProvider)
+    setModalProvider(targetProvider)
     setHasBrowserKey(configured)
     if (apiMode === 'static-byok') {
-      setGeminiConfigured(configured)
+      setAiConfigured(configured)
     }
     setReviewError(null)
     setChatError(null)
@@ -686,11 +713,12 @@ export default function App() {
   }
 
   const handleClearBrowserKey = () => {
-    clearBrowserGeminiKey()
+    clearBrowserApiKey(modalProvider)
     setApiKeyDraft('')
-    setHasBrowserKey(false)
+    const activeHasKey = Boolean(getBrowserApiKey(aiProvider))
+    setHasBrowserKey(activeHasKey)
     if (apiMode === 'static-byok') {
-      setGeminiConfigured(false)
+      setAiConfigured(activeHasKey)
     }
   }
 
@@ -701,6 +729,7 @@ export default function App() {
         session={session}
         allTasksPassed={allTasksPassed}
         apiMode={apiMode}
+        aiProvider={aiProvider}
         hasBrowserKey={hasBrowserKey}
         onNavigate={(next) => {
           setView(next)
@@ -709,22 +738,16 @@ export default function App() {
         onReset={handleReset}
         onOpenIgnium={handleOpenIgnium}
         onExitToIntro={handleExitToIntro}
-        onOpenApiKeyModal={() => {
-          setApiKeyDraft(getBrowserGeminiKey())
-          setApiKeyModalOpen(true)
-        }}
+        onOpenApiKeyModal={openApiKeyModal}
       />
 
       <main>
         {!session || !activeTrack || view === 'onboarding' ? (
           <OnboardingView
             apiMode={apiMode}
-            geminiConfigured={geminiConfigured}
+            geminiConfigured={aiConfigured}
             onStartWorkday={handleStartWorkday}
-            onOpenApiKeyModal={() => {
-              setApiKeyDraft(getBrowserGeminiKey())
-              setApiKeyModalOpen(true)
-            }}
+            onOpenApiKeyModal={openApiKeyModal}
           />
         ) : view === 'logs' ? (
           <ProcessLogView
@@ -751,6 +774,7 @@ export default function App() {
             track={activeTrack}
             session={session}
             twistTimeLabel={twistTimeLabel}
+            aiProvider={aiProvider}
             taskStatuses={taskStatuses}
             allTasksPassed={allTasksPassed}
             isReviewLoading={isReviewLoading}
@@ -768,13 +792,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Static-Hosting Browser BYOK Modal (only shown when visitor opens API Key Settings) */}
+      {/* Static-Hosting Browser BYOK Modal (Gemini & Claude) */}
       {apiKeyModalOpen && (
         <div
           className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/65 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
-          aria-label="Gemini API 키 설정"
+          aria-label="AI API 키 설정"
         >
           <form
             onSubmit={handleSaveBrowserKey}
@@ -785,7 +809,7 @@ export default function App() {
                 <span className="igno-overline">STATIC HOSTING · BYOK</span>
                 <h2 className="font-serif-editorial mt-1 flex items-center gap-2 text-xl font-bold text-[var(--charcoal)]">
                   <KeyRound className="h-4 w-4" />
-                  <span>Gemini API 키 설정</span>
+                  <span>AI API 키 설정</span>
                 </h2>
               </div>
               <button
@@ -798,30 +822,64 @@ export default function App() {
               </button>
             </div>
 
+            <div className="mt-4 grid grid-cols-2 border border-[var(--charcoal)] bg-[var(--ivory)]" role="tablist" aria-label="AI 제공자 선택">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={modalProvider === 'gemini'}
+                onClick={() => handleSwitchModalProvider('gemini')}
+                className={`py-2 text-center text-[12.5px] font-medium transition-colors ${
+                  modalProvider === 'gemini'
+                    ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
+                    : 'text-[var(--charcoal)] hover:bg-[var(--sand)]'
+                }`}
+              >
+                Gemini (Google)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={modalProvider === 'claude'}
+                onClick={() => handleSwitchModalProvider('claude')}
+                className={`border-l border-[var(--charcoal)] py-2 text-center text-[12.5px] font-medium transition-colors ${
+                  modalProvider === 'claude'
+                    ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
+                    : 'text-[var(--charcoal)] hover:bg-[var(--sand)]'
+                }`}
+              >
+                Claude (Anthropic)
+              </button>
+            </div>
+
             <p className="mt-4 text-[13px] leading-relaxed text-[var(--graphite)]">
-              GitHub Pages 정적 웹에서는 서버 환경변수를 사용할 수 없어, 본인의 Gemini API 키를 입력하면 AI 팀장
-              리뷰와 실시간 질의가 즉시 동작합니다. 키는 현재 브라우저의{' '}
+              GitHub Pages 정적 웹에서는 Gemini 또는 Claude API 키를 입력하면 AI 팀장 리뷰와 실시간 질의가 즉시
+              동작합니다. 키는 현재 브라우저의{' '}
               <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장되며 다른
               서버로 전송되지 않습니다.
             </p>
 
             <div className="mt-4">
-              <label htmlFor="browser-gemini-key" className="block text-[12.5px] font-medium text-[var(--charcoal)]">
-                Gemini API Key
+              <label htmlFor="browser-ai-key" className="block text-[12.5px] font-medium text-[var(--charcoal)]">
+                {modalProvider === 'claude' ? 'Claude (Anthropic) API Key' : 'Gemini (Google) API Key'}
               </label>
               <input
-                id="browser-gemini-key"
+                id="browser-ai-key"
                 type="password"
                 value={apiKeyDraft}
-                onChange={(e) => setApiKeyDraft(e.target.value)}
-                placeholder="AIza... 또는 AQ..."
+                onChange={(e) => {
+                  const val = e.target.value
+                  setApiKeyDraft(val)
+                  const detected = detectProviderFromKey(val)
+                  if (detected) setModalProvider(detected)
+                }}
+                placeholder={modalProvider === 'claude' ? 'sk-ant-api03-...' : 'AIza... 또는 AQ...'}
                 autoComplete="off"
                 className="igno-input mt-1.5"
               />
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
-              {hasBrowserKey ? (
+              {getBrowserApiKey(modalProvider) ? (
                 <button
                   type="button"
                   onClick={handleClearBrowserKey}

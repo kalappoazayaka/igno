@@ -1,6 +1,6 @@
 import { ArrowUpRight, Home, KeyRound, RotateCcw } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
-import type { ApiMode } from '@/workstation/services/api'
+import type { AiProvider, ApiMode } from '@/workstation/services/api'
 import type { AppView, SimulationSession } from '@/workstation/types/simulation'
 import { formatVirtualTime } from '@/workstation/utils/image'
 
@@ -9,6 +9,7 @@ interface HeaderProps {
   session: SimulationSession | null
   allTasksPassed: boolean
   apiMode: ApiMode
+  aiProvider: AiProvider
   hasBrowserKey: boolean
   onNavigate: (view: AppView) => void
   onReset: () => void
@@ -28,6 +29,7 @@ export function Header({
   session,
   allTasksPassed,
   apiMode,
+  aiProvider,
   hasBrowserKey,
   onNavigate,
   onReset,
@@ -107,7 +109,7 @@ export function Header({
               type="button"
               onClick={onOpenApiKeyModal}
               className="igno-btn igno-btn--secondary igno-btn--sm whitespace-nowrap"
-              title="GitHub Pages 정적 배포 환경용 Gemini API 키 설정"
+              title="GitHub Pages 정적 배포 환경용 Gemini / Claude API 키 설정"
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -116,7 +118,9 @@ export function Header({
                 aria-hidden="true"
               />
               <KeyRound className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{hasBrowserKey ? 'API 연결됨' : 'API 키 설정'}</span>
+              <span className="hidden sm:inline">
+                {hasBrowserKey ? (aiProvider === 'claude' ? 'Claude 연결됨' : 'Gemini 연결됨') : 'API 키 설정'}
+              </span>
             </button>
           )}
           {session ? (

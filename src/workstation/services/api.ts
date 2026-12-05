@@ -11,10 +11,20 @@ import type {
 } from '@/workstation/types/simulation'
 
 export type ApiMode = 'server' | 'static-byok'
+export type AiProvider = 'gemini' | 'claude'
 
-const BROWSER_KEY_STORAGE = 'igno_browser_gemini_key_v1'
-const PRIMARY_MODEL = 'gemini-4-hydrogen'
-const FALLBACK_MODEL = 'gemini-3.5-flash-lite'
+const BROWSER_PROVIDER_STORAGE = 'igno_browser_ai_provider_v1'
+const BROWSER_GEMINI_KEY_STORAGE = 'igno_browser_gemini_key_v1'
+const BROWSER_CLAUDE_KEY_STORAGE = 'igno_browser_claude_key_v1'
+
+const GEMINI_PRIMARY_MODEL = 'gemini-4-hydrogen'
+const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite'
+const CLAUDE_MODELS = [
+  'claude-sonnet-4-5',
+  'claude-sonnet-4-20250514',
+  'claude-3-5-sonnet-latest',
+  'claude-3-5-haiku-latest',
+]
 
 let detectedMode: ApiMode = 'server'
 
@@ -30,30 +40,62 @@ export class ApiClientError extends Error {
   }
 }
 
-export function getBrowserGeminiKey(): string {
+export function detectProviderFromKey(key: string): AiProvider | null {
+  const trimmed = key.trim()
+  if (trimmed.startsWith('sk-ant-')) return 'claude'
+  if (trimmed.startsWith('AIza') || trimmed.startsWith('AQ.')) return 'gemini'
+  return null
+}
+
+export function getBrowserApiKey(provider?: AiProvider): string {
   try {
-    return window.localStorage.getItem(BROWSER_KEY_STORAGE)?.trim() || ''
+    const target = provider ?? getBrowserAiProvider()
+    const storageKey = target === 'claude' ? BROWSER_CLAUDE_KEY_STORAGE : BROWSER_GEMINI_KEY_STORAGE
+    return window.localStorage.getItem(storageKey)?.trim() || ''
   } catch {
     return ''
   }
 }
 
-export function setBrowserGeminiKey(key: string): void {
+export function getBrowserAiProvider(): AiProvider {
   try {
+    const saved = window.localStorage.getItem(BROWSER_PROVIDER_STORAGE)
+    if (saved === 'claude' || saved === 'gemini') return saved
+    const hasClaude = Boolean(window.localStorage.getItem(BROWSER_CLAUDE_KEY_STORAGE)?.trim())
+    const hasGemini = Boolean(window.localStorage.getItem(BROWSER_GEMINI_KEY_STORAGE)?.trim())
+    if (hasClaude && !hasGemini) return 'claude'
+  } catch {
+    // Ignore storage read errors
+  }
+  return 'gemini'
+}
+
+export function setBrowserAiProvider(provider: AiProvider): void {
+  try {
+    window.localStorage.setItem(BROWSER_PROVIDER_STORAGE, provider)
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function setBrowserApiKey(provider: AiProvider, key: string): void {
+  try {
+    const storageKey = provider === 'claude' ? BROWSER_CLAUDE_KEY_STORAGE : BROWSER_GEMINI_KEY_STORAGE
     const trimmed = key.trim()
     if (trimmed) {
-      window.localStorage.setItem(BROWSER_KEY_STORAGE, trimmed)
+      window.localStorage.setItem(storageKey, trimmed)
     } else {
-      window.localStorage.removeItem(BROWSER_KEY_STORAGE)
+      window.localStorage.removeItem(storageKey)
     }
   } catch {
     // Ignore storage quota errors
   }
 }
 
-export function clearBrowserGeminiKey(): void {
+export function clearBrowserApiKey(provider: AiProvider): void {
   try {
-    window.localStorage.removeItem(BROWSER_KEY_STORAGE)
+    const storageKey = provider === 'claude' ? BROWSER_CLAUDE_KEY_STORAGE : BROWSER_GEMINI_KEY_STORAGE
+    window.localStorage.removeItem(storageKey)
   } catch {
     // Ignore
   }
@@ -90,7 +132,10 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
 export async function checkServerHealth(): Promise<{
   ok: boolean
   mode: ApiMode
+  provider: AiProvider
   geminiConfigured: boolean
+  claudeConfigured: boolean
+  aiConfigured: boolean
   primaryModel: string
 }> {
   try {
@@ -99,16 +144,25 @@ export async function checkServerHealth(): Promise<{
     if (response.ok && contentType.includes('application/json')) {
       const data = (await response.json()) as {
         ok?: boolean
+        provider?: AiProvider
         geminiConfigured?: boolean
+        claudeConfigured?: boolean
+        aiConfigured?: boolean
         primaryModel?: string
       }
       if (data?.ok) {
         detectedMode = 'server'
+        const provider: AiProvider = data.provider === 'claude' ? 'claude' : 'gemini'
+        const geminiConfigured = Boolean(data.geminiConfigured)
+        const claudeConfigured = Boolean(data.claudeConfigured)
         return {
           ok: true,
           mode: 'server',
-          geminiConfigured: Boolean(data.geminiConfigured),
-          primaryModel: data.primaryModel || PRIMARY_MODEL,
+          provider,
+          geminiConfigured,
+          claudeConfigured,
+          aiConfigured: Boolean(data.aiConfigured ?? (geminiConfigured || claudeConfigured)),
+          primaryModel: data.primaryModel || GEMINI_PRIMARY_MODEL,
         }
       }
     }
@@ -117,37 +171,47 @@ export async function checkServerHealth(): Promise<{
   }
 
   detectedMode = 'static-byok'
+  const provider = getBrowserAiProvider()
+  const geminiConfigured = Boolean(getBrowserApiKey('gemini'))
+  const claudeConfigured = Boolean(getBrowserApiKey('claude'))
   return {
     ok: true,
     mode: 'static-byok',
-    geminiConfigured: Boolean(getBrowserGeminiKey()),
-    primaryModel: PRIMARY_MODEL,
+    provider,
+    geminiConfigured,
+    claudeConfigured,
+    aiConfigured: provider === 'claude' ? claudeConfigured : geminiConfigured,
+    primaryModel: provider === 'claude' ? CLAUDE_MODELS[0] : GEMINI_PRIMARY_MODEL,
   }
 }
 
 async function callBrowserGeminiJson<T>(
-  buildPayload: (TypeEnum: typeof import('@google/genai').Type) => {
-    contents: string | Array<{ role: 'user'; parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> }>
-    systemInstruction: string
-    responseSchema: Schema
-  },
+  promptText: string,
+  systemInstruction: string,
+  buildGeminiSchema: (TypeEnum: typeof import('@google/genai').Type) => Schema,
+  attachedImage?: AttachedImage | null,
 ): Promise<{ data: T; modelUsed: string }> {
-  const apiKey = getBrowserGeminiKey()
+  const apiKey = getBrowserApiKey('gemini')
   if (!apiKey) {
     throw new ApiClientError(
-      'GitHub Pages 정적 배포 환경에서는 상단의 "API 키 설정"에서 본인의 Gemini API 키를 입력해야 AI 팀장 기능을 사용할 수 있습니다.',
+      'GitHub Pages 정적 배포 환경에서는 상단의 "API 키 설정"에서 Gemini 또는 Claude API 키를 입력해야 AI 팀장 기능을 사용할 수 있습니다.',
       'BYOK_KEY_REQUIRED',
     )
   }
 
   const { GoogleGenAI, Type } = await import('@google/genai')
   const ai = new GoogleGenAI({ apiKey })
-  const { contents, systemInstruction, responseSchema } = buildPayload(Type)
+  const responseSchema = buildGeminiSchema(Type)
+
+  const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [{ text: promptText }]
+  if (attachedImage?.base64 && attachedImage?.mimeType) {
+    parts.push({ inlineData: { mimeType: attachedImage.mimeType, data: attachedImage.base64 } })
+  }
 
   const callModel = async (model: string) => {
     const response = await ai.models.generateContent({
       model,
-      contents,
+      contents: [{ role: 'user', parts }],
       config: {
         systemInstruction,
         responseMimeType: 'application/json',
@@ -163,7 +227,7 @@ async function callBrowserGeminiJson<T>(
   }
 
   try {
-    return await callModel(PRIMARY_MODEL)
+    return await callModel(GEMINI_PRIMARY_MODEL)
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err)
     const lower = message.toLowerCase()
@@ -181,10 +245,130 @@ async function callBrowserGeminiJson<T>(
       lower.includes('permission')
 
     if (shouldFallback) {
-      return await callModel(FALLBACK_MODEL)
+      return await callModel(GEMINI_FALLBACK_MODEL)
     }
     throw err
   }
+}
+
+async function callBrowserClaudeJson<T>(
+  promptText: string,
+  systemInstruction: string,
+  toolName: string,
+  toolDescription: string,
+  inputSchema: Record<string, unknown>,
+  attachedImage?: AttachedImage | null,
+): Promise<{ data: T; modelUsed: string }> {
+  const apiKey = getBrowserApiKey('claude')
+  if (!apiKey) {
+    throw new ApiClientError(
+      'GitHub Pages 정적 배포 환경에서는 상단의 "API 키 설정"에서 Claude 또는 Gemini API 키를 입력해야 AI 팀장 기능을 사용할 수 있습니다.',
+      'BYOK_KEY_REQUIRED',
+    )
+  }
+
+  const contentBlocks: Array<
+    | { type: 'text'; text: string }
+    | { type: 'image'; source: { type: 'base64'; media_type: string; data: string } }
+  > = [{ type: 'text', text: promptText }]
+
+  if (attachedImage?.base64 && attachedImage?.mimeType) {
+    contentBlocks.push({
+      type: 'image',
+      source: {
+        type: 'base64',
+        media_type: attachedImage.mimeType,
+        data: attachedImage.base64,
+      },
+    })
+  }
+
+  let lastError: Error | null = null
+
+  for (const model of CLAUDE_MODELS) {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 2048,
+        temperature: 0.45,
+        system: systemInstruction,
+        messages: [{ role: 'user', content: contentBlocks }],
+        tools: [
+          {
+            name: toolName,
+            description: toolDescription,
+            input_schema: inputSchema,
+          },
+        ],
+        tool_choice: { type: 'tool', name: toolName },
+      }),
+    })
+
+    const payload = await response.json().catch(() => null)
+    if (!response.ok) {
+      const errType = String(payload?.error?.type || '')
+      const errMsg = String(payload?.error?.message || `HTTP ${response.status}`)
+      lastError = new Error(`${errType || response.status}: ${errMsg}`)
+
+      const shouldTryNextModel =
+        response.status === 404 ||
+        response.status === 503 ||
+        response.status === 529 ||
+        errType === 'not_found_error' ||
+        errType === 'overloaded_error'
+
+      if (shouldTryNextModel) {
+        continue
+      }
+      throw lastError
+    }
+
+    const blocks = Array.isArray(payload?.content) ? payload.content : []
+    const toolUse = blocks.find(
+      (b: { type?: string; name?: string; input?: unknown }) => b.type === 'tool_use' && b.name === toolName,
+    )
+    if (!toolUse?.input) {
+      throw new Error('Claude AI 팀장 응답에서 구조화된 JSON 결과를 찾지 못했습니다.')
+    }
+    return { data: toolUse.input as T, modelUsed: model }
+  }
+
+  throw lastError ?? new Error('사용 가능한 Claude 모델 응답을 받지 못했습니다.')
+}
+
+async function runBrowserAiJson<T>(params: {
+  promptText: string
+  systemInstruction: string
+  toolName: string
+  toolDescription: string
+  jsonSchema: Record<string, unknown>
+  buildGeminiSchema: (TypeEnum: typeof import('@google/genai').Type) => Schema
+  attachedImage?: AttachedImage | null
+}): Promise<{ data: T; modelUsed: string }> {
+  const provider = getBrowserAiProvider()
+  if (provider === 'claude') {
+    return callBrowserClaudeJson<T>(
+      params.promptText,
+      params.systemInstruction,
+      params.toolName,
+      params.toolDescription,
+      params.jsonSchema,
+      params.attachedImage,
+    )
+  }
+  return callBrowserGeminiJson<T>(
+    params.promptText,
+    params.systemInstruction,
+    params.buildGeminiSchema,
+    params.attachedImage,
+  )
 }
 
 export async function requestTaskReview(params: {
@@ -222,8 +406,7 @@ export async function requestTaskReview(params: {
       attachedImage,
     } = params
 
-    const { data, modelUsed } = await callBrowserGeminiJson<Omit<LeadReview, 'modelUsed' | 'reviewedAt'>>((Type) => {
-      const systemInstruction = `당신은 한국 IT/디자인 현업의 시니어 팀장(${leadName}, ${leadTitle})입니다.
+    const systemInstruction = `당신은 한국 IT/디자인 현업의 시니어 팀장(${leadName}, ${leadTitle})입니다.
 신입 지원자 "${candidateName}" 사원이 "${trackTitle}" 모의근무 중 제출한 과제를 실제 현업 디자인 리뷰처럼 냉철하면서도 성장 지향적으로 평가합니다.
 
 평가 원칙:
@@ -235,37 +418,60 @@ export async function requestTaskReview(params: {
    - 문제 정의·의사결정 근거·실무 적용 가능성이 탄탄하거나, 이전 REVISE 피드백을 성실히 반영해 개선되었다면 "PASS"를 부여하세요.
 5. 점수는 과장하지 말고 55~96 범위에서 근거 있게 부여하세요.`
 
-      const promptText = [
-        `[과제 정보]`,
-        `- 시각/단계: ${task.timeSlot} · ${task.shortLabel}`,
-        `- 제목: ${task.subject}`,
-        `- 핵심 브리프: ${task.summary}`,
-        `- 제약조건 목록: ${(task.constraints || []).join(' / ')}`,
-        `- 제출 차수: ${attempt}차 제출`,
-        ``,
-        `[지원자 제출 내용]`,
-        `- 선택한 실무 의사결정: ${selectedOptions.map((o) => `[${o.code}] ${o.title}`).join(', ') || '미선택'}`,
-        `- 자가 점검 완료 항목: ${checkedConstraints.length}/${task.constraints.length}개`,
-        `- 디자인 의도 및 논리 (Rationale):`,
-        rationale,
-        ``,
-        `- 실무 산출물 / 핸드오프 메모:`,
-        deliverableNotes || '(별도 메모 없음)',
-        ``,
-        attachedImage
-          ? `- 시안 이미지 첨부됨: ${attachedImage.fileName} (${attachedImage.width}x${attachedImage.height})`
-          : `- 시안 이미지: 미첨부 (텍스트 의사결정 및 의도 중심으로 평가)`,
-        previousReview
-          ? `\n[이전 차수(${attempt - 1}차) 팀장 피드백 요약]\n- 이전 판정: ${previousReview.verdict}\n- 이전 보완 지시: ${previousReview.improvements.join(' / ')}\n지원자가 위 보완 지시를 이번 재제출에서 얼마나 구체적으로 해결했는지 반드시 비교 평가하세요.`
-          : '',
-      ].join('\n')
+    const promptText = [
+      `[과제 정보]`,
+      `- 시각/단계: ${task.timeSlot} · ${task.shortLabel}`,
+      `- 제목: ${task.subject}`,
+      `- 핵심 브리프: ${task.summary}`,
+      `- 제약조건 목록: ${(task.constraints || []).join(' / ')}`,
+      `- 제출 차수: ${attempt}차 제출`,
+      ``,
+      `[지원자 제출 내용]`,
+      `- 선택한 실무 의사결정: ${selectedOptions.map((o) => `[${o.code}] ${o.title}`).join(', ') || '미선택'}`,
+      `- 자가 점검 완료 항목: ${checkedConstraints.length}/${task.constraints.length}개`,
+      `- 디자인 의도 및 논리 (Rationale):`,
+      rationale,
+      ``,
+      `- 실무 산출물 / 핸드오프 메모:`,
+      deliverableNotes || '(별도 메모 없음)',
+      ``,
+      attachedImage
+        ? `- 시안 이미지 첨부됨: ${attachedImage.fileName} (${attachedImage.width}x${attachedImage.height})`
+        : `- 시안 이미지: 미첨부 (텍스트 의사결정 및 의도 중심으로 평가)`,
+      previousReview
+        ? `\n[이전 차수(${attempt - 1}차) 팀장 피드백 요약]\n- 이전 판정: ${previousReview.verdict}\n- 이전 보완 지시: ${previousReview.improvements.join(' / ')}\n지원자가 위 보완 지시를 이번 재제출에서 얼마나 구체적으로 해결했는지 반드시 비교 평가하세요.`
+        : '',
+    ].join('\n')
 
-      const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [{ text: promptText }]
-      if (attachedImage?.base64 && attachedImage?.mimeType) {
-        parts.push({ inlineData: { mimeType: attachedImage.mimeType, data: attachedImage.base64 } })
-      }
-
-      const responseSchema: Schema = {
+    const { data, modelUsed } = await runBrowserAiJson<Omit<LeadReview, 'modelUsed' | 'reviewedAt'>>({
+      promptText,
+      systemInstruction,
+      toolName: 'submit_design_review',
+      toolDescription: 'Return structured senior design lead evaluation for the submitted task.',
+      jsonSchema: {
+        type: 'object',
+        properties: {
+          verdict: { type: 'string', enum: ['PASS', 'REVISE'] },
+          headline: { type: 'string' },
+          summary: { type: 'string' },
+          strengths: { type: 'array', items: { type: 'string' } },
+          improvements: { type: 'array', items: { type: 'string' } },
+          visualCritique: { type: 'string' },
+          nextAction: { type: 'string' },
+          scores: {
+            type: 'object',
+            properties: {
+              problemDefinition: { type: 'integer' },
+              visualCraft: { type: 'integer' },
+              designRationale: { type: 'integer' },
+              communication: { type: 'integer' },
+            },
+            required: ['problemDefinition', 'visualCraft', 'designRationale', 'communication'],
+          },
+        },
+        required: ['verdict', 'headline', 'summary', 'strengths', 'improvements', 'visualCritique', 'nextAction', 'scores'],
+      },
+      buildGeminiSchema: (Type) => ({
         type: Type.OBJECT,
         properties: {
           verdict: { type: Type.STRING, enum: ['PASS', 'REVISE'] },
@@ -287,9 +493,8 @@ export async function requestTaskReview(params: {
           },
         },
         required: ['verdict', 'headline', 'summary', 'strengths', 'improvements', 'visualCritique', 'nextAction', 'scores'],
-      }
-
-      return { contents: [{ role: 'user', parts }], systemInstruction, responseSchema }
+      }),
+      attachedImage,
     })
 
     return {
@@ -300,8 +505,8 @@ export async function requestTaskReview(params: {
   } catch (err) {
     if (err instanceof ApiClientError) throw err
     throw new ApiClientError(
-      'AI 팀장 리뷰를 받아오는 중 오류가 발생했습니다. 브라우저에 입력한 Gemini API 키가 유효한지 확인한 뒤 다시 시도해 주세요.',
-      'GEMINI_REVIEW_FAILED',
+      'AI 팀장 리뷰를 받아오는 중 오류가 발생했습니다. 브라우저에 입력한 API 키가 유효한지 확인한 뒤 다시 시도해 주세요.',
+      'AI_REVIEW_FAILED',
       err instanceof Error ? err.message : String(err),
     )
   }
@@ -322,34 +527,44 @@ export async function requestLeadChat(params: {
 
   try {
     const { candidateName, trackTitle, leadName, leadTitle, task, question, history } = params
-    const { data, modelUsed } = await callBrowserGeminiJson<{ reply: string; taggedHint: string }>((Type) => {
-      const systemInstruction = `당신은 "${trackTitle}" 팀의 ${leadName} ${leadTitle}입니다.
+    const systemInstruction = `당신은 "${trackTitle}" 팀의 ${leadName} ${leadTitle}입니다.
 신입 디자이너 "${candidateName}" 사원이 슬랙/사내 메신저로 업무 맥락이나 제약 조건에 대해 질문했습니다.
 정답을 통째로 떠먹여 주지 말고, 실제 현업 팀장처럼 우선순위 기준·이해관계자 맥락·검토 포인트를 명확하고 현실적으로 답변하세요.`
 
-      const historyText = history
-        .slice(-6)
-        .map((m) => `${m.role === 'candidate' ? candidateName : leadName}: ${m.content}`)
-        .join('\n')
+    const historyText = history
+      .slice(-6)
+      .map((m) => `${m.role === 'candidate' ? candidateName : leadName}: ${m.content}`)
+      .join('\n')
 
-      const contents = [
-        `[현재 진행 과제] ${task.timeSlot} · ${task.subject}`,
-        `[과제 요약] ${task.summary}`,
-        `[제약 조건] ${(task.constraints || []).join(' / ')}`,
-        historyText ? `\n[이전 대화]\n${historyText}` : '',
-        `\n[${candidateName} 사원의 질문]\n${question}`,
-      ].join('\n')
+    const promptText = [
+      `[현재 진행 과제] ${task.timeSlot} · ${task.subject}`,
+      `[과제 요약] ${task.summary}`,
+      `[제약 조건] ${(task.constraints || []).join(' / ')}`,
+      historyText ? `\n[이전 대화]\n${historyText}` : '',
+      `\n[${candidateName} 사원의 질문]\n${question}`,
+    ].join('\n')
 
-      const responseSchema: Schema = {
+    const { data, modelUsed } = await runBrowserAiJson<{ reply: string; taggedHint: string }>({
+      promptText,
+      systemInstruction,
+      toolName: 'submit_lead_reply',
+      toolDescription: 'Return a concise Korean reply and actionable hint from the Team Lead.',
+      jsonSchema: {
+        type: 'object',
+        properties: {
+          reply: { type: 'string' },
+          taggedHint: { type: 'string' },
+        },
+        required: ['reply', 'taggedHint'],
+      },
+      buildGeminiSchema: (Type) => ({
         type: Type.OBJECT,
         properties: {
           reply: { type: Type.STRING },
           taggedHint: { type: Type.STRING },
         },
         required: ['reply', 'taggedHint'],
-      }
-
-      return { contents, systemInstruction, responseSchema }
+      }),
     })
 
     return {
@@ -360,8 +575,8 @@ export async function requestLeadChat(params: {
   } catch (err) {
     if (err instanceof ApiClientError) throw err
     throw new ApiClientError(
-      '팀장 응답을 불러오지 못했습니다. 입력한 Gemini API 키를 확인한 뒤 다시 질문해 주세요.',
-      'GEMINI_CHAT_FAILED',
+      '팀장 응답을 불러오지 못했습니다. 입력한 API 키를 확인한 뒤 다시 질문해 주세요.',
+      'AI_CHAT_FAILED',
       err instanceof Error ? err.message : String(err),
     )
   }
@@ -408,26 +623,60 @@ export async function requestIgniumReport(params: {
     } = params
     const twistLabel = twistTimeLabel || '예고 없는 시각'
 
-    const { data, modelUsed } = await callBrowserGeminiJson<
-      Omit<IgniumReport, 'certificateId' | 'issuedAt' | 'twistTimeLabel' | 'modelUsed'>
-    >((Type) => {
-      const systemInstruction = `당신은 IGNO 플랫폼의 시니어 디자인 리드(${leadName}, ${leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
+    const systemInstruction = `당신은 IGNO 플랫폼의 시니어 디자인 리드(${leadName}, ${leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
 결과물 자체보다 "지원자가 하루 동안 어떤 순서로 문제를 정의하고, 피드백을 반영하며, ${twistLabel}에 발생한 돌발 상황에 대응했는지"의 과정 로그를 근거로 IGNIUM 공식 리포트를 작성하세요.
 면접/자기소개서 어필 포인트(interviewTalkingPoints)는 반드시 실제 로그의 시각과 행동을 인용해 지원자가 즉시 면접 답변으로 활용할 수 있게 구체적으로 작성합니다.`
 
-      const contents = [
-        `[지원자] ${candidateName} · ${trackTitle}`,
-        `[4대 역량 평균] 문제정의 ${averageScores.problemDefinition}, 시각완성도 ${averageScores.visualCraft}, 디자인논리 ${averageScores.designRationale}, 실무커뮤니케이션 ${averageScores.communication}`,
-        `[근무 지표] 팀장 질의 ${clarificationCount}회, 수정 후 재제출 ${revisionCount}회`,
-        ``,
-        `[과제별 최종 제출 및 리뷰 요약]`,
-        JSON.stringify(submissionsSummary, null, 2),
-        ``,
-        `[타임스탬프 과정 로그]`,
-        processLogs.map((l) => `${l.virtualTime} [${l.stageLabel}] ${l.title} — ${l.detail}`).join('\n'),
-      ].join('\n')
+    const promptText = [
+      `[지원자] ${candidateName} · ${trackTitle}`,
+      `[4대 역량 평균] 문제정의 ${averageScores.problemDefinition}, 시각완성도 ${averageScores.visualCraft}, 디자인논리 ${averageScores.designRationale}, 실무커뮤니케이션 ${averageScores.communication}`,
+      `[근무 지표] 팀장 질의 ${clarificationCount}회, 수정 후 재제출 ${revisionCount}회`,
+      ``,
+      `[과제별 최종 제출 및 리뷰 요약]`,
+      JSON.stringify(submissionsSummary, null, 2),
+      ``,
+      `[타임스탬프 과정 로그]`,
+      processLogs.map((l) => `${l.virtualTime} [${l.stageLabel}] ${l.title} — ${l.detail}`).join('\n'),
+    ].join('\n')
 
-      const responseSchema: Schema = {
+    const { data, modelUsed } = await runBrowserAiJson<
+      Omit<IgniumReport, 'certificateId' | 'issuedAt' | 'twistTimeLabel' | 'modelUsed'>
+    >({
+      promptText,
+      systemInstruction,
+      toolName: 'submit_ignium_report',
+      toolDescription: 'Return the final IGNIUM process-verified executive report.',
+      jsonSchema: {
+        type: 'object',
+        properties: {
+          overallGrade: { type: 'string', enum: ['S', 'A+', 'A', 'B+'] },
+          leadClosingNote: { type: 'string' },
+          processHighlight: { type: 'string' },
+          crisisAssessment: { type: 'string' },
+          interviewTalkingPoints: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                title: { type: 'string' },
+                starSummary: { type: 'string' },
+                evidenceTimestamp: { type: 'string' },
+              },
+              required: ['title', 'starSummary', 'evidenceTimestamp'],
+            },
+          },
+          growthRecommendations: { type: 'array', items: { type: 'string' } },
+        },
+        required: [
+          'overallGrade',
+          'leadClosingNote',
+          'processHighlight',
+          'crisisAssessment',
+          'interviewTalkingPoints',
+          'growthRecommendations',
+        ],
+      },
+      buildGeminiSchema: (Type) => ({
         type: Type.OBJECT,
         properties: {
           overallGrade: { type: Type.STRING, enum: ['S', 'A+', 'A', 'B+'] },
@@ -456,9 +705,7 @@ export async function requestIgniumReport(params: {
           'interviewTalkingPoints',
           'growthRecommendations',
         ],
-      }
-
-      return { contents, systemInstruction, responseSchema }
+      }),
     })
 
     const randomCode = String(Math.floor(1000 + Math.random() * 9000))
@@ -473,8 +720,8 @@ export async function requestIgniumReport(params: {
   } catch (err) {
     if (err instanceof ApiClientError) throw err
     throw new ApiClientError(
-      'IGNIUM 종합 리포트를 생성하는 중 오류가 발생했습니다. 브라우저에 입력한 Gemini API 키를 확인한 뒤 다시 시도해 주세요.',
-      'GEMINI_IGNIUM_FAILED',
+      'IGNIUM 종합 리포트를 생성하는 중 오류가 발생했습니다. 브라우저에 입력한 API 키를 확인한 뒤 다시 시도해 주세요.',
+      'AI_IGNIUM_FAILED',
       err instanceof Error ? err.message : String(err),
     )
   }

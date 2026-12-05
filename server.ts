@@ -11,26 +11,53 @@ const __dirname = path.dirname(__filename)
 
 const app = express()
 const PORT = Number(process.env.PORT || 3001)
-const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen'
-const FALLBACK_MODEL = 'gemini-3.5-flash-lite'
+const GEMINI_PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen'
+const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite'
+const CLAUDE_MODELS = [
+  ...(process.env.CLAUDE_MODEL ? [process.env.CLAUDE_MODEL] : []),
+  'claude-sonnet-4-5',
+  'claude-sonnet-4-20250514',
+  'claude-3-5-sonnet-latest',
+  'claude-3-5-haiku-latest',
+]
+
+type ServerAiProvider = 'gemini' | 'claude'
 
 app.use(cors())
 app.use(express.json({ limit: '12mb' }))
 
-function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim()
-  if (!apiKey || apiKey === 'your_gemini_api_key_here') {
-    return null
-  }
-  return new GoogleGenAI({ apiKey })
+function getGeminiApiKey(): string {
+  const apiKey = process.env.GEMINI_API_KEY?.trim() || ''
+  if (!apiKey || apiKey === 'your_gemini_api_key_here') return ''
+  return apiKey
 }
 
-async function generateStructuredJson<T>(
-  ai: GoogleGenAI,
+function getClaudeApiKey(): string {
+  const apiKey = (process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_API_KEY)?.trim() || ''
+  if (!apiKey || apiKey === 'your_anthropic_api_key_here') return ''
+  return apiKey
+}
+
+function getActiveServerProvider(): ServerAiProvider | null {
+  const preferred = process.env.AI_PROVIDER?.trim().toLowerCase()
+  const hasGemini = Boolean(getGeminiApiKey())
+  const hasClaude = Boolean(getClaudeApiKey())
+
+  if (preferred === 'claude' && hasClaude) return 'claude'
+  if (preferred === 'gemini' && hasGemini) return 'gemini'
+  if (hasGemini) return 'gemini'
+  if (hasClaude) return 'claude'
+  return null
+}
+
+async function generateGeminiStructuredJson<T>(
+  apiKey: string,
   contents: Parameters<GoogleGenAI['models']['generateContent']>[0]['contents'],
   systemInstruction: string,
   responseSchema: Schema,
 ): Promise<{ data: T; modelUsed: string }> {
+  const ai = new GoogleGenAI({ apiKey })
+
   const callModel = async (model: string) => {
     const response = await ai.models.generateContent({
       model,
@@ -50,12 +77,12 @@ async function generateStructuredJson<T>(
   }
 
   try {
-    return await callModel(PRIMARY_MODEL)
+    return await callModel(GEMINI_PRIMARY_MODEL)
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err)
     const lower = message.toLowerCase()
     const isModelUnavailable =
-      PRIMARY_MODEL !== FALLBACK_MODEL &&
+      GEMINI_PRIMARY_MODEL !== GEMINI_FALLBACK_MODEL &&
       (message.includes('400') ||
         message.includes('403') ||
         message.includes('404') ||
@@ -69,11 +96,98 @@ async function generateStructuredJson<T>(
         lower.includes('permission'))
 
     if (isModelUnavailable) {
-      console.warn(`[IGNO API] Model "${PRIMARY_MODEL}" unavailable on current key; retrying with "${FALLBACK_MODEL}".`)
-      return await callModel(FALLBACK_MODEL)
+      console.warn(
+        `[IGNO API] Model "${GEMINI_PRIMARY_MODEL}" unavailable on current key; retrying with "${GEMINI_FALLBACK_MODEL}".`,
+      )
+      return await callModel(GEMINI_FALLBACK_MODEL)
     }
     throw err
   }
+}
+
+async function generateClaudeStructuredJson<T>(
+  apiKey: string,
+  promptText: string,
+  systemInstruction: string,
+  toolName: string,
+  toolDescription: string,
+  inputSchema: Record<string, unknown>,
+  attachedImage?: { base64?: string; mimeType?: string } | null,
+): Promise<{ data: T; modelUsed: string }> {
+  const contentBlocks: Array<
+    | { type: 'text'; text: string }
+    | { type: 'image'; source: { type: 'base64'; media_type: string; data: string } }
+  > = [{ type: 'text', text: promptText }]
+
+  if (attachedImage?.base64 && attachedImage?.mimeType) {
+    contentBlocks.push({
+      type: 'image',
+      source: {
+        type: 'base64',
+        media_type: attachedImage.mimeType,
+        data: attachedImage.base64,
+      },
+    })
+  }
+
+  let lastError: Error | null = null
+
+  for (const model of CLAUDE_MODELS) {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 2048,
+        temperature: 0.45,
+        system: systemInstruction,
+        messages: [{ role: 'user', content: contentBlocks }],
+        tools: [
+          {
+            name: toolName,
+            description: toolDescription,
+            input_schema: inputSchema,
+          },
+        ],
+        tool_choice: { type: 'tool', name: toolName },
+      }),
+    })
+
+    const payload = await response.json().catch(() => null)
+    if (!response.ok) {
+      const errType = String(payload?.error?.type || '')
+      const errMsg = String(payload?.error?.message || `HTTP ${response.status}`)
+      lastError = new Error(`${errType || response.status}: ${errMsg}`)
+
+      const shouldTryNextModel =
+        response.status === 404 ||
+        response.status === 503 ||
+        response.status === 529 ||
+        errType === 'not_found_error' ||
+        errType === 'overloaded_error'
+
+      if (shouldTryNextModel) {
+        console.warn(`[IGNO API] Claude model "${model}" unavailable; trying next fallback.`)
+        continue
+      }
+      throw lastError
+    }
+
+    const blocks = Array.isArray(payload?.content) ? payload.content : []
+    const toolUse = blocks.find(
+      (b: { type?: string; name?: string; input?: unknown }) => b.type === 'tool_use' && b.name === toolName,
+    )
+    if (!toolUse?.input) {
+      throw new Error('Claude AI 팀장 응답 본문이 비어 있습니다.')
+    }
+    return { data: toolUse.input as T, modelUsed: model }
+  }
+
+  throw lastError ?? new Error('사용 가능한 Claude 모델 응답을 받지 못했습니다.')
 }
 
 function sendApiError(res: express.Response, status: number, code: string, message: string, detail?: string) {
@@ -87,15 +201,20 @@ function sendApiError(res: express.Response, status: number, code: string, messa
 }
 
 app.get('/api/health', (_req, res) => {
-  const configured = Boolean(getGeminiClient())
+  const geminiConfigured = Boolean(getGeminiApiKey())
+  const claudeConfigured = Boolean(getClaudeApiKey())
+  const provider = getActiveServerProvider() ?? 'gemini'
   res.json({
     ok: true,
-    geminiConfigured: configured,
-    primaryModel: PRIMARY_MODEL,
+    provider,
+    geminiConfigured,
+    claudeConfigured,
+    aiConfigured: geminiConfigured || claudeConfigured,
+    primaryModel: provider === 'claude' ? CLAUDE_MODELS[0] : GEMINI_PRIMARY_MODEL,
   })
 })
 
-const reviewSchema: Schema = {
+const reviewGeminiSchema: Schema = {
   type: Type.OBJECT,
   properties: {
     verdict: {
@@ -143,14 +262,38 @@ const reviewSchema: Schema = {
   required: ['verdict', 'headline', 'summary', 'strengths', 'improvements', 'visualCritique', 'nextAction', 'scores'],
 }
 
+const reviewJsonSchema: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    verdict: { type: 'string', enum: ['PASS', 'REVISE'] },
+    headline: { type: 'string' },
+    summary: { type: 'string' },
+    strengths: { type: 'array', items: { type: 'string' } },
+    improvements: { type: 'array', items: { type: 'string' } },
+    visualCritique: { type: 'string' },
+    nextAction: { type: 'string' },
+    scores: {
+      type: 'object',
+      properties: {
+        problemDefinition: { type: 'integer' },
+        visualCraft: { type: 'integer' },
+        designRationale: { type: 'integer' },
+        communication: { type: 'integer' },
+      },
+      required: ['problemDefinition', 'visualCraft', 'designRationale', 'communication'],
+    },
+  },
+  required: ['verdict', 'headline', 'summary', 'strengths', 'improvements', 'visualCritique', 'nextAction', 'scores'],
+}
+
 app.post('/api/review-task', async (req, res) => {
-  const ai = getGeminiClient()
-  if (!ai) {
+  const provider = getActiveServerProvider()
+  if (!provider) {
     return sendApiError(
       res,
       503,
-      'GEMINI_KEY_MISSING',
-      '서버에 GEMINI_API_KEY가 설정되어 있지 않습니다. IGNO_final_ver/.env 파일에 유효한 Gemini API 키를 입력한 뒤 서버를 다시 시작해 주세요.',
+      'AI_KEY_MISSING',
+      '서버에 GEMINI_API_KEY 또는 ANTHROPIC_API_KEY가 설정되어 있지 않습니다. IGNO_final_ver/.env 파일에 API 키를 입력한 뒤 서버를 다시 시작해 주세요.',
     )
   }
 
@@ -211,27 +354,39 @@ app.post('/api/review-task', async (req, res) => {
         : '',
     ].join('\n')
 
-    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [{ text: promptText }]
-    if (attachedImage?.base64 && attachedImage?.mimeType) {
-      parts.push({
-        inlineData: {
-          mimeType: attachedImage.mimeType,
-          data: attachedImage.base64,
-        },
-      })
+    let result: { data: Record<string, unknown>; modelUsed: string }
+    if (provider === 'claude') {
+      result = await generateClaudeStructuredJson<Record<string, unknown>>(
+        getClaudeApiKey(),
+        promptText,
+        systemInstruction,
+        'submit_design_review',
+        'Return structured senior design lead evaluation for the submitted task.',
+        reviewJsonSchema,
+        attachedImage,
+      )
+    } else {
+      const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [{ text: promptText }]
+      if (attachedImage?.base64 && attachedImage?.mimeType) {
+        parts.push({
+          inlineData: {
+            mimeType: attachedImage.mimeType,
+            data: attachedImage.base64,
+          },
+        })
+      }
+      result = await generateGeminiStructuredJson<Record<string, unknown>>(
+        getGeminiApiKey(),
+        [{ role: 'user', parts }],
+        systemInstruction,
+        reviewGeminiSchema,
+      )
     }
-
-    const { data, modelUsed } = await generateStructuredJson<Record<string, unknown>>(
-      ai,
-      [{ role: 'user', parts }],
-      systemInstruction,
-      reviewSchema,
-    )
 
     res.json({
       review: {
-        ...data,
-        modelUsed,
+        ...result.data,
+        modelUsed: result.modelUsed,
         reviewedAt: new Date().toISOString(),
       },
     })
@@ -241,14 +396,14 @@ app.post('/api/review-task', async (req, res) => {
     return sendApiError(
       res,
       502,
-      'GEMINI_REVIEW_FAILED',
+      'AI_REVIEW_FAILED',
       'AI 팀장 리뷰를 받아오는 중 오류가 발생했습니다. 네트워크 상태나 API 키 할당량을 확인한 뒤 다시 시도해 주세요.',
       detail,
     )
   }
 })
 
-const chatSchema: Schema = {
+const chatGeminiSchema: Schema = {
   type: Type.OBJECT,
   properties: {
     reply: {
@@ -263,14 +418,23 @@ const chatSchema: Schema = {
   required: ['reply', 'taggedHint'],
 }
 
+const chatJsonSchema: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    reply: { type: 'string' },
+    taggedHint: { type: 'string' },
+  },
+  required: ['reply', 'taggedHint'],
+}
+
 app.post('/api/lead-chat', async (req, res) => {
-  const ai = getGeminiClient()
-  if (!ai) {
+  const provider = getActiveServerProvider()
+  if (!provider) {
     return sendApiError(
       res,
       503,
-      'GEMINI_KEY_MISSING',
-      '서버에 GEMINI_API_KEY가 설정되어 있지 않아 팀장 실시간 질의를 사용할 수 없습니다. .env 파일에 API 키를 설정해 주세요.',
+      'AI_KEY_MISSING',
+      '서버에 GEMINI_API_KEY 또는 ANTHROPIC_API_KEY가 설정되어 있지 않아 팀장 실시간 질의를 사용할 수 없습니다. .env 파일에 API 키를 설정해 주세요.',
     )
   }
 
@@ -297,17 +461,27 @@ app.post('/api/lead-chat', async (req, res) => {
       `\n[${candidateName} 사원의 질문]\n${question}`,
     ].join('\n')
 
-    const { data, modelUsed } = await generateStructuredJson<{ reply: string; taggedHint: string }>(
-      ai,
-      prompt,
-      systemInstruction,
-      chatSchema,
-    )
+    const result =
+      provider === 'claude'
+        ? await generateClaudeStructuredJson<{ reply: string; taggedHint: string }>(
+            getClaudeApiKey(),
+            prompt,
+            systemInstruction,
+            'submit_lead_reply',
+            'Return a concise Korean reply and actionable hint from the Team Lead.',
+            chatJsonSchema,
+          )
+        : await generateGeminiStructuredJson<{ reply: string; taggedHint: string }>(
+            getGeminiApiKey(),
+            prompt,
+            systemInstruction,
+            chatGeminiSchema,
+          )
 
     res.json({
-      reply: data.reply,
-      taggedHint: data.taggedHint,
-      modelUsed,
+      reply: result.data.reply,
+      taggedHint: result.data.taggedHint,
+      modelUsed: result.modelUsed,
     })
   } catch (err: unknown) {
     console.error('[IGNO API] /api/lead-chat error:', err)
@@ -315,14 +489,14 @@ app.post('/api/lead-chat', async (req, res) => {
     return sendApiError(
       res,
       502,
-      'GEMINI_CHAT_FAILED',
+      'AI_CHAT_FAILED',
       '팀장 응답을 불러오지 못했습니다. 잠시 후 다시 질문해 주세요.',
       detail,
     )
   }
 })
 
-const igniumSchema: Schema = {
+const igniumGeminiSchema: Schema = {
   type: Type.OBJECT,
   properties: {
     overallGrade: {
@@ -370,14 +544,45 @@ const igniumSchema: Schema = {
   ],
 }
 
+const igniumJsonSchema: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    overallGrade: { type: 'string', enum: ['S', 'A+', 'A', 'B+'] },
+    leadClosingNote: { type: 'string' },
+    processHighlight: { type: 'string' },
+    crisisAssessment: { type: 'string' },
+    interviewTalkingPoints: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          starSummary: { type: 'string' },
+          evidenceTimestamp: { type: 'string' },
+        },
+        required: ['title', 'starSummary', 'evidenceTimestamp'],
+      },
+    },
+    growthRecommendations: { type: 'array', items: { type: 'string' } },
+  },
+  required: [
+    'overallGrade',
+    'leadClosingNote',
+    'processHighlight',
+    'crisisAssessment',
+    'interviewTalkingPoints',
+    'growthRecommendations',
+  ],
+}
+
 app.post('/api/generate-ignium', async (req, res) => {
-  const ai = getGeminiClient()
-  if (!ai) {
+  const provider = getActiveServerProvider()
+  if (!provider) {
     return sendApiError(
       res,
       503,
-      'GEMINI_KEY_MISSING',
-      '서버에 GEMINI_API_KEY가 설정되어 있지 않아 IGNIUM 종합 총평을 생성할 수 없습니다. .env 파일에 API 키를 설정해 주세요.',
+      'AI_KEY_MISSING',
+      '서버에 GEMINI_API_KEY 또는 ANTHROPIC_API_KEY가 설정되어 있지 않아 IGNIUM 종합 총평을 생성할 수 없습니다. .env 파일에 API 키를 설정해 주세요.',
     )
   }
 
@@ -414,22 +619,32 @@ app.post('/api/generate-ignium', async (req, res) => {
         .join('\n'),
     ].join('\n')
 
-    const { data, modelUsed } = await generateStructuredJson<Record<string, unknown>>(
-      ai,
-      prompt,
-      systemInstruction,
-      igniumSchema,
-    )
+    const result =
+      provider === 'claude'
+        ? await generateClaudeStructuredJson<Record<string, unknown>>(
+            getClaudeApiKey(),
+            prompt,
+            systemInstruction,
+            'submit_ignium_report',
+            'Return the final IGNIUM process-verified executive report.',
+            igniumJsonSchema,
+          )
+        : await generateGeminiStructuredJson<Record<string, unknown>>(
+            getGeminiApiKey(),
+            prompt,
+            systemInstruction,
+            igniumGeminiSchema,
+          )
 
     const randomCode = String(Math.floor(1000 + Math.random() * 9000))
     const certPrefix = trackTitle.includes('UI/UX') ? 'UX' : 'BR'
     res.json({
       report: {
-        ...data,
+        ...result.data,
         certificateId: `IGNIUM-2026-${certPrefix}${randomCode}`,
         issuedAt: new Date().toISOString(),
         twistTimeLabel: twistLabel,
-        modelUsed,
+        modelUsed: result.modelUsed,
       },
     })
   } catch (err: unknown) {
@@ -438,7 +653,7 @@ app.post('/api/generate-ignium', async (req, res) => {
     return sendApiError(
       res,
       502,
-      'GEMINI_IGNIUM_FAILED',
+      'AI_IGNIUM_FAILED',
       'IGNIUM 종합 리포트를 생성하는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
       detail,
     )
@@ -455,5 +670,7 @@ if (fs.existsSync(distDir)) {
 }
 
 app.listen(PORT, '127.0.0.1', () => {
-  console.log(`[IGNO Server] Listening on http://127.0.0.1:${PORT} (Gemini configured: ${Boolean(getGeminiClient())})`)
+  console.log(
+    `[IGNO Server] Listening on http://127.0.0.1:${PORT} (Active AI provider: ${getActiveServerProvider() ?? 'none'}, Gemini: ${Boolean(getGeminiApiKey())}, Claude: ${Boolean(getClaudeApiKey())})`,
+  )
 })

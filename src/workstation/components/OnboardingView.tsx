@@ -36,14 +36,14 @@ export function OnboardingView({
 
   return (
     <div className="igno-enter mx-auto max-w-[1320px] px-4 pb-20 pt-6 md:px-10 md:pb-24 md:pt-10">
-      {/* Server / Static BYOK Gemini API status notice if unconfigured */}
+      {/* Server / Static BYOK AI API status notice if unconfigured */}
       {geminiConfigured === false && apiMode === 'static-byok' && (
         <div className="mt-0 mb-6 flex flex-col justify-between gap-3 border border-[var(--pending-border)] bg-[var(--pending-bg)] px-4 py-3.5 text-sm text-[var(--charcoal)] sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pending)]" />
             <div>
               <p className="font-medium text-[var(--pending)]">
-                정적 호스팅(GitHub Pages) 모드 — 개인 Gemini API 키를 연결해 주세요
+                정적 호스팅(GitHub Pages) 모드 — Gemini 또는 Claude API 키를 연결해 주세요
               </p>
               <p className="mt-0.5 text-[13px] text-[var(--graphite)]">
                 입력한 키는 현재 브라우저에만 저장되며, AI 팀장 리뷰·실시간 질문·IGNIUM 총평에 바로 사용됩니다.
@@ -66,12 +66,13 @@ export function OnboardingView({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pending)]" />
           <div>
             <p className="font-medium text-[var(--pending)]">
-              서버 환경변수 GEMINI_API_KEY가 아직 설정되지 않았습니다.
+              서버 환경변수 AI API 키가 아직 설정되지 않았습니다.
             </p>
             <p className="mt-0.5 text-[13px] text-[var(--graphite)]">
               출근 및 워크스페이스 체험은 즉시 가능하지만, AI 팀장 리뷰·질의·IGNIUM 총평 생성을 사용하려면{' '}
               <code className="bg-[var(--ivory)] px-1.5 py-0.5 text-xs">IGNO_final_ver/.env</code> 파일에{' '}
-              <code className="bg-[var(--ivory)] px-1.5 py-0.5 text-xs">GEMINI_API_KEY</code>를 설정해 주세요.
+              <code className="bg-[var(--ivory)] px-1.5 py-0.5 text-xs">GEMINI_API_KEY</code> 또는{' '}
+              <code className="bg-[var(--ivory)] px-1.5 py-0.5 text-xs">ANTHROPIC_API_KEY</code>를 설정해 주세요.
             </p>
           </div>
         </div>

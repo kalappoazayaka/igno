@@ -19,6 +19,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { StairProgress, StatusChip, type StairStepItem } from '@/workstation/components/IgnoBrand'
+import type { AiProvider } from '@/workstation/services/api'
 import type {
   AttachedImage,
   ChatMessage,
@@ -34,6 +35,7 @@ interface WorkspaceViewProps {
   track: DesignerTrack
   session: SimulationSession
   twistTimeLabel: string
+  aiProvider: AiProvider
   taskStatuses: Record<string, TaskStatus>
   allTasksPassed: boolean
   isReviewLoading: boolean
@@ -61,6 +63,7 @@ export function WorkspaceView({
   track,
   session,
   twistTimeLabel,
+  aiProvider,
   taskStatuses,
   allTasksPassed,
   isReviewLoading,
@@ -960,7 +963,7 @@ export function WorkspaceView({
                       {track.leadName} · {track.leadTitle}
                     </div>
                     <div className="text-[11.5px] text-[var(--muted)]">
-                      Gemini AI 팀장 · 실시간 멀티모달 피드백
+                      {aiProvider === 'claude' ? 'Claude' : 'Gemini'} AI 팀장 · 실시간 멀티모달 피드백
                     </div>
                   </div>
                 </div>
