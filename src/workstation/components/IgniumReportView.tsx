@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowLeft, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
 import { IgnoLockup, StatusChip } from '@/workstation/components/IgnoBrand'
+import { computeSalesCertificateMetrics } from '@/workstation/data/salesData'
 import type { CompetencyScores, DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
 import { formatClockTimestamp } from '@/workstation/utils/image'
 
@@ -50,7 +51,19 @@ export function IgniumReportView({
     day: '2-digit',
   })
 
-  const fallbackCertId = `IGNIUM-2026-${track.id === 'uiux' ? 'UX' : 'BR'}${String(
+  const isSales = track.category === 'sales'
+  const salesCertMetrics = isSales ? computeSalesCertificateMetrics(track.id, session.submissions) : null
+
+  const certPrefix =
+    track.id === 'uiux'
+      ? 'UX'
+      : track.id === 'brand'
+        ? 'BR'
+        : track.id === 'sales-b2b'
+          ? 'SB'
+          : 'SR'
+
+  const fallbackCertId = `IGNIUM-2026-${certPrefix}${String(
     session.startedAt.replace(/\D/g, '').slice(-4) || '0902',
   )}`
 
@@ -96,7 +109,7 @@ export function IgniumReportView({
               IGNIUM · VERIFIED PROCESS CERTIFICATE
             </p>
             <h1 className="font-serif-editorial mt-2 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
-              디자이너 실무 과정 검증 인증서
+              {isSales ? '영업·영업관리 실무 과정 검증 인증서' : '디자이너 실무 과정 검증 인증서'}
             </h1>
           </div>
 
@@ -120,19 +133,57 @@ export function IgniumReportView({
               {track.title} · {track.company} ({track.teamName})
             </div>
             <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--ivory)]/75">
-              위 지원자는 IGNO 가상 모의근무 환경에서 오전 브리프 감사, 핵심 시안 및 의도 제출, {twistTimeLabel}{' '}
-              예고 없는 돌발 업무 대응, 최종 핸드오프 기안까지의 전 과정을 직접 수행하고 AI 팀장({track.leadName}{' '}
-              {track.leadTitle})의 최종 승인을 획득하였음을 타임스탬프 과정 로그로 증명합니다.
+              {isSales
+                ? `위 지원자는 IGNO 가상 모의근무 환경에서 CRM·거래처 더티 데이터 정제 및 타깃 선별, 수익성(마진·ROI) 산출, ${twistTimeLabel} 예고 없는 돌발 협상·클레임 대응, 최종 수주·운영 보고 기안까지의 전 과정을 직접 수행하고 AI 리더(${track.leadName} ${track.leadTitle})의 최종 승인을 획득하였음을 타임스탬프 과정 로그로 증명합니다.`
+                : `위 지원자는 IGNO 가상 모의근무 환경에서 오전 브리프 감사, 핵심 시안 및 의도 제출, ${twistTimeLabel} 예고 없는 돌발 업무 대응, 최종 핸드오프 기안까지의 전 과정을 직접 수행하고 AI 팀장(${track.leadName} ${track.leadTitle})의 최종 승인을 획득하였음을 타임스탬프 과정 로그로 증명합니다.`}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-px border border-[var(--line-light)] bg-[var(--line-light)] sm:grid-cols-2 md:col-span-6">
-            {[
-              { label: '종합 역량 지수', value: `${overallAvg}점`, sub: report ? `등급 ${report.overallGrade}` : '4대 역량 평균' },
-              { label: `${twistTimeLabel} 돌발 대응`, value: 'PASS', sub: '트레이드오프 조율 통과' },
-              { label: '문제 정의 / 디자인 논리', value: `${averageScores.problemDefinition} · ${averageScores.designRationale}`, sub: '100점 만점 기준' },
-              { label: '시각 완성도 / 커뮤니케이션', value: `${averageScores.visualCraft} · ${averageScores.communication}`, sub: `제출 ${totalAttempts}회 · 질의 ${questionCount}회` },
-            ].map((cell) => (
+            {(isSales && salesCertMetrics
+              ? [
+                  {
+                    label: 'CRM/거래처 정제 및 타깃 선별률',
+                    value: salesCertMetrics.targetSelectionRate,
+                    sub: salesCertMetrics.targetSubText,
+                  },
+                  {
+                    label: track.id === 'sales-b2b' ? '목표 마진율(25%) 준수 여부' : '판촉 ROI(+52%) 기준 준수',
+                    value: salesCertMetrics.profitabilityLabel,
+                    sub: salesCertMetrics.profitabilityDetail,
+                  },
+                  {
+                    label: '돌발 협상·클레임 대안 논리',
+                    value: `${salesCertMetrics.crisisLogicScore} / 100`,
+                    sub: `${twistTimeLabel} Trade-off 대응 평가`,
+                  },
+                  {
+                    label: '종합 역량 지수',
+                    value: `${overallAvg}점`,
+                    sub: report
+                      ? `등급 ${report.overallGrade} · 제출 ${totalAttempts}회 · 질의 ${questionCount}회`
+                      : `4대 역량 평균 · 질의 ${questionCount}회`,
+                  },
+                ]
+              : [
+                  {
+                    label: '종합 역량 지수',
+                    value: `${overallAvg}점`,
+                    sub: report ? `등급 ${report.overallGrade}` : '4대 역량 평균',
+                  },
+                  { label: `${twistTimeLabel} 돌발 대응`, value: 'PASS', sub: '트레이드오프 조율 통과' },
+                  {
+                    label: '문제 정의 / 디자인 논리',
+                    value: `${averageScores.problemDefinition} · ${averageScores.designRationale}`,
+                    sub: '100점 만점 기준',
+                  },
+                  {
+                    label: '시각 완성도 / 커뮤니케이션',
+                    value: `${averageScores.visualCraft} · ${averageScores.communication}`,
+                    sub: `제출 ${totalAttempts}회 · 질의 ${questionCount}회`,
+                  },
+                ]
+            ).map((cell) => (
               <div key={cell.label} className="bg-[var(--charcoal)] p-4">
                 <div className="text-[10.5px] tracking-[0.08em] text-[var(--ivory)]/60">{cell.label}</div>
                 <div className="tabular-nums font-serif-editorial mt-1.5 text-2xl font-bold text-[var(--ivory)]">

@@ -3,8 +3,20 @@ import type { SyntheticEvent } from 'react'
 
 const WORKSTATION_HASH = '#workstation'
 const GUIDE_HASH = '#design-system'
+const VALID_TRACKS = new Set(['uiux', 'brand', 'sales-b2b', 'sales-retail'])
 
-const isWorkstationHash = () => window.location.hash === WORKSTATION_HASH
+const extractTrackFromHash = (hash: string = window.location.hash): string | null => {
+  if (!hash.startsWith(WORKSTATION_HASH)) return null
+  const qIdx = hash.indexOf('?')
+  if (qIdx === -1) return null
+  const track = new URLSearchParams(hash.slice(qIdx + 1)).get('track')
+  return track && VALID_TRACKS.has(track) ? track : null
+}
+
+const isWorkstationHash = () => {
+  const hash = window.location.hash
+  return hash === WORKSTATION_HASH || hash.startsWith(`${WORKSTATION_HASH}?`)
+}
 
 /**
  * Full-screen layer that slides the IGNO Designer Mock Workday Simulation over the intro page.
@@ -14,8 +26,10 @@ const isWorkstationHash = () => window.location.hash === WORKSTATION_HASH
 export default function WorkstationOverlay() {
   const [open, setOpen] = useState(isWorkstationHash)
   const [mounted, setMounted] = useState(isWorkstationHash)
+  const [selectedTrack, setSelectedTrack] = useState<string | null>(() => extractTrackFromHash())
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
+  const iframeRef = useRef<HTMLIFrameElement>(null)
 
   const close = useCallback(() => {
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
@@ -27,6 +41,14 @@ export default function WorkstationOverlay() {
       const next = isWorkstationHash()
       if (next) {
         returnFocusRef.current = document.activeElement as HTMLElement | null
+        const nextTrack = extractTrackFromHash()
+        if (nextTrack) {
+          setSelectedTrack(nextTrack)
+          iframeRef.current?.contentWindow?.postMessage(
+            { type: 'igno:select-track', trackId: nextTrack },
+            window.location.origin,
+          )
+        }
         setMounted(true)
       }
       setOpen(next)
@@ -86,11 +108,11 @@ export default function WorkstationOverlay() {
       aria-hidden={!open}
     >
       <div className="gb-overlay-bar">
-        <span className="gb-overlay-meta">IGNO Workplace / Designer Track</span>
+        <span className="gb-overlay-meta">IGNO Workplace / Live Simulation</span>
         <span className="gb-overlay-title">Workstation</span>
         <div className="gb-overlay-actions">
           <a
-            href={`${window.location.pathname}?workstation`}
+            href={`${window.location.pathname}?workstation${selectedTrack ? `&track=${encodeURIComponent(selectedTrack)}` : ''}`}
             target="_blank"
             rel="noopener noreferrer"
             className="menu-close gb-overlay-newtab"
@@ -105,8 +127,9 @@ export default function WorkstationOverlay() {
       <div className="gb-overlay-frame">
         {mounted && (
           <iframe
-            title="IGNO 디자이너 모의근무 워크스페이스"
-            src={`${window.location.pathname}?workstation`}
+            ref={iframeRef}
+            title="IGNO 모의근무 워크스테이션"
+            src={`${window.location.pathname}?workstation${selectedTrack ? `&track=${encodeURIComponent(selectedTrack)}` : ''}`}
             onLoad={handleFrameLoad}
           />
         )}

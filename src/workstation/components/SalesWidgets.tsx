@@ -1,0 +1,887 @@
+import { useMemo, useState } from 'react'
+import { AlertTriangle, Calculator, Check, Filter, Mail, Search, Sparkles } from 'lucide-react'
+import { StatusChip } from '@/workstation/components/IgnoBrand'
+import {
+  CRM_LEADS_DIRTY,
+  RETAIL_ACCOUNTS_DIRTY,
+  calculateMarginPct,
+  calculatePromoRoiPct,
+  formatKrwShort,
+} from '@/workstation/data/salesData'
+import type {
+  InboxEmailItem,
+  SalesQuantitativeEval,
+  TaskDraft,
+  TaskScenario,
+} from '@/workstation/types/simulation'
+
+/**
+ * 5-Step Compact Sales Pipeline Stepper
+ */
+export function SalesPipelineStepper({
+  steps,
+  activeTaskOrder,
+  allTasksPassed,
+}: {
+  steps: string[]
+  activeTaskOrder: number
+  allTasksPassed: boolean
+}) {
+  const activeStepIndex = allTasksPassed ? steps.length - 1 : Math.min(Math.max(0, activeTaskOrder - 1), steps.length - 1)
+
+  return (
+    <div className="mb-5 border border-[var(--border)] bg-[var(--ivory)] px-4 py-3 sm:px-5">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="igno-overline">SALES PIPELINE STEPPER</span>
+        <span className="tabular-nums text-[11px] font-medium text-[var(--charcoal)]">
+          STEP 0{activeStepIndex + 1} / 0{steps.length}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+        {steps.map((label, idx) => {
+          const isDone = allTasksPassed || idx < activeStepIndex
+          const isCurrent = !allTasksPassed && idx === activeStepIndex
+          return (
+            <div
+              key={label}
+              className={`flex items-center gap-2 border px-2.5 py-2 text-[12px] transition-colors ${
+                isCurrent
+                  ? 'border-[var(--charcoal)] bg-[var(--charcoal)] font-semibold text-[var(--ivory)]'
+                  : isDone
+                    ? 'border-[var(--pass-border)] bg-[var(--pass-bg)] text-[var(--pass)]'
+                    : 'border-[var(--border)] bg-[var(--sand)]/50 text-[var(--muted)]'
+              }`}
+            >
+              <span className="tabular-nums shrink-0 text-[10.5px] opacity-75">0{idx + 1}</span>
+              <span className="truncate">{label}</span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Tabbed Virtual Inbox Switcher (2 authentic internal/customer emails)
+ */
+export function SalesInboxSwitcher({ emails }: { emails: InboxEmailItem[] }) {
+  const [selectedId, setSelectedId] = useState(emails[0]?.id ?? '')
+  const active = emails.find((e) => e.id === selectedId) ?? emails[0]
+  if (!active) return null
+
+  return (
+    <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/45">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)] px-3.5 py-2">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-[var(--charcoal)]">
+          <Mail className="h-3.5 w-3.5" />
+          <span>VIRTUAL INBOX ({emails.length}건)</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="가상 메일함 전환">
+          {emails.map((mail, idx) => {
+            const isSelected = mail.id === active.id
+            return (
+              <button
+                key={mail.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setSelectedId(mail.id)}
+                className={`border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                  isSelected
+                    ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
+                    : 'border-[var(--border)] bg-[var(--ivory)] text-[var(--charcoal)] hover:border-[var(--charcoal)]'
+                }`}
+              >
+                {idx + 1}. {mail.tag}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="p-3.5 sm:p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+          <div className="text-[12.5px] font-semibold text-[var(--charcoal)]">
+            {active.senderName}{' '}
+            <span className="font-normal text-[var(--muted)]">&lt;{active.senderEmail}&gt;</span>
+          </div>
+          <span className="tabular-nums text-[11px] text-[var(--muted)]">{active.time}</span>
+        </div>
+        <div className="mt-2.5 text-[13.5px] font-semibold text-[var(--charcoal)]">{active.subject}</div>
+        <div className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-[var(--graphite)]">
+          {active.bodyParagraphs.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Interactive Dirty Data Sandbox Table (crm_leads_dirty.csv / retail_accounts_dirty.csv)
+ */
+export function SalesDataSandbox({
+  sandboxType,
+  onLogAction,
+}: {
+  sandboxType: 'crm-leads' | 'retail-accounts'
+  onLogAction: (title: string, detail: string) => void
+}) {
+  const [filterMode, setFilterMode] = useState<'all' | 'anomalies' | 'cleaned'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [cleanedApplied, setCleanedApplied] = useState(false)
+
+  const handleToggleCleaned = (mode: 'all' | 'anomalies' | 'cleaned') => {
+    setFilterMode(mode)
+    if (mode === 'cleaned' && !cleanedApplied) {
+      setCleanedApplied(true)
+      onLogAction(
+        sandboxType === 'crm-leads'
+          ? 'CRM 더티 데이터(crm_leads_dirty.csv) 단위 정규화 및 결측·중복 제거 적용'
+          : '유통 거래처 로그(retail_accounts_dirty.csv) 오타·음수 반품·중복 정제 적용',
+        sandboxType === 'crm-leads'
+          ? '만원/숫자 단위 원화 통일, 중복 LD-110 제거, 결측 3건 분리 완료'
+          : '코드 대소문자/공백 통일, 음수 반품 절대값 보정, 중복 빈 로그 2행 제거 완료',
+      )
+    }
+  }
+
+  const crmRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return CRM_LEADS_DIRTY.filter((row) => {
+      if (filterMode === 'anomalies' && !row.anomalyType) return false
+      if (
+        filterMode === 'cleaned' &&
+        (row.anomalyType === 'duplicate' || row.anomalyType === 'missing')
+      ) {
+        return false
+      }
+      if (!q) return true
+      return (
+        row.lead_id.toLowerCase().includes(q) ||
+        row.company_name.toLowerCase().includes(q) ||
+        row.decision_maker.toLowerCase().includes(q)
+      )
+    })
+  }, [filterMode, searchQuery])
+
+  const retailRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return RETAIL_ACCOUNTS_DIRTY.filter((row) => {
+      if (filterMode === 'anomalies' && row.anomalyTypes.length === 0) return false
+      if (filterMode === 'cleaned' && row.anomalyTypes.includes('duplicate')) return false
+      if (!q) return true
+      return (
+        row.account_id.toLowerCase().includes(q) ||
+        row.raw_account_id.toLowerCase().includes(q) ||
+        row.account_name.toLowerCase().includes(q)
+      )
+    })
+  }, [filterMode, searchQuery])
+
+  const fileName = sandboxType === 'crm-leads' ? 'crm_leads_dirty.csv' : 'retail_accounts_dirty.csv'
+
+  return (
+    <div className="border border-[var(--border)] bg-[var(--ivory)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)] px-3.5 py-2.5">
+        <div className="flex items-center gap-2">
+          <Filter className="h-3.5 w-3.5 text-[var(--charcoal)]" />
+          <span className="font-mono text-[11.5px] font-semibold text-[var(--charcoal)]">
+            DATA SANDBOX · {fileName}
+          </span>
+          {cleanedApplied && <StatusChip status="PASS" label="정제 규칙 확인됨" />}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { id: 'all', label: '전체 원본' },
+              { id: 'anomalies', label: '이상치·결측치만' },
+              { id: 'cleaned', label: '정제 미리보기' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleToggleCleaned(tab.id)}
+              className={`border px-2 py-1 text-[11px] font-medium transition-colors ${
+                filterMode === tab.id
+                  ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
+                  : 'border-[var(--border)] bg-[var(--ivory)] text-[var(--charcoal)] hover:border-[var(--charcoal)]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Search bar */}
+      <div className="flex items-center gap-2 border-b border-[var(--border)] px-3.5 py-2">
+        <Search className="h-3.5 w-3.5 text-[var(--muted)]" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={
+            sandboxType === 'crm-leads'
+              ? '리드 ID, 기업명, 담당자 검색...'
+              : '거래처 코드, 거래처명 검색...'
+          }
+          className="w-full bg-transparent text-[12px] text-[var(--charcoal)] placeholder:text-[var(--stone)] focus:outline-none"
+        />
+      </div>
+
+      {/* Data Table */}
+      <div className="max-h-72 overflow-auto">
+        {sandboxType === 'crm-leads' ? (
+          <table className="w-full min-w-[660px] border-collapse text-left text-[11.5px]">
+            <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] uppercase tracking-[0.06em] text-[var(--muted)]">
+              <tr className="border-b border-[var(--border)]">
+                <th className="px-2.5 py-2 font-medium">lead_id</th>
+                <th className="px-2.5 py-2 font-medium">company_name</th>
+                <th className="px-2.5 py-2 font-medium">budget_krw</th>
+                <th className="px-2.5 py-2 font-medium">decision_maker</th>
+                <th className="px-2.5 py-2 font-medium">need</th>
+                <th className="px-2.5 py-2 font-medium">timeline</th>
+                <th className="px-2.5 py-2 font-medium">est_cost</th>
+                <th className="px-2.5 py-2 font-medium">진단</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)]">
+              {crmRows.map((row) => {
+                const isSevere =
+                  row.anomalyType === 'missing' || row.anomalyType === 'duplicate'
+                const isUnit = row.anomalyType === 'unit'
+                const showClean = filterMode === 'cleaned'
+                const rowBg = isSevere
+                  ? 'bg-[var(--revise-bg)]'
+                  : isUnit
+                    ? 'bg-[var(--pending-bg)]'
+                    : ''
+                const estMargin =
+                  row.normalized_budget && row.normalized_budget > 0
+                    ? Math.round(calculateMarginPct(row.normalized_budget, row.estimated_cost))
+                    : null
+
+                return (
+                  <tr key={row.rowKey} className={rowBg} title={row.anomalyNote || ''}>
+                    <td className="tabular-nums px-2.5 py-2 font-semibold text-[var(--charcoal)]">
+                      {row.lead_id}
+                    </td>
+                    <td className="px-2.5 py-2 font-medium text-[var(--charcoal)]">
+                      {row.company_name}
+                    </td>
+                    <td className="tabular-nums px-2.5 py-2">
+                      {showClean && row.normalized_budget !== null ? (
+                        <span className="font-semibold text-[var(--pass)]">
+                          {formatKrwShort(row.normalized_budget)}
+                        </span>
+                      ) : row.budget_krw === 'NaN' || row.budget_krw === '' ? (
+                        <span className="font-mono font-semibold text-[var(--revise)]">
+                          {row.budget_krw === 'NaN' ? 'NaN' : '(빈값)'}
+                        </span>
+                      ) : isUnit ? (
+                        <span className="font-mono font-semibold text-[var(--pending)]">
+                          {row.budget_krw}
+                        </span>
+                      ) : (
+                        <span className="text-[var(--graphite)]">{row.budget_krw}</span>
+                      )}
+                    </td>
+                    <td className="px-2.5 py-2">
+                      {row.decision_maker ? (
+                        <span className="text-[var(--graphite)]">{row.decision_maker}</span>
+                      ) : (
+                        <span className="font-mono font-semibold text-[var(--revise)]">(누락)</span>
+                      )}
+                    </td>
+                    <td className="tabular-nums px-2.5 py-2 text-[var(--charcoal)]">
+                      {row.need_score}
+                    </td>
+                    <td className="px-2.5 py-2 text-[var(--graphite)]">{row.timeline}</td>
+                    <td className="tabular-nums px-2.5 py-2 text-[var(--muted)]">
+                      {formatKrwShort(row.estimated_cost)}
+                      {estMargin !== null && (
+                        <span className="ml-1 text-[10px] opacity-75">({estMargin}%)</span>
+                      )}
+                    </td>
+                    <td className="px-2.5 py-2">
+                      {row.anomalyType === 'duplicate' ? (
+                        <span className="text-[10.5px] font-semibold text-[var(--revise)]">중복</span>
+                      ) : row.anomalyType === 'missing' ? (
+                        <span className="text-[10.5px] font-semibold text-[var(--revise)]">결측</span>
+                      ) : row.anomalyType === 'unit' ? (
+                        <span className="text-[10.5px] font-semibold text-[var(--pending)]">
+                          {showClean ? '정규화' : '단위오류'}
+                        </span>
+                      ) : row.anomalyType === 'low-bant' ? (
+                        <span className="text-[10.5px] text-[var(--muted)]">미충족</span>
+                      ) : (
+                        <span className="text-[10.5px] font-semibold text-[var(--pass)]">정상</span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        ) : (
+          <table className="w-full min-w-[660px] border-collapse text-left text-[11.5px]">
+            <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] uppercase tracking-[0.06em] text-[var(--muted)]">
+              <tr className="border-b border-[var(--border)]">
+                <th className="px-2.5 py-2 font-medium">account_id</th>
+                <th className="px-2.5 py-2 font-medium">account_name</th>
+                <th className="px-2.5 py-2 font-medium">monthly_sales</th>
+                <th className="px-2.5 py-2 font-medium">return_qty</th>
+                <th className="px-2.5 py-2 font-medium">stockout_rate</th>
+                <th className="px-2.5 py-2 font-medium">promo_cost</th>
+                <th className="px-2.5 py-2 font-medium">promo_rev (ROI)</th>
+                <th className="px-2.5 py-2 font-medium">이상 징후</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)]">
+              {retailRows.map((row) => {
+                const showClean = filterMode === 'cleaned'
+                const roi =
+                  row.promo_cost > 0 ? calculatePromoRoiPct(row.promo_revenue, row.promo_cost) : 0
+                const isCritical =
+                  row.anomalyTypes.includes('churn-risk') ||
+                  row.anomalyTypes.includes('negative-roi') ||
+                  row.anomalyTypes.includes('duplicate')
+                const isWarn =
+                  !isCritical && row.anomalyTypes.length > 0
+                const rowBg = isCritical
+                  ? 'bg-[var(--revise-bg)]'
+                  : isWarn
+                    ? 'bg-[var(--pending-bg)]'
+                    : ''
+
+                return (
+                  <tr key={row.rowKey} className={rowBg} title={row.anomalyNote || ''}>
+                    <td className="tabular-nums px-2.5 py-2 font-mono font-semibold text-[var(--charcoal)]">
+                      {showClean ? (
+                        <span className="text-[var(--charcoal)]">{row.account_id}</span>
+                      ) : row.anomalyTypes.includes('typo') ? (
+                        <span className="text-[var(--pending)]">"{row.raw_account_id}"</span>
+                      ) : (
+                        row.account_id
+                      )}
+                    </td>
+                    <td className="px-2.5 py-2 font-medium text-[var(--charcoal)]">
+                      {row.account_name}
+                    </td>
+                    <td className="tabular-nums px-2.5 py-2 text-[var(--graphite)]">
+                      {formatKrwShort(row.monthly_sales)}
+                    </td>
+                    <td className="tabular-nums px-2.5 py-2">
+                      {showClean ? (
+                        <span>{row.clean_return_qty}</span>
+                      ) : row.return_qty < 0 ? (
+                        <span className="font-semibold text-[var(--revise)]">{row.return_qty}</span>
+                      ) : (
+                        row.return_qty
+                      )}
+                    </td>
+                    <td className="tabular-nums px-2.5 py-2">
+                      {row.stockout_rate === 'NaN' ? (
+                        <span className="font-mono font-semibold text-[var(--pending)]">NaN</span>
+                      ) : (row.numeric_stockout ?? 0) >= 15 ? (
+                        <span className="font-semibold text-[var(--revise)]">{row.stockout_rate}</span>
+                      ) : (
+                        row.stockout_rate
+                      )}
+                    </td>
+                    <td className="tabular-nums px-2.5 py-2 text-[var(--graphite)]">
+                      {formatKrwShort(row.promo_cost)}
+                    </td>
+                    <td className="tabular-nums px-2.5 py-2">
+                      {formatKrwShort(row.promo_revenue)}{' '}
+                      {row.promo_cost > 0 && (
+                        <span
+                          className={`font-semibold ${
+                            roi < 0 ? 'text-[var(--revise)]' : 'text-[var(--pass)]'
+                          }`}
+                        >
+                          ({roi >= 0 ? `+${roi.toFixed(0)}%` : `${roi.toFixed(0)}%`})
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-2.5 py-2 text-[10.5px]">
+                      {row.anomalyTypes.length === 0 ? (
+                        <span className="font-semibold text-[var(--pass)]">정상</span>
+                      ) : (
+                        <span className="font-medium text-[var(--revise)]">
+                          {row.anomalyTypes
+                            .map((t) =>
+                              t === 'churn-risk'
+                                ? '이탈위험'
+                                : t === 'negative-roi'
+                                  ? '적자판촉'
+                                  : t === 'negative-return'
+                                    ? '음수반품'
+                                    : t === 'missing-stockout'
+                                      ? '결측NaN'
+                                      : t === 'duplicate'
+                                        ? '중복로그'
+                                        : '코드오타',
+                            )
+                            .join('·')}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Compact Mini Calculator Bar for Sales Tracks (Margin Simulator or Promo ROI Calculator)
+ */
+export function SalesMiniCalculator({
+  type,
+  defaultQuotePrice = 76_000_000,
+  defaultCost = 52_000_000,
+  targetMarginPct = 25,
+  onApplyMargin,
+  onApplyRoi,
+}: {
+  type: 'margin' | 'promo-roi'
+  defaultQuotePrice?: number
+  defaultCost?: number
+  targetMarginPct?: number
+  onApplyMargin?: (proposedPrice: number, discountRate: number) => void
+  onApplyRoi?: (roiPct: number) => void
+}) {
+  const BASE_LIST_PRICE = 80_000_000
+  const [discountPct, setDiscountPct] = useState(() =>
+    Number((((BASE_LIST_PRICE - defaultQuotePrice) / BASE_LIST_PRICE) * 100).toFixed(1)),
+  )
+  const [proposedPrice, setProposedPrice] = useState(defaultQuotePrice)
+  const [cost, setCost] = useState(defaultCost)
+
+  const [promoRevenue, setPromoRevenue] = useState(76_000_000)
+  const [promoCost, setPromoCost] = useState(50_000_000)
+
+  if (type === 'margin') {
+    const marginPct = calculateMarginPct(proposedPrice, cost)
+    const marginAmount = proposedPrice - cost
+    const passed = marginPct >= targetMarginPct
+
+    const handlePriceChange = (val: number) => {
+      const safe = Math.max(0, val)
+      setProposedPrice(safe)
+      setDiscountPct(Number((((BASE_LIST_PRICE - safe) / BASE_LIST_PRICE) * 100).toFixed(1)))
+    }
+
+    const handleDiscountChange = (pct: number) => {
+      const clamped = Math.max(0, Math.min(50, pct))
+      setDiscountPct(clamped)
+      setProposedPrice(Math.round(BASE_LIST_PRICE * (1 - clamped / 100)))
+    }
+
+    return (
+      <div className="border border-[var(--charcoal)] bg-[var(--sand)]/65 p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--charcoal)]">
+            <Calculator className="h-3.5 w-3.5" />
+            <span>견적 · 목표 마진율(25%) 시뮬레이터</span>
+          </div>
+          <StatusChip
+            status={passed ? 'PASS' : 'REVISE'}
+            label={
+              passed
+                ? `마진율 ${marginPct.toFixed(1)}% · PASS`
+                : `마진율 ${marginPct.toFixed(1)}% · 기준(25%) 미달 FAIL`
+            }
+          />
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label className="block text-[11px] text-[var(--muted)]">할인율 % (정가 8,000만)</label>
+            <input
+              type="number"
+              step="0.5"
+              value={discountPct}
+              onChange={(e) => handleDiscountChange(Number(e.target.value))}
+              className="igno-input mt-1 h-9 text-[12.5px]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-[var(--muted)]">제안 견적가 (원)</label>
+            <input
+              type="number"
+              step={1_000_000}
+              value={proposedPrice}
+              onChange={(e) => handlePriceChange(Number(e.target.value))}
+              className="igno-input mt-1 h-9 text-[12.5px]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-[var(--muted)]">추정 원가 (원)</label>
+            <input
+              type="number"
+              step={1_000_000}
+              value={cost}
+              onChange={(e) => setCost(Math.max(0, Number(e.target.value)))}
+              className="igno-input mt-1 h-9 text-[12.5px]"
+            />
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2.5 text-[12px]">
+          <div className="tabular-nums text-[var(--graphite)]">
+            마진액 <strong className="text-[var(--charcoal)]">{formatKrwShort(marginAmount)}</strong> · 공식{' '}
+            <code className="bg-[var(--ivory)] px-1 py-0.5 text-[11px]">(제안가-원가)/제안가×100</code>
+          </div>
+          {onApplyMargin && (
+            <button
+              type="button"
+              onClick={() => onApplyMargin(proposedPrice, discountPct)}
+              className="igno-btn igno-btn--secondary igno-btn--sm"
+            >
+              <span>제출 폼에 반영</span>
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const roiPct = calculatePromoRoiPct(promoRevenue, promoCost)
+  const netProfit = promoRevenue - promoCost
+  const roiPositive = roiPct >= 0
+
+  return (
+    <div className="border border-[var(--charcoal)] bg-[var(--sand)]/65 p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--charcoal)]">
+          <Calculator className="h-3.5 w-3.5" />
+          <span>판촉 ROI 계산기</span>
+        </div>
+        <StatusChip
+          status={roiPositive ? 'PASS' : 'REVISE'}
+          label={`순 ROI ${roiPct >= 0 ? `+${roiPct.toFixed(1)}%` : `${roiPct.toFixed(1)}%`}`}
+        />
+      </div>
+
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        {[
+          { label: '정제 10개처 합계', rev: 76_000_000, cost: 50_000_000 },
+          { label: 'D리빙 적자 (ACC-04)', rev: 7_800_000, cost: 12_000_000 },
+          { label: 'H백화점몰 적자 (ACC-08)', rev: 6_300_000, cost: 9_000_000 },
+        ].map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            onClick={() => {
+              setPromoRevenue(preset.rev)
+              setPromoCost(preset.cost)
+            }}
+            className="border border-[var(--border)] bg-[var(--ivory)] px-2 py-1 text-[11px] text-[var(--charcoal)] hover:border-[var(--charcoal)]"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="block text-[11px] text-[var(--muted)]">총 판촉 매출 (원)</label>
+          <input
+            type="number"
+            step={1_000_000}
+            value={promoRevenue}
+            onChange={(e) => setPromoRevenue(Math.max(0, Number(e.target.value)))}
+            className="igno-input mt-1 h-9 text-[12.5px]"
+          />
+        </div>
+        <div>
+          <label className="block text-[11px] text-[var(--muted)]">총 판촉비 (원)</label>
+          <input
+            type="number"
+            step={1_000_000}
+            value={promoCost}
+            onChange={(e) => setPromoCost(Math.max(1, Number(e.target.value)))}
+            className="igno-input mt-1 h-9 text-[12.5px]"
+          />
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2.5 text-[12px]">
+        <div className="tabular-nums text-[var(--graphite)]">
+          순 판촉이익{' '}
+          <strong className={netProfit >= 0 ? 'text-[var(--pass)]' : 'text-[var(--revise)]'}>
+            {formatKrwShort(netProfit)}
+          </strong>{' '}
+          · 공식 <code className="bg-[var(--ivory)] px-1 py-0.5 text-[11px]">(매출-비용)/비용×100</code>
+        </div>
+        {onApplyRoi && (
+          <button
+            type="button"
+            onClick={() => onApplyRoi(Number(roiPct.toFixed(1)))}
+            className="igno-btn igno-btn--secondary igno-btn--sm"
+          >
+            <span>제출 폼에 반영</span>
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Quantitative Report Inputs inside the Submission Form for Sales Tasks
+ */
+export function SalesReportInputs({
+  task,
+  draft,
+  onUpdateDraft,
+}: {
+  task: TaskScenario
+  draft: TaskDraft
+  onUpdateDraft: (patch: Partial<TaskDraft>) => void
+}) {
+  const cfg = task.salesConfig
+  if (!cfg?.inputMode || cfg.inputMode === 'negotiation-report') return null
+
+  if (cfg.inputMode === 'select-targets') {
+    const selected = draft.selectedTargetIds ?? []
+    const items =
+      cfg.sandboxType === 'retail-accounts'
+        ? RETAIL_ACCOUNTS_DIRTY.filter((r) => !r.anomalyTypes.includes('duplicate')).map((r) => ({
+            id: r.account_id,
+            title: `${r.account_id} · ${r.account_name}`,
+            sub: `결품 ${r.stockout_rate} · ROI ${((r.promo_revenue - r.promo_cost) / r.promo_cost * 100).toFixed(0)}%`,
+          }))
+        : CRM_LEADS_DIRTY.map((r) => ({
+            id: r.lead_id,
+            title: `${r.lead_id} · ${r.company_name}`,
+            sub: `${r.budget_krw || '(빈값)'} · need ${r.need_score}`,
+          }))
+
+    const toggleId = (id: string) => {
+      const exists = selected.includes(id)
+      const next = exists ? selected.filter((x) => x !== id) : [...selected, id]
+      onUpdateDraft({ selectedTargetIds: next })
+    }
+
+    return (
+      <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/40 p-4">
+        <div className="mb-2.5 flex items-baseline justify-between gap-2">
+          <span className="text-[13px] font-semibold text-[var(--charcoal)]">
+            정량 검증 · {cfg.targetLabel || '대상 ID 선택'} <span className="text-[var(--revise)]">*</span>
+          </span>
+          <span className="tabular-nums text-[11.5px] font-medium text-[var(--charcoal)]">
+            {selected.length}건 선택됨
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {items.map((item) => {
+            const isChecked = selected.includes(item.id)
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={isChecked}
+                onClick={() => toggleId(item.id)}
+                className={`flex items-start gap-2.5 border p-2.5 text-left transition-colors ${
+                  isChecked
+                    ? 'border-[var(--charcoal)] bg-[var(--sand)]'
+                    : 'border-[var(--border)] bg-[var(--ivory)] hover:border-[var(--graphite)]'
+                }`}
+              >
+                <span
+                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border ${
+                    isChecked
+                      ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
+                      : 'border-[var(--border)] bg-[var(--ivory)]'
+                  }`}
+                >
+                  {isChecked && <Check className="h-3 w-3" />}
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-[12px] font-semibold text-[var(--charcoal)]">
+                    {item.title}
+                  </div>
+                  <div className="truncate text-[11px] text-[var(--muted)]">{item.sub}</div>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  if (cfg.inputMode === 'quote-margin') {
+    const cost = cfg.defaultCost ?? 52_000_000
+    const targetMargin = cfg.targetMarginPct ?? 25
+    const price = draft.proposedPrice ?? cfg.defaultQuotePrice ?? 76_000_000
+    const discount = draft.discountRate ?? Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
+    const marginPct = calculateMarginPct(price, cost)
+    const passed = marginPct >= targetMargin
+
+    return (
+      <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/40 p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[13px] font-semibold text-[var(--charcoal)]">
+            정량 검증 · 최종 제안 견적가 및 할인율 입력 <span className="text-[var(--revise)]">*</span>
+          </span>
+          <StatusChip
+            status={passed ? 'PASS' : 'REVISE'}
+            label={`마진율 ${marginPct.toFixed(1)}% · ${passed ? '25% 이상 PASS' : '25% 미달 FAIL'}`}
+          />
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="sales-proposed-price" className="block text-[12px] font-medium text-[var(--charcoal)]">
+              최종 제안 견적가 (원 · 원가 {formatKrwShort(cost)})
+            </label>
+            <input
+              id="sales-proposed-price"
+              type="number"
+              step={500_000}
+              value={price}
+              onChange={(e) => {
+                const nextPrice = Math.max(0, Number(e.target.value))
+                const nextDisc = Number((((80_000_000 - nextPrice) / 80_000_000) * 100).toFixed(1))
+                onUpdateDraft({ proposedPrice: nextPrice, discountRate: nextDisc })
+              }}
+              className="igno-input mt-1.5"
+            />
+          </div>
+          <div>
+            <label htmlFor="sales-discount-rate" className="block text-[12px] font-medium text-[var(--charcoal)]">
+              적용 할인율 (% · 정가 8,000만 원 대비)
+            </label>
+            <input
+              id="sales-discount-rate"
+              type="number"
+              step="0.5"
+              value={discount}
+              onChange={(e) => {
+                const nextDisc = Math.max(0, Math.min(50, Number(e.target.value)))
+                const nextPrice = Math.round(80_000_000 * (1 - nextDisc / 100))
+                onUpdateDraft({ discountRate: nextDisc, proposedPrice: nextPrice })
+              }}
+              className="igno-input mt-1.5"
+            />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (cfg.inputMode === 'promo-roi') {
+    const roiVal = draft.submittedRoiPct ?? ''
+    return (
+      <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/40 p-4">
+        <label htmlFor="sales-promo-roi" className="block text-[13px] font-semibold text-[var(--charcoal)]">
+          정량 검증 · 정제 후 10개 거래처 순 판촉 ROI (%) 입력 <span className="text-[var(--revise)]">*</span>
+        </label>
+        <p className="mt-1 text-[11.5px] text-[var(--muted)]">
+          공식: <code className="bg-[var(--ivory)] px-1 py-0.5">(총 판촉 매출 - 총 판촉비) / 총 판촉비 × 100</code> (중복 2행 제외)
+        </p>
+        <div className="mt-2.5 flex items-center gap-2">
+          <input
+            id="sales-promo-roi"
+            type="number"
+            step="0.1"
+            placeholder="예: 52.0"
+            value={roiVal}
+            onChange={(e) =>
+              onUpdateDraft({
+                submittedRoiPct: e.target.value === '' ? null : Number(e.target.value),
+              })
+            }
+            className="igno-input max-w-[200px]"
+          />
+          <span className="text-[13px] font-semibold text-[var(--charcoal)]">%</span>
+        </div>
+      </div>
+    )
+  }
+
+  return null
+}
+
+/**
+ * Right-Pane Quantitative Ground-Truth Auto-Grading Summary Card
+ */
+export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitativeEval }) {
+  return (
+    <div className="border border-[var(--charcoal)] bg-[var(--sand)] px-3.5 py-3">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.12em] text-[var(--charcoal)]">
+          <Sparkles className="h-3 w-3" />
+          <span>AUTO-GRADING METRICS</span>
+        </div>
+        {typeof salesEval.marginPassed === 'boolean' && (
+          <StatusChip
+            status={salesEval.marginPassed ? 'PASS' : 'REVISE'}
+            label={salesEval.marginPassed ? '마진 25% PASS' : '마진 기준 미달'}
+          />
+        )}
+        {typeof salesEval.roiPassed === 'boolean' && (
+          <StatusChip
+            status={salesEval.roiPassed ? 'PASS' : 'REVISE'}
+            label={salesEval.roiPassed ? 'ROI 검증 PASS' : 'ROI 오차 초과'}
+          />
+        )}
+      </div>
+
+      <p className="text-[12.5px] font-medium text-[var(--charcoal)]">{salesEval.summaryLine}</p>
+
+      {typeof salesEval.targetAccuracyPct === 'number' && salesEval.selectedTargetIds && (
+        <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-[var(--graphite)]">
+          <span>선택: {salesEval.selectedTargetIds.join(', ') || '없음'}</span>
+          {salesEval.groundTruthTargetIds && (
+            <span className="text-[var(--muted)]">
+              (정답: {salesEval.groundTruthTargetIds.join(', ')})
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Dynamic Event Trigger Button (Allows testing Sales random twist immediately)
+ */
+export function SalesTwistTriggerControl({ onTrigger }: { onTrigger: () => void }) {
+  return (
+    <div className="border border-dashed border-[var(--revise-border)] bg-[var(--revise-bg)] p-3.5">
+      <div className="flex items-start gap-2">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--revise)]" />
+        <div className="min-w-0">
+          <div className="text-[11.5px] font-semibold text-[var(--revise)]">
+            돌발 협상·클레임 이벤트 대기 중
+          </div>
+          <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--graphite)]">
+            단계 진행 시 랜덤 시각에 자동 발생하며, 지금 바로 테스트 발동할 수 있습니다.
+          </p>
+          <button
+            type="button"
+            onClick={onTrigger}
+            className="igno-btn igno-btn--secondary igno-btn--sm mt-2.5 w-full bg-[var(--ivory)]"
+          >
+            <span>돌발 이벤트 즉시 발동</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

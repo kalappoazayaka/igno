@@ -24,6 +24,13 @@ interface HeaderProps {
  * Center: Single-row text tabs (Workspace & Process Logs only — no internal guidebook)
  * Right: Single Primary Action
  */
+const TRACK_SHORT_LABELS: Record<string, string> = {
+  uiux: 'UI/UX 트랙',
+  brand: '브랜드 트랙',
+  'sales-b2b': 'B2B 영업 트랙',
+  'sales-retail': '유통 영업관리 트랙',
+}
+
 export function Header({
   view,
   session,
@@ -64,7 +71,7 @@ export function Header({
                 {formatVirtualTime(session.virtualMinutesFromNine)}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{session.trackId === 'uiux' ? 'UI/UX 트랙' : '브랜드 트랙'}</span>
+              <span>{TRACK_SHORT_LABELS[session.trackId] ?? '실무 트랙'}</span>
               <span aria-hidden="true">·</span>
               <span>{session.candidateName} 사원</span>
             </div>
@@ -98,7 +105,7 @@ export function Header({
           </nav>
         ) : (
           <div className="hidden text-[12px] tracking-[0.14em] text-[var(--muted)] md:block">
-            디자이너 모의근무
+            직무 실무 모의근무
           </div>
         )}
 
@@ -167,7 +174,7 @@ export function Header({
                 {formatVirtualTime(session.virtualMinutesFromNine)}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{session.trackId === 'uiux' ? 'UI/UX 트랙' : '브랜드 트랙'}</span>
+              <span>{TRACK_SHORT_LABELS[session.trackId] ?? '실무 트랙'}</span>
             </div>
             <span className="truncate font-medium text-[var(--charcoal)]">{session.candidateName} 사원</span>
           </div>

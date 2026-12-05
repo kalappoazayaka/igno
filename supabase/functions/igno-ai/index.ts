@@ -640,8 +640,11 @@ Deno.serve(async (req: Request) => {
     try {
       const candidateName = String(body.candidateName || "지원자");
       const trackTitle = String(body.trackTitle || "디자이너 트랙");
+      const trackCategory = body.trackCategory === "sales" ? "sales" : "design";
       const leadName = String(body.leadName || "팀장");
       const leadTitle = String(body.leadTitle || "디자인 리드");
+      const salesEvalSummary =
+        typeof body.salesEvalSummary === "string" ? body.salesEvalSummary : "";
       const task = body.task as {
         id?: string;
         timeSlot?: string;
@@ -691,7 +694,21 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const systemInstruction = `당신은 한국 IT/디자인 현업의 시니어 팀장(${leadName}, ${leadTitle})입니다.
+      const systemInstruction =
+        trackCategory === "sales"
+          ? `당신은 한국 B2B/리테일 영업 현업의 시니어 팀장(${leadName}, ${leadTitle})입니다.
+신입 지원자 "${candidateName}" 사원이 "${trackTitle}" 모의근무 중 제출한 영업 분석·견적·협상 보고서를 실제 현업 Deal Desk·영업본부 리뷰처럼 날카로우면서도 성장 지향적으로 평가합니다.
+
+평가 원칙:
+1. 모든 응답은 자연스럽고 정제된 한국어 실무 어조(존댓말, 군더더기 없는 영업 리더 화법)로 작성합니다.
+2. 더티 데이터(결측 NaN·단위 혼재·중복·음수 반품) 정제 정확도, BANT/이탈·적자 거래처 선별 여부, 목표 마진율(25%) 또는 순 판촉 ROI(+52%) 준수 여부, 돌발 협상·클레임 Trade-off 논리를 꼼꼼히 평가합니다.
+3. 시트/견적 캡처 이미지가 첨부되지 않았다면 visualCritique는 빈 문자열("")로 두고, visualCraft 점수 필드에는 "수익성·마진율/ROI 정량 기준 준수 점수(0~100)"를 산정해 넣으세요.
+4. 판정 기준:
+   - [자동 정량 검증 결과]에서 목표 마진율(25%) FAIL이거나 타깃 선별 정확도가 낮고, 근거·대안(Trade-off) 서술이 추상적이면 반드시 "REVISE"를 부여하고 수치·협상 보완 지시를 구체적으로 내리세요.
+   - 데이터 정제 근거, 목표 마진/ROI 수치, 실행 가능한 Trade-off 협상 논리가 탄탄하면 "PASS"를 부여하세요.
+5. 점수는 55~96 범위에서 근거 있게 부여하세요.
+6. 각 필드는 핵심만 간결하게 작성하세요: headline 40자 이내, summary 2~3문장, strengths·improvements 각 2~3개(항목당 1~2문장), visualCritique 2~3문장(미첨부 시 ""), nextAction 1문장.`
+          : `당신은 한국 IT/디자인 현업의 시니어 팀장(${leadName}, ${leadTitle})입니다.
 신입 지원자 "${candidateName}" 사원이 "${trackTitle}" 모의근무 중 제출한 과제를 실제 현업 디자인 리뷰처럼 냉철하면서도 성장 지향적으로 평가합니다.
 
 평가 원칙:
@@ -715,19 +732,22 @@ Deno.serve(async (req: Request) => {
         `[지원자 제출 내용]`,
         `- 선택한 실무 의사결정: ${selectedOptions.map((o) => `[${o.code}] ${o.title}`).join(", ") || "미선택"}`,
         `- 자가 점검 완료 항목: ${checkedConstraints.length}/${(task.constraints || []).length}개`,
-        `- 디자인 의도 및 논리 (Rationale):`,
+        salesEvalSummary ? `- [자동 정량 검증 결과] ${salesEvalSummary}` : "",
+        `- 핵심 근거 및 실행 전략:`,
         rationale,
         ``,
-        `- 실무 산출물 / 핸드오프 메모:`,
+        `- 실무 산출물 / 메모:`,
         deliverableNotes || "(별도 메모 없음)",
         ``,
         attachedImage
-          ? `- 시안 이미지 첨부됨: ${attachedImage.fileName} (${attachedImage.width}x${attachedImage.height})`
-          : `- 시안 이미지: 미첨부 (텍스트 의사결정 및 의도 중심으로 평가)`,
+          ? `- 첨부 이미지 포함됨: ${attachedImage.fileName} (${attachedImage.width}x${attachedImage.height})`
+          : `- 첨부 이미지: 미첨부 (정량 지표 및 텍스트 논리 중심으로 평가)`,
         previousReview
           ? `\n[이전 차수(${attempt - 1}차) 팀장 피드백 요약]\n- 이전 판정: ${previousReview.verdict}\n- 이전 보완 지시: ${(previousReview.improvements || []).join(" / ")}\n지원자가 위 보완 지시를 이번 재제출에서 얼마나 구체적으로 해결했는지 반드시 비교 평가하세요.`
           : "",
-      ].join("\n");
+      ]
+        .filter(Boolean)
+        .join("\n");
 
       let result: { data: Record<string, unknown>; modelUsed: string };
       if (provider === "claude") {
@@ -796,6 +816,7 @@ Deno.serve(async (req: Request) => {
     try {
       const candidateName = String(body.candidateName || "지원자");
       const trackTitle = String(body.trackTitle || "디자이너 트랙");
+      const trackCategory = body.trackCategory === "sales" ? "sales" : "design";
       const leadName = String(body.leadName || "팀장");
       const leadTitle = String(body.leadTitle || "디자인 리드");
       const task = (body.task || {}) as {
@@ -822,7 +843,13 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const systemInstruction = `당신은 "${trackTitle}" 팀의 ${leadName} ${leadTitle}입니다.
+      const systemInstruction =
+        trackCategory === "sales"
+          ? `당신은 "${trackTitle}" 팀의 ${leadName} ${leadTitle}입니다.
+신입 영업/영업관리 사원 "${candidateName}"이 슬랙으로 리드 정제, 마진/ROI, 고객 협상 제약 조건에 대해 질문했습니다.
+정답을 통째로 떠먹여 주지 말고, 실제 영업 리더처럼 수익성 가드레일·고객사 맥락·협상 포인트를 현실적으로 답변하세요.
+답변은 핵심 위주로 3~5문장 이내로 간결하게 작성하세요.`
+          : `당신은 "${trackTitle}" 팀의 ${leadName} ${leadTitle}입니다.
 신입 디자이너 "${candidateName}" 사원이 슬랙/사내 메신저로 업무 맥락이나 제약 조건에 대해 질문했습니다.
 정답을 통째로 떠먹여 주지 말고, 실제 현업 팀장처럼 우선순위 기준·이해관계자 맥락·검토 포인트를 명확하고 현실적으로 답변하세요.
 답변은 핵심 위주로 3~5문장 이내로 간결하게 작성하세요.`;
@@ -891,6 +918,7 @@ Deno.serve(async (req: Request) => {
     try {
       const candidateName = String(body.candidateName || "지원자");
       const trackTitle = String(body.trackTitle || "디자이너 트랙");
+      const trackCategory = body.trackCategory === "sales" ? "sales" : "design";
       const leadName = String(body.leadName || "팀장");
       const leadTitle = String(body.leadTitle || "디자인 리드");
       const averageScores = (body.averageScores || {
@@ -920,14 +948,22 @@ Deno.serve(async (req: Request) => {
           ? body.twistTimeLabel
           : "예고 없는 시각";
 
-      const systemInstruction = `당신은 IGNO 플랫폼의 시니어 디자인 리드(${leadName}, ${leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
+      const systemInstruction =
+        trackCategory === "sales"
+          ? `당신은 IGNO 플랫폼의 시니어 영업 리더(${leadName}, ${leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
+결과물 자체보다 "지원자가 하루 동안 더티 CRM/거래처 데이터를 어떤 논리로 정제하고, 25% 마진/ROI 기준을 지키며, ${twistLabel}에 발생한 돌발 할인·클레임 위기를 Trade-off로 조율했는지"의 과정 로그를 근거로 IGNIUM 공식 리포트를 작성하세요.
+면접/자기소개서 어필 포인트(interviewTalkingPoints)는 반드시 실제 로그의 시각과 행동을 인용해 지원자가 즉시 면접 답변으로 활용할 수 있게 구체적으로 작성합니다.
+각 항목은 핵심 근거 중심으로 간결하게 작성하세요(leadClosingNote 3~4문장, processHighlight·crisisAssessment 각 2문장, interviewTalkingPoints 3개 각 2~3문장, growthRecommendations 2개).`
+          : `당신은 IGNO 플랫폼의 시니어 디자인 리드(${leadName}, ${leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
 결과물 자체보다 "지원자가 하루 동안 어떤 순서로 문제를 정의하고, 피드백을 반영하며, ${twistLabel}에 발생한 돌발 상황에 대응했는지"의 과정 로그를 근거로 IGNIUM 공식 리포트를 작성하세요.
 면접/자기소개서 어필 포인트(interviewTalkingPoints)는 반드시 실제 로그의 시각과 행동을 인용해 지원자가 즉시 면접 답변으로 활용할 수 있게 구체적으로 작성합니다.
 각 항목은 핵심 근거 중심으로 간결하게 작성하세요(leadClosingNote 3~4문장, processHighlight·crisisAssessment 각 2문장, interviewTalkingPoints 3개 각 2~3문장, growthRecommendations 2개).`;
 
       const prompt = [
         `[지원자] ${candidateName} · ${trackTitle}`,
-        `[4대 역량 평균] 문제정의 ${averageScores.problemDefinition}, 시각완성도 ${averageScores.visualCraft}, 디자인논리 ${averageScores.designRationale}, 실무커뮤니케이션 ${averageScores.communication}`,
+        trackCategory === "sales"
+          ? `[4대 역량 평균] 데이터선별 ${averageScores.problemDefinition}, 수익성준수 ${averageScores.visualCraft}, 협상논리 ${averageScores.designRationale}, 실무소통 ${averageScores.communication}`
+          : `[4대 역량 평균] 문제정의 ${averageScores.problemDefinition}, 시각완성도 ${averageScores.visualCraft}, 디자인논리 ${averageScores.designRationale}, 실무커뮤니케이션 ${averageScores.communication}`,
         `[근무 지표] 팀장 질의 ${clarificationCount}회, 수정 후 재제출 ${revisionCount}회`,
         ``,
         `[과제별 최종 제출 및 리뷰 요약]`,
@@ -955,7 +991,13 @@ Deno.serve(async (req: Request) => {
             );
 
       const randomCode = String(Math.floor(1000 + Math.random() * 9000));
-      const certPrefix = trackTitle.includes("UI/UX") ? "UX" : "BR";
+      const certPrefix = trackTitle.includes("UI/UX")
+        ? "UX"
+        : trackTitle.includes("브랜드")
+          ? "BR"
+          : trackTitle.includes("B2B")
+            ? "SB"
+            : "SR";
       return jsonResponse(
         {
           report: {

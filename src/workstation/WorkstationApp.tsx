@@ -7,6 +7,10 @@ import { ProcessLogView } from '@/workstation/components/ProcessLogView'
 import { IgniumReportView } from '@/workstation/components/IgniumReportView'
 import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
 import {
+  calculateMarginPct,
+  gradeTargetSelection,
+} from '@/workstation/data/salesData'
+import {
   ApiClientError,
   checkServerHealth,
   clearBrowserApiKey,
@@ -26,6 +30,7 @@ import type {
   ChatMessage,
   CompetencyScores,
   ProcessLogEntry,
+  SalesQuantitativeEval,
   SimulationSession,
   TaskDraft,
   TaskStatus,
@@ -92,7 +97,18 @@ function loadSavedSession(): SimulationSession | null {
   }
 }
 
+function getInitialTrackFromUrl(): TrackId | undefined {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('track')
+    if (raw && raw in DESIGNER_TRACKS) return raw as TrackId
+  } catch {
+    // Ignore URL parse issues
+  }
+  return undefined
+}
+
 export default function App() {
+  const [initialTrackId, setInitialTrackId] = useState<TrackId | undefined>(() => getInitialTrackFromUrl())
   const [session, setSession] = useState<SimulationSession | null>(() => loadSavedSession())
   const [view, setView] = useState<AppView>(() => (loadSavedSession() ? 'workspace' : 'onboarding'))
   const [apiMode, setApiMode] = useState<ApiMode>('server')
@@ -109,6 +125,26 @@ export default function App() {
   const [chatError, setChatError] = useState<string | null>(null)
   const [isIgniumLoading, setIsIgniumLoading] = useState(false)
   const [igniumError, setIgniumError] = useState<{ message: string; detail?: string } | null>(null)
+
+  // Listen for track selection messages from parent overlay
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      if (event.data?.type === 'igno:select-track') {
+        const nextId = event.data.trackId as TrackId | undefined
+        if (nextId && nextId in DESIGNER_TRACKS) {
+          setInitialTrackId(nextId)
+          setSession((prev) => {
+            if (!prev || prev.trackId === nextId) return prev
+            return null
+          })
+          setView('onboarding')
+        }
+      }
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
 
   // Check backend health once on mount (falls back to static-byok when no Express backend is present)
   useEffect(() => {
@@ -209,6 +245,8 @@ export default function App() {
       } else if (latest?.review.verdict === 'REVISE') {
         map[task.id] = 'REVISE'
       } else if (idx === 0) {
+        map[task.id] = 'PENDING'
+      } else if (task.isTwist && session.twistAcknowledged) {
         map[task.id] = 'PENDING'
       } else {
         const prevTask = activeTrack.tasks[idx - 1]
@@ -370,10 +408,51 @@ export default function App() {
     const scheduledStart = getScheduledMinute(task, session.twistTimeMinutes)
     const submitVirtualTime = formatVirtualTime(Math.max(session.virtualMinutesFromNine, scheduledStart + 18))
 
+    // Compute deterministic quantitative auto-grading for Sales tracks
+    let salesEval: SalesQuantitativeEval | undefined
+    const cfg = task.salesConfig
+    if (cfg?.inputMode === 'select-targets' && cfg.groundTruthTargetIds) {
+      const selectedIds = draft.selectedTargetIds ?? []
+      const graded = gradeTargetSelection(selectedIds, cfg.groundTruthTargetIds)
+      salesEval = {
+        targetAccuracyPct: graded.accuracyPct,
+        selectedTargetIds: selectedIds,
+        groundTruthTargetIds: cfg.groundTruthTargetIds,
+        summaryLine: `타깃 선별 정확도 ${graded.accuracyPct}% (정답 일치 ${graded.hits.length}/${cfg.groundTruthTargetIds.length}건 · 오선택 ${graded.falsePositives.length}건)`,
+      }
+    } else if (cfg?.inputMode === 'quote-margin') {
+      const cost = cfg.defaultCost ?? 52_000_000
+      const targetMargin = cfg.targetMarginPct ?? 25
+      const price = draft.proposedPrice ?? cfg.defaultQuotePrice ?? 76_000_000
+      const discount =
+        draft.discountRate ?? Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
+      const marginPct = Number(calculateMarginPct(price, cost).toFixed(1))
+      const marginPassed = marginPct >= targetMargin
+      salesEval = {
+        calculatedMarginPct: marginPct,
+        marginPassed,
+        proposedPrice: price,
+        discountRate: discount,
+        summaryLine: `제안가 ${(price / 10_000).toLocaleString()}만 원 (할인 ${discount}%) · 마진율 ${marginPct.toFixed(1)}% [${marginPassed ? '25% 기준 PASS' : '25% 미달 FAIL'}]`,
+      }
+    } else if (cfg?.inputMode === 'promo-roi') {
+      const expected = cfg.expectedNetRoiPct ?? 52.0
+      const tol = cfg.roiTolerancePct ?? 2.0
+      const submittedRoi = Number((draft.submittedRoiPct ?? 0).toFixed(1))
+      const roiPassed = Math.abs(submittedRoi - expected) <= tol
+      salesEval = {
+        submittedRoiPct: submittedRoi,
+        expectedRoiPct: expected,
+        roiPassed,
+        summaryLine: `제출 순 판촉 ROI ${submittedRoi >= 0 ? `+${submittedRoi.toFixed(1)}` : submittedRoi.toFixed(1)}% (정답 +${expected.toFixed(1)}%, ±${tol}%p 허용) [${roiPassed ? 'PASS' : '오차 초과 FAIL'}]`,
+      }
+    }
+
     try {
       const review = await requestTaskReview({
         candidateName: session.candidateName,
         trackTitle: activeTrack.title,
+        trackCategory: activeTrack.category ?? 'design',
         leadName: activeTrack.leadName,
         leadTitle: activeTrack.leadTitle,
         task,
@@ -384,6 +463,7 @@ export default function App() {
         deliverableNotes: draft.deliverableNotes,
         previousReview,
         attachedImage: draft.attachedImage,
+        salesEvalSummary: salesEval?.summaryLine,
       })
 
       const nowIso = new Date().toISOString()
@@ -398,6 +478,7 @@ export default function App() {
         rationale: draft.rationale,
         deliverableNotes: draft.deliverableNotes,
         attachedImage: draft.attachedImage,
+        ...(salesEval ? { salesEval } : {}),
         review,
       }
 
@@ -420,8 +501,8 @@ export default function App() {
             virtualTime: submitVirtualTime,
             stageLabel: `${task.timeSlot} ${task.shortLabel}`,
             category: 'SUBMIT',
-            title: `${attempt}차 시안·의도 제출${draft.attachedImage ? ' (시안 이미지 포함)' : ''}`,
-            detail: `선택안: ${selectedOptions.map((o) => o.code).join(', ')} · 의도 ${draft.rationale.trim().length}자`,
+            title: `${attempt}차 ${activeTrack.category === 'sales' ? '보고서·의사결정 제출' : '시안·의도 제출'}${draft.attachedImage ? ' (첨부 이미지 포함)' : ''}`,
+            detail: `선택안: ${selectedOptions.map((o) => o.code).join(', ')} · 의도 ${draft.rationale.trim().length}자${salesEval ? ` · ${salesEval.summaryLine}` : ''}`,
             status: 'PENDING',
           },
           {
@@ -519,6 +600,7 @@ export default function App() {
       const res = await requestLeadChat({
         candidateName: session.candidateName,
         trackTitle: activeTrack.title,
+        trackCategory: activeTrack.category ?? 'design',
         leadName: activeTrack.leadName,
         leadTitle: activeTrack.leadTitle,
         task,
@@ -588,6 +670,62 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const handleLogCustomAction = (title: string, detail: string) => {
+    setSession((prev) => {
+      if (!prev) return prev
+      const vTime = formatVirtualTime(prev.virtualMinutesFromNine)
+      return {
+        ...prev,
+        logs: [
+          ...prev.logs,
+          {
+            id: makeId('log'),
+            timestamp: new Date().toISOString(),
+            virtualTime: vTime,
+            stageLabel: `${vTime} 데이터 정제`,
+            category: 'BRIEF',
+            title,
+            detail,
+            status: 'PASS',
+          },
+        ],
+      }
+    })
+  }
+
+  const handleTriggerTwistNow = () => {
+    if (!session || !activeTrack || session.twistUnlocked) return
+    const twistTask = activeTrack.tasks.find((t) => t.isTwist)
+    if (!twistTask) return
+    const nowIso = new Date().toISOString()
+    const currentMin = Math.max(session.virtualMinutesFromNine, 240)
+    const twistLabel = formatVirtualTime(currentMin)
+
+    setSession((prev) => {
+      if (!prev || prev.twistUnlocked) return prev
+      return {
+        ...prev,
+        twistTimeMinutes: currentMin,
+        twistUnlocked: true,
+        twistAcknowledged: false,
+        logs: [
+          ...prev.logs,
+          {
+            id: makeId('log'),
+            timestamp: nowIso,
+            virtualTime: twistLabel,
+            stageLabel: `${twistLabel} 돌발 업무`,
+            category: 'TWIST',
+            title: `${twistLabel} 긴급 돌발 이슈 발생`,
+            detail: twistTask.twistBannerTitle || twistTask.subject,
+            status: 'REVISE',
+          },
+        ],
+      }
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const generateIgnium = useCallback(async () => {
     if (!session || !activeTrack) return
     setIsIgniumLoading(true)
@@ -623,6 +761,7 @@ export default function App() {
       const report = await requestIgniumReport({
         candidateName: session.candidateName,
         trackTitle: activeTrack.title,
+        trackCategory: activeTrack.category ?? 'design',
         leadName: activeTrack.leadName,
         leadTitle: activeTrack.leadTitle,
         averageScores,
@@ -746,6 +885,7 @@ export default function App() {
           <OnboardingView
             apiMode={apiMode}
             geminiConfigured={aiConfigured}
+            initialTrackId={initialTrackId}
             onStartWorkday={handleStartWorkday}
             onOpenApiKeyModal={openApiKeyModal}
           />
@@ -788,6 +928,8 @@ export default function App() {
             onAcknowledgeTwist={handleAcknowledgeTwist}
             onOpenLogs={() => setView('logs')}
             onOpenIgnium={handleOpenIgnium}
+            onLogCustomAction={handleLogCustomAction}
+            onTriggerTwistNow={handleTriggerTwistNow}
           />
         )}
       </main>

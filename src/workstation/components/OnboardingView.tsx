@@ -1,12 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { AlertTriangle, ArrowRight, Check, KeyRound } from 'lucide-react'
 import type { ApiMode } from '@/workstation/services/api'
-import { TRACK_LIST } from '@/workstation/data/scenarios'
-import type { TrackId } from '@/workstation/types/simulation'
+import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
+import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
 
 interface OnboardingViewProps {
   apiMode: ApiMode
   geminiConfigured: boolean | null
+  initialTrackId?: TrackId
   onStartWorkday: (candidateName: string, trackId: TrackId) => void
   onOpenApiKeyModal: () => void
 }
@@ -14,12 +15,42 @@ interface OnboardingViewProps {
 export function OnboardingView({
   apiMode,
   geminiConfigured,
+  initialTrackId,
   onStartWorkday,
   onOpenApiKeyModal,
 }: OnboardingViewProps) {
-  const [selectedTrack, setSelectedTrack] = useState<TrackId>('uiux')
+  const [categoryFilter, setCategoryFilter] = useState<'all' | TrackCategory>(() => {
+    if (initialTrackId && DESIGNER_TRACKS[initialTrackId]?.category === 'sales') return 'sales'
+    return 'all'
+  })
+  const [selectedTrack, setSelectedTrack] = useState<TrackId>(() =>
+    initialTrackId && DESIGNER_TRACKS[initialTrackId] ? initialTrackId : 'uiux',
+  )
   const [candidateName, setCandidateName] = useState('')
   const [nameError, setNameError] = useState('')
+
+  useEffect(() => {
+    if (initialTrackId && DESIGNER_TRACKS[initialTrackId]) {
+      setSelectedTrack(initialTrackId)
+      const cat = DESIGNER_TRACKS[initialTrackId].category ?? 'design'
+      if (cat === 'sales') setCategoryFilter('sales')
+    }
+  }, [initialTrackId])
+
+  const filteredTracks = TRACK_LIST.filter((track) => {
+    if (categoryFilter === 'all') return true
+    return (track.category ?? 'design') === categoryFilter
+  })
+
+  const handleCategoryChange = (nextCategory: 'all' | TrackCategory) => {
+    setCategoryFilter(nextCategory)
+    const nextList = TRACK_LIST.filter((t) =>
+      nextCategory === 'all' ? true : (t.category ?? 'design') === nextCategory,
+    )
+    if (nextList.length > 0 && !nextList.some((t) => t.id === selectedTrack)) {
+      setSelectedTrack(nextList[0].id)
+    }
+  }
 
   const activeTrack = TRACK_LIST.find((t) => t.id === selectedTrack) ?? TRACK_LIST[0]
 
@@ -99,13 +130,41 @@ export function OnboardingView({
       <form onSubmit={handleSubmit} className="grid gap-10 lg:grid-cols-12">
         {/* Left 8 Cols: Track Selection */}
         <div className="lg:col-span-8">
-          <div className="mb-5 border-b border-[var(--border)] pb-3">
-            <span className="igno-overline">STEP 01 · SELECT TRACK</span>
-            <h1 className="igno-heading mt-1">디자이너 직무 트랙 선택</h1>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-3">
+            <div>
+              <span className="igno-overline">STEP 01 · SELECT TRACK</span>
+              <h1 className="igno-heading mt-1">직무 트랙 선택</h1>
+            </div>
+
+            {/* Category Filter Tabs (All / Design / Sales) */}
+            <div className="flex flex-wrap border border-[var(--charcoal)] bg-[var(--ivory)]" role="tablist" aria-label="직무군 필터">
+              {[
+                { id: 'all' as const, label: `전체 (${TRACK_LIST.length})` },
+                { id: 'design' as const, label: '디자인 (2)' },
+                { id: 'sales' as const, label: '영업 · 영업관리 (2)' },
+              ].map((tab, idx) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={categoryFilter === tab.id}
+                  onClick={() => handleCategoryChange(tab.id)}
+                  className={`px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                    idx > 0 ? 'border-l border-[var(--charcoal)]' : ''
+                  } ${
+                    categoryFilter === tab.id
+                      ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
+                      : 'text-[var(--charcoal)] hover:bg-[var(--sand)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
-            {TRACK_LIST.map((track) => {
+            {filteredTracks.map((track) => {
               const isSelected = track.id === selectedTrack
               return (
                 <button

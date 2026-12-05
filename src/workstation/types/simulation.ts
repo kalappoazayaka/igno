@@ -1,4 +1,6 @@
-export type TrackId = 'uiux' | 'brand'
+export type TrackId = 'uiux' | 'brand' | 'sales-b2b' | 'sales-retail'
+
+export type TrackCategory = 'design' | 'sales'
 
 export type TaskStatus = 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS'
 
@@ -17,6 +19,31 @@ export interface BriefMetric {
   value: string
   note?: string
   status?: 'normal' | 'warning' | 'critical'
+}
+
+export interface InboxEmailItem {
+  id: string
+  tag: string
+  senderName: string
+  senderRole: string
+  senderEmail: string
+  time: string
+  subject: string
+  bodyParagraphs: string[]
+}
+
+export interface SalesTaskConfig {
+  inboxEmails?: InboxEmailItem[]
+  sandboxType?: 'crm-leads' | 'retail-accounts'
+  calculatorType?: 'margin' | 'promo-roi'
+  inputMode?: 'select-targets' | 'quote-margin' | 'promo-roi' | 'negotiation-report'
+  targetLabel?: string
+  groundTruthTargetIds?: string[]
+  defaultQuotePrice?: number
+  defaultCost?: number
+  targetMarginPct?: number
+  expectedNetRoiPct?: number
+  roiTolerancePct?: number
 }
 
 export interface TaskScenario {
@@ -48,10 +75,19 @@ export interface TaskScenario {
   isTwist?: boolean
   twistBannerTitle?: string
   twistBannerBody?: string
+  salesConfig?: SalesTaskConfig
+}
+
+export interface CompetencyLabels {
+  problemDefinition: string
+  visualCraft: string
+  designRationale: string
+  communication: string
 }
 
 export interface DesignerTrack {
   id: TrackId
+  category?: TrackCategory
   code: string
   title: string
   englishTitle: string
@@ -64,8 +100,12 @@ export interface DesignerTrack {
   heroImage: string
   summary: string
   focusAreas: string[]
+  pipelineSteps?: string[]
+  competencyLabels?: CompetencyLabels
   tasks: TaskScenario[]
 }
+
+export type WorkstationTrack = DesignerTrack
 
 export interface AttachedImage {
   dataUrl: string
@@ -97,6 +137,20 @@ export interface LeadReview {
   reviewedAt: string
 }
 
+export interface SalesQuantitativeEval {
+  targetAccuracyPct?: number
+  selectedTargetIds?: string[]
+  groundTruthTargetIds?: string[]
+  calculatedMarginPct?: number
+  marginPassed?: boolean
+  proposedPrice?: number
+  discountRate?: number
+  submittedRoiPct?: number
+  expectedRoiPct?: number
+  roiPassed?: boolean
+  summaryLine: string
+}
+
 export interface TaskSubmission {
   id: string
   taskId: string
@@ -108,6 +162,7 @@ export interface TaskSubmission {
   rationale: string
   deliverableNotes: string
   attachedImage?: AttachedImage | null
+  salesEval?: SalesQuantitativeEval
   review: LeadReview
 }
 
@@ -157,6 +212,10 @@ export interface TaskDraft {
   rationale: string
   deliverableNotes: string
   attachedImage: AttachedImage | null
+  selectedTargetIds?: string[]
+  proposedPrice?: number | null
+  discountRate?: number | null
+  submittedRoiPct?: number | null
 }
 
 export interface SimulationSession {

@@ -19,6 +19,15 @@ import {
   Zap,
 } from 'lucide-react'
 import { StairProgress, StatusChip, type StairStepItem } from '@/workstation/components/IgnoBrand'
+import {
+  SalesDataSandbox,
+  SalesEvalSummaryCard,
+  SalesInboxSwitcher,
+  SalesMiniCalculator,
+  SalesPipelineStepper,
+  SalesReportInputs,
+  SalesTwistTriggerControl,
+} from '@/workstation/components/SalesWidgets'
 import type { AiProvider } from '@/workstation/services/api'
 import type {
   AttachedImage,
@@ -49,6 +58,8 @@ interface WorkspaceViewProps {
   onAcknowledgeTwist: () => void
   onOpenLogs: () => void
   onOpenIgnium: () => void
+  onLogCustomAction: (title: string, detail: string) => void
+  onTriggerTwistNow: () => void
 }
 
 const EMPTY_DRAFT: TaskDraft = {
@@ -77,7 +88,10 @@ export function WorkspaceView({
   onAcknowledgeTwist,
   onOpenLogs,
   onOpenIgnium,
+  onLogCustomAction,
+  onTriggerTwistNow,
 }: WorkspaceViewProps) {
+  const isSales = track.category === 'sales'
   const activeTask: TaskScenario =
     track.tasks.find((t) => t.id === session.activeTaskId) ?? track.tasks[0]
   const activeStatus = taskStatuses[activeTask.id] ?? 'PENDING'
@@ -171,8 +185,24 @@ export function WorkspaceView({
       setValidationError('실무 의사결정 선택지를 최소 1개 이상 선택한 뒤 제출해 주세요.')
       return
     }
+    const salesInputMode = activeTask.salesConfig?.inputMode
+    if (salesInputMode === 'select-targets' && (draft.selectedTargetIds?.length ?? 0) === 0) {
+      setValidationError('선별/식별할 대상 ID를 최소 1개 이상 선택한 뒤 제출해 주세요.')
+      return
+    }
+    if (
+      salesInputMode === 'promo-roi' &&
+      (draft.submittedRoiPct === null || draft.submittedRoiPct === undefined || Number.isNaN(draft.submittedRoiPct))
+    ) {
+      setValidationError('정제 후 산출한 순 판촉 ROI(%) 수치를 입력해 주세요.')
+      return
+    }
     if (draft.rationale.trim().length < 25) {
-      setValidationError('팀장 리뷰가 가능하도록 디자인 의도와 판단 근거를 25자 이상 구체적으로 작성해 주세요.')
+      setValidationError(
+        isSales
+          ? '팀장 검토가 가능하도록 판단 근거와 실행 계획을 25자 이상 구체적으로 작성해 주세요.'
+          : '팀장 리뷰가 가능하도록 디자인 의도와 판단 근거를 25자 이상 구체적으로 작성해 주세요.',
+      )
       return
     }
     setValidationError('')
@@ -210,6 +240,15 @@ export function WorkspaceView({
 
   return (
     <div className="igno-enter mx-auto max-w-[1520px] px-4 pb-16 pt-4 md:px-8 md:pt-6">
+      {/* Sales 5-Step Pipeline Stepper (Sales Tracks Only) */}
+      {isSales && track.pipelineSteps && (
+        <SalesPipelineStepper
+          steps={track.pipelineSteps}
+          activeTaskOrder={activeTask.order}
+          allTasksPassed={allTasksPassed}
+        />
+      )}
+
       {/* Random-Time Urgent Twist Banner */}
       {session.twistUnlocked && !session.twistAcknowledged && twistTask && (
         <div
@@ -377,6 +416,10 @@ export function WorkspaceView({
                   전체 로그
                 </button>
               </div>
+
+              {isSales && !session.twistUnlocked && (
+                <SalesTwistTriggerControl onTrigger={onTriggerTwistNow} />
+              )}
             </div>
           )}
         </div>
@@ -554,6 +597,10 @@ export function WorkspaceView({
                 ))}
             </ul>
           </div>
+
+          {isSales && !session.twistUnlocked && (
+            <SalesTwistTriggerControl onTrigger={onTriggerTwistNow} />
+          )}
         </aside>
 
         {/* ================= CENTER WORK STAGE: BRIEF & HYBRID SUBMISSION ================= */}
@@ -609,6 +656,11 @@ export function WorkspaceView({
                 ))}
               </div>
 
+              {/* Sales Virtual Inbox (2 internal/customer emails) */}
+              {activeTask.salesConfig?.inboxEmails && activeTask.salesConfig.inboxEmails.length > 0 && (
+                <SalesInboxSwitcher emails={activeTask.salesConfig.inboxEmails} />
+              )}
+
               {/* Collapsible Reference Visual & Workplace Metrics */}
               <div className="mt-6 border-t border-[var(--border)] pt-4">
                 <button
@@ -631,16 +683,38 @@ export function WorkspaceView({
 
                 {showRefPanel && (
                   <div className="mt-4 space-y-4">
-                    <figure className="overflow-hidden border border-[var(--border)] bg-[var(--sand)]">
-                      <img
-                        src={activeTask.referenceImage}
-                        alt={activeTask.referenceTitle}
-                        className="h-44 w-full object-cover"
+                    {activeTask.salesConfig?.sandboxType ? (
+                      <SalesDataSandbox
+                        sandboxType={activeTask.salesConfig.sandboxType}
+                        onLogAction={onLogCustomAction}
                       />
-                      <figcaption className="border-t border-[var(--border)] px-3.5 py-2 text-[12px] text-[var(--muted)]">
-                        {activeTask.referenceCaption}
-                      </figcaption>
-                    </figure>
+                    ) : (
+                      <figure className="overflow-hidden border border-[var(--border)] bg-[var(--sand)]">
+                        <img
+                          src={activeTask.referenceImage}
+                          alt={activeTask.referenceTitle}
+                          className="h-44 w-full object-cover"
+                        />
+                        <figcaption className="border-t border-[var(--border)] px-3.5 py-2 text-[12px] text-[var(--muted)]">
+                          {activeTask.referenceCaption}
+                        </figcaption>
+                      </figure>
+                    )}
+
+                    {activeTask.salesConfig?.calculatorType && (
+                      <SalesMiniCalculator
+                        type={activeTask.salesConfig.calculatorType}
+                        defaultQuotePrice={activeTask.salesConfig.defaultQuotePrice}
+                        defaultCost={activeTask.salesConfig.defaultCost}
+                        targetMarginPct={activeTask.salesConfig.targetMarginPct}
+                        onApplyMargin={(proposedPrice, discountRate) =>
+                          onUpdateDraft(activeTask.id, { proposedPrice, discountRate })
+                        }
+                        onApplyRoi={(roiPct) =>
+                          onUpdateDraft(activeTask.id, { submittedRoiPct: roiPct })
+                        }
+                      />
+                    )}
 
                     <div>
                       <div className="mb-2 text-[11.5px] font-medium text-[var(--muted)]">
@@ -711,7 +785,7 @@ export function WorkspaceView({
               <div>
                 <span className="igno-overline">WORK SUBMISSION</span>
                 <h2 className="font-serif-editorial mt-1 text-[20px] font-bold text-[var(--charcoal)]">
-                  의사결정 및 시안 제출
+                  {isSales ? '영업 의사결정 및 보고서 제출' : '의사결정 및 시안 제출'}
                 </h2>
               </div>
               <span className="tabular-nums text-[12px] text-[var(--muted)]">
@@ -774,7 +848,16 @@ export function WorkspaceView({
               </div>
             </div>
 
-            {/* 2. Design Rationale */}
+            {/* 1.5 Sales Quantitative Inputs (Lead/Account Selection, Quote/Margin, Promo ROI) */}
+            {isSales && (
+              <SalesReportInputs
+                task={activeTask}
+                draft={draft}
+                onUpdateDraft={(patch) => onUpdateDraft(activeTask.id, patch)}
+              />
+            )}
+
+            {/* 2. Design / Sales Rationale */}
             <div className="mt-6">
               <div className="mb-2 flex items-baseline justify-between gap-3">
                 <label htmlFor="rationale-input" className="text-[13px] font-semibold text-[var(--charcoal)]">
@@ -814,14 +897,18 @@ export function WorkspaceView({
               />
             </div>
 
-            {/* 4. Optional Visual Draft Image Upload */}
+            {/* 4. Optional Visual Draft / Document Image Upload */}
             <div className="mt-5">
               <div className="mb-2">
                 <div className="text-[13px] font-semibold text-[var(--charcoal)]">
-                  4. 시안 이미지 첨부 (선택 · PNG/JPG/WebP, 최대 4MB)
+                  {isSales
+                    ? '4. 견적서·분석 시트 이미지 첨부 (선택 · PNG/JPG/WebP, 최대 4MB)'
+                    : '4. 시안 이미지 첨부 (선택 · PNG/JPG/WebP, 최대 4MB)'}
                 </div>
                 <p className="mt-0.5 text-[11.5px] text-[var(--muted)]">
-                  첨부 시 AI 팀장이 시각 위계·대비·여백까지 함께 비평합니다.
+                  {isSales
+                    ? '첨부 시 AI 팀장이 정량 표/시트 구성까지 함께 검토합니다.'
+                    : '첨부 시 AI 팀장이 시각 위계·대비·여백까지 함께 비평합니다.'}
                 </p>
               </div>
 
@@ -878,7 +965,9 @@ export function WorkspaceView({
                 >
                   <Upload className="h-5 w-5 text-[var(--muted)]" />
                   <p className="mt-2 text-[13px] font-medium text-[var(--charcoal)]">
-                    Figma 시안 또는 스케치 이미지를 끌어다 놓거나 클릭하여 첨부
+                    {isSales
+                      ? '견적서나 분석 시트 이미지를 끌어다 놓거나 클릭하여 첨부'
+                      : 'Figma 시안 또는 스케치 이미지를 끌어다 놓거나 클릭하여 첨부'}
                   </p>
                   <p className="mt-0.5 text-[11.5px] text-[var(--muted)]">
                     이미지 없이도 의사결정과 의도 서술만으로 제출할 수 있습니다
@@ -929,12 +1018,16 @@ export function WorkspaceView({
               >
                 <span>
                   {isReviewLoading
-                    ? '팀장이 시안을 검토 중입니다...'
+                    ? isSales
+                      ? '팀장이 보고서를 검토 중입니다...'
+                      : '팀장이 시안을 검토 중입니다...'
                     : activeStatus === 'REVISE'
                       ? `수정본 재제출하기 (${submissions.length + 1}차)`
                       : submissions.length > 0
                         ? `개선안 추가 제출하기 (${submissions.length + 1}차)`
-                        : '팀장에게 시안 제출하기'}
+                        : isSales
+                          ? '팀장에게 보고서 제출하기'
+                          : '팀장에게 시안 제출하기'}
                 </span>
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -1064,6 +1157,9 @@ export function WorkspaceView({
                 {/* Reviewed Output */}
                 {!isReviewLoading && viewedSubmission && (
                   <div className="space-y-5">
+                    {viewedSubmission.salesEval && (
+                      <SalesEvalSummaryCard salesEval={viewedSubmission.salesEval} />
+                    )}
                     {/* Attempt switcher if multiple attempts */}
                     {submissions.length > 1 && (
                       <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] pb-3">
@@ -1161,10 +1257,22 @@ export function WorkspaceView({
                       <div className="igno-overline mb-3">COMPETENCY SCORES</div>
                       <div className="space-y-2.5">
                         {[
-                          { label: '문제 정의', val: viewedSubmission.review.scores.problemDefinition },
-                          { label: '시각 완성도', val: viewedSubmission.review.scores.visualCraft },
-                          { label: '디자인 논리', val: viewedSubmission.review.scores.designRationale },
-                          { label: '실무 커뮤니케이션', val: viewedSubmission.review.scores.communication },
+                          {
+                            label: track.competencyLabels?.problemDefinition ?? '문제 정의',
+                            val: viewedSubmission.review.scores.problemDefinition,
+                          },
+                          {
+                            label: track.competencyLabels?.visualCraft ?? '시각 완성도',
+                            val: viewedSubmission.review.scores.visualCraft,
+                          },
+                          {
+                            label: track.competencyLabels?.designRationale ?? '디자인 논리',
+                            val: viewedSubmission.review.scores.designRationale,
+                          },
+                          {
+                            label: track.competencyLabels?.communication ?? '실무 커뮤니케이션',
+                            val: viewedSubmission.review.scores.communication,
+                          },
                         ].map((item) => (
                           <div key={item.label}>
                             <div className="flex justify-between text-[12px]">
@@ -1252,10 +1360,21 @@ export function WorkspaceView({
                     <div className="border-t border-[var(--border)] pt-4">
                       <div className="igno-overline mb-2.5">EVALUATION RUBRIC</div>
                       <ul className="space-y-2 text-[12.5px] text-[var(--muted)]">
-                        <li>01 · 문제 정의 — 제약조건과 핵심 이탈/품질 원인 파악</li>
-                        <li>02 · 시각 완성도 — 계층·대비·여백·타이포 일관성</li>
-                        <li>03 · 디자인 논리 — 선택지의 트레이드오프 설득력</li>
-                        <li>04 · 실무 커뮤니케이션 — 협업 부서·개발/인쇄 전달 명료성</li>
+                        {isSales ? (
+                          <>
+                            <li>01 · 데이터 정제 — 더티 데이터 이상치·결측·중복 식별</li>
+                            <li>02 · 수익성 — 목표 마진율(25%) · 순 판촉 ROI(+52%) 준수</li>
+                            <li>03 · 협상 논리 — 돌발 할인·클레임 Trade-off 설득력</li>
+                            <li>04 · 실무 커뮤니케이션 — 고객사·임원 보고 명료성</li>
+                          </>
+                        ) : (
+                          <>
+                            <li>01 · 문제 정의 — 제약조건과 핵심 이탈/품질 원인 파악</li>
+                            <li>02 · 시각 완성도 — 계층·대비·여백·타이포 일관성</li>
+                            <li>03 · 디자인 논리 — 선택지의 트레이드오프 설득력</li>
+                            <li>04 · 실무 커뮤니케이션 — 협업 부서·개발/인쇄 전달 명료성</li>
+                          </>
+                        )}
                       </ul>
                     </div>
                   </div>
