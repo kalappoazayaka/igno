@@ -198,8 +198,8 @@ export function SalesDataSandbox({
           {(
             [
               { id: 'all', label: '전체 원본' },
-              { id: 'anomalies', label: '이상치·결측치만' },
-              { id: 'cleaned', label: '정제 미리보기' },
+              { id: 'anomalies', label: '오류·빈칸만 보기' },
+              { id: 'cleaned', label: '정리된 표 보기' },
             ] as const
           ).map((tab) => (
             <button
@@ -238,16 +238,16 @@ export function SalesDataSandbox({
       <div className="max-h-72 overflow-auto">
         {sandboxType === 'crm-leads' ? (
           <table className="w-full min-w-[660px] border-collapse text-left text-[11.5px]">
-            <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] uppercase tracking-[0.06em] text-[var(--muted)]">
+            <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] tracking-[0.04em] text-[var(--muted)]">
               <tr className="border-b border-[var(--border)]">
-                <th className="px-2.5 py-2 font-medium">lead_id</th>
-                <th className="px-2.5 py-2 font-medium">company_name</th>
-                <th className="px-2.5 py-2 font-medium">budget_krw</th>
-                <th className="px-2.5 py-2 font-medium">decision_maker</th>
-                <th className="px-2.5 py-2 font-medium">need</th>
-                <th className="px-2.5 py-2 font-medium">timeline</th>
-                <th className="px-2.5 py-2 font-medium">est_cost</th>
-                <th className="px-2.5 py-2 font-medium">진단</th>
+                <th className="px-2.5 py-2 font-medium">고객 ID</th>
+                <th className="px-2.5 py-2 font-medium">기업명</th>
+                <th className="px-2.5 py-2 font-medium">예산</th>
+                <th className="px-2.5 py-2 font-medium">담당자(결정권)</th>
+                <th className="px-2.5 py-2 font-medium">필요도</th>
+                <th className="px-2.5 py-2 font-medium">도입시기</th>
+                <th className="px-2.5 py-2 font-medium">예상 원가(이익률)</th>
+                <th className="px-2.5 py-2 font-medium">상태 진단</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
@@ -312,13 +312,13 @@ export function SalesDataSandbox({
                       {row.anomalyType === 'duplicate' ? (
                         <span className="text-[10.5px] font-semibold text-[var(--revise)]">중복</span>
                       ) : row.anomalyType === 'missing' ? (
-                        <span className="text-[10.5px] font-semibold text-[var(--revise)]">결측</span>
+                        <span className="text-[10.5px] font-semibold text-[var(--revise)]">빈칸</span>
                       ) : row.anomalyType === 'unit' ? (
                         <span className="text-[10.5px] font-semibold text-[var(--pending)]">
-                          {showClean ? '정규화' : '단위오류'}
+                          {showClean ? '단위맞춤' : '단위오류'}
                         </span>
                       ) : row.anomalyType === 'low-bant' ? (
-                        <span className="text-[10.5px] text-[var(--muted)]">미충족</span>
+                        <span className="text-[10.5px] text-[var(--muted)]">조건미달</span>
                       ) : (
                         <span className="text-[10.5px] font-semibold text-[var(--pass)]">정상</span>
                       )}
@@ -330,16 +330,16 @@ export function SalesDataSandbox({
           </table>
         ) : (
           <table className="w-full min-w-[660px] border-collapse text-left text-[11.5px]">
-            <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] uppercase tracking-[0.06em] text-[var(--muted)]">
+            <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] tracking-[0.04em] text-[var(--muted)]">
               <tr className="border-b border-[var(--border)]">
-                <th className="px-2.5 py-2 font-medium">account_id</th>
-                <th className="px-2.5 py-2 font-medium">account_name</th>
-                <th className="px-2.5 py-2 font-medium">monthly_sales</th>
-                <th className="px-2.5 py-2 font-medium">return_qty</th>
-                <th className="px-2.5 py-2 font-medium">stockout_rate</th>
-                <th className="px-2.5 py-2 font-medium">promo_cost</th>
-                <th className="px-2.5 py-2 font-medium">promo_rev (ROI)</th>
-                <th className="px-2.5 py-2 font-medium">이상 징후</th>
+                <th className="px-2.5 py-2 font-medium">거래처 ID</th>
+                <th className="px-2.5 py-2 font-medium">거래처명</th>
+                <th className="px-2.5 py-2 font-medium">월 매출</th>
+                <th className="px-2.5 py-2 font-medium">반품 수량</th>
+                <th className="px-2.5 py-2 font-medium">품절률</th>
+                <th className="px-2.5 py-2 font-medium">행사비</th>
+                <th className="px-2.5 py-2 font-medium">행사 매출 (ROI)</th>
+                <th className="px-2.5 py-2 font-medium">상태 진단</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
@@ -419,13 +419,13 @@ export function SalesDataSandbox({
                               t === 'churn-risk'
                                 ? '이탈위험'
                                 : t === 'negative-roi'
-                                  ? '적자판촉'
+                                  ? '적자행사'
                                   : t === 'negative-return'
-                                    ? '음수반품'
+                                    ? '마이너스반품'
                                     : t === 'missing-stockout'
-                                      ? '결측NaN'
+                                      ? '빈칸NaN'
                                       : t === 'duplicate'
-                                        ? '중복로그'
+                                        ? '중복기록'
                                         : '코드오타',
                             )
                             .join('·')}

@@ -234,7 +234,7 @@ export function WorkspaceView({
         ? { icon: Zap, tag: '긴급 돌발 슬랙' }
         : activeTask.channel === 'APPROVAL'
           ? { icon: FileImage, tag: '최종 결재 기안' }
-          : { icon: MessageSquare, tag: '디자인 리뷰 스레드' }
+          : { icon: MessageSquare, tag: isSales ? '실무 리뷰 스레드' : '디자인 리뷰 스레드' }
 
   const ChannelIcon = channelMeta.icon
 
@@ -1362,17 +1362,17 @@ export function WorkspaceView({
                       <ul className="space-y-2 text-[12.5px] text-[var(--muted)]">
                         {isSales ? (
                           <>
-                            <li>01 · 데이터 정제 — 더티 데이터 이상치·결측·중복 식별</li>
-                            <li>02 · 수익성 — 목표 마진율(25%) · 순 판촉 ROI(+52%) 준수</li>
-                            <li>03 · 협상 논리 — 돌발 할인·클레임 Trade-off 설득력</li>
-                            <li>04 · 실무 커뮤니케이션 — 고객사·임원 보고 명료성</li>
+                            <li>01 · 명단·실적표 정리 — 오류·빈칸·중복 찾아내기</li>
+                            <li>02 · 수익성 지키기 — 목표 이익률(25%) · 행사 수익률(+52%) 계산</li>
+                            <li>03 · 협상 논리 — 돌발 할인·클레임 대안 조건 설득력</li>
+                            <li>04 · 실무 보고 — 고객·팀장 설득 글쓰기</li>
                           </>
                         ) : (
                           <>
-                            <li>01 · 문제 정의 — 제약조건과 핵심 이탈/품질 원인 파악</li>
-                            <li>02 · 시각 완성도 — 계층·대비·여백·타이포 일관성</li>
-                            <li>03 · 디자인 논리 — 선택지의 트레이드오프 설득력</li>
-                            <li>04 · 실무 커뮤니케이션 — 협업 부서·개발/인쇄 전달 명료성</li>
+                            <li>01 · 문제 파악 — 핵심 원인과 현실 제약 조건 찾기</li>
+                            <li>02 · 화면·시각 완성도 — 글자 크기·대비·여백의 일관성</li>
+                            <li>03 · 판단 논리 — 대안 선택의 이유와 설득력</li>
+                            <li>04 · 협업 전달력 — 개발팀·인쇄소가 바로 일할 수 있는 정리</li>
                           </>
                         )}
                       </ul>

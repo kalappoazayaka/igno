@@ -155,7 +155,7 @@ export function IgniumReportView({
                   {
                     label: '돌발 협상·클레임 대안 논리',
                     value: `${salesCertMetrics.crisisLogicScore} / 100`,
-                    sub: `${twistTimeLabel} Trade-off 대응 평가`,
+                    sub: `${twistTimeLabel} 협상·대안 대응 평가`,
                   },
                   {
                     label: '종합 역량 지수',

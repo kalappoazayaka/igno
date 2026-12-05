@@ -48,7 +48,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 42_000_000,
     status: 'INFO_ONLY',
     anomalyType: 'low-bant',
-    anomalyNote: '결정권 부재(실무자) · 예상 마진 16%로 25% 미달',
+    anomalyNote: '결정권 없는 실무자 · 예상 이익률 16%(25% 기준 미달)',
   },
   {
     rowKey: 'crm-102',
@@ -62,7 +62,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 52_000_000,
     status: 'HOT_LEAD',
     anomalyType: 'unit',
-    anomalyNote: '단위 혼재("8,000만원" → 80,000,000원 정규화 필요) · BANT 모두 충족 A급',
+    anomalyNote: '단위 혼재("8,000만원" → 80,000,000원 맞춤 필요) · 모든 조건 통과 A급',
     isGroundTruth: true,
   },
   {
@@ -77,7 +77,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 45_000_000,
     status: 'PENDING_INFO',
     anomalyType: 'missing',
-    anomalyNote: '예산(budget_krw) 결측치(NaN) · 확인 전 견적 불가',
+    anomalyNote: '예산 칸이 비어 있음(NaN) · 확인 전까지 견적 불가',
   },
   {
     rowKey: 'crm-104',
@@ -91,7 +91,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 46_000_000,
     status: 'QUALIFYING',
     anomalyType: 'unit',
-    anomalyNote: '단위 혼재("5,000만원") + 도입시기 미정 · 마진 8%로 기준 미달',
+    anomalyNote: '단위 혼재("5,000만원") + 도입시기 미정 · 이익률 8%(기준 미달)',
   },
   {
     rowKey: 'crm-105',
@@ -105,7 +105,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 44_000_000,
     status: 'COLD',
     anomalyType: 'unit',
-    anomalyNote: '단위 생략 오류("5000" 만원 단위 혼재) + BANT 니즈·권한 미충족',
+    anomalyNote: '단위 빠짐("5000" → 5,000만 원) + 필요도·결정권 미달',
   },
   {
     rowKey: 'crm-106',
@@ -119,7 +119,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 44_000_000,
     status: 'HOT_LEAD',
     anomalyType: 'unit',
-    anomalyNote: '단위 생략("6500" → 65,000,000원 정규화) · 마진 32.3% · BANT 충족 A급',
+    anomalyNote: '단위 빠짐("6500" → 65,000,000원 맞춤) · 이익률 32.3% · A급',
     isGroundTruth: true,
   },
   {
@@ -134,7 +134,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 49_000_000,
     status: 'INCOMPLETE',
     anomalyType: 'missing',
-    anomalyNote: '결정권자(decision_maker) 빈값 누락 · BANT Authority 확인 불가',
+    anomalyNote: '담당자(결정권자) 칸이 비어 있음 · 승인권 확인 불가',
   },
   {
     rowKey: 'crm-108',
@@ -148,7 +148,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 36_000_000,
     status: 'LOW_MARGIN',
     anomalyType: 'low-bant',
-    anomalyNote: '예산 3,800만 원 대비 원가 3,600만 원(마진 5.3%)으로 최소 25% 기준 미달',
+    anomalyNote: '예산 3,800만 대비 원가 3,600만(이익률 5.3%)으로 25% 기준 미달',
   },
   {
     rowKey: 'crm-109',
@@ -162,7 +162,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 81_000_000,
     status: 'HOT_LEAD',
     anomalyType: undefined,
-    anomalyNote: '정규 데이터 · 마진 32.5% · BANT 4요소 모두 충족 A급',
+    anomalyNote: '정상 기록 · 이익률 32.5% · 4조건 모두 충족 A급',
     isGroundTruth: true,
   },
   {
@@ -177,7 +177,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 52_000_000,
     status: 'DUPLICATE',
     anomalyType: 'duplicate',
-    anomalyNote: '중복 입력 리드 (LD-102 한빛테크와 동일 건 · 정제 시 병합 제거)',
+    anomalyNote: '중복 입력 기록 (LD-102 한빛테크와 같은 건 · 정리 시 제외)',
   },
   {
     rowKey: 'crm-111',
@@ -191,7 +191,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 29_000_000,
     status: 'DISQUALIFIED',
     anomalyType: 'low-bant',
-    anomalyNote: '예산이 원가 미만(적자) · 니즈 35점 허수 리드',
+    anomalyNote: '예산이 원가보다 적어 적자 · 필요도 35점 탈락 건',
   },
   {
     rowKey: 'crm-112',
@@ -205,7 +205,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 41_000_000,
     status: 'INCOMPLETE',
     anomalyType: 'missing',
-    anomalyNote: '예산(budget_krw) 공백 결측치',
+    anomalyNote: '예산 칸 공백(빈값)',
   },
   {
     rowKey: 'crm-113',
@@ -219,7 +219,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 39_000_000,
     status: 'NURTURE',
     anomalyType: 'low-bant',
-    anomalyNote: '마진 15.2%(기준 미달) · 도입시기 미정',
+    anomalyNote: '이익률 15.2%(25% 미달) · 도입시기 미정',
   },
   {
     rowKey: 'crm-114',
@@ -233,7 +233,7 @@ export const CRM_LEADS_DIRTY: CrmLeadRow[] = [
     estimated_cost: 48_000_000,
     status: 'NURTURE',
     anomalyType: 'low-bant',
-    anomalyNote: '도입시기 6개월 이후 · 마진 17.2%로 기준 미달',
+    anomalyNote: '도입시기 6개월 뒤 · 이익률 17.2%로 기준 미달',
   },
 ]
 
@@ -269,7 +269,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 6_000_000,
     promo_revenue: 15_600_000,
     anomalyTypes: ['typo', 'churn-risk'],
-    anomalyNote: '코드 공백·소문자 오타(" acc-02 ") + 결품률 19.8% 급증(이탈 위험 거래처)',
+    anomalyNote: '코드 공백·소문자 오타(" acc-02 ") + 품절률 19.8% 급등(이탈 위험 거래처)',
     isGroundTruth: true,
   },
   {
@@ -285,7 +285,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 4_000_000,
     promo_revenue: 7_200_000,
     anomalyTypes: [],
-    anomalyNote: '정상 거래처 · 판촉 ROI +80.0%',
+    anomalyNote: '정상 거래처 · 행사 수익률(ROI) +80.0%',
   },
   {
     rowKey: 'ret-04',
@@ -300,7 +300,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 12_000_000,
     promo_revenue: 7_800_000,
     anomalyTypes: ['negative-return', 'negative-roi'],
-    anomalyNote: '음수 반품 수량 오류(-12) + 판촉비 1,200만/매출 780만(ROI -35.0% 적자 거래처)',
+    anomalyNote: '마이너스 반품 수량 오류(-12) + 행사비 1,200만/매출 780만(ROI -35.0% 적자)',
     isGroundTruth: true,
   },
   {
@@ -316,7 +316,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 4_000_000,
     promo_revenue: 9_200_000,
     anomalyTypes: ['churn-risk'],
-    anomalyNote: '결품률 22.4% 폭등(이탈 위험 거래처 · 즉각 물량 재할당 필요)',
+    anomalyNote: '품절률 22.4% 폭등(이탈 위험 거래처 · 즉각 재고 보충 필요)',
     isGroundTruth: true,
   },
   {
@@ -332,7 +332,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 3_000_000,
     promo_revenue: 5_100_000,
     anomalyTypes: ['missing-stockout'],
-    anomalyNote: '결품률 결측(NaN) · 판촉 ROI +70.0%로 수익성 정상',
+    anomalyNote: '품절률 빈칸(NaN) · 행사 수익률 +70.0%로 수익성 정상',
   },
   {
     rowKey: 'ret-07',
@@ -347,7 +347,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 3_000_000,
     promo_revenue: 5_400_000,
     anomalyTypes: ['typo'],
-    anomalyNote: '거래처 코드 대소문자 혼재("Acc-07" → "ACC-07" 정규화) · 정상 운영',
+    anomalyNote: '코드 대소문자 오타("Acc-07" → "ACC-07" 맞춤 필요) · 정상 운영',
   },
   {
     rowKey: 'ret-08',
@@ -362,7 +362,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 9_000_000,
     promo_revenue: 6_300_000,
     anomalyTypes: ['negative-roi'],
-    anomalyNote: '판촉비 900만 대비 매출 630만(ROI -30.0% 역전 적자 거래처)',
+    anomalyNote: '행사비 900만 대비 매출 630만(ROI -30.0% 적자 거래처)',
     isGroundTruth: true,
   },
   {
@@ -378,7 +378,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 2_000_000,
     promo_revenue: 4_400_000,
     anomalyTypes: ['negative-return'],
-    anomalyNote: '음수 반품 수량(-5) 입력 오류 · 절대값(5) 보정 시 ROI +120% 정상',
+    anomalyNote: '마이너스 반품(-5) 입력 오류 · 플러스(5)로 고치면 ROI +120% 정상',
   },
   {
     rowKey: 'ret-10',
@@ -393,7 +393,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 2_000_000,
     promo_revenue: 6_000_000,
     anomalyTypes: ['missing-stockout'],
-    anomalyNote: '결품률 결측(NaN) · 판촉 ROI +200.0% 우량 거래처',
+    anomalyNote: '품절률 빈칸(NaN) · 행사 수익률 +200.0% 우량 거래처',
   },
   {
     rowKey: 'ret-11-dup',
@@ -408,7 +408,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 0,
     promo_revenue: 0,
     anomalyTypes: ['duplicate', 'typo', 'missing-stockout'],
-    anomalyNote: '중복 더티 행(빈 정산 로그) — 정제 시 제외 필요',
+    anomalyNote: '중복 입력된 빈 기록(0원) — 정리 시 제외 필요',
   },
   {
     rowKey: 'ret-12-dup',
@@ -423,7 +423,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 0,
     promo_revenue: 0,
     anomalyTypes: ['duplicate', 'typo', 'negative-return'],
-    anomalyNote: '중복 더티 행(구버전 코드) — 정제 시 제외 필요',
+    anomalyNote: '중복 입력된 구버전 빈 기록 — 정리 시 제외 필요',
   },
 ]
 
@@ -489,8 +489,8 @@ export function computeSalesCertificateMetrics(
   const targetRate = targetSub?.salesEval?.targetAccuracyPct
   const targetSelectionRate = typeof targetRate === 'number' ? `${targetRate}%` : '100%'
   const targetSubText = targetSub?.salesEval?.groundTruthTargetIds
-    ? `정답 ${targetSub.salesEval.groundTruthTargetIds.length}건 기준 매칭`
-    : '더티 데이터 정제 완료'
+    ? `정답 ${targetSub.salesEval.groundTruthTargetIds.length}곳 기준 일치`
+    : '데이터 정리·선별 완료'
 
   if (trackId === 'sales-b2b') {
     const twistSub = latestByTask['sales-b2b-03'] ?? latestByTask['sales-b2b-02']
