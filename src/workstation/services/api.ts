@@ -23,10 +23,10 @@ const BROWSER_CLAUDE_KEY_STORAGE = 'igno_browser_claude_key_v1'
 const GEMINI_PRIMARY_MODEL = 'gemini-4-hydrogen'
 const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite'
 const CLAUDE_MODELS = [
-  'claude-sonnet-4-5',
-  'claude-sonnet-4-20250514',
-  'claude-3-5-sonnet-latest',
-  'claude-3-5-haiku-latest',
+  'claude-sonnet-5-5',
+  'claude-haiku-5-5',
+  'claude-sonnet-4-6',
+  'claude-haiku-4-5-20251001',
 ]
 
 let detectedMode: ApiMode = 'server'
@@ -308,9 +308,7 @@ async function callBrowserGeminiJson<T>(
 async function callBrowserClaudeJson<T>(
   promptText: string,
   systemInstruction: string,
-  toolName: string,
-  toolDescription: string,
-  inputSchema: Record<string, unknown>,
+  jsonSchema: Record<string, unknown>,
   attachedImage?: AttachedImage | null,
 ): Promise<{ data: T; modelUsed: string }> {
   const apiKey = getBrowserApiKey('claude')
@@ -351,17 +349,14 @@ async function callBrowserClaudeJson<T>(
       body: JSON.stringify({
         model,
         max_tokens: 2048,
-        temperature: 0.45,
         system: systemInstruction,
         messages: [{ role: 'user', content: contentBlocks }],
-        tools: [
-          {
-            name: toolName,
-            description: toolDescription,
-            input_schema: inputSchema,
+        output_config: {
+          format: {
+            type: 'json_schema',
+            schema: jsonSchema,
           },
-        ],
-        tool_choice: { type: 'tool', name: toolName },
+        },
       }),
     })
 
@@ -385,13 +380,15 @@ async function callBrowserClaudeJson<T>(
     }
 
     const blocks = Array.isArray(payload?.content) ? payload.content : []
-    const toolUse = blocks.find(
-      (b: { type?: string; name?: string; input?: unknown }) => b.type === 'tool_use' && b.name === toolName,
-    )
-    if (!toolUse?.input) {
+    const text = blocks
+      .filter((b: { type?: string; text?: string }) => b.type === 'text' && typeof b.text === 'string')
+      .map((b: { text?: string }) => b.text || '')
+      .join('')
+      .trim()
+    if (!text) {
       throw new Error('Claude AI 팀장 응답에서 구조화된 JSON 결과를 찾지 못했습니다.')
     }
-    return { data: toolUse.input as T, modelUsed: model }
+    return { data: JSON.parse(text) as T, modelUsed: model }
   }
 
   throw lastError ?? new Error('사용 가능한 Claude 모델 응답을 받지 못했습니다.')
@@ -400,8 +397,6 @@ async function callBrowserClaudeJson<T>(
 async function runBrowserAiJson<T>(params: {
   promptText: string
   systemInstruction: string
-  toolName: string
-  toolDescription: string
   jsonSchema: Record<string, unknown>
   buildGeminiSchema: (TypeEnum: typeof import('@google/genai').Type) => Schema
   attachedImage?: AttachedImage | null
@@ -411,8 +406,6 @@ async function runBrowserAiJson<T>(params: {
     return callBrowserClaudeJson<T>(
       params.promptText,
       params.systemInstruction,
-      params.toolName,
-      params.toolDescription,
       params.jsonSchema,
       params.attachedImage,
     )
@@ -510,10 +503,9 @@ export async function requestTaskReview(params: {
     const { data, modelUsed } = await runBrowserAiJson<Omit<LeadReview, 'modelUsed' | 'reviewedAt'>>({
       promptText,
       systemInstruction,
-      toolName: 'submit_design_review',
-      toolDescription: 'Return structured senior design lead evaluation for the submitted task.',
       jsonSchema: {
         type: 'object',
+        additionalProperties: false,
         properties: {
           verdict: { type: 'string', enum: ['PASS', 'REVISE'] },
           headline: { type: 'string' },
@@ -524,6 +516,7 @@ export async function requestTaskReview(params: {
           nextAction: { type: 'string' },
           scores: {
             type: 'object',
+            additionalProperties: false,
             properties: {
               problemDefinition: { type: 'integer' },
               visualCraft: { type: 'integer' },
@@ -620,10 +613,9 @@ export async function requestLeadChat(params: {
     const { data, modelUsed } = await runBrowserAiJson<{ reply: string; taggedHint: string }>({
       promptText,
       systemInstruction,
-      toolName: 'submit_lead_reply',
-      toolDescription: 'Return a concise Korean reply and actionable hint from the Team Lead.',
       jsonSchema: {
         type: 'object',
+        additionalProperties: false,
         properties: {
           reply: { type: 'string' },
           taggedHint: { type: 'string' },
@@ -727,10 +719,9 @@ export async function requestIgniumReport(params: {
     >({
       promptText,
       systemInstruction,
-      toolName: 'submit_ignium_report',
-      toolDescription: 'Return the final IGNIUM process-verified executive report.',
       jsonSchema: {
         type: 'object',
+        additionalProperties: false,
         properties: {
           overallGrade: { type: 'string', enum: ['S', 'A+', 'A', 'B+'] },
           leadClosingNote: { type: 'string' },
@@ -740,6 +731,7 @@ export async function requestIgniumReport(params: {
             type: 'array',
             items: {
               type: 'object',
+              additionalProperties: false,
               properties: {
                 title: { type: 'string' },
                 starSummary: { type: 'string' },

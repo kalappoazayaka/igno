@@ -14,10 +14,10 @@ const GEMINI_PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-4-h
 const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 const CLAUDE_MODELS = [
   ...(Deno.env.get("CLAUDE_MODEL")?.trim() ? [Deno.env.get("CLAUDE_MODEL")!.trim()] : []),
-  "claude-sonnet-4-5",
-  "claude-sonnet-4-20250514",
-  "claude-3-5-sonnet-latest",
-  "claude-3-5-haiku-latest",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5",
+  "claude-sonnet-4-6",
+  "claude-haiku-4-5-20251001",
 ];
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -227,9 +227,7 @@ async function generateClaudeStructuredJson<T>(
   apiKey: string,
   promptText: string,
   systemInstruction: string,
-  toolName: string,
-  toolDescription: string,
-  inputSchema: Record<string, unknown>,
+  jsonSchema: Record<string, unknown>,
   attachedImage?: AttachedImagePayload | null,
 ): Promise<{ data: T; modelUsed: string }> {
   const contentBlocks: Array<
@@ -261,17 +259,14 @@ async function generateClaudeStructuredJson<T>(
       body: JSON.stringify({
         model,
         max_tokens: 2048,
-        temperature: 0.45,
         system: systemInstruction,
         messages: [{ role: "user", content: contentBlocks }],
-        tools: [
-          {
-            name: toolName,
-            description: toolDescription,
-            input_schema: inputSchema,
+        output_config: {
+          format: {
+            type: "json_schema",
+            schema: jsonSchema,
           },
-        ],
-        tool_choice: { type: "tool", name: toolName },
+        },
       }),
     });
 
@@ -296,14 +291,15 @@ async function generateClaudeStructuredJson<T>(
     }
 
     const blocks = Array.isArray(payload?.content) ? payload.content : [];
-    const toolUse = blocks.find(
-      (b: { type?: string; name?: string; input?: unknown }) =>
-        b.type === "tool_use" && b.name === toolName,
-    );
-    if (!toolUse?.input) {
+    const text = blocks
+      .filter((b: { type?: string; text?: string }) => b.type === "text" && typeof b.text === "string")
+      .map((b: { text?: string }) => b.text || "")
+      .join("")
+      .trim();
+    if (!text) {
       throw new Error("Claude AI 팀장 응답 본문이 비어 있습니다.");
     }
-    return { data: toolUse.input as T, modelUsed: model };
+    return { data: JSON.parse(text) as T, modelUsed: model };
   }
 
   throw lastError ?? new Error("사용 가능한 Claude 모델 응답을 받지 못했습니다.");
@@ -385,6 +381,7 @@ const reviewGeminiSchema: Record<string, unknown> = {
 
 const reviewJsonSchema: Record<string, unknown> = {
   type: "object",
+  additionalProperties: false,
   properties: {
     verdict: { type: "string", enum: ["PASS", "REVISE"] },
     headline: { type: "string" },
@@ -395,6 +392,7 @@ const reviewJsonSchema: Record<string, unknown> = {
     nextAction: { type: "string" },
     scores: {
       type: "object",
+      additionalProperties: false,
       properties: {
         problemDefinition: { type: "integer" },
         visualCraft: { type: "integer" },
@@ -434,6 +432,7 @@ const chatGeminiSchema: Record<string, unknown> = {
 
 const chatJsonSchema: Record<string, unknown> = {
   type: "object",
+  additionalProperties: false,
   properties: {
     reply: { type: "string" },
     taggedHint: { type: "string" },
@@ -493,6 +492,7 @@ const igniumGeminiSchema: Record<string, unknown> = {
 
 const igniumJsonSchema: Record<string, unknown> = {
   type: "object",
+  additionalProperties: false,
   properties: {
     overallGrade: { type: "string", enum: ["S", "A+", "A", "B+"] },
     leadClosingNote: { type: "string" },
@@ -502,6 +502,7 @@ const igniumJsonSchema: Record<string, unknown> = {
       type: "array",
       items: {
         type: "object",
+        additionalProperties: false,
         properties: {
           title: { type: "string" },
           starSummary: { type: "string" },
@@ -724,8 +725,6 @@ Deno.serve(async (req: Request) => {
           getClaudeApiKey(),
           promptText,
           systemInstruction,
-          "submit_design_review",
-          "Return structured senior design lead evaluation for the submitted task.",
           reviewJsonSchema,
           attachedImage,
         );
@@ -836,8 +835,6 @@ Deno.serve(async (req: Request) => {
               getClaudeApiKey(),
               prompt,
               systemInstruction,
-              "submit_lead_reply",
-              "Return a concise Korean reply and actionable hint from the Team Lead.",
               chatJsonSchema,
             )
           : await generateGeminiStructuredJson<{ reply: string; taggedHint: string }>(
@@ -936,8 +933,6 @@ Deno.serve(async (req: Request) => {
               getClaudeApiKey(),
               prompt,
               systemInstruction,
-              "submit_ignium_report",
-              "Return the final IGNIUM process-verified executive report.",
               igniumJsonSchema,
             )
           : await generateGeminiStructuredJson<Record<string, unknown>>(
