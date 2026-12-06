@@ -1,44 +1,70 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, Eye, EyeOff, X } from 'lucide-react'
 import { AuthError, checkPassword, updatePassword, type AuthSession } from '@/workstation/services/auth'
 
-function Sheet({ label, onClose, children }: { label: string; onClose?: () => void; children: ReactNode }) {
+export function Sheet({ label, onClose, children }: { label: string; onClose?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  // Run once per open: focus the first field, close on Escape, restore focus afterwards.
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>('input, button')?.focus()
+    ref.current?.querySelector<HTMLElement>('input:not(.sr-only), button')?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onClose) onClose()
+      if (e.key === 'Escape') closeRef.current?.()
     }
     window.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
       previous?.focus?.()
     }
-  }, [onClose])
-  return (
+  }, [])
+  // Portal to <body>: an animated (transformed) ancestor would otherwise trap `position: fixed`.
+  return createPortal(
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/65 p-4 backdrop-blur-xs"
+      className="no-print fixed inset-0 z-50 overflow-y-auto bg-[#141414]/65 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label={label}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && onClose) onClose()
+      }}
     >
-      <div ref={ref} className="ws-sheet w-full max-w-md p-6 sm:p-7">
-        {children}
+      <div
+        className="flex min-h-full items-start justify-center p-4 sm:items-center sm:py-10"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget && onClose) onClose()
+        }}
+      >
+        <div ref={ref} className="ws-sheet w-full max-w-md p-6 sm:p-7">
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
-function SheetHead({ overline, title, onClose }: { overline: string; title: string; onClose?: () => void }) {
+export function SheetHead({ overline, title, onClose }: { overline: string; title: string; onClose?: () => void }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
       <div>
         <span className="igno-overline">{overline}</span>
-        <h2 className="font-serif-editorial mt-2 text-[22px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">{title}</h2>
+        <h2 className="font-serif-editorial mt-2 text-[22px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
+          {title}
+        </h2>
       </div>
       {onClose && (
-        <button type="button" onClick={onClose} className="p-1 text-[var(--muted)] hover:text-[var(--charcoal)]" aria-label="닫기">
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1 text-[var(--muted)] hover:text-[var(--charcoal)]"
+          aria-label="닫기"
+        >
           <X className="h-4 w-4" />
         </button>
       )}
@@ -64,16 +90,23 @@ export function SignOutSheet({
     <Sheet label="로그아웃" onClose={onCancel}>
       <SheetHead overline="계정" title="로그아웃할까요?" onClose={onCancel} />
       <p className="mt-4 text-[13px] leading-relaxed text-[var(--graphite)]">
-        <span className="font-medium text-[var(--charcoal)] [overflow-wrap:anywhere]">{session.user.email}</span> 계정에서
-        로그아웃합니다.
+        <span className="font-medium text-[var(--charcoal)] [overflow-wrap:anywhere]">{session.user.email}</span>{' '}
+        계정에서 로그아웃합니다.
       </p>
       {hasProgress && (
         <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--sand)] px-3.5 py-3 text-[13px] text-[var(--charcoal)]">
-          <input type="checkbox" className="sr-only" checked={clearProgress} onChange={() => setClearProgress((v) => !v)} />
+          <input
+            type="checkbox"
+            className="sr-only"
+            checked={clearProgress}
+            onChange={() => setClearProgress((v) => !v)}
+          />
           <span
             aria-hidden="true"
             className={`mt-[1px] inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border ${
-              clearProgress ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]' : 'border-[var(--stone)] bg-[var(--ivory)]'
+              clearProgress
+                ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
+                : 'border-[var(--stone)] bg-[var(--ivory)]'
             }`}
           >
             {clearProgress && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -90,7 +123,11 @@ export function SignOutSheet({
         <button type="button" onClick={onCancel} className="igno-btn igno-btn--secondary igno-btn--sm">
           취소
         </button>
-        <button type="button" onClick={() => onConfirm(clearProgress)} className="igno-btn igno-btn--primary igno-btn--sm">
+        <button
+          type="button"
+          onClick={() => onConfirm(clearProgress)}
+          className="igno-btn igno-btn--primary igno-btn--sm"
+        >
           로그아웃
         </button>
       </div>
@@ -131,8 +168,8 @@ export function NewPasswordSheet({ session, onDone }: { session: AuthSession; on
       <form onSubmit={submit} noValidate>
         <SheetHead overline="비밀번호 재설정" title="새 비밀번호 정하기" />
         <p className="mt-4 text-[13px] text-[var(--graphite)]">
-          <span className="font-medium text-[var(--charcoal)] [overflow-wrap:anywhere]">{session.user.email}</span> 계정의 새
-          비밀번호를 적어 주세요.
+          <span className="font-medium text-[var(--charcoal)] [overflow-wrap:anywhere]">{session.user.email}</span>{' '}
+          계정의 새 비밀번호를 적어 주세요.
         </p>
         <label htmlFor="new-password" className="ws-label mt-4 block">
           새 비밀번호

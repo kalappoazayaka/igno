@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import type { ApiMode } from '@/workstation/services/api'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
-import { LoginForm, SignUpForm, getDefaultAccountTab, type AccountTab } from '@/workstation/components/AccountForms'
+import { AccountDialog } from '@/workstation/components/AccountDialog'
 import { isAuthAvailable } from '@/workstation/services/auth'
 import { useAccount } from '@/workstation/services/useAccount'
 import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
@@ -38,13 +38,8 @@ export function OnboardingView({
   onRequestSignOut,
 }: OnboardingViewProps) {
   const account = useAccount()
-  const [accountTab, setAccountTab] = useState<AccountTab>(() => (isAuthAvailable ? getDefaultAccountTab() : 'guest'))
-  const wasSignedIn = useRef(Boolean(account))
-  useEffect(() => {
-    // Just signed out: the next thing they need is the login form.
-    if (wasSignedIn.current && !account) setAccountTab('login')
-    wasSignedIn.current = Boolean(account)
-  }, [account])
+  const [accountDialog, setAccountDialog] = useState<'login' | 'signup' | null>(null)
+  const closeAccountDialog = useCallback(() => setAccountDialog(null), [])
   const [categoryFilter, setCategoryFilter] = useState<'all' | TrackCategory>(() => {
     if (initialTrackId && DESIGNER_TRACKS[initialTrackId]?.category === 'sales') return 'sales'
     return 'all'
@@ -84,9 +79,6 @@ export function OnboardingView({
 
   const activeTrack = TRACK_LIST.find((t) => t.id === selectedTrack) ?? TRACK_LIST[0]
   const trimmedName = candidateName.trim()
-  const displayName = account ? account.user.name : trimmedName
-  // Start buttons show once the candidate is signed in, or chose to continue without an account.
-  const canStart = Boolean(account) || accountTab === 'guest'
   const activeCategory = activeTrack.category ?? 'design'
 
   const validateName = (): string | null => {
@@ -128,8 +120,8 @@ export function OnboardingView({
         <p className="ws-note ws-note--pending mb-10">
           {apiMode === 'supabase' ? (
             <span>
-              AI 백엔드(igno-ai)에 API 키가 아직 없습니다. 과제는 그대로 진행되지만 팀장 피드백은 Supabase Edge
-              Function Secrets에 <code className="text-[12px]">GEMINI_API_KEY</code> 또는{' '}
+              AI 백엔드(igno-ai)에 API 키가 아직 없습니다. 과제는 그대로 진행되지만 팀장 피드백은 Supabase Edge Function
+              Secrets에 <code className="text-[12px]">GEMINI_API_KEY</code> 또는{' '}
               <code className="text-[12px]">ANTHROPIC_API_KEY</code>를 넣은 뒤부터 받을 수 있어요.
             </span>
           ) : (
@@ -154,8 +146,8 @@ export function OnboardingView({
         </div>
         <div className="lg:col-span-4">
           <p className="ws-prose">
-            네 곳의 팀이 신입 한 명을 기다리고 있습니다. 직무를 고르고 이름을 적으면, 짧은 입사시험을 거쳐 아침
-            9시에 첫 업무 메일이 도착합니다.
+            네 곳의 팀이 신입 한 명을 기다리고 있습니다. 직무를 고르고 이름을 적으면, 짧은 입사시험을 거쳐 아침 9시에 첫
+            업무 메일이 도착합니다.
           </p>
           <p className="mt-4 text-[13px] text-[var(--muted)]">
             직무가 아직 낯설다면{' '}
@@ -242,86 +234,84 @@ export function OnboardingView({
           </div>
         </section>
 
-        {/* Temporary employee pass */}
+        {/* Account card + temporary employee pass */}
         <aside id="clock-in" className="scroll-mt-24 lg:col-span-4" aria-labelledby="pass-heading">
           <h2 id="pass-heading" className="mb-6 flex items-baseline gap-3">
             <span className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">출근 준비</span>
           </h2>
 
-          <div className={`ws-pass ${canStart ? 'lg:sticky lg:top-24' : ''}`}>
-            <div className="ws-pass-head">
-              <IgnoLockup size="sm" reverse />
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--ivory)]/60">
-                Temporary pass
-              </span>
-            </div>
-
-            <div className="p-5 sm:p-6">
-              <div className="text-[12px] text-[var(--muted)]">{activeTrack.company}</div>
-              <div className="font-serif-editorial mt-1 text-[19px] font-bold leading-snug tracking-[-0.02em]">
-                {activeTrack.title}
-              </div>
-              <div
-                className={`font-serif-editorial mt-5 min-h-[40px] border-b border-[var(--border)] pb-3 text-[30px] leading-none tracking-[-0.03em] transition-colors ${
-                  displayName ? 'text-[var(--charcoal)]' : 'text-[var(--border)]'
-                }`}
-                aria-hidden="true"
+          <div className="space-y-4 lg:sticky lg:top-24">
+            {isAuthAvailable && (
+              <section
+                aria-label="계정"
+                className="rounded-[var(--radius-card)] border border-[var(--border)] px-5 py-4 sm:px-6"
               >
-                {displayName || '이름'}
+                {account ? (
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <span className="igno-overline inline-flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--pass)]" aria-hidden="true" />
+                        계정
+                      </span>
+                      <div className="mt-1.5 truncate text-[13px] text-[var(--charcoal)]">{account.user.email}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onRequestSignOut}
+                      className="shrink-0 text-[12.5px] text-[var(--muted)] underline underline-offset-4 hover:text-[var(--charcoal)]"
+                    >
+                      로그아웃
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                    <div className="min-w-0">
+                      <span className="igno-overline">계정</span>
+                      <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--muted)]">
+                        가입하지 않아도 바로 출근할 수 있어요.
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAccountDialog('login')}
+                        className="igno-btn igno-btn--secondary igno-btn--sm"
+                      >
+                        로그인
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAccountDialog('signup')}
+                        className="igno-btn igno-btn--secondary igno-btn--sm"
+                      >
+                        회원가입
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            <div className="ws-pass">
+              <div className="ws-pass-head">
+                <IgnoLockup size="sm" reverse />
+                <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--ivory)]/60">
+                  Temporary pass
+                </span>
               </div>
 
-              {account ? (
-                <div className="mt-4 flex items-start justify-between gap-3 text-[12.5px]">
-                  <div className="min-w-0">
-                    <span className="inline-flex items-center gap-1.5 text-[var(--charcoal)]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--pass)]" aria-hidden="true" />
-                      로그인됨
-                    </span>
-                    <div className="mt-0.5 truncate text-[var(--muted)]">{account.user.email}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onRequestSignOut}
-                    className="shrink-0 text-[var(--muted)] underline underline-offset-4 hover:text-[var(--charcoal)]"
-                  >
-                    로그아웃
-                  </button>
+              <div className="p-5 sm:p-6">
+                <div className="text-[12px] text-[var(--muted)]">{activeTrack.company}</div>
+                <div className="font-serif-editorial mt-1 text-[19px] font-bold leading-snug tracking-[-0.02em]">
+                  {activeTrack.title}
                 </div>
-              ) : (
-                isAuthAvailable && (
-                  <div className="ws-filter mt-5 grid w-full grid-cols-3" role="tablist" aria-label="출근 방법">
-                    {(
-                      [
-                        ['signup', '회원가입'],
-                        ['login', '로그인'],
-                        ['guest', '가입 없이'],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        role="tab"
-                        aria-selected={accountTab === id}
-                        aria-controls="pass-panel"
-                        onClick={() => {
-                          setAccountTab(id)
-                          setNameError('')
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )
-              )}
 
-              <div id="pass-panel" role={account || !isAuthAvailable ? undefined : 'tabpanel'} className="mt-5">
-                {!account && accountTab === 'signup' && (
-                  <SignUpForm name={candidateName} onNameChange={setCandidateName} onSwitchTab={setAccountTab} />
-                )}
-                {!account && accountTab === 'login' && <LoginForm onSwitchTab={setAccountTab} />}
-                {!account && accountTab === 'guest' && (
-                  <form onSubmit={handleSubmit} noValidate>
+                {account ? (
+                  <div className="font-serif-editorial mt-5 text-[30px] leading-none tracking-[-0.03em] text-[var(--charcoal)]">
+                    {account.user.name}
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} noValidate className="mt-5">
                     <label htmlFor="candidate-name" className="ws-label block">
                       이름
                     </label>
@@ -347,16 +337,12 @@ export function OnboardingView({
                       </p>
                     ) : (
                       <p id="candidate-name-hint" className="ws-caption mt-1.5">
-                        {isAuthAvailable
-                          ? '가입하지 않으면 진행 기록이 이 브라우저에만 남아요.'
-                          : '사원증과 퇴근 보고서에 들어갈 이름이에요.'}
+                        사원증과 퇴근 보고서에 들어갈 이름이에요.
                       </p>
                     )}
                   </form>
                 )}
-              </div>
 
-              {canStart && (
                 <>
                   <ol className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5 text-[13px] text-[var(--graphite)]">
                     <li className="flex items-baseline gap-3">
@@ -375,7 +361,11 @@ export function OnboardingView({
                     </li>
                   </ol>
 
-                  <button type="button" onClick={() => handleSubmit()} className="igno-btn igno-btn--primary mt-6 w-full">
+                  <button
+                    type="button"
+                    onClick={() => handleSubmit()}
+                    className="igno-btn igno-btn--primary mt-6 w-full"
+                  >
                     <span>입사시험 보기</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
@@ -389,25 +379,34 @@ export function OnboardingView({
                     </button>
                   </div>
                 </>
+              </div>
+
+              {apiMode === 'static-byok' && geminiConfigured === false && (
+                <button
+                  type="button"
+                  onClick={onOpenApiKeyModal}
+                  className="flex w-full items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--sand)] px-5 py-3.5 text-left text-[12.5px] text-[var(--graphite)] transition-colors hover:text-[var(--charcoal)] sm:px-6"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pending)]" aria-hidden="true" />
+                    팀장 피드백을 받으려면 AI 키가 필요해요
+                  </span>
+                  <span className="shrink-0 font-medium text-[var(--charcoal)] underline underline-offset-4">연결</span>
+                </button>
               )}
             </div>
-
-            {apiMode === 'static-byok' && geminiConfigured === false && (
-              <button
-                type="button"
-                onClick={onOpenApiKeyModal}
-                className="flex w-full items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--sand)] px-5 py-3.5 text-left text-[12.5px] text-[var(--graphite)] transition-colors hover:text-[var(--charcoal)] sm:px-6"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pending)]" aria-hidden="true" />
-                  팀장 피드백을 받으려면 AI 키가 필요해요
-                </span>
-                <span className="shrink-0 font-medium text-[var(--charcoal)] underline underline-offset-4">연결</span>
-              </button>
-            )}
           </div>
         </aside>
       </div>
+
+      {accountDialog && (
+        <AccountDialog
+          initialTab={accountDialog}
+          initialName={candidateName}
+          onNameChange={setCandidateName}
+          onClose={closeAccountDialog}
+        />
+      )}
     </div>
   )
 }
