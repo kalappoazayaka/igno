@@ -286,7 +286,8 @@ export function WorkspaceView({
     : null
 
   return (
-    <div className="igno-enter mx-auto max-w-[860px] px-4 pb-20 pt-4 md:px-8 md:pt-6">
+    <>
+      <div className="igno-enter mx-auto max-w-[860px] px-4 pb-20 pt-4 md:px-8 md:pt-6">
       {/* ================= 1. ULTRA-CLEAN TOP CONTROL BAR ================= */}
       <div className="mb-4 flex items-center justify-between gap-2 border border-[var(--border)] bg-[var(--ivory)] px-3 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -1175,6 +1176,7 @@ export function WorkspaceView({
           )}
         </section>
       )}
+      </div>
 
       {/* ================= WIDE FLOATING BURGER MENU OVERLAY ================= */}
       {drawerOpen && (
@@ -1524,6 +1526,6 @@ export function WorkspaceView({
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }
