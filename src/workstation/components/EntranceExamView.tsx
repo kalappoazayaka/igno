@@ -8,8 +8,6 @@ import {
   ChevronUp,
   Flame,
   RotateCcw,
-  Sparkles,
-  Trophy,
   X,
 } from 'lucide-react'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
@@ -94,246 +92,217 @@ export function EntranceExamView({
     const initialGamification = createInitialGamification(result)
 
     return (
-      <div className="igno-enter mx-auto w-full max-w-[1440px] px-4 pb-20 pt-6 md:px-8 md:pt-10 lg:px-10">
-        <div className="mb-4 flex items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
-          <span>
-            {track.code} · {track.title} · {candidateName} 지원자
-          </span>
-          <button
-            type="button"
-            onClick={onBackToOnboarding}
-            className="inline-flex items-center gap-1 text-[var(--charcoal)] hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>트랙 다시 고르기</span>
-          </button>
-        </div>
-
-        {/* Result Hero Card */}
-        <section className="border border-[var(--charcoal)] bg-[var(--charcoal)] p-6 text-[var(--ivory)] sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line-light)] pb-6">
-            <div>
-              <div className="inline-flex items-center gap-2 border border-[var(--line-light)] px-2.5 py-1 text-[11px] font-medium tracking-[0.14em] text-[var(--ivory)]/80">
-                <Trophy className="h-3.5 w-3.5 text-[var(--pass-dark)]" />
-                <span>ENTRANCE EXAM RESULT · 레벨 배정 완료</span>
-              </div>
-              <h1 className="font-serif-editorial mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-                {assignedProfile.code} · {assignedProfile.title}
-              </h1>
-              <p className="mt-1.5 text-[14px] text-[var(--ivory)]/80">{assignedProfile.tagline}</p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-px border border-[var(--line-light)] bg-[var(--line-light)] text-center">
-              <div className="bg-[var(--charcoal)] px-3.5 py-2.5">
-                <div className="text-[10px] tracking-[0.12em] text-[var(--ivory)]/60">시험 점수</div>
-                <div className="tabular-nums mt-0.5 text-xl font-bold text-[var(--ivory)]">
-                  {result.score}점
-                </div>
-              </div>
-              <div className="bg-[var(--charcoal)] px-3.5 py-2.5">
-                <div className="text-[10px] tracking-[0.12em] text-[var(--ivory)]/60">정답 수</div>
-                <div className="tabular-nums mt-0.5 text-xl font-bold text-[var(--pass-dark)]">
-                  {result.correctCount}/{result.totalCount}
-                </div>
-              </div>
-              <div className="bg-[var(--charcoal)] px-3.5 py-2.5">
-                <div className="text-[10px] tracking-[0.12em] text-[var(--ivory)]/60">시작 XP</div>
-                <div className="tabular-nums mt-0.5 text-xl font-bold text-[var(--pending-dark)]">
-                  +{result.earnedXp}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Unlocked Badges & Level Perks */}
-          <div className="mt-5 grid gap-5 md:grid-cols-2">
-            <div>
-              <div className="text-[11px] font-semibold tracking-[0.14em] text-[var(--ivory)]/60">
-                획득 뱃지 ({initialGamification.badges.length}개)
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {initialGamification.badges.map((badge) => (
-                  <div
-                    key={badge.id}
-                    className="inline-flex items-center gap-1.5 border border-[var(--line-light)] bg-[var(--ivory)]/10 px-3 py-1.5 text-[12px] text-[var(--ivory)]"
-                  >
-                    <Award className="h-3.5 w-3.5 text-[var(--pass-dark)]" />
-                    <span className="font-medium">{badge.label}</span>
-                  </div>
-                ))}
-                {result.maxStreak >= 2 && (
-                  <div className="inline-flex items-center gap-1 border border-[var(--line-light)] px-2.5 py-1.5 text-[11.5px] text-[var(--ivory)]/75">
-                    <Flame className="h-3.5 w-3.5 text-[var(--pending-dark)]" />
-                    <span className="tabular-nums">최대 {result.maxStreak}연속 정답</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div>
-              <div className="text-[11px] font-semibold tracking-[0.14em] text-[var(--ivory)]/60">
-                {assignedProfile.code} {assignedProfile.title} 혜택
-              </div>
-              <ul className="mt-2 space-y-1 text-[13px] text-[var(--ivory)]/85">
-                {assignedProfile.perks.map((perk) => (
-                  <li key={perk} className="flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--pass-dark)]" />
-                    <span>{perk}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* 4-Tier Level Ladder */}
-        <section className="mt-6 border border-[var(--border)] bg-[var(--ivory)] p-5 sm:p-6">
-          <div className="mb-3 flex items-center justify-between text-[12px]">
-            <span className="font-semibold text-[var(--charcoal)]">IGNO 4단계 직무 역량 레벨 체계</span>
-            <span className="text-[var(--muted)]">모의근무 중 XP를 쌓으면 다음 레벨로 승급합니다</span>
-          </div>
-          <div className="grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)] md:grid-cols-4">
-            {LEVEL_LIST.map((lvl) => {
-              const isMine = lvl.level === result.assignedLevel
-              return (
-                <div
-                  key={lvl.level}
-                  className={`p-3.5 ${
-                    isMine ? 'bg-[var(--sand)] ring-1 ring-inset ring-[var(--charcoal)]' : 'bg-[var(--ivory)]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="tabular-nums text-[11px] font-bold text-[var(--charcoal)]">
-                      {lvl.code}
-                    </span>
-                    {isMine && <StatusChip status="PASS" label="내 레벨" />}
-                  </div>
-                  <div className="mt-1 text-[14px] font-bold text-[var(--charcoal)]">{lvl.title}</div>
-                  <div className="tabular-nums mt-0.5 text-[11px] text-[var(--muted)]">
-                    입사시험 {lvl.minExamScore}점+ · {lvl.minXp} XP
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Toggleable Question Review */}
-          <div className="mt-4 border-t border-[var(--border)] pt-3.5">
+      <div className="igno-enter ws-shell pb-24 pt-10 md:pt-14">
+        <div className="mx-auto max-w-[960px]">
+          <div className="flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => setShowReviewList((prev) => !prev)}
-              className="flex w-full items-center justify-between text-[12.5px] font-medium text-[var(--charcoal)]"
+              onClick={onBackToOnboarding}
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
             >
-              <span>문항별 정답 및 해설 확인 ({result.correctCount}/{result.totalCount} 정답)</span>
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>직무 다시 고르기</span>
+            </button>
+            <span className="ws-caption">
+              {track.company} · {candidateName} 지원자
+            </span>
+          </div>
+
+          {/* Result */}
+          <section className="mt-10 overflow-hidden rounded-[var(--radius-card)] bg-[var(--charcoal)] text-[var(--ivory)]">
+            <div className="grid gap-8 p-7 sm:p-10 md:grid-cols-12 md:items-end">
+              <div className="md:col-span-7">
+                <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--ivory)]/55">
+                  입사시험 결과
+                </span>
+                <h1 className="font-serif-editorial mt-4 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[44px]">
+                  {assignedProfile.code} {assignedProfile.title}로
+                  <br />
+                  출근합니다
+                </h1>
+                <p className="mt-3 text-[14px] leading-relaxed text-[var(--ivory)]/70">{assignedProfile.tagline}</p>
+              </div>
+              <dl className="grid grid-cols-3 gap-6 border-t border-[var(--line-light)] pt-6 md:col-span-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+                <div>
+                  <dt className="text-[11px] text-[var(--ivory)]/55">점수</dt>
+                  <dd className="ws-num mt-1 text-[40px] leading-none">{result.score}</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-[var(--ivory)]/55">정답</dt>
+                  <dd className="ws-num mt-1 text-[40px] leading-none">
+                    {result.correctCount}
+                    <span className="text-[20px] text-[var(--ivory)]/45">/{result.totalCount}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-[var(--ivory)]/55">시작 XP</dt>
+                  <dd className="ws-num mt-1 text-[40px] leading-none">{result.earnedXp}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="grid gap-6 border-t border-[var(--line-light)] p-7 sm:px-10 md:grid-cols-2">
+              <div>
+                <div className="text-[11.5px] text-[var(--ivory)]/55">이 직급에서 달라지는 점</div>
+                <ul className="mt-3 space-y-2 text-[13.5px] text-[var(--ivory)]/85">
+                  {assignedProfile.perks.map((perk) => (
+                    <li key={perk} className="flex items-baseline gap-2.5">
+                      <span className="h-px w-3 shrink-0 translate-y-[-3px] bg-[var(--ivory)]/50" aria-hidden="true" />
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <div className="text-[11.5px] text-[var(--ivory)]/55">받은 뱃지</div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {initialGamification.badges.map((badge) => (
+                    <span
+                      key={badge.id}
+                      className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--line-light)] px-3 text-[12px]"
+                    >
+                      <Award className="h-3 w-3 text-[var(--pass-dark)]" />
+                      {badge.label}
+                    </span>
+                  ))}
+                  {result.maxStreak >= 2 && (
+                    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--line-light)] px-3 text-[12px] text-[var(--ivory)]/75">
+                      <Flame className="h-3 w-3 text-[var(--pending-dark)]" />
+                      <span className="tabular-nums">최대 {result.maxStreak}문제 연속 정답</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Level ladder */}
+          <section className="mt-12">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">직급은 이렇게 올라갑니다</h2>
+              <span className="ws-caption">과제를 통과하고 질문할 때마다 XP가 쌓여요</span>
+            </div>
+            <div className="ws-stairs mt-6 grid-cols-2 md:grid-cols-4">
+              {LEVEL_LIST.map((lvl, idx) => {
+                const isMine = lvl.level === result.assignedLevel
+                const passed = lvl.level < result.assignedLevel
+                return (
+                  <div key={lvl.level} className="ws-stair" data-state={isMine || passed ? 'done' : 'todo'}>
+                    <span className="flex h-[64px] items-end">
+                      <span
+                        className={`ws-stair-bar ${passed ? 'igno-stair-done' : isMine ? 'igno-stair-current' : 'igno-stair-todo'}`}
+                        style={{ height: `${16 + idx * 16}px` }}
+                      />
+                    </span>
+                    <span className="ws-stair-meta">
+                      <span className="ws-num">{lvl.level}</span>
+                      <span className="ws-stair-label">
+                        {lvl.title}
+                        {isMine && <span className="text-[var(--muted)]"> · 지금</span>}
+                      </span>
+                    </span>
+                    <span className="ws-caption tabular-nums">
+                      시험 {lvl.minExamScore}점+ · {lvl.minXp} XP
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+
+          {/* Answers */}
+          <section className="mt-12 border-t border-[var(--border)]">
+            <button
+              type="button"
+              aria-expanded={showReviewList}
+              onClick={() => setShowReviewList((prev) => !prev)}
+              className="flex w-full items-center justify-between py-5 text-[14px] font-medium text-[var(--charcoal)]"
+            >
+              <span>
+                문항별 정답과 해설 <span className="tabular-nums text-[var(--muted)]">{result.correctCount}/{result.totalCount}</span>
+              </span>
               {showReviewList ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
 
             {showReviewList && (
-              <div className="mt-3 space-y-2.5">
+              <ol className="border-t border-[var(--border)]">
                 {questions.map((q, idx) => {
                   const ans = result.answers[idx]
                   return (
-                    <div
-                      key={q.id}
-                      className={`border p-3 text-[12.5px] ${
-                        ans?.isCorrect
-                          ? 'border-[var(--pass-border)] bg-[var(--pass-bg)]'
-                          : 'border-[var(--revise-border)] bg-[var(--revise-bg)]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 font-semibold text-[var(--charcoal)]">
-                        <span>
-                          Q0{idx + 1}. [{q.skillTag}] {q.prompt}
-                        </span>
-                        <span
-                          className={`shrink-0 text-[11px] ${
-                            ans?.isCorrect ? 'text-[var(--pass)]' : 'text-[var(--revise)]'
-                          }`}
-                        >
-                          {ans?.isCorrect ? '정답 ✓' : '오답 ✕'}
-                        </span>
+                    <li key={q.id} className="grid grid-cols-[32px_1fr] gap-3 border-b border-[var(--border)] py-5">
+                      <span className="ws-num text-[20px] leading-none text-[var(--muted)]">{idx + 1}</span>
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="ws-caption">{q.skillTag}</span>
+                          <StatusChip status={ans?.isCorrect ? 'PASS' : 'REVISE'} label={ans?.isCorrect ? '정답' : '오답'} />
+                        </div>
+                        <p className="mt-2 text-[14px] font-medium leading-relaxed text-[var(--charcoal)]">{q.prompt}</p>
+                        <p className="mt-2 text-[13px] text-[var(--graphite)]">정답 · {q.choices[q.correctIndex]}</p>
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]">{q.explanation}</p>
                       </div>
-                      <p className="mt-1.5 text-[12px] text-[var(--graphite)]">
-                        <strong>정답:</strong> {q.choices[q.correctIndex]}
-                      </p>
-                      <p className="mt-1 text-[11.5px] text-[var(--muted)]">{q.explanation}</p>
-                    </div>
+                    </li>
                   )
                 })}
-              </div>
+              </ol>
             )}
+          </section>
+
+          <div className="ws-actionbar">
+            <div className="ws-actionbar-inner">
+              <button type="button" onClick={handleRetake} className="igno-btn igno-btn--ghost text-[13px]">
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>다시 풀기</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onCompleteExam(result)}
+                className="igno-btn igno-btn--primary w-full sm:w-auto"
+              >
+                <span>09:00 출근하기</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
-        </section>
-
-        {/* Bottom Actions */}
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={handleRetake}
-            className="igno-btn igno-btn--secondary w-full sm:w-auto"
-          >
-            <RotateCcw className="h-4 w-4" />
-            <span>입사시험 다시 풀기</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onCompleteExam(result)}
-            className="igno-btn igno-btn--primary w-full sm:w-auto"
-          >
-            <span>
-              {assignedProfile.code} {assignedProfile.title}으로 09:00 출근하기
-            </span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="igno-enter mx-auto w-full max-w-[1440px] px-4 pb-20 pt-6 md:px-8 md:pt-10 lg:px-10">
-      {/* Top Status Bar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3.5">
-        <div>
-          <span className="igno-overline">ENTRANCE EXAM · {track.company}</span>
-          <h1 className="font-serif-editorial mt-1 text-2xl font-bold text-[var(--charcoal)] sm:text-[26px]">
-            {track.title} 직무 입사시험
-          </h1>
-          <p className="mt-0.5 text-[12.5px] text-[var(--muted)]">
-            {candidateName} 지원자 · 5문항 성적에 따라 시작 직급(Lv.1 인턴 ~ Lv.4 핵심 인재)이 배정됩니다.
-          </p>
+    <div className="igno-enter ws-shell pb-24 pt-10 md:pt-14">
+      <div className="mx-auto max-w-[760px]">
+        {/* Where am I */}
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={onBackToOnboarding}
+            className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>직무 다시 고르기</span>
+          </button>
+          <span className="ws-caption">
+            {track.company} · {candidateName} 지원자
+          </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onBackToOnboarding}
-          className="igno-btn igno-btn--secondary igno-btn--sm"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>트랙 변경</span>
-        </button>
-      </div>
-
-      {/* Progress & Combo Meter */}
-      <div className="mb-5 border border-[var(--border)] bg-[var(--sand)]/55 p-3.5">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-          <span className="tabular-nums font-semibold text-[var(--charcoal)]">
-            문항 0{currentIndex + 1} / 0{questions.length} · {currentQuestion.skillTag}
-          </span>
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="mt-10 flex items-end justify-between gap-6">
+          <div>
+            <span className="igno-overline">입사시험 · {track.title}</span>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="ws-num text-[56px] leading-[0.9]">0{currentIndex + 1}</span>
+              <span className="ws-num text-[22px] text-[var(--stone)]">/ 0{questions.length}</span>
+            </div>
+          </div>
+          <div className="pb-1 text-right text-[12.5px] text-[var(--muted)]">
             {liveStreak >= 2 && (
-              <span className="inline-flex items-center gap-1 font-semibold text-[var(--pending)]">
-                <Flame className="h-3.5 w-3.5" />
-                <span className="tabular-nums">{liveStreak}연속 정답!</span>
-              </span>
+              <div className="tabular-nums text-[var(--pending)]">{liveStreak}문제 연속 정답</div>
             )}
-            <span className="tabular-nums font-semibold text-[var(--charcoal)]">
-              누적 {liveXpEstimate} XP
-            </span>
+            <div className="tabular-nums">지금까지 {liveXpEstimate} XP</div>
           </div>
         </div>
-        <div className="grid grid-cols-5 gap-1">
+
+        <div className="mt-5 grid grid-cols-5 gap-1.5" aria-hidden="true">
           {questions.map((q, idx) => {
             const ans = selectedAnswers[idx]
             const done = ans !== -1
@@ -342,124 +311,102 @@ export function EntranceExamView({
             return (
               <div
                 key={q.id}
-                className={`h-1.5 transition-colors ${
+                className={`h-[3px] transition-colors duration-300 ${
                   done
                     ? ok
-                      ? 'bg-[var(--pass)]'
+                      ? 'bg-[var(--charcoal)]'
                       : 'bg-[var(--revise)]'
                     : isCurr
-                      ? 'bg-[var(--charcoal)]'
-                      : 'bg-[var(--border)]'
+                      ? 'bg-[var(--graphite)]/40'
+                      : 'bg-[var(--mist)]'
                 }`}
               />
             )
           })}
         </div>
-      </div>
 
-      {/* Active Question Card */}
-      <article className="border border-[var(--charcoal)] bg-[var(--ivory)] p-5 sm:p-7">
-        <div className="mb-2 inline-block border border-[var(--border)] bg-[var(--sand)] px-2 py-0.5 text-[11px] font-semibold text-[var(--charcoal)]">
-          {currentQuestion.skillTag} · 20점
-        </div>
-        <h2 className="font-serif-editorial text-[19px] font-bold leading-snug text-[var(--charcoal)] sm:text-[22px]">
-          {currentQuestion.prompt}
-        </h2>
+        {/* Question */}
+        <article className="mt-12">
+          <div className="ws-caption">{currentQuestion.skillTag} · 20점</div>
+          <h1 className="font-serif-editorial mt-3 text-[22px] font-bold leading-[1.45] tracking-[-0.02em] text-[var(--charcoal)] sm:text-[26px]">
+            {currentQuestion.prompt}
+          </h1>
+          <p className="ws-caption mt-3">
+            {hasAnsweredCurrent ? '정답과 해설을 확인하고 다음으로 넘어가세요.' : '한 번 고르면 바꿀 수 없어요. 천천히 읽어 보세요.'}
+          </p>
 
-        <div className="mt-5 space-y-2.5">
-          {currentQuestion.choices.map((choice, cIdx) => {
-            const isPicked = currentSelected === cIdx
-            const isCorrectChoice = cIdx === currentQuestion.correctIndex
+          <div className="mt-8 space-y-2.5">
+            {currentQuestion.choices.map((choice, cIdx) => {
+              const isPicked = currentSelected === cIdx
+              const isCorrectChoice = cIdx === currentQuestion.correctIndex
 
-            let stateClass =
-              'border-[var(--border)] bg-[var(--ivory)] hover:border-[var(--charcoal)] hover:bg-[var(--sand)]/50'
-            if (hasAnsweredCurrent) {
-              if (isCorrectChoice) {
-                stateClass = 'border-[var(--pass-border)] bg-[var(--pass-bg)]'
-              } else if (isPicked) {
-                stateClass = 'border-[var(--revise-border)] bg-[var(--revise-bg)]'
-              } else {
-                stateClass = 'border-[var(--border)] bg-[var(--ivory)] opacity-60'
+              let stateClass = ''
+              if (hasAnsweredCurrent) {
+                if (isCorrectChoice) stateClass = '!border-[var(--pass)] !bg-[var(--pass-bg)]'
+                else if (isPicked) stateClass = '!border-[var(--revise)] !bg-[var(--revise-bg)]'
+                else stateClass = 'opacity-45'
               }
-            }
 
-            return (
-              <button
-                key={cIdx}
-                type="button"
-                disabled={hasAnsweredCurrent}
-                onClick={() => handleSelectChoice(cIdx)}
-                className={`flex w-full items-start gap-3 border p-4 text-left transition-colors ${stateClass}`}
-              >
-                <span
-                  className={`tabular-nums mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border text-[12px] font-semibold ${
-                    hasAnsweredCurrent && isCorrectChoice
-                      ? 'border-[var(--pass)] bg-[var(--pass)] text-[var(--ivory)]'
-                      : hasAnsweredCurrent && isPicked
-                        ? 'border-[var(--revise)] bg-[var(--revise)] text-[var(--ivory)]'
-                        : 'border-[var(--charcoal)] bg-[var(--ivory)] text-[var(--charcoal)]'
-                  }`}
+              return (
+                <button
+                  key={cIdx}
+                  type="button"
+                  disabled={hasAnsweredCurrent}
+                  onClick={() => handleSelectChoice(cIdx)}
+                  className={`ws-choice items-center ${stateClass}`}
                 >
-                  {hasAnsweredCurrent && isCorrectChoice ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : hasAnsweredCurrent && isPicked ? (
-                    <X className="h-3.5 w-3.5" />
-                  ) : (
-                    cIdx + 1
-                  )}
-                </span>
-                <span className="text-[14px] leading-relaxed text-[var(--charcoal)]">{choice}</span>
-              </button>
-            )
-          })}
-        </div>
+                  <span
+                    className={`ws-num flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[16px] ${
+                      hasAnsweredCurrent && isCorrectChoice
+                        ? 'border-[var(--pass)] bg-[var(--pass)] text-[var(--ivory)]'
+                        : hasAnsweredCurrent && isPicked
+                          ? 'border-[var(--revise)] bg-[var(--revise)] text-[var(--ivory)]'
+                          : 'border-[var(--border)] text-[var(--charcoal)]'
+                    }`}
+                  >
+                    {hasAnsweredCurrent && isCorrectChoice ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : hasAnsweredCurrent && isPicked ? (
+                      <X className="h-3.5 w-3.5" />
+                    ) : (
+                      cIdx + 1
+                    )}
+                  </span>
+                  <span className="text-[14.5px] leading-relaxed text-[var(--charcoal)]">{choice}</span>
+                </button>
+              )
+            })}
+          </div>
 
-        {/* Immediate Feedback & Explanation */}
-        {hasAnsweredCurrent && (
-          <div
-            className={`mt-5 border p-4 ${
-              isCurrentCorrect
-                ? 'border-[var(--pass-border)] bg-[var(--pass-bg)]'
-                : 'border-[var(--revise-border)] bg-[var(--revise-bg)]'
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                className={`text-[13.5px] font-bold ${
-                  isCurrentCorrect ? 'text-[var(--pass)]' : 'text-[var(--revise)]'
-                }`}
+          {hasAnsweredCurrent && (
+            <div className="igno-enter mt-8 border-t border-[var(--border)] pt-6" role="status">
+              <div
+                className={`text-[14px] font-medium ${isCurrentCorrect ? 'text-[var(--pass)]' : 'text-[var(--revise)]'}`}
               >
                 {isCurrentCorrect
-                  ? '정답입니다! (+30 XP 획득)'
-                  : `아쉽지만 오답입니다 (정답: ${currentQuestion.correctIndex + 1}번)`}
-              </span>
-              {liveStreak >= 3 && isCurrentCorrect && (
-                <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--pending)]">
-                  <Flame className="h-3.5 w-3.5" />
-                  <span>{liveStreak}연속 콤보 보너스 +15 XP!</span>
-                </span>
-              )}
+                  ? '맞았어요. +30 XP'
+                  : `아쉬워요. 정답은 ${currentQuestion.correctIndex + 1}번입니다.`}
+                {liveStreak >= 3 && isCurrentCorrect && (
+                  <span className="ml-2 text-[var(--pending)]">연속 정답 보너스 +15 XP</span>
+                )}
+              </div>
+              <p className="ws-prose mt-2">{currentQuestion.explanation}</p>
             </div>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--charcoal)]">
-              {currentQuestion.explanation}
-            </p>
-          </div>
-        )}
+          )}
 
-        <div className="mt-5 flex justify-end border-t border-[var(--border)] pt-4">
-          <button
-            type="button"
-            disabled={!hasAnsweredCurrent}
-            onClick={handleNext}
-            className="igno-btn igno-btn--primary w-full sm:w-auto"
-          >
-            <span>
-              {currentIndex + 1 < questions.length ? '다음 문제로 이동' : '레벨 배정 결과 확인하기'}
-            </span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </article>
+          <div className="mt-10 flex justify-end">
+            <button
+              type="button"
+              disabled={!hasAnsweredCurrent}
+              onClick={handleNext}
+              className="igno-btn igno-btn--primary w-full sm:w-auto"
+            >
+              <span>{currentIndex + 1 < questions.length ? '다음 문제' : '결과 보기'}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </article>
+      </div>
     </div>
   )
 }

@@ -39,42 +39,44 @@ export function ProcessLogView({
   )
 
   return (
-    <div className="igno-enter mx-auto w-full max-w-[1600px] px-4 pb-20 pt-6 md:px-8 md:pb-24 md:pt-10 lg:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--charcoal)] pb-4">
-        <button type="button" onClick={onBackToWorkspace} className="igno-btn igno-btn--secondary igno-btn--sm">
+    <div className="igno-enter ws-shell pb-24 pt-10 md:pt-14">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBackToWorkspace}
+          className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
+        >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>워크스페이스로 돌아가기</span>
+          <span>하던 과제로 돌아가기</span>
         </button>
 
         {allTasksPassed && (
           <button type="button" onClick={onOpenIgnium} className="igno-btn igno-btn--primary igno-btn--sm">
-            <span>18:00 IGNIUM 인증서 보기</span>
+            <span>퇴근 보고서 열기</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
 
       <section className="mt-7 md:mt-8">
-        <span className="igno-overline">PROCESS OVER OUTPUT · REALTIME AUDIT LOG</span>
-        <h1 className="igno-display-l mt-2">
-          타임스탬프 <span className="font-bold">과정 로그</span>
-        </h1>
-        <p className="mt-3 max-w-2xl text-[14px] text-[var(--graphite)] md:text-[14.5px]">
-          {session.candidateName} 사원 · {track.title} ({track.company}) 모의근무 중 발생한 모든 판단,
-          팀장 질의, 수정·재제출, 랜덤 돌발 대응 기록이 불변 순서로 누적됩니다.
+        <span className="igno-overline">Process over output</span>
+        <h1 className="ws-display mt-4">오늘 한 일</h1>
+        <p className="ws-prose mt-4 max-w-2xl">
+          결과만큼 과정도 봅니다. {session.candidateName} 님이 {track.company}에서 고르고, 묻고, 고쳐 낸 순간이
+          시간 순서대로 남아 있어요. 이 기록은 퇴근 보고서에 그대로 들어갑니다.
         </p>
 
         {/* Summary Metric Strip */}
-        <div className="mt-7 grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)] md:mt-8 md:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--border)] md:grid-cols-4">
           {[
-            { label: '총 과정 로그', value: `${session.logs.length}건` },
-            { label: '과제 제출 횟수', value: `${totalSubmissions}회` },
-            { label: '수정 요청(REVISE) 대응', value: `${totalRevisions}회` },
-            { label: '팀장 실시간 질의', value: `${totalQuestions}회` },
+            { label: '기록', value: `${session.logs.length}` },
+            { label: '제출', value: `${totalSubmissions}` },
+            { label: '고쳐서 다시 낸 횟수', value: `${totalRevisions}` },
+            { label: '팀장에게 한 질문', value: `${totalQuestions}` },
           ].map((stat) => (
             <div key={stat.label} className="bg-[var(--ivory)] p-4 sm:p-5">
               <div className="text-[11px] text-[var(--muted)] sm:text-[11.5px]">{stat.label}</div>
-              <div className="tabular-nums font-serif-editorial mt-1.5 text-2xl font-bold text-[var(--charcoal)] sm:text-3xl">
+              <div className="ws-num mt-2 text-[34px] leading-none text-[var(--charcoal)]">
                 {stat.value}
               </div>
             </div>

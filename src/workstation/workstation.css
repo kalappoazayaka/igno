@@ -446,6 +446,561 @@
   animation: ignoFadeIn 220ms var(--ease-editorial) both;
 }
 
+/* ==========================================================================
+   Workstation Editorial Layer — mirrors the Guidebook (?guide) chapters
+   One primary action per screen · position always visible · 1px rules over boxes
+   ========================================================================== */
+
+:root {
+  --ws-pad: 20px;
+  --ws-max: 1320px;
+  --radius-card: 16px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --ws-pad: 32px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --ws-pad: 56px;
+  }
+}
+
+.ws-shell {
+  width: 100%;
+  max-width: var(--ws-max);
+  margin-inline: auto;
+  padding-inline: var(--ws-pad);
+}
+
+/* Italic Bodoni numerals — the guidebook's chapter numbers */
+.ws-num {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+}
+
+.ws-display {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.ws-display em,
+.ws-italic {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ws-title {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.ws-prose {
+  font-family: 'Noto Serif KR', 'Bodoni Moda', Georgia, serif;
+  font-weight: 300;
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: var(--graphite);
+  text-wrap: pretty;
+}
+
+.ws-caption {
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.ws-label {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--charcoal);
+}
+
+.ws-rule {
+  border-top: 1px solid var(--border);
+}
+
+/* Containers: 16px; touch targets keep the 6px button radius */
+.ws-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--ivory);
+}
+
+.ws-card--ink {
+  border-color: var(--charcoal);
+}
+
+.ws-card--tint {
+  background-color: var(--sand);
+  border-color: transparent;
+}
+
+/* Underline tabs (replace boxed black tabs) */
+.ws-tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ws-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ws-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 14px 0 13px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--stone);
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.ws-tab .ws-num {
+  font-size: 17px;
+}
+
+.ws-tab:hover {
+  color: var(--charcoal);
+}
+
+.ws-tab[aria-selected='true'] {
+  color: var(--charcoal);
+}
+
+.ws-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--charcoal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--ease-editorial);
+}
+
+.ws-tab[aria-selected='true']::after {
+  transform: scaleX(1);
+}
+
+.ws-tab-meta {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--stone);
+}
+
+/* Segmented text filter */
+.ws-filter {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.ws-filter button {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.ws-filter button:hover {
+  color: var(--charcoal);
+}
+
+.ws-filter button[aria-selected='true'] {
+  background-color: var(--charcoal);
+  color: var(--ivory);
+}
+
+/* Header journey: where am I in the whole day */
+.ws-journey {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ws-journey-step {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--stone);
+  white-space: nowrap;
+}
+
+.ws-journey-step .ws-num {
+  font-size: 15px;
+}
+
+.ws-journey-step[data-state='done'] {
+  color: var(--muted);
+}
+
+.ws-journey-step[aria-current='step'] {
+  color: var(--charcoal);
+  font-weight: 500;
+}
+
+.ws-journey-sep {
+  width: 22px;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.ws-journey-sep[data-done='true'] {
+  background-color: var(--charcoal);
+}
+
+/* Task stairs — signature progress, clickable */
+.ws-stairs {
+  display: grid;
+  gap: 6px;
+  align-items: end;
+}
+
+.ws-stair {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+
+.ws-stair-bar {
+  width: 100%;
+  transition: background-color 300ms ease, height 420ms var(--ease-editorial);
+}
+
+.ws-stair:not(:disabled):hover .ws-stair-bar.igno-stair-todo {
+  border-color: var(--charcoal);
+}
+
+.ws-stair:disabled {
+  cursor: not-allowed;
+}
+
+.ws-stair-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-stair-meta .ws-num {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.ws-stair-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--charcoal);
+}
+
+.ws-stair[data-state='todo'] .ws-stair-label,
+.ws-stair[data-state='todo'] .ws-num {
+  color: var(--stone);
+}
+
+.ws-stair[aria-current='step'] .ws-stair-label {
+  font-weight: 500;
+}
+
+/* Choice rows (decision options, exam answers) */
+.ws-choice {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--ivory);
+  text-align: left;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.ws-choice:hover:not(:disabled) {
+  border-color: var(--graphite);
+}
+
+.ws-choice[aria-pressed='true'] {
+  border-color: var(--charcoal);
+  background-color: var(--sand);
+}
+
+.ws-choice-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background-color: var(--ivory);
+  color: var(--ivory);
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.ws-choice-mark--square {
+  border-radius: 6px;
+}
+
+.ws-choice[aria-pressed='true'] .ws-choice-mark {
+  border-color: var(--charcoal);
+  background-color: var(--charcoal);
+}
+
+/* Sticky action bar: the one next action stays in reach */
+.ws-actionbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: 40px;
+  border-top: 1px solid var(--border);
+  background-color: rgba(253, 251, 247, 0.94);
+  backdrop-filter: blur(8px);
+}
+
+.ws-actionbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-block: 14px;
+}
+
+/* Guidebook notification: charcoal sheet with the mark */
+.ws-toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-card);
+  background-color: var(--charcoal);
+  color: var(--ivory);
+}
+
+.ws-toast-mark {
+  flex-shrink: 0;
+  color: var(--ivory);
+}
+
+/* Quiet notice line */
+.ws-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-left: 2px solid var(--charcoal);
+  background-color: var(--sand);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.ws-note--pending {
+  border-left-color: var(--pending);
+}
+
+/* Character meter under the rationale field */
+.ws-meter {
+  height: 2px;
+  width: 100%;
+  background-color: var(--mist);
+  overflow: hidden;
+}
+
+.ws-meter > span {
+  display: block;
+  height: 100%;
+  background-color: var(--charcoal);
+  transition: width 300ms var(--ease-editorial), background-color 200ms ease;
+}
+
+.ws-meter[data-done='true'] > span {
+  background-color: var(--pass);
+}
+
+/* Track cards on the onboarding page */
+.ws-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--ivory);
+  text-align: left;
+  transition: border-color 220ms ease, transform 320ms var(--ease-reveal);
+}
+
+.ws-track:hover {
+  border-color: var(--graphite);
+}
+
+.ws-track[aria-pressed='true'] {
+  border-color: var(--charcoal);
+  box-shadow: inset 0 0 0 1px var(--charcoal);
+}
+
+.ws-track-media {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  background-color: var(--stone-surface);
+}
+
+@media (min-width: 768px) {
+  .ws-track-media {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.ws-track-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.86);
+  transition: transform 700ms var(--ease-reveal), filter 400ms ease;
+}
+
+.ws-track:hover .ws-track-media img,
+.ws-track[aria-pressed='true'] @media (min-width: 768px) {
+  .ws-track-media {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.ws-track-media img {
+  transform: scale(1.03);
+  filter: saturate(1);
+}
+
+/* Temporary employee pass (onboarding side card) */
+.ws-pass {
+  overflow: hidden;
+  border: 1px solid var(--charcoal);
+  border-radius: var(--radius-card);
+  background-color: var(--ivory);
+}
+
+.ws-pass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background-color: var(--charcoal);
+  color: var(--ivory);
+}
+
+/* Score readout */
+.ws-score {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(56px, 6vw, 84px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums;
+}
+
+.ws-bar {
+  height: 4px;
+  width: 100%;
+  background-color: var(--mist);
+}
+
+.ws-bar > span {
+  display: block;
+  height: 100%;
+  background-color: var(--charcoal);
+  transition: width 600ms var(--ease-editorial);
+}
+
+/* Chat bubbles */
+.ws-bubble {
+  max-width: 88%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ws-bubble--me {
+  margin-left: auto;
+  border-bottom-right-radius: 4px;
+  background-color: var(--charcoal);
+  color: var(--ivory);
+}
+
+.ws-bubble--lead {
+  border-bottom-left-radius: 4px;
+  background-color: var(--sand);
+  color: var(--charcoal);
+}
+
+/* Sheet (modals, drawers) */
+.ws-sheet {
+  border: 1px solid var(--charcoal);
+  border-radius: var(--radius-card);
+  background-color: var(--ivory);
+}
+
+.ws-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--charcoal);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.ws-icon-btn:hover {
+  border-color: var(--charcoal);
+}
+
 /* Print / PDF Styling for IGNIUM Certificate */
 @media print {
   @page {
@@ -475,5 +1030,12 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 639px) {
+  /* The active task title is already the page heading; keep only numerals here */
+  .ws-stair-label {
+    display: none;
   }
 }

@@ -7,7 +7,6 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  HelpCircle,
   Lightbulb,
   Lock,
   Menu,
@@ -21,7 +20,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { StatusChip } from '@/workstation/components/IgnoBrand'
+import { IgnoSymbol, StatusChip } from '@/workstation/components/IgnoBrand'
 import {
   getLevelDifficultyConfig,
   getLevelProfile,
@@ -277,6 +276,8 @@ export function WorkspaceView({
   const twistTask = track.tasks.find((t) => t.isTwist)
   const passedCount = Object.values(taskStatuses).filter((s) => s === 'PASS').length
   const questionCount = chats.filter((c) => c.role === 'candidate').length
+  const rationaleLength = draft.rationale.trim().length
+  const rationalePct = Math.min(100, Math.round((rationaleLength / Math.max(1, difficulty.minRationaleLength)) * 100))
 
   const viewedAvgScore = viewedSubmission
     ? Math.round(
@@ -290,97 +291,142 @@ export function WorkspaceView({
 
   return (
     <>
-      <div className="igno-enter mx-auto w-full max-w-[1600px] px-4 pb-20 pt-4 md:px-8 md:pt-6 lg:px-10">
-      {/* ================= 1. ULTRA-CLEAN TOP CONTROL BAR ================= */}
-      <div className="mb-4 flex items-center justify-between gap-2 border border-[var(--border)] bg-[var(--ivory)] px-3 py-2 sm:px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <button
-            type="button"
-            aria-expanded={drawerOpen}
-            aria-controls="ws-burger-drawer"
-            onClick={() => setDrawerOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 border border-[var(--charcoal)] bg-[var(--sand)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--charcoal)] transition-colors hover:bg-[var(--charcoal)] hover:text-[var(--ivory)]"
-          >
-            <Menu className="h-3.5 w-3.5" />
-            <span>메뉴</span>
-          </button>
-
-          <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
-            <span className="tabular-nums shrink-0 font-semibold text-[var(--muted)]">
-              0{activeTask.order}/0{track.tasks.length}
+      <div className="igno-enter ws-shell pt-8 md:pt-12">
+      {/* ================= 1. TASK HEADER ================= */}
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12.5px] text-[var(--muted)]">
+            <span className="text-[var(--charcoal)]">과제</span>
+            <span className="ws-num -ml-1.5 text-[17px] text-[var(--charcoal)]">
+              0{activeTask.order}
+              <span className="text-[var(--stone)]"> / 0{track.tasks.length}</span>
             </span>
-            <span className="truncate font-semibold text-[var(--charcoal)]">
-              {activeTask.shortLabel}
-            </span>
+            <span className="tabular-nums">{activeTask.timeSlot}</span>
+            <span aria-hidden="true">·</span>
+            <span>{activeTask.senderName}</span>
+            {activeStatus === 'PASS' && <StatusChip status="PASS" label="승인" />}
+            {activeStatus === 'REVISE' && <StatusChip status="REVISE" label="수정 요청" />}
           </div>
+          <h1 className="ws-title mt-3">{activeTask.shortLabel}</h1>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            title="직급, 경험치, 활동 기록"
+            className="hidden items-baseline gap-1.5 px-2 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)] sm:inline-flex"
+          >
+            <span className="font-medium text-[var(--charcoal)]">{levelProfile.code}</span>
+            <span>{levelProfile.title}</span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">{gamification.xp} XP</span>
+          </button>
           <button
             type="button"
             aria-expanded={chatOpen}
             aria-controls="ws-chat-drawer"
             onClick={() => setChatOpen(true)}
-            className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--ivory)] px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--charcoal)] transition-colors hover:border-[var(--charcoal)]"
+            className="igno-btn igno-btn--secondary igno-btn--sm"
           >
             <MessageSquare className="h-3.5 w-3.5" />
-            <span>질문</span>
+            <span>팀장에게 묻기</span>
             {questionCount > 0 && (
-              <span className="tabular-nums text-[10.5px] font-semibold text-[var(--muted)]">
-                ({questionCount})
-              </span>
+              <span className="tabular-nums text-[11.5px] text-[var(--muted)]">{questionCount}</span>
             )}
           </button>
-
           <button
             type="button"
+            aria-expanded={drawerOpen}
+            aria-controls="ws-burger-drawer"
             onClick={() => setDrawerOpen(true)}
-            title="직급, XP, 전체 단계 열기"
-            className="inline-flex items-center gap-1 border border-[var(--border)] bg-[var(--sand)]/70 px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--charcoal)] transition-colors hover:border-[var(--charcoal)]"
+            className="ws-icon-btn"
+            aria-label="메뉴 열기"
           >
-            <span>{levelProfile.code}</span>
-            <span className="hidden text-[var(--muted)] sm:inline">· {gamification.xp} XP</span>
+            <Menu className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* Level-Up Toast (Only on actual level up) */}
+      {/* Signature stairs: the day's tasks, clickable */}
+      <nav
+        aria-label="오늘의 과제"
+        className="ws-stairs mt-8"
+        style={{ gridTemplateColumns: `repeat(${track.tasks.length}, minmax(0, 1fr))` }}
+      >
+        {track.tasks.map((task, idx) => {
+          const st = taskStatuses[task.id]
+          const isActive = task.id === activeTask.id
+          const locked = st === 'LOCKED'
+          const state = st === 'PASS' ? 'done' : st === 'REVISE' ? 'revise' : isActive ? 'current' : 'todo'
+          const barClass =
+            state === 'done'
+              ? 'igno-stair-done'
+              : state === 'revise'
+                ? 'igno-stair-revise'
+                : state === 'current'
+                  ? 'igno-stair-current'
+                  : 'igno-stair-todo'
+          return (
+            <button
+              key={task.id}
+              type="button"
+              disabled={locked}
+              onClick={() => onSelectTask(task.id)}
+              className="ws-stair"
+              data-state={state}
+              aria-current={isActive ? 'step' : undefined}
+              title={locked ? '앞 과제를 마치면 열려요' : task.subject}
+            >
+              <span className="flex h-[58px] items-end">
+                <span className={`ws-stair-bar ${barClass}`} style={{ height: `${14 + idx * 14}px` }} />
+              </span>
+              <span className="ws-stair-meta">
+                {locked && <Lock className="h-3 w-3 shrink-0 self-center text-[var(--stone)]" aria-label="잠김" />}
+                <span className="ws-num">0{task.order}</span>
+                <span className="ws-stair-label">
+                  {task.shortLabel}
+                  {task.isTwist && <span className="text-[var(--revise)]"> · 돌발</span>}
+                </span>
+              </span>
+            </button>
+          )
+        })}
+      </nav>
+
+      {/* Level-up notice (only on an actual level up) */}
       {gamification.lastXpGain?.leveledUp &&
         dismissedLevelUpTs !== gamification.lastXpGain.timestamp && (
-          <div className="mb-4 flex items-center justify-between gap-3 border border-[var(--pass-border)] bg-[var(--pass-bg)] px-4 py-2.5 text-[12.5px] text-[var(--pass)]">
-            <span className="inline-flex items-center gap-2 font-semibold">
-              <Sparkles className="h-4 w-4 shrink-0" />
-              <span>
-                🎉 레벨 승급! {levelProfile.code} {levelProfile.title} 달성 (+{gamification.lastXpGain.amount} XP)
-              </span>
-            </span>
+          <div className="ws-toast mt-8" role="status">
+            <IgnoSymbol className="ws-toast-mark h-6 w-auto" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[13.5px] font-medium">
+                {levelProfile.code} {levelProfile.title}로 올라갔어요
+              </div>
+              <div className="text-[12px] text-[var(--ivory)]/65">
+                방금 +{gamification.lastXpGain.amount} XP를 받았습니다. 다음 과제부터 기준이 조금 높아져요.
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => setDismissedLevelUpTs(gamification.lastXpGain?.timestamp ?? null)}
-              className="p-0.5 text-[var(--pass)] hover:opacity-75"
-              aria-label="승급 알림 닫기"
+              className="p-1 text-[var(--ivory)]/70 hover:text-[var(--ivory)]"
+              aria-label="알림 닫기"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         )}
 
-      {/* Urgent Twist Alert Banner */}
+      {/* Urgent twist */}
       {session.twistUnlocked && !session.twistAcknowledged && twistTask && (
-        <div
-          role="alert"
-          className="mb-4 flex flex-col justify-between gap-3 border border-[var(--charcoal)] bg-[var(--charcoal)] px-5 py-4 text-[var(--ivory)] sm:flex-row sm:items-center"
-        >
-          <div className="flex items-start gap-3">
-            <Zap className="mt-0.5 h-5 w-5 shrink-0 text-[var(--revise-dark)]" />
-            <div>
-              <div className="text-[11px] font-medium text-[var(--revise-dark)]">
-                {twistTimeLabel} · 긴급 돌발 상황 도착
-              </div>
-              <p className="font-serif-editorial mt-0.5 text-base font-bold text-[var(--ivory)]">
-                {twistTask.twistBannerTitle}
-              </p>
+        <div role="alert" className="ws-toast mt-8 flex-col items-start sm:flex-row sm:items-center">
+          <Zap className="h-5 w-5 shrink-0 text-[var(--revise-dark)]" />
+          <div className="min-w-0 flex-1">
+            <div className="tabular-nums text-[11.5px] text-[var(--revise-dark)]">
+              {twistTimeLabel} · 급한 메일이 왔어요
             </div>
+            <p className="font-serif-editorial mt-0.5 text-[16px] font-bold">{twistTask.twistBannerTitle}</p>
           </div>
           <button
             type="button"
@@ -388,92 +434,84 @@ export function WorkspaceView({
               setWorkStep('brief')
               onAcknowledgeTwist()
             }}
-            className="igno-btn igno-btn--reverse w-full shrink-0 sm:w-auto"
+            className="igno-btn igno-btn--reverse igno-btn--sm w-full shrink-0 sm:w-auto"
           >
-            <span>돌발 과제 확인하기</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {/* All Completed Banner */}
-      {allTasksPassed && (
-        <div className="mb-4 flex flex-col justify-between gap-3 border border-[var(--pass-border)] bg-[var(--pass-bg)] px-5 py-3.5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--pass)]">
-            <Check className="h-4 w-4 shrink-0" />
-            <span>전 과제 완료! 18:00 퇴근 인증서를 발급받을 수 있습니다.</span>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenIgnium}
-            className="igno-btn igno-btn--primary igno-btn--sm w-full shrink-0 sm:w-auto"
-          >
-            <span>IGNIUM 인증서 발급</span>
+            <span>메일 열기</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
-      {/* ================= 2. FOCUSED 3-STEP WORKFLOW TABS ================= */}
-      <div
-        role="tablist"
-        aria-label="작업 진행 단계"
-        className="mb-5 grid grid-cols-3 border border-[var(--charcoal)] bg-[var(--ivory)]"
-      >
+      {/* All tasks done */}
+      {allTasksPassed && (
+        <div className="ws-toast mt-8 flex-col items-start sm:flex-row sm:items-center" role="status">
+          <IgnoSymbol className="ws-toast-mark h-6 w-auto" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[13.5px] font-medium">오늘 과제를 모두 마쳤어요</div>
+            <div className="text-[12px] text-[var(--ivory)]/65">퇴근 보고서에서 하루를 정리하고 IGNIUM 인증서를 받으세요.</div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenIgnium}
+            className="igno-btn igno-btn--reverse igno-btn--sm w-full shrink-0 sm:w-auto"
+          >
+            <span>퇴근 보고서 열기</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* ================= 2. STEP TABS ================= */}
+      <div role="tablist" aria-label="과제 진행 단계" className="ws-tabs mb-10 mt-10">
         {[
-          { id: 'brief' as const, label: '1. 과제 · 자료' },
-          { id: 'submit' as const, label: '2. 답안 제출' },
-          {
-            id: 'review' as const,
-            label: submissions.length > 0 ? `3. 채점 (${submissions.length})` : '3. 채점 결과',
-          },
-        ].map((tab, idx) => {
-          const active = workStep === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setWorkStep(tab.id)}
-              className={`py-3 text-center text-[13px] font-semibold transition-colors ${
-                idx > 0 ? 'border-l border-[var(--charcoal)]' : ''
-              } ${
-                active
-                  ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
-                  : 'text-[var(--charcoal)] hover:bg-[var(--sand)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          )
-        })}
+          { id: 'brief' as const, no: 'i', label: '과제 읽기' },
+          { id: 'submit' as const, no: 'ii', label: '답안 쓰기' },
+          { id: 'review' as const, no: 'iii', label: '피드백' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={workStep === tab.id}
+            onClick={() => setWorkStep(tab.id)}
+            className="ws-tab"
+          >
+            <span className="ws-num">{tab.no}</span>
+            <span>{tab.label}</span>
+            {tab.id === 'review' && submissions.length > 0 && (
+              <span className="ws-tab-meta tabular-nums">{submissions.length}회</span>
+            )}
+          </button>
+        ))}
       </div>
 
       {/* ================= STEP 1: BRIEF & INTEGRATED MATERIALS ================= */}
       {workStep === 'brief' && (
-        <article className="border border-[var(--border)] bg-[var(--ivory)] p-5 sm:p-7">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+        <article>
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div className="min-w-0 lg:col-span-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
-                <span>
-                  {activeTask.senderName} · <span className="tabular-nums">{activeTask.timeSlot}</span>
-                </span>
-                {activeStatus === 'PASS' && <StatusChip status="PASS" label="승인 완료" />}
-                {activeStatus === 'REVISE' && <StatusChip status="REVISE" label="수정 요청" />}
-                {activeStatus === 'PENDING' && <StatusChip status="PENDING" label="진행 중" />}
+              <div className="flex items-center gap-3">
+                <img
+                  src={track.leadAvatar}
+                  alt=""
+                  className="h-9 w-9 rounded-full border border-[var(--border)] object-cover"
+                />
+                <div className="text-[12.5px] leading-tight">
+                  <div className="font-medium text-[var(--charcoal)]">{activeTask.senderName}</div>
+                  <div className="tabular-nums text-[var(--muted)]">오늘 {activeTask.timeSlot}에 보낸 메일</div>
+                </div>
               </div>
 
-              <h1 className="font-serif-editorial mt-2.5 text-[21px] font-bold leading-snug text-[var(--charcoal)] sm:text-[24px]">
+              <h2 className="font-serif-editorial mt-6 text-[22px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)] sm:text-[25px]">
                 {activeTask.subject}
-              </h1>
+              </h2>
 
               {hasInboxEmails ? (
-                <p className="mt-3 text-[14.5px] leading-[1.7] text-[var(--graphite)]">
+                <p className="ws-prose mt-5">
                   {activeTask.summary}
                 </p>
               ) : (
-                <div className="mt-3.5 space-y-2.5 text-[14.5px] leading-[1.7] text-[var(--graphite)]">
+                <div className="ws-prose mt-5 space-y-4">
                   {activeTask.briefParagraphs.map((para, i) => (
                     <p key={i}>{para}</p>
                   ))}
@@ -481,36 +519,38 @@ export function WorkspaceView({
               )}
 
               {/* Clean Bulleted Constraints */}
-              <div className="mt-5 border-t border-[var(--border)] pt-4">
-                <div className="mb-2 text-[12px] font-semibold text-[var(--charcoal)]">
-                  꼭 지켜야 할 조건
-                </div>
-                <ul className="space-y-1.5 text-[13px] leading-relaxed text-[var(--graphite)]">
-                  {activeTask.constraints.map((c) => (
-                    <li key={c} className="flex items-start gap-2">
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--charcoal)]" />
+              <div className="mt-8">
+                <div className="igno-overline">꼭 지켜야 할 조건</div>
+                <ol className="mt-3 border-t border-[var(--border)]">
+                  {activeTask.constraints.map((c, i) => (
+                    <li
+                      key={c}
+                      className="flex items-baseline gap-4 border-b border-[var(--border)] py-3 text-[13.5px] leading-relaxed text-[var(--charcoal)]"
+                    >
+                      <span className="ws-num w-5 shrink-0 text-[16px] text-[var(--muted)]">{i + 1}</span>
                       <span>{c}</span>
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
 
               {/* Level Hint (LV.1~2) or Level Challenge (LV.3~4) */}
               {levelHint && (
-                <div className="mt-4 border border-[var(--pending-border)] bg-[var(--pending-bg)] px-3.5 py-2.5">
+                <div className="mt-6 rounded-[12px] bg-[var(--sand)] px-4 py-3.5">
                   <button
                     type="button"
+                    aria-expanded={showLevelHint}
                     onClick={() => setShowLevelHint((prev) => !prev)}
-                    className="flex w-full items-center justify-between text-[12px] font-semibold text-[var(--pending)]"
+                    className="flex w-full items-center justify-between text-[12.5px] font-medium text-[var(--charcoal)]"
                   >
-                    <span className="inline-flex items-center gap-1.5">
-                      <Lightbulb className="h-3.5 w-3.5" />
-                      <span>{levelProfile.code} {levelProfile.title} 맞춤 실무 팁</span>
+                    <span className="inline-flex items-center gap-2">
+                      <Lightbulb className="h-3.5 w-3.5 text-[var(--pending)]" />
+                      <span>막히면 펼쳐 보세요 · {levelProfile.code} 팁</span>
                     </span>
                     {showLevelHint ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                   </button>
                   {showLevelHint && (
-                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--charcoal)]">
+                    <p className="mt-2 text-[13px] leading-relaxed text-[var(--graphite)]">
                       {levelHint}
                     </p>
                   )}
@@ -518,8 +558,8 @@ export function WorkspaceView({
               )}
 
               {levelChallenge && (
-                <div className="mt-4 border border-[var(--charcoal)] bg-[var(--sand)] px-3.5 py-3">
-                  <div className="flex items-center justify-between gap-2 text-[12px] font-bold text-[var(--charcoal)]">
+                <div className="mt-6 rounded-[12px] border border-[var(--charcoal)] px-4 py-3.5">
+                  <div className="flex items-center justify-between gap-2 text-[12.5px] font-medium text-[var(--charcoal)]">
                     <span className="inline-flex items-center gap-1.5">
                       <Zap className="h-3.5 w-3.5 text-[var(--revise)]" />
                       <span>{levelProfile.code} 추가 미션 ({difficulty.difficultyLabel})</span>
@@ -535,12 +575,10 @@ export function WorkspaceView({
 
             {/* Integrated Materials Viewer (1 view at a time via clean sub-tabs) */}
             <div className="min-w-0 lg:col-span-7">
-              <div className="border border-[var(--border)] bg-[var(--ivory)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)]/65 px-3 py-2">
-                  <span className="px-1 text-[11.5px] font-semibold text-[var(--charcoal)]">
-                    참고 자료 · 작업 도구
-                  </span>
-                  <div className="flex flex-wrap gap-1" role="tablist" aria-label="참고 자료 전환">
+              <div className="ws-card overflow-hidden lg:sticky lg:top-24">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 sm:px-5">
+                  <span className="igno-overline">참고 자료</span>
+                  <div className="ws-filter" role="tablist" aria-label="참고 자료 전환">
                     {materialTabs.map((t) => {
                       const active = resolvedMaterialTab === t.id
                       return (
@@ -550,11 +588,6 @@ export function WorkspaceView({
                           role="tab"
                           aria-selected={active}
                           onClick={() => setMaterialTab(t.id)}
-                          className={`border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
-                            active
-                              ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
-                              : 'border-[var(--border)] bg-[var(--ivory)] text-[var(--charcoal)] hover:border-[var(--charcoal)]'
-                          }`}
                         >
                           {t.label}
                         </button>
@@ -563,7 +596,7 @@ export function WorkspaceView({
                   </div>
                 </div>
 
-                <div className="p-3.5 sm:p-4">
+                <div className="p-4 sm:p-5">
                   {resolvedMaterialTab === 'sandbox' && activeTask.salesConfig?.sandboxType && (
                     <SalesDataSandbox
                       sandboxType={activeTask.salesConfig.sandboxType}
@@ -598,13 +631,13 @@ export function WorkspaceView({
                   )}
 
                   {resolvedMaterialTab === 'visual' && !isSales && (
-                    <figure className="overflow-hidden border border-[var(--border)] bg-[var(--sand)]">
+                    <figure>
                       <img
                         src={activeTask.referenceImage}
                         alt={activeTask.referenceTitle}
-                        className="h-52 w-full object-cover lg:h-80"
+                        className="h-56 w-full rounded-[10px] object-cover lg:h-[22rem]"
                       />
-                      <figcaption className="border-t border-[var(--border)] px-3.5 py-2 text-[12px] text-[var(--muted)]">
+                      <figcaption className="ws-caption mt-3">
                         {activeTask.referenceCaption}
                       </figcaption>
                     </figure>
@@ -639,7 +672,11 @@ export function WorkspaceView({
           </div>
 
           {/* Single Primary CTA */}
-          <div className="mt-6 flex justify-end border-t border-[var(--border)] pt-5">
+          <div className="ws-actionbar -mx-[var(--ws-pad)] px-[var(--ws-pad)]">
+            <div className="ws-actionbar-inner">
+            <span className="ws-caption hidden sm:inline">
+              다 읽었다면 답을 정리해 보세요. 쓰던 내용은 자동으로 저장돼요.
+            </span>
             <button
               type="button"
               onClick={() => {
@@ -648,9 +685,10 @@ export function WorkspaceView({
               }}
               className="igno-btn igno-btn--primary w-full sm:w-auto"
             >
-              <span>답안 작성하러 가기</span>
+              <span>답안 쓰러 가기</span>
               <ArrowRight className="h-4 w-4" />
             </button>
+            </div>
           </div>
         </article>
       )}
@@ -659,10 +697,18 @@ export function WorkspaceView({
       {workStep === 'submit' && (() => {
         const strategyChoicesSection = (
           <div>
-            <div className="mb-2.5 text-[13.5px] font-semibold text-[var(--charcoal)]">
-              1. {activeTask.decisionPrompt} <span className="text-[var(--revise)]">*</span>
+            <div className="mb-4 flex items-baseline gap-3">
+              <span className="ws-num text-[22px] leading-none">1</span>
+              <div>
+                <div className="text-[15px] font-medium text-[var(--charcoal)]">{activeTask.decisionPrompt}</div>
+                {!activeTask.decisionPrompt.includes('선택') && (
+                  <div className="ws-caption mt-0.5">
+                    {activeTask.decisionMultiSelect ? '해당하는 것을 모두 고르세요' : '하나만 고르세요'}
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {activeTask.options.map((opt) => {
                 const selected = draft.selectedOptionIds.includes(opt.id)
                 return (
@@ -671,31 +717,23 @@ export function WorkspaceView({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleOption(opt.id)}
-                    className={`flex w-full items-start gap-3 border p-3.5 text-left transition-colors ${
-                      selected
-                        ? 'border-[var(--charcoal)] bg-[var(--sand)]'
-                        : 'border-[var(--border)] bg-[var(--ivory)] hover:border-[var(--graphite)]'
-                    }`}
+                    className="ws-choice"
                   >
                     <span
-                      className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center border ${
-                        selected
-                          ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
-                          : 'border-[var(--border)] bg-[var(--ivory)]'
-                      }`}
+                      className={`ws-choice-mark ${activeTask.decisionMultiSelect ? 'ws-choice-mark--square' : ''}`}
                     >
                       {selected && <Check className="h-3 w-3" />}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="tabular-nums text-[10.5px] font-semibold text-[var(--muted)]">
-                          {opt.code}
-                        </span>
-                        <span className="text-[13.5px] font-semibold text-[var(--charcoal)]">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="text-[14px] font-medium text-[var(--charcoal)]">
                           {opt.title}
                         </span>
+                        <span className="tabular-nums text-[10.5px] tracking-[0.12em] text-[var(--stone)]">
+                          {opt.code}
+                        </span>
                       </div>
-                      <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--graphite)]">
+                      <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">
                         {opt.detail}
                       </p>
                     </div>
@@ -709,13 +747,11 @@ export function WorkspaceView({
         const rationaleAndExtrasSection = (
           <>
             <div>
-              <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <label htmlFor="rationale-input" className="text-[13.5px] font-semibold text-[var(--charcoal)]">
-                  2. {activeTask.rationalePrompt} <span className="text-[var(--revise)]">*</span>
+              <div className="mb-4 flex items-baseline gap-3">
+                <span className="ws-num text-[22px] leading-none">2</span>
+                <label htmlFor="rationale-input" className="text-[15px] font-medium text-[var(--charcoal)]">
+                  {activeTask.rationalePrompt}
                 </label>
-                <span className="tabular-nums shrink-0 whitespace-nowrap text-[11.5px] text-[var(--muted)]">
-                  {draft.rationale.trim().length}자 · {levelProfile.code} 최소 {difficulty.minRationaleLength}자
-                </span>
               </div>
 
               {levelChallenge && (
@@ -739,12 +775,30 @@ export function WorkspaceView({
                     : ''
                 }`}
               />
+              <div
+                className="ws-meter mt-2"
+                data-done={rationaleLength >= difficulty.minRationaleLength}
+                aria-hidden="true"
+              >
+                <span style={{ width: `${rationalePct}%` }} />
+              </div>
+              <div className="ws-caption mt-1.5 flex justify-between gap-3 tabular-nums">
+                <span>
+                  {rationaleLength >= difficulty.minRationaleLength
+                    ? '제출할 수 있는 분량이에요'
+                    : `${difficulty.minRationaleLength - rationaleLength}자 더 쓰면 제출할 수 있어요`}
+                </span>
+                <span>
+                  {rationaleLength} / {difficulty.minRationaleLength}자
+                </span>
+              </div>
             </div>
 
             {/* Collapsible Optional Section */}
-            <div className="border-t border-[var(--border)] pt-3.5">
+            <div className="border-t border-[var(--border)] pt-4">
               <button
                 type="button"
+                aria-expanded={extrasExpanded}
                 onClick={() => setShowOptionalExtras((prev) => !prev)}
                 className="flex w-full items-center justify-between text-[12.5px] font-medium text-[var(--muted)] hover:text-[var(--charcoal)]"
               >
@@ -844,26 +898,23 @@ export function WorkspaceView({
         )
 
         return (
-          <form onSubmit={handleFormSubmit} className="border border-[var(--charcoal)] bg-[var(--ivory)] p-5 sm:p-7">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border)] pb-3.5">
-              <div>
-                <h2 className="font-serif-editorial text-[20px] font-bold text-[var(--charcoal)]">
-                  {isSales ? '답안 작성 및 보고서 제출' : '답안 작성 및 시안 제출'}
-                </h2>
-                <p className="mt-0.5 text-[12px] text-[var(--muted)]">{activeTask.shortLabel}</p>
-              </div>
-              <span className="tabular-nums text-[12px] font-medium text-[var(--muted)]">
+          <form onSubmit={handleFormSubmit}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-serif-editorial text-[22px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
+                {activeStatus === 'REVISE' ? '피드백을 반영해 다시 써 볼까요' : '두 가지만 정리하면 됩니다'}
+              </h2>
+              <span className="ws-caption tabular-nums">
                 {submissions.length === 0
-                  ? '1차 제출 준비'
+                  ? '첫 제출'
                   : activeStatus === 'REVISE'
-                    ? `${submissions.length + 1}차 수정 재제출`
-                    : `${submissions.length}차 제출 완료`}
+                    ? `${submissions.length + 1}번째 제출`
+                    : `${submissions.length}번 제출함`}
               </span>
             </div>
 
             {/* Mobile / Tablet Quick Material Peek inside Submit tab */}
             {hasQuickTools && (
-              <div className="mt-4 border border-[var(--border)] bg-[var(--sand)]/45 lg:hidden">
+              <div className="mt-6 overflow-hidden rounded-[12px] border border-[var(--border)] lg:hidden">
                 <button
                   type="button"
                   onClick={() => setQuickDataOpen((prev) => !prev)}
@@ -902,10 +953,10 @@ export function WorkspaceView({
               </div>
             )}
 
-            <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+            <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
               {hasQuickTools ? (
                 <>
-                  <div className="min-w-0 space-y-5 lg:col-span-6">
+                  <div className="min-w-0 space-y-10 lg:col-span-6">
                     {strategyChoicesSection}
                     {isSales && (
                       <SalesReportInputs
@@ -919,10 +970,8 @@ export function WorkspaceView({
                     {rationaleAndExtrasSection}
                   </div>
 
-                  <aside className="hidden min-w-0 space-y-4 border border-[var(--border)] bg-[var(--sand)]/35 p-4 lg:sticky lg:top-20 lg:col-span-6 lg:block">
-                    <div className="border-b border-[var(--border)] pb-2 text-[12px] font-semibold text-[var(--charcoal)]">
-                      참고 데이터 표 · 계산기
-                    </div>
+                  <aside className="ws-card hidden min-w-0 space-y-4 p-5 lg:sticky lg:top-24 lg:col-span-6 lg:block">
+                    <div className="igno-overline">옆에 두고 보는 표 · 계산기</div>
                     {activeTask.salesConfig?.sandboxType && (
                       <SalesDataSandbox
                         sandboxType={activeTask.salesConfig.sandboxType}
@@ -950,7 +999,7 @@ export function WorkspaceView({
                 </>
               ) : (
                 <>
-                  <div className="min-w-0 space-y-5 lg:col-span-6">
+                  <div className="min-w-0 space-y-10 lg:col-span-6">
                     {strategyChoicesSection}
                     {isSales && (
                       <SalesReportInputs
@@ -963,7 +1012,7 @@ export function WorkspaceView({
                     )}
                   </div>
 
-                  <div className="min-w-0 space-y-4 lg:col-span-6">
+                  <div className="min-w-0 space-y-6 lg:col-span-6">
                     {rationaleAndExtrasSection}
                   </div>
                 </>
@@ -971,14 +1020,30 @@ export function WorkspaceView({
             </div>
 
             {validationError && (
-              <div className="mt-4 flex items-start gap-2 border border-[var(--revise-border)] bg-[var(--revise-bg)] px-3.5 py-2.5 text-[12.5px] text-[var(--revise)]">
+              <div role="alert" className="mt-6 flex items-start gap-2 rounded-[10px] border border-[var(--revise-border)] bg-[var(--revise-bg)] px-4 py-3 text-[13px] text-[var(--revise)]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{validationError}</span>
               </div>
             )}
 
             {/* Single Primary Submit CTA */}
-            <div className="mt-6 flex justify-end border-t border-[var(--border)] pt-4">
+            <div className="ws-actionbar -mx-[var(--ws-pad)] px-[var(--ws-pad)]">
+              <div className="ws-actionbar-inner">
+              <div className="flex items-center gap-5 text-[12.5px] text-[var(--muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full border text-[var(--ivory)] ${draft.selectedOptionIds.length > 0 ? 'border-[var(--charcoal)] bg-[var(--charcoal)]' : 'border-[var(--border)]'}`}>
+                    {draft.selectedOptionIds.length > 0 && <Check className="h-2.5 w-2.5" />}
+                  </span>
+                  선택
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full border text-[var(--ivory)] ${rationaleLength >= difficulty.minRationaleLength ? 'border-[var(--charcoal)] bg-[var(--charcoal)]' : 'border-[var(--border)]'}`}>
+                    {rationaleLength >= difficulty.minRationaleLength && <Check className="h-2.5 w-2.5" />}
+                  </span>
+                  근거
+                </span>
+                <span className="hidden sm:inline">자동 저장 중</span>
+              </div>
               <button
                 type="submit"
                 disabled={isReviewLoading}
@@ -988,11 +1053,12 @@ export function WorkspaceView({
                   {isReviewLoading
                     ? '팀장이 채점 중입니다...'
                     : activeStatus === 'REVISE'
-                      ? `수정본 재제출 (${submissions.length + 1}차)`
-                      : '제출하고 채점받기'}
+                      ? '수정본 제출하기'
+                      : `${track.leadName} 님께 제출하기`}
                 </span>
                 <ArrowRight className="h-4 w-4" />
               </button>
+              </div>
             </div>
           </form>
         )
@@ -1000,7 +1066,7 @@ export function WorkspaceView({
 
       {/* ================= STEP 3: AI GRADING & FEEDBACK ================= */}
       {workStep === 'review' && (
-        <section className="border border-[var(--border)] bg-[var(--ivory)] p-5 sm:p-7">
+        <section>
           {isReviewLoading && (
             <div className="space-y-4 py-4">
               <div className="flex items-center gap-2.5 text-[14px] font-semibold text-[var(--charcoal)]">
@@ -1016,7 +1082,7 @@ export function WorkspaceView({
           )}
 
           {!isReviewLoading && reviewError && (
-            <div className="border border-[var(--revise-border)] bg-[var(--revise-bg)] p-4">
+            <div className="rounded-[12px] border border-[var(--revise-border)] bg-[var(--revise-bg)] p-5">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--revise)]" />
                 <div>
@@ -1048,7 +1114,7 @@ export function WorkspaceView({
 
               {submissions.length > 1 && (
                 <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] pb-3">
-                  <span className="mr-1 text-[11.5px] text-[var(--muted)]">제출 이력:</span>
+                  <span className="mr-1 text-[12px] text-[var(--muted)]">지난 제출</span>
                   {submissions.map((sub, idx) => {
                     const isCurrent =
                       (selectedAttemptIdx === null && idx === submissions.length - 1) ||
@@ -1058,52 +1124,52 @@ export function WorkspaceView({
                         key={sub.id}
                         type="button"
                         onClick={() => setSelectedAttemptIdx(idx)}
-                        className={`tabular-nums border px-2.5 py-1 text-[11.5px] ${
+                        className={`tabular-nums h-7 rounded-full border px-3 text-[11.5px] transition-colors ${
                           isCurrent
                             ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
                             : 'border-[var(--border)] text-[var(--muted)] hover:border-[var(--charcoal)]'
                         }`}
                       >
-                        {sub.attempt}차 · {sub.review.verdict}
+                        {sub.attempt}차 · {sub.review.verdict === 'PASS' ? '승인' : '수정'}
                       </button>
                     )
                   })}
                 </div>
               )}
 
-              <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-                <div className="min-w-0 space-y-5 lg:col-span-7">
+              <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+                <div className="min-w-0 space-y-8 lg:col-span-7">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <StatusChip
                         status={viewedSubmission.review.verdict}
-                        label={viewedSubmission.review.verdict === 'PASS' ? 'PASS · 승인' : 'REVISE · 수정 요청'}
+                        label={viewedSubmission.review.verdict === 'PASS' ? '승인' : '수정 요청'}
                       />
-                      <span className="tabular-nums text-[12px] text-[var(--muted)]">
-                        {viewedSubmission.attempt}차 제출 · {viewedSubmission.virtualTime}
+                      <span className="ws-caption tabular-nums">
+                        {track.leadName} · {viewedSubmission.attempt}차 제출 · {viewedSubmission.virtualTime}
                       </span>
                     </div>
-                    <h2 className="font-serif-editorial mt-3 text-[20px] font-bold leading-snug text-[var(--charcoal)]">
+                    <h2 className="font-serif-editorial mt-5 text-[24px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
                       {viewedSubmission.review.headline}
                     </h2>
-                    <p className="mt-2 text-[14px] leading-[1.7] text-[var(--graphite)]">
+                    <p className="ws-prose mt-4">
                       {viewedSubmission.review.summary}
                     </p>
                   </div>
 
                   {viewedSubmission.review.visualCritique && (
-                    <div className="border-l-2 border-[var(--charcoal)] bg-[var(--sand)] px-4 py-3">
-                      <div className="text-[11.5px] font-semibold text-[var(--charcoal)]">첨부 이미지 피드백</div>
+                    <div className="ws-note flex-col gap-1">
+                      <div className="text-[12px] font-medium text-[var(--charcoal)]">첨부한 이미지에 대해</div>
                       <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">
                         {viewedSubmission.review.visualCritique}
                       </p>
                     </div>
                   )}
 
-                  <div className="grid gap-4 border-t border-[var(--border)] pt-4 sm:grid-cols-2">
+                  <div className="grid gap-8 border-t border-[var(--border)] pt-6 sm:grid-cols-2">
                     <div>
-                      <div className="text-[12px] font-semibold text-[var(--pass)]">잘한 점</div>
-                      <ul className="mt-1.5 space-y-1.5 text-[13px] text-[var(--graphite)]">
+                      <div className="igno-overline !text-[var(--pass)]">잘한 점</div>
+                      <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">
                         {viewedSubmission.review.strengths.map((item, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--pass)]" />
@@ -1113,10 +1179,10 @@ export function WorkspaceView({
                       </ul>
                     </div>
                     <div>
-                      <div className="text-[12px] font-semibold text-[var(--revise)]">
-                        {viewedSubmission.review.verdict === 'REVISE' ? '수정할 점' : '더 좋아질 포인트'}
+                      <div className="igno-overline !text-[var(--revise)]">
+                        {viewedSubmission.review.verdict === 'REVISE' ? '고칠 점' : '다음엔 이렇게'}
                       </div>
-                      <ul className="mt-1.5 space-y-1.5 text-[13px] text-[var(--graphite)]">
+                      <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">
                         {viewedSubmission.review.improvements.map((item, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--revise)]" />
@@ -1129,16 +1195,15 @@ export function WorkspaceView({
                 </div>
 
                 {/* 4 Competency Scores */}
-                <div className="min-w-0 border border-[var(--border)] bg-[var(--sand)]/40 p-5 lg:col-span-5">
-                  <div className="mb-3.5 flex items-center justify-between text-[12.5px]">
-                    <span className="font-semibold text-[var(--charcoal)]">4대 역량 점수</span>
-                    {viewedAvgScore !== null && (
-                      <span className="tabular-nums font-bold text-[var(--charcoal)]">
-                        평균 {viewedAvgScore} / 100점
-                      </span>
-                    )}
-                  </div>
-                  <div className="space-y-3.5">
+                <div className="ws-card ws-card--tint min-w-0 p-6 sm:p-7 lg:col-span-5">
+                  <div className="igno-overline">역량 점수</div>
+                  {viewedAvgScore !== null && (
+                    <div className="mt-4 flex items-baseline gap-2 border-b border-[var(--border)] pb-5">
+                      <span className="ws-score">{viewedAvgScore}</span>
+                      <span className="text-[13px] text-[var(--muted)]">/ 100 평균</span>
+                    </div>
+                  )}
+                  <div className="mt-5 space-y-4">
                     {[
                       {
                         label: track.competencyLabels?.problemDefinition ?? '문제 파악',
@@ -1158,17 +1223,12 @@ export function WorkspaceView({
                       },
                     ].map((item) => (
                       <div key={item.label}>
-                        <div className="flex justify-between text-[12px]">
+                        <div className="flex items-baseline justify-between text-[13px]">
                           <span className="text-[var(--graphite)]">{item.label}</span>
-                          <span className="tabular-nums font-semibold text-[var(--charcoal)]">
-                            {item.val} / 100
-                          </span>
+                          <span className="ws-num tabular-nums text-[18px] text-[var(--charcoal)]">{item.val}</span>
                         </div>
-                        <div className="mt-1 h-1.5 w-full bg-[var(--mist)]">
-                          <div
-                            className="h-full bg-[var(--charcoal)] transition-all duration-500"
-                            style={{ width: `${Math.min(100, Math.max(0, item.val))}%` }}
-                          />
+                        <div className="ws-bar mt-1.5">
+                          <span style={{ width: `${Math.min(100, Math.max(0, item.val))}%` }} />
                         </div>
                       </div>
                     ))}
@@ -1177,7 +1237,15 @@ export function WorkspaceView({
               </div>
 
               {/* Single Primary Next-Step CTA */}
-              <div className="flex justify-end border-t border-[var(--border)] pt-4">
+              <div className="ws-actionbar -mx-[var(--ws-pad)] px-[var(--ws-pad)]">
+              <div className="ws-actionbar-inner">
+                <span className="ws-caption hidden sm:inline">
+                  {activeStatus === 'REVISE'
+                    ? '고칠 점만 반영하면 됩니다. 이전 답안은 그대로 남아 있어요.'
+                    : activeStatus === 'PASS' && nextTask
+                      ? `다음은 ${nextTask.timeSlot} ${nextTask.shortLabel}입니다.`
+                      : '오늘 하루를 정리할 시간이에요.'}
+                </span>
                 {activeStatus === 'REVISE' ? (
                   <button
                     type="button"
@@ -1187,7 +1255,7 @@ export function WorkspaceView({
                     }}
                     className="igno-btn igno-btn--primary w-full sm:w-auto"
                   >
-                    <span>피드백 반영해 수정하기</span>
+                    <span>고쳐서 다시 내기</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 ) : activeStatus === 'PASS' && nextTask && nextTaskUnlocked ? (
@@ -1199,7 +1267,7 @@ export function WorkspaceView({
                     }}
                     className="igno-btn igno-btn--primary w-full sm:w-auto"
                   >
-                    <span>다음 단계 ({nextTask.shortLabel}) 시작하기</span>
+                    <span>다음 과제로</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 ) : activeStatus === 'PASS' && !nextTask && allTasksPassed ? (
@@ -1208,46 +1276,42 @@ export function WorkspaceView({
                     onClick={onOpenIgnium}
                     className="igno-btn igno-btn--primary w-full sm:w-auto"
                   >
-                    <span>18:00 퇴근 및 IGNIUM 인증서 발급</span>
+                    <span>퇴근 보고서 열기</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 ) : null}
+              </div>
               </div>
             </div>
           )}
 
           {!isReviewLoading && !reviewError && !viewedSubmission && (
-            <div className="space-y-4 py-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <StatusChip status="PENDING" label="아직 제출 전입니다" />
-                <span className="border border-[var(--charcoal)] bg-[var(--sand)] px-2 py-0.5 text-[11px] font-semibold">
-                  {levelProfile.code} · {difficulty.difficultyLabel}
-                </span>
-              </div>
-              <p className="text-[13.5px] leading-relaxed text-[var(--graphite)]">
-                <strong className="text-[var(--charcoal)]">2. 답안 제출</strong> 탭에서 답안을 제출하면{' '}
-                {track.leadName} {track.leadTitle}가 아래 기준으로 즉시 채점합니다.
+            <div className="max-w-[640px] py-6">
+              <span className="ws-num text-[40px] leading-none text-[var(--border)]">iii</span>
+              <h2 className="font-serif-editorial mt-4 text-[22px] font-bold tracking-[-0.02em]">
+                아직 받은 피드백이 없어요
+              </h2>
+              <p className="ws-prose mt-3">
+                답안을 제출하면 {track.leadName} {track.leadTitle}가 바로 읽고 여기에 의견을 남깁니다. 기준은{' '}
+                {track.competencyLabels?.problemDefinition ?? '문제 파악'},{' '}
+                {track.competencyLabels?.visualCraft ?? '완성도'},{' '}
+                {track.competencyLabels?.designRationale ?? '판단 논리'},{' '}
+                {track.competencyLabels?.communication ?? '커뮤니케이션'} 네 가지예요.
               </p>
-              <div className="border border-[var(--border)] bg-[var(--sand)]/55 p-3.5 text-[12px] leading-relaxed text-[var(--graphite)]">
-                • <strong>적용 기준:</strong> {difficulty.aiRubricSummary}
-                <br />• <strong>4대 역량:</strong> {track.competencyLabels?.problemDefinition ?? '문제 파악'} ·{' '}
-                {track.competencyLabels?.visualCraft ?? '완성도'} ·{' '}
-                {track.competencyLabels?.designRationale ?? '판단 논리'} ·{' '}
-                {track.competencyLabels?.communication ?? '커뮤니케이션'} (각 100점 균등 평균)
-              </div>
-              <div className="flex justify-end pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWorkStep('submit')
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                  }}
-                  className="igno-btn igno-btn--primary w-full sm:w-auto"
-                >
-                  <span>답안 작성하러 가기</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
+              <p className="ws-caption mt-3">
+                {levelProfile.code} · {difficulty.difficultyLabel} — {difficulty.aiRubricSummary}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setWorkStep('submit')
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+                className="igno-btn igno-btn--primary mt-8"
+              >
+                <span>답안 쓰러 가기</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
           )}
         </section>
@@ -1266,41 +1330,40 @@ export function WorkspaceView({
             aria-modal="true"
             aria-label="워크스페이스 메뉴"
             onClick={(e) => e.stopPropagation()}
-            className="igno-enter flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1560px] flex-col overflow-hidden border border-[var(--charcoal)] bg-[var(--ivory)] shadow-2xl sm:max-h-[calc(100dvh-2.5rem)] md:max-h-[calc(100dvh-3rem)]"
+            className="igno-enter flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1560px] flex-col overflow-hidden ws-sheet sm:max-h-[calc(100dvh-2.5rem)] md:max-h-[calc(100dvh-3rem)]"
           >
             {/* Header Bar */}
-            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--sand)] px-5 py-4 sm:px-7">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--border)] px-5 py-5 sm:px-8">
               <div>
-                <div className="text-[11px] font-semibold text-[var(--muted)]">
+                <div className="ws-caption tabular-nums">
                   {track.company} · {formatVirtualTime(session.virtualMinutesFromNine)}
                 </div>
-                <div className="font-serif-editorial mt-0.5 text-[20px] font-bold text-[var(--charcoal)] sm:text-[22px]">
+                <div className="font-serif-editorial mt-1 text-[22px] font-bold tracking-[-0.02em] text-[var(--charcoal)] sm:text-[26px]">
                   {session.candidateName} 사원
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="inline-flex items-center gap-1.5 border border-[var(--charcoal)] bg-[var(--ivory)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--charcoal)] transition-colors hover:bg-[var(--charcoal)] hover:text-[var(--ivory)]"
+                className="ws-icon-btn"
                 aria-label="메뉴 닫기"
               >
-                <span>닫기</span>
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Balanced 2-Column Content Grid */}
-            <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7 sm:py-7">
-              <div className="grid gap-6 md:grid-cols-12 md:gap-8">
+            <div className="flex-1 overflow-y-auto px-5 py-7 sm:px-8 sm:py-8">
+              <div className="grid gap-10 md:grid-cols-12 md:gap-12">
               {/* Left Column: 4-Stage Tasks */}
               <section className="min-w-0 md:col-span-7">
-                <div className="mb-3 flex items-center justify-between text-[12px] font-semibold text-[var(--muted)]">
-                  <span>오늘의 업무 단계</span>
+                <div className="mb-3 flex items-center justify-between text-[12px] text-[var(--muted)]">
+                  <span className="igno-overline">오늘의 과제</span>
                   <span className="tabular-nums">
                     {passedCount} / {track.tasks.length} 완료
                   </span>
                 </div>
-                <div className="space-y-2.5">
+                <div className="border-t border-[var(--border)]">
                   {track.tasks.map((task) => {
                     const st = taskStatuses[task.id]
                     const locked = st === 'LOCKED'
@@ -1314,12 +1377,12 @@ export function WorkspaceView({
                           setDrawerOpen(false)
                           onSelectTask(task.id)
                         }}
-                        className={`flex w-full items-center justify-between gap-4 border px-4 py-3.5 text-left transition-colors ${
+                        className={`flex w-full items-center justify-between gap-4 border-b border-[var(--border)] px-3 py-4 text-left transition-colors ${
                           active
-                            ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
+                            ? 'rounded-[10px] border-transparent bg-[var(--charcoal)] text-[var(--ivory)]'
                             : locked
-                              ? 'cursor-not-allowed border-[var(--border)] bg-[var(--ivory)] opacity-45'
-                              : 'border-[var(--border)] bg-[var(--ivory)] text-[var(--charcoal)] hover:border-[var(--charcoal)] hover:bg-[var(--sand)]/60'
+                              ? 'cursor-not-allowed opacity-45'
+                              : 'text-[var(--charcoal)] hover:bg-[var(--sand)]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -1328,7 +1391,7 @@ export function WorkspaceView({
                               active ? 'text-[var(--ivory)]/75' : 'text-[var(--muted)]'
                             }`}
                           >
-                            <span className="tabular-nums font-semibold">0{task.order}</span>
+                            <span className="ws-num text-[15px]">0{task.order}</span>
                             <span>·</span>
                             <span className="tabular-nums">{task.timeSlot}</span>
                             {task.isTwist && (
@@ -1337,7 +1400,7 @@ export function WorkspaceView({
                               </span>
                             )}
                           </div>
-                          <div className="mt-0.5 truncate text-[14.5px] font-semibold">{task.shortLabel}</div>
+                          <div className="mt-0.5 truncate text-[15px] font-medium">{task.shortLabel}</div>
                           <div
                             className={`mt-0.5 truncate text-[12px] ${
                               active ? 'text-[var(--ivory)]/80' : 'text-[var(--graphite)]'
@@ -1368,8 +1431,8 @@ export function WorkspaceView({
               <div className="min-w-0 space-y-6 md:col-span-5">
                 {/* 1. Level, XP & Badges */}
                 <section>
-                  <div className="mb-3 text-[12px] font-semibold text-[var(--muted)]">내 직급 · 경험치 · 뱃지</div>
-                  <div className="border border-[var(--charcoal)] bg-[var(--sand)]/55 p-4">
+                  <div className="igno-overline mb-3">내 직급</div>
+                  <div className="ws-card ws-card--tint p-5">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-[15px] font-bold text-[var(--charcoal)]">
                         {levelProfile.code} · {levelProfile.title}
@@ -1421,7 +1484,7 @@ export function WorkspaceView({
 
                 {/* 2. Quick Tools */}
                 <section className="space-y-2.5">
-                  <div className="text-[12px] font-semibold text-[var(--muted)]">도구</div>
+                  <div className="igno-overline">더 보기</div>
                   {isSales && !session.twistUnlocked && (
                     <button
                       type="button"
@@ -1444,7 +1507,7 @@ export function WorkspaceView({
                     }}
                     className="igno-btn igno-btn--secondary w-full justify-between"
                   >
-                    <span>활동 로그 전체 보기</span>
+                    <span>오늘 한 일 기록</span>
                     <span className="tabular-nums text-[var(--muted)]">{session.logs.length}건 →</span>
                   </button>
 
@@ -1457,20 +1520,13 @@ export function WorkspaceView({
                       }}
                       className="igno-btn igno-btn--primary w-full"
                     >
-                      <span>IGNIUM 인증서 발급</span>
+                      <span>퇴근 보고서 열기</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   )}
                 </section>
 
-                {/* 3. Compact How-To Guide */}
-                <section className="border-t border-[var(--border)] pt-4 text-[12px] leading-relaxed text-[var(--graphite)]">
-                  <div className="mb-1 flex items-center gap-1.5 font-semibold text-[var(--charcoal)]">
-                    <HelpCircle className="h-3.5 w-3.5" />
-                    <span>이용 방법</span>
-                  </div>
-                  <p>1. 과제·자료 확인 → 2. 답안 제출 → 3. 채점 결과 확인 순서로 진행하세요.</p>
-                </section>
+
               </div>
             </div>
           </div>
@@ -1490,28 +1546,28 @@ export function WorkspaceView({
             aria-modal="true"
             aria-label="AI 팀장 질문"
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-[460px] flex-col border-l border-[var(--charcoal)] bg-[var(--ivory)] shadow-xl"
+            className="flex h-full w-full max-w-[460px] flex-col border-l border-[var(--charcoal)] bg-[var(--ivory)]"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--sand)] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <img
                   src={track.leadAvatar}
                   alt={track.leadName}
-                  className="h-9 w-9 border border-[var(--border)] object-cover"
+                  className="h-10 w-10 rounded-full border border-[var(--border)] object-cover"
                 />
                 <div>
-                  <div className="text-[13.5px] font-bold text-[var(--charcoal)]">
+                  <div className="text-[14px] font-medium text-[var(--charcoal)]">
                     {track.leadName} · {track.leadTitle}
                   </div>
                   <div className="text-[11px] text-[var(--muted)]">
-                    {aiProvider === 'claude' ? 'Claude' : 'Gemini'} AI 팀장 · 실시간 질문
+                    {track.teamName} · {aiProvider === 'claude' ? 'Claude' : 'Gemini'} 응답
                   </div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setChatOpen(false)}
-                className="border border-[var(--border)] bg-[var(--ivory)] p-1.5 text-[var(--charcoal)] hover:border-[var(--charcoal)]"
+                className="ws-icon-btn"
                 aria-label="질문 창 닫기"
               >
                 <X className="h-4 w-4" />
@@ -1520,21 +1576,21 @@ export function WorkspaceView({
 
             <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
               <p className="text-[12px] leading-relaxed text-[var(--muted)]">
-                과제 조건이나 헷갈리는 실무 맥락을 물어보면 바로 답변해 드립니다. (질문 시 +15 XP)
+                조건이 헷갈리거나 판단이 막히면 편하게 물어보세요. 좋은 질문도 실력이라, 질문할 때마다 15 XP가 쌓여요.
               </p>
 
               {chats.length === 0 && (
                 <div className="space-y-1.5 pt-1">
-                  <div className="text-[11px] font-semibold text-[var(--charcoal)]">추천 질문</div>
+                  <div className="igno-overline">이렇게 물어봐도 돼요</div>
                   {activeTask.quickQuestions.map((q) => (
                     <button
                       key={q}
                       type="button"
                       disabled={isChatLoading}
                       onClick={() => onSendChat(activeTask.id, q)}
-                      className="block w-full border border-[var(--border)] bg-[var(--ivory)] px-3 py-2 text-left text-[12px] text-[var(--graphite)] transition-colors hover:border-[var(--charcoal)] hover:bg-[var(--sand)]"
+                      className="block w-full rounded-[10px] border border-[var(--border)] px-3.5 py-2.5 text-left text-[12.5px] text-[var(--graphite)] transition-colors hover:border-[var(--charcoal)] hover:text-[var(--charcoal)]"
                     >
-                      “{q}”
+                      {q}
                     </button>
                   ))}
                 </div>
@@ -1543,11 +1599,7 @@ export function WorkspaceView({
               {chats.map((msg: ChatMessage) => (
                 <div
                   key={msg.id}
-                  className={`p-3 text-[12.5px] leading-relaxed ${
-                    msg.role === 'candidate'
-                      ? 'ml-6 border border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
-                      : 'mr-4 border border-[var(--border)] bg-[var(--sand)] text-[var(--charcoal)]'
-                  }`}
+                  className={`ws-bubble ${msg.role === 'candidate' ? 'ws-bubble--me' : 'ws-bubble--lead'}`}
                 >
                   <div className="mb-1 flex items-center justify-between text-[10.5px] opacity-70">
                     <span>
@@ -1567,13 +1619,13 @@ export function WorkspaceView({
               ))}
 
               {isChatLoading && (
-                <div className="mr-4 border border-[var(--border)] bg-[var(--sand)] p-3 text-[12px] text-[var(--muted)]">
-                  {track.leadName} {track.leadTitle}가 답변을 작성 중입니다...
+                <div className="ws-bubble ws-bubble--lead text-[var(--muted)]">
+                  {track.leadName} 님이 답장을 쓰고 있어요…
                 </div>
               )}
 
               {chatError && (
-                <div className="border border-[var(--revise-border)] bg-[var(--revise-bg)] p-3 text-[12px] text-[var(--revise)]">
+                <div className="rounded-[10px] border border-[var(--revise-border)] bg-[var(--revise-bg)] p-3 text-[12px] text-[var(--revise)]">
                   {chatError}
                 </div>
               )}
@@ -1585,14 +1637,14 @@ export function WorkspaceView({
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="팀장에게 궁금한 점을 물어보세요..."
-                  className="igno-input h-10 text-[12.5px]"
+                  placeholder={`${track.leadName} 님에게 물어보기`}
+                  className="igno-input h-11 text-[13px]"
                   disabled={isChatLoading}
                 />
                 <button
                   type="submit"
                   disabled={isChatLoading || !chatInput.trim()}
-                  className="igno-btn igno-btn--primary h-10 shrink-0 px-3.5"
+                  className="igno-btn igno-btn--primary h-11 shrink-0 px-4"
                   aria-label="질문 전송"
                 >
                   <Send className="h-3.5 w-3.5" />

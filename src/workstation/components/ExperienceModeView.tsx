@@ -5,13 +5,13 @@ import {
   Check,
   MessageCircle,
   RefreshCw,
-  Sparkles,
 } from 'lucide-react'
 import {
   EXPERIENCE_SCENARIOS,
   getExperienceResultSummary,
   type ExperienceRoleId,
 } from '@/workstation/data/experienceMode'
+import { StatusChip } from '@/workstation/components/IgnoBrand'
 
 interface ExperienceModeViewProps {
   roleId: ExperienceRoleId
@@ -82,25 +82,25 @@ export function ExperienceModeView({
   )
 
   return (
-    <div className="igno-enter mx-auto w-full max-w-[1600px] px-4 pb-20 pt-6 md:px-8 md:pt-8 lg:px-10">
+    <div className="igno-enter ws-shell pb-24 pt-10 md:pt-14">
       {/* Top Bar: Back + Role Switcher + Progress */}
-      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-4 lg:flex-row lg:items-center">
+      <div className="mb-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onBackToOnboarding}
-            className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--ivory)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--charcoal)] transition-colors hover:border-[var(--charcoal)]"
+            className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>트랙 선택으로</span>
+            <span>직무 고르기로</span>
           </button>
 
           <div
-            className="inline-flex border border-[var(--charcoal)] bg-[var(--ivory)]"
+            className="ws-filter"
             role="tablist"
             aria-label="직군 체험 전환"
           >
-            {(['design', 'sales'] as const).map((id, idx) => {
+            {(['design', 'sales'] as const).map((id) => {
               const active = roleId === id
               return (
                 <button
@@ -109,13 +109,6 @@ export function ExperienceModeView({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelectRole(id)}
-                  className={`px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                    idx > 0 ? 'border-l border-[var(--charcoal)]' : ''
-                  } ${
-                    active
-                      ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
-                      : 'text-[var(--charcoal)] hover:bg-[var(--sand)]'
-                  }`}
                 >
                   {EXPERIENCE_SCENARIOS[id].label}
                 </button>
@@ -125,66 +118,62 @@ export function ExperienceModeView({
         </div>
 
         {/* Simple 3-Scene Step Indicator */}
-        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+        <ol className="ws-journey" aria-label="체험 장면">
           {scenario.scenes.map((sc, idx) => {
             const done = completed || idx < stepIdx
             const current = !completed && idx === stepIdx
             return (
-              <span
-                key={sc.id}
-                className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-medium ${
-                  current
-                    ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
-                    : done
-                      ? 'border-[var(--pass-border)] bg-[var(--pass-bg)] text-[var(--pass)]'
-                      : 'border-[var(--border)] bg-[var(--ivory)] text-[var(--muted)]'
-                }`}
-              >
-                <span className="tabular-nums">{idx + 1}/3</span>
-                <span>{sc.timeLabel}</span>
-              </span>
+              <li key={sc.id} className="flex items-center gap-1.5">
+                {idx > 0 && <span className="ws-journey-sep" data-done={done || current} aria-hidden="true" />}
+                <span
+                  className="ws-journey-step"
+                  data-state={done ? 'done' : current ? 'current' : 'todo'}
+                  aria-current={current ? 'step' : undefined}
+                >
+                  <span className="ws-num">{['i', 'ii', 'iii'][idx]}</span>
+                  <span className="tabular-nums">{sc.timeLabel}</span>
+                </span>
+              </li>
             )
           })}
-        </div>
+        </ol>
       </div>
 
       {/* Intro Subtitle */}
-      <div className="mb-6 border border-[var(--border)] bg-[var(--sand)]/55 px-5 py-4">
-        <div className="text-[11px] font-semibold text-[var(--muted)]">
-          전문 용어 · 데이터 표 없는 2분 직군 체험
+      <div className="mb-12 grid gap-6 border-b border-[var(--border)] pb-10 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-8">
+          <span className="igno-overline">{scenario.label} · 2분</span>
+          <h1 className="ws-display mt-4 !text-[clamp(26px,3vw,40px)]">{scenario.subtitle}</h1>
         </div>
-        <h1 className="font-serif-editorial mt-1 text-[22px] font-bold text-[var(--charcoal)] sm:text-[26px]">
-          {scenario.label} — {scenario.subtitle}
-        </h1>
-        <p className="mt-1 text-[13.5px] text-[var(--graphite)]">{scenario.dailyGoal}</p>
+        <p className="ws-prose lg:col-span-4">{scenario.dailyGoal}</p>
       </div>
 
       {!completed ? (
-        <section className="border border-[var(--charcoal)] bg-[var(--ivory)] p-5 sm:p-7">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+        <section>
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
             {/* Left Column: Visual Story & Field Quote */}
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="overflow-hidden border border-[var(--border)] bg-[var(--sand)]">
+              <div className="overflow-hidden rounded-[var(--radius-card)] bg-[var(--sand)]">
                 <img
                   src={currentScene.image}
                   alt={currentScene.title}
-                  className="h-44 w-full object-cover sm:h-52 lg:h-60"
+                  className="h-48 w-full object-cover sm:h-56 lg:h-64"
                 />
               </div>
 
               <div>
-                <div className="text-[12px] font-semibold text-[var(--muted)]">
+                <div className="ws-caption pt-2">
                   <span className="tabular-nums">{currentScene.timeLabel}</span> · 장면 {stepIdx + 1}/3
                 </div>
                 <h2 className="font-serif-editorial mt-1 text-[21px] font-bold leading-snug text-[var(--charcoal)] sm:text-[24px]">
                   {currentScene.title}
                 </h2>
-                <p className="mt-3 text-[14.5px] leading-[1.75] text-[var(--graphite)]">
+                <p className="ws-prose mt-3">
                   {currentScene.situation}
                 </p>
               </div>
 
-              <div className="border-l-2 border-[var(--charcoal)] bg-[var(--sand)]/65 px-4 py-3">
+              <div className="ws-note flex-col gap-1">
                 <div className="mb-1 flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--muted)]">
                   <MessageCircle className="h-3.5 w-3.5" />
                   <span>{currentScene.quoteAuthor}의 한마디</span>
@@ -197,7 +186,7 @@ export function ExperienceModeView({
 
             {/* Right Column: Plain-Language Choices & Instant Reaction */}
             <div className="min-w-0 space-y-4 lg:col-span-7">
-              <div className="text-[15px] font-bold text-[var(--charcoal)]">
+              <div className="font-serif-editorial text-[19px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
                 {currentScene.question}
               </div>
 
@@ -210,23 +199,19 @@ export function ExperienceModeView({
                       type="button"
                       aria-pressed={isChosen}
                       onClick={() => handleChoose(choice.id)}
-                      className={`flex w-full items-start gap-3.5 border p-4 text-left transition-colors ${
-                        isChosen
-                          ? 'border-[var(--charcoal)] bg-[var(--sand)]'
-                          : 'border-[var(--border)] bg-[var(--ivory)] hover:border-[var(--graphite)]'
-                      }`}
+                      className="ws-choice"
                     >
                       <span
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border text-[11px] font-bold ${
+                        className={`ws-num flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[15px] ${
                           isChosen
                             ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
-                            : 'border-[var(--border)] bg-[var(--ivory)] text-[var(--muted)]'
+                            : 'border-[var(--border)] text-[var(--charcoal)]'
                         }`}
                       >
                         {isChosen ? <Check className="h-3.5 w-3.5" /> : idx + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[14.5px] font-semibold text-[var(--charcoal)]">
+                        <div className="text-[14.5px] font-medium text-[var(--charcoal)]">
                           {choice.title}
                         </div>
                         <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">
@@ -240,15 +225,10 @@ export function ExperienceModeView({
 
               {/* Instant Reaction + Role Insight */}
               {selectedChoice ? (
-                <div className="space-y-3 border border-[var(--charcoal)] bg-[var(--sand)]/45 p-4 sm:p-5">
+                <div className="igno-enter ws-card ws-card--tint space-y-4 p-5 sm:p-6" role="status">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--charcoal)]">
-                      <Sparkles className="h-3.5 w-3.5 text-[var(--pass)]" />
-                      <span>선택 결과 바로 보기</span>
-                    </span>
-                    <span className="border border-[var(--charcoal)] bg-[var(--ivory)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--charcoal)]">
-                      {selectedChoice.styleTag}
-                    </span>
+                    <span className="igno-overline">이렇게 고르면</span>
+                    <StatusChip status="NEUTRAL" label={selectedChoice.styleTag} />
                   </div>
 
                   <div>
@@ -276,30 +256,27 @@ export function ExperienceModeView({
                       <span>
                         {stepIdx < scenario.scenes.length - 1
                           ? `다음 장면으로 (${stepIdx + 2}/3)`
-                          : '체험 결과 보기'}
+                          : '결과 보기'}
                       </span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
               ) : (
-                <p className="border border-dashed border-[var(--border)] bg-[var(--sand)]/30 px-4 py-3 text-[13px] text-[var(--muted)]">
-                  위 보기 중 하나를 눌러 보면, 현장 반응과 이 직군의 실제 고민을 바로 확인할 수 있습니다. (다른 보기를 눌러 비교해 보셔도 좋아요)
+                <p className="ws-caption">
+                  하나를 고르면 현장 반응이 바로 보여요. 다른 보기를 눌러 비교해 봐도 괜찮아요.
                 </p>
               )}
             </div>
           </div>
         </section>
       ) : (
-        <section className="border border-[var(--charcoal)] bg-[var(--ivory)] p-5 sm:p-7">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+        <section>
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
             {/* Left Column: Experience Result & 3-Scene Recap */}
             <div className="min-w-0 space-y-5 lg:col-span-7">
               <div>
-                <div className="inline-flex items-center gap-1.5 border border-[var(--pass-border)] bg-[var(--pass-bg)] px-3 py-1 text-[11.5px] font-semibold text-[var(--pass)]">
-                  <Check className="h-3.5 w-3.5" />
-                  <span>{scenario.label} 완료</span>
-                </div>
+                <StatusChip status="PASS" label={`${scenario.label} 완료`} />
                 <h2 className="font-serif-editorial mt-3 text-[22px] font-bold leading-snug text-[var(--charcoal)] sm:text-[26px]">
                   {resultSummary.headline}
                 </h2>
@@ -311,9 +288,9 @@ export function ExperienceModeView({
                   {resultSummary.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="border border-[var(--charcoal)] bg-[var(--sand)] px-3 py-1 text-[12px] font-semibold text-[var(--charcoal)]"
+                      className="inline-flex h-7 items-center rounded-full border border-[var(--border)] px-3 text-[12px] text-[var(--charcoal)]"
                     >
-                      # {tag}
+                      {tag}
                     </span>
                   ))}
                 </div>
@@ -326,7 +303,7 @@ export function ExperienceModeView({
                 {chosenRecords.map(({ scene, choice }) => (
                   <div
                     key={scene.id}
-                    className="border border-[var(--border)] bg-[var(--sand)]/35 p-3.5"
+                    className="border-b border-[var(--border)] pb-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--muted)]">
                       <span>
@@ -346,7 +323,7 @@ export function ExperienceModeView({
             </div>
 
             {/* Right Column: Fit Points + Next Actions */}
-            <div className="min-w-0 space-y-5 border border-[var(--border)] bg-[var(--sand)]/45 p-5 lg:col-span-5">
+            <div className="ws-card ws-card--tint min-w-0 space-y-5 p-6 sm:p-7 lg:col-span-5">
               <div>
                 <div className="text-[12px] font-semibold text-[var(--muted)]">직무 미리보기</div>
                 <h3 className="font-serif-editorial mt-1 text-[19px] font-bold text-[var(--charcoal)]">
@@ -368,7 +345,7 @@ export function ExperienceModeView({
                   onClick={() => onProceedToSimulation(roleId)}
                   className="igno-btn igno-btn--primary w-full"
                 >
-                  <span>이 직군 본격 실무 체험하기</span>
+                  <span>이름 적고 진짜 하루 시작하기</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
 

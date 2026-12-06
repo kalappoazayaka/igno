@@ -73,26 +73,26 @@ export function IgniumReportView({
   )}`
 
   return (
-    <div className="igno-enter mx-auto w-full max-w-[1440px] px-4 pb-20 pt-6 md:px-8 md:pb-24 md:pt-10 lg:px-10">
+    <div className="igno-enter ws-shell pb-24 pt-10 md:pt-14">
       {/* Top Action Bar (hidden when printing) */}
-      <div className="no-print flex flex-col gap-3 border-b border-[var(--charcoal)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={onBackToWorkspace}
-          className="igno-btn igno-btn--secondary igno-btn--sm w-full sm:w-auto"
+          className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>워크스페이스 보기</span>
+          <span>오늘 과제 다시 보기</span>
         </button>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5">
           <button
             type="button"
             onClick={onResetTrack}
-            className="igno-btn igno-btn--secondary igno-btn--sm w-full sm:w-auto"
+            className="igno-btn igno-btn--ghost w-full text-[13px] sm:w-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>다른 트랙 도전하기</span>
+            <span>다른 직무로 다시 출근</span>
           </button>
           <button
             type="button"
@@ -100,13 +100,13 @@ export function IgniumReportView({
             className="igno-btn igno-btn--primary igno-btn--sm w-full sm:w-auto"
           >
             <Printer className="h-3.5 w-3.5" />
-            <span>인증서 인쇄 / PDF 저장</span>
+            <span>PDF로 저장</span>
           </button>
         </div>
       </div>
 
       {/* ================= DARK CHARCOAL IGNIUM OFFICIAL CERTIFICATE ================= */}
-      <section className="print-break-avoid mt-6 border border-[var(--charcoal)] bg-[var(--charcoal)] p-5 text-[var(--ivory)] sm:p-8 md:mt-8 md:p-12">
+      <section className="print-break-avoid mt-8 overflow-hidden rounded-[var(--radius-card)] bg-[var(--charcoal)] p-6 text-[var(--ivory)] sm:p-10 md:mt-10 md:p-14">
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[var(--line-light)] pb-6 md:pb-8">
           <div>
             <IgnoLockup reverse size="md" />

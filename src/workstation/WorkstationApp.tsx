@@ -703,7 +703,7 @@ export default function App() {
               virtualTime: formatVirtualTime(nextVirtualMin),
               stageLabel: '역량 레벨 승급',
               category: 'REVIEW',
-              title: `🎉 ${nextProf.code} ${nextProf.title} 승급 (${nextXp} XP 달성)`,
+              title: `${nextProf.code} ${nextProf.title} 승급 (${nextXp} XP 달성)`,
               detail: `${levelProf.code} ${levelProf.title}에서 한 단계 성장했습니다.`,
               status: 'PASS',
             })
@@ -1205,14 +1205,14 @@ export default function App() {
         >
           <form
             onSubmit={handleSaveBrowserKey}
-            className="w-full max-w-md border border-[var(--charcoal)] bg-[var(--ivory)] p-6 shadow-sm"
+            className="ws-sheet w-full max-w-md p-6 sm:p-7"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
               <div>
-                <span className="igno-overline">STATIC HOSTING · BYOK</span>
-                <h2 className="font-serif-editorial mt-1 flex items-center gap-2 text-xl font-bold text-[var(--charcoal)]">
+                <span className="igno-overline">팀장 피드백 연결</span>
+                <h2 className="font-serif-editorial mt-2 flex items-center gap-2 text-[22px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
                   <KeyRound className="h-4 w-4" />
-                  <span>AI API 키 설정</span>
+                  <span>AI 키 연결하기</span>
                 </h2>
               </div>
               <button
@@ -1225,17 +1225,12 @@ export default function App() {
               </button>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 border border-[var(--charcoal)] bg-[var(--ivory)]" role="tablist" aria-label="AI 제공자 선택">
+            <div className="ws-filter mt-5 grid w-full grid-cols-2" role="tablist" aria-label="AI 제공자 선택">
               <button
                 type="button"
                 role="tab"
                 aria-selected={modalProvider === 'gemini'}
                 onClick={() => handleSwitchModalProvider('gemini')}
-                className={`py-2 text-center text-[12.5px] font-medium transition-colors ${
-                  modalProvider === 'gemini'
-                    ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
-                    : 'text-[var(--charcoal)] hover:bg-[var(--sand)]'
-                }`}
               >
                 Gemini (Google)
               </button>
@@ -1244,21 +1239,14 @@ export default function App() {
                 role="tab"
                 aria-selected={modalProvider === 'claude'}
                 onClick={() => handleSwitchModalProvider('claude')}
-                className={`border-l border-[var(--charcoal)] py-2 text-center text-[12.5px] font-medium transition-colors ${
-                  modalProvider === 'claude'
-                    ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
-                    : 'text-[var(--charcoal)] hover:bg-[var(--sand)]'
-                }`}
               >
                 Claude (Anthropic)
               </button>
             </div>
 
             <p className="mt-4 text-[13px] leading-relaxed text-[var(--graphite)]">
-              GitHub Pages 정적 웹에서는 Gemini 또는 Claude API 키를 입력하면 AI 팀장 리뷰와 실시간 질의가 즉시
-              동작합니다. 키는 현재 브라우저의{' '}
-              <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장되며 다른
-              서버로 전송되지 않습니다.
+              키를 넣으면 팀장 채점, 질문 답변, 퇴근 보고서 총평이 실제 AI로 동작해요. 키는 이 브라우저의{' '}
+              <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장되고, 선택한 AI 회사 말고는 어디에도 보내지 않습니다.
             </p>
 
             <div className="mt-4">
