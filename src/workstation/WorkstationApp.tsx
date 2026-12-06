@@ -387,7 +387,7 @@ export default function App() {
               virtualTime: '08:45',
               stageLabel: '입사시험 · 레벨 배정',
               category: 'CLOCK_IN' as const,
-              title: `${track.title} 입사시험 완료 — ${effectiveExam.score}점 (${startProfile.code} ${startProfile.title} 배정)`,
+              title: `${track.title} 입사시험 완료: ${effectiveExam.score}점 (${startProfile.code} ${startProfile.title} 배정)`,
               detail: `${effectiveExam.correctCount}/${effectiveExam.totalCount}문항 정답 · 시작 ${initialGamification.xp} XP · 뱃지 ${initialGamification.badges.length}개 획득`,
               status: 'PASS' as const,
             },
@@ -615,7 +615,7 @@ export default function App() {
             virtualTime: formatVirtualTime(nextVirtualMin),
             stageLabel: `${task.timeSlot} ${task.shortLabel}`,
             category: 'REVIEW',
-            title: `${activeTrack.leadName} ${activeTrack.leadTitle} 판정 — ${review.verdict} (${review.headline})`,
+            title: `${activeTrack.leadName} ${activeTrack.leadTitle} 판정: ${review.verdict} (${review.headline})`,
             detail: `역량 점수: 문제정의 ${review.scores.problemDefinition} · 시각 ${review.scores.visualCraft} · 논리 ${review.scores.designRationale} · 소통 ${review.scores.communication}`,
             status: review.verdict,
           },
@@ -681,7 +681,7 @@ export default function App() {
             pushBadge('one-shot', '원샷 통과', '수정 요청 없이 1차 제출 즉시 승인')
           }
           if (task.isTwist) {
-            pushBadge('crisis-solver', '돌발 위기 해결사', '예고 없는 긴급 돌발 상황 돌파')
+            pushBadge('crisis-solver', '돌발 위기 해결사', '예고 없는 긴급 돌발 상황 대응')
           }
           if (salesEval?.targetAccuracyPct === 100) {
             pushBadge('data-sniper', '데이터 저격수', '오류 명단·거래처 타깃 100% 정확 선별')

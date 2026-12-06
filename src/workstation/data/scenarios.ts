@@ -230,7 +230,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
           '화면 읽어주기 순서는 개발팀 전달 문서에 어느 정도까지 자세히 적어야 하나요?',
         ],
         isTwist: true,
-        twistBannerTitle: '긴급 돌발 상황 — 아이폰 글자 2배 확대 오류 & 상단 배너 요청 충돌',
+        twistBannerTitle: '긴급 돌발 상황: 아이폰 글자 2배 확대 오류 & 상단 배너 요청 충돌',
         twistBannerBody:
           '출시 점검 직후 QA팀의 글자 200% 확대 수정 요구와 PM의 맨 위 캐시백 배너 추가 요청이 동시에 들어왔습니다. 지금 바로 조율 방안을 정해 주세요.',
       },
@@ -376,7 +376,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
         rationalePlaceholder:
           '예: 지금 브랜드 신뢰감이 떨어지는 가장 큰 이유는 SNS의 화려한 색감과 오프라인 상자의 차분한 느낌이 따로 놀기 때문입니다. 1색 인쇄 예산 한계를 오히려 절제된 고급스러움으로 살려...',
         deliverablePrompt: '팀 공유용 핵심 키워드 및 금지 규칙 메모 (선택)',
-        deliverablePlaceholder: '예: 금지 — 형광 그라데이션, 3개 이상 글꼴 섞어 쓰기 / 필수 — 로고 주변 넉넉한 여백, 1px 얇은 선 구획',
+        deliverablePlaceholder: '예: 금지: 형광 그라데이션, 3개 이상 글꼴 섞어 쓰기 / 필수: 로고 주변 넉넉한 여백, 1px 얇은 선 구획',
         quickQuestions: [
           '기존 로고 모양 자체를 새로 그려도 되나요, 아니면 색과 배치 규칙만 다듬나요?',
           '성수 팝업 매장 벽면과 진열대 색깔은 어떤 톤으로 결정되었나요?',
@@ -460,7 +460,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
         senderName: '한도윤 CD · 성수 인쇄소 감리팀',
         senderRole: '긴급 제작 이슈 · #popup-production',
         senderEmail: 'production@atelier-nore.kr',
-        subject: '[긴급 돌발] 인쇄 마감 직전 — 어두운 상자에서 로고가 안 보임 & 마케팅팀 긴 문구 교체 요청 동시 발생',
+        subject: '[긴급 돌발] 인쇄 마감 직전, 어두운 상자에서 로고가 안 보임 & 마케팅팀 긴 문구 교체 요청 동시 발생',
         summary:
           '방금 인쇄소 시험 인쇄 결과가 나왔습니다. 이미 발주한 어두운 차콜(#141414) 상자 위에서 얇은 로고와 누름 인쇄(형압)가 빛을 흡수해 1m 거리에서 전혀 안 보인다고 합니다. 설상가상으로 마케팅팀이 상자 앞면 문구를 12자에서 28자 한글 문장으로 바꿔 달라고 급히 요청했습니다.',
         briefParagraphs: [
@@ -520,7 +520,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
           '로고 선을 인쇄용으로 조금 두껍게 키울 때 전체 비율이 어색해지지 않게 주의할 점이 있나요?',
         ],
         isTwist: true,
-        twistBannerTitle: '긴급 돌발 상황 — 어두운 상자 로고 안 보임 & 문구 급변경',
+        twistBannerTitle: '긴급 돌발 상황: 어두운 상자 로고 안 보임 & 문구 급변경',
         twistBannerBody:
           '인쇄 마감 직전 차콜 원단 위에서 로고가 묻히는 문제와 마케팅팀의 28자 문구 추가 요청이 동시에 들어왔습니다. 즉시 대응 방안을 정해 주세요.',
       },
@@ -629,7 +629,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
           '오전 회의 전까지 아래 데이터 표(Data Sandbox)에서 빈칸·단위 오류·중복 행을 먼저 걸러낸 다음, BANT 4가지 조건(예산 충분·결정권자 확인·높은 필요도·빠른 도입시기)과 회사 최소 이익률 25% 기준을 모두 통과하는 진짜 A급 고객 3곳만 골라 보고해 주세요.',
           '메일함에 한빛테크 박과장님이 보낸 급한 견적 요청 메일도 와 있으니 함께 확인해 두세요.',
         ],
-        referenceTitle: 'crm_leads_dirty.csv — 기업 고객 문의 명단 (14건)',
+        referenceTitle: 'crm_leads_dirty.csv · 기업 고객 문의 명단 (14건)',
         referenceCaption: '빈칸(NaN/공백) · 단위 뒤섞임("8,000만원", "6500", "5000") · 같은 회사 중복(LD-110) 정리 필요',
         referenceImage: asset('brief-sales-b2b-ref.jpg'),
         metricsTitle: '핵심 고객(A급) 선발 기준',
@@ -798,7 +798,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
         senderName: '한빛테크 박준서 과장 · 김현우 팀장',
         senderRole: '긴급 협상 상황 · #b2b-urgent-deal',
         senderEmail: 'js.park@hanbit-tech.co.kr',
-        subject: '[긴급 돌발] 한빛테크가 경쟁사 견적을 들며 15% 할인 요구 — 안 맞추면 오늘 오후 계약 파기 통보',
+        subject: '[긴급 돌발] 한빛테크가 경쟁사 견적을 들며 15% 할인 요구, 안 맞추면 오늘 오후 계약 파기 통보',
         summary:
           '⚠️ [긴급 돌발 이슈] 핵심 고객 한빛테크가 경쟁사 견적서를 근거로 정가(8,000만 원) 대비 15% 할인(6,800만 원)을 요구하며, 안 해 주면 오늘 오후 계약을 취소하겠다고 통보했습니다. 최소 이익률(25%)을 지키면서 계약을 따낼 대안 조건(Trade-off)과 회신 메일을 작성해 주세요.',
         briefParagraphs: [
@@ -857,7 +857,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
           '2년 계약 조건을 받아오면 10% 할인(7,200만 원)은 팀장님이 승인해 주실 수 있나요?',
         ],
         isTwist: true,
-        twistBannerTitle: '긴급 돌발 협상 — 한빛테크 15% 할인 요구 & 계약 취소 예고',
+        twistBannerTitle: '긴급 돌발 협상: 한빛테크 15% 할인 요구 & 계약 취소 예고',
         twistBannerBody:
           '한빛테크가 경쟁사 견적을 들며 15% 할인(6,800만 원, 이익률 23.5%)을 요구했습니다. 최소 이익률 25%를 지키면서 계약을 성사시킬 대안 조건을 제시해 주세요.',
         salesConfig: {
@@ -976,7 +976,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
           '먼저 표에서 잘못된 기록을 깔끔히 정리해 정확한 10개 거래처 데이터를 만든 뒤, ① 품절률(재고가 다 떨어져 못 판 비율)이 급증해 떠날 위험이 큰 2곳과 ② 판촉 행사에 쓴 돈보다 행사로 번 매출이 적어 손해를 본 적자 2곳(총 4개 거래처 ID)을 정확히 찾아 주세요.',
           '메일함에 B유통 담당자(MD)님이 인기 상품 재고가 빨리 떨어져 추가 물량을 달라고 보낸 문의도 와 있으니 꼭 함께 읽어 보세요.',
         ],
-        referenceTitle: 'retail_accounts_dirty.csv — 유통 거래처 월간 실적표 (12행)',
+        referenceTitle: 'retail_accounts_dirty.csv · 유통 거래처 월간 실적표 (12행)',
         referenceCaption: '코드 오타 · 마이너스 반품(-12, -5) · 품절률 NaN · 중복 2줄 포함 · 문제 거래처 4곳 찾기',
         referenceImage: asset('brief-sales-retail-ref.jpg'),
         metricsTitle: '거래처 점검 핵심 기준',
@@ -1048,7 +1048,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
               senderRole: '리빙 담당 MD · B유통 (ACC-02)',
               senderEmail: 'my.choi@b-retail.co.kr',
               time: '오전 09:11',
-              subject: '[거래처 문의] 인기 리빙 상품 재고 소진 급증 — 주말 행사 물량 더 받을 수 있을까요?',
+              subject: '[거래처 문의] 인기 리빙 상품 재고 소진 급증, 주말 행사 물량 더 받을 수 있을까요?',
               bodyParagraphs: [
                 'NORDIC HOME 담당자님, B유통 최민영 MD입니다. 지난주부터 세라믹·리빙 인기 상품 3종이 평소보다 2배 넘게 빨리 팔리고 있습니다.',
                 '지금 매장 품절률이 20% 가까이 올라가서 주말 행사에 팔 물량을 추가로 더 배정받을 수 있는지 오늘 오전 안에 확인 부탁드립니다.',
@@ -1203,7 +1203,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
           '또 다른 품절 위험처인 E리테일(결품률 22.4%) 재고에는 피해가 안 가게 어떻게 조율할까요?',
         ],
         isTwist: true,
-        twistBannerTitle: '긴급 돌발 항의 — B유통 2주 배송 지연 & 주문 취소 예고',
+        twistBannerTitle: '긴급 돌발 항의: B유통 2주 배송 지연 & 주문 취소 예고',
         twistBannerBody:
           '매출 1위 B유통에서 2주 배송 지연 클레임과 주문 취소 예고를 통보했습니다. 급한 물량 재배치와 클레임 방어 전략을 세워 주세요.',
         salesConfig: {

@@ -408,7 +408,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 0,
     promo_revenue: 0,
     anomalyTypes: ['duplicate', 'typo', 'missing-stockout'],
-    anomalyNote: '중복 입력된 빈 기록(0원) — 정리 시 제외 필요',
+    anomalyNote: '중복 입력된 빈 기록(0원), 정리 시 제외 필요',
   },
   {
     rowKey: 'ret-12-dup',
@@ -423,7 +423,7 @@ export const RETAIL_ACCOUNTS_DIRTY: RetailAccountRow[] = [
     promo_cost: 0,
     promo_revenue: 0,
     anomalyTypes: ['duplicate', 'typo', 'negative-return'],
-    anomalyNote: '중복 입력된 구버전 빈 기록 — 정리 시 제외 필요',
+    anomalyNote: '중복 입력된 구버전 빈 기록, 정리 시 제외 필요',
   },
 ]
 

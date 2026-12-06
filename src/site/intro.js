@@ -83,7 +83,7 @@ export function initIntro() {
 
     if (soundEnabled) {
       playSoftTick(600, 0.04);
-      showToast("사운드 켜짐", "조용한 오피스 룸톤과 부드러운 클릭 피드백이 활성화되었습니다.");
+      showToast("사운드 켜짐", "사무실 배경음과 클릭 소리를 켰습니다.");
     } else {
       showToast("사운드 꺼짐", "배경 사운드를 껐습니다.");
     }
@@ -280,22 +280,22 @@ export function initIntro() {
     {
       meta: "STORY REEL · 01 / 04",
       quote: "새벽 두 시, <em>빈 자소서 커서</em> 앞에서 멈춰 본 적이 있나요.",
-      caption: "신입 채용 공고마다 '실무 경험자 우대'가 붙는 현실에서 첫 경력은 어디서 쌓아야 할까요. IGNO는 그 막막한 질문 앞에서 출발했습니다."
+      caption: "신입 채용 공고마다 '실무 경험자 우대'가 붙는 현실에서 첫 경력은 어디서 쌓아야 할까요. IGNO는 이 질문에서 시작했습니다."
     },
     {
       meta: "STORY REEL · 02 / 04",
-      quote: "가르치는 강의 대신, <em>오전 9시 2분의 메일</em>을 건넵니다.",
-      caption: "깔끔하게 정제된 교과서 예제 대신 결측치와 전압 스파이크가 섞인 원본 데이터와 60분의 제한 시간을 그대로 열어놓습니다."
+      quote: "첫 과제는 <em>오전 9시 2분의 메일</em>로 옵니다.",
+      caption: "정제된 교과서 예제가 아니라 결측치와 전압 스파이크가 섞인 원본 데이터를 받고, 60분 안에 처리해야 합니다."
     },
     {
       meta: "STORY REEL · 03 / 04",
       quote: "결과물보다 <em>손끝의 판단 순서</em>를 기록합니다.",
-      caption: "AI 팀장이 기준을 95%에서 97%로 끌어올리는 돌발 순간에도 흔들리지 않고 원인을 다시 짚어내는 과정이 IGNIUM 인증서에 남습니다."
+      caption: "AI 팀장이 기준을 95%에서 97%로 올렸을 때 원인을 어떻게 다시 찾았는지도 IGNIUM 인증서에 남습니다."
     },
     {
       meta: "STORY REEL · 04 / 04",
       quote: "학생은 무료로 경험하고, <em>대학이 출발선을</em> 열어줍니다.",
-      caption: "연간 계약 1건으로 수백 명의 학생이 첫 출근을 미리 겪습니다. 경력 없는 신입이 더 이상 문턱 앞에서 돌아서지 않도록."
+      caption: "대학이 연간 계약 1건을 맺으면 학생 수백 명이 첫 출근을 미리 해 볼 수 있습니다."
     }
   ];
 
@@ -376,10 +376,10 @@ export function initIntro() {
      6. Interactive Evidence Bars (Section 02)
      -------------------------------------------------------------------------- */
   const validityNotes = [
-    "<strong>작업 샘플 평가 (r = 0.54)</strong> — 실제 업무와 똑같은 데이터와 제약 조건을 건네고 처리 과정을 볼 때, 입사 후 직무 성과를 가장 정확하게 예측합니다. IGNO의 5단계 모의근무가 서 있는 과학적 토대입니다.",
-    "<strong>구조화 면접 (r = 0.51)</strong> — 사전에 설계한 평가 루브릭으로 질문하면 예측력이 높아지지만, 면접장 안에서 실제 데이터 처리 능력까지 검증하기에는 물리적 한계가 따릅니다.",
-    "<strong>비구조화 면접 (r = 0.38)</strong> — 자유로운 질의응답은 면접관의 주관이 개입하기 쉽고, 말을 유려하게 하는 지원자와 실제로 일을 잘 풀어내는 지원자를 구분하기 어렵습니다.",
-    "<strong>교육 연수 · 학력 (r = 0.10)</strong> — 전공과 학점은 성실함의 단서일 뿐, 입사 후 돌발 상황에서 문제를 해결하는 실무 성과와의 상관관계는 작업 샘플 평가의 5분의 1 수준에 그칩니다."
+    "<strong>작업 샘플 평가 (r = 0.54)</strong>: 실제 업무와 같은 데이터와 제약 조건을 주고 처리 과정을 보는 방식으로, 입사 후 직무 성과를 가장 잘 예측합니다. IGNO 모의근무도 이 방식을 따릅니다.",
+    "<strong>구조화 면접 (r = 0.51)</strong>: 미리 만든 평가 루브릭으로 질문하면 예측력이 올라갑니다. 다만 면접장에서 실제 데이터 처리 능력까지 확인하기는 어렵습니다.",
+    "<strong>비구조화 면접 (r = 0.38)</strong>: 자유 질의응답은 면접관 주관이 들어가기 쉽고, 말을 잘하는 지원자와 일을 잘하는 지원자를 구분하기 어렵습니다.",
+    "<strong>교육 연수 · 학력 (r = 0.10)</strong>: 전공과 학점으로 성실함은 어느 정도 알 수 있지만, 입사 후 실무 성과와의 상관은 작업 샘플 평가의 5분의 1 정도입니다."
   ];
 
   const vRows = document.querySelectorAll("#validityBars .v-row");
@@ -490,7 +490,7 @@ export function initIntro() {
       if (!org || !validEmail) {
         playSoftTick(350);
         if (pilotFeedback) {
-          pilotFeedback.textContent = "소속 기관명과 올바른 이메일 주소를 함께 적어주시면 바로 안내 자료를 보내드립니다.";
+          pilotFeedback.textContent = "기관명과 이메일 주소를 확인해 주세요.";
           pilotFeedback.style.color = "var(--revise-dark)";
         }
         return;
@@ -502,7 +502,7 @@ export function initIntro() {
         pilotFeedback.textContent = `${org} (${selectedPlan}) 담당자 메일(${email})로 48시간 안에 데모 계정과 파일럿 운영 가이드를 보내드리겠습니다.`;
         pilotFeedback.style.color = "var(--pass-dark)";
       }
-      showToast("파일럿 안내 요청 완료", `${org} 담당자 메일로 운영 가이드를 준비해 발송하겠습니다.`);
+      showToast("파일럿 안내 요청 완료", `${org} 담당자 메일로 운영 가이드를 보내드리겠습니다.`);
       pilotOrg.value = "";
       pilotEmail.value = "";
     });

@@ -67,7 +67,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             reaction:
               '화면을 나눈 날 오후, 사장님이 "이제 손님들이 묻지 않고 한 번에 주문을 끝내요!"라며 반가워했습니다.',
             roleTakeaway:
-              '화면 디자이너는 단순히 예쁜 버튼을 그리는 사람이 아니라, 사용자가 헷갈리지 않고 자연스럽게 다음으로 넘어가게 길을 정리하는 사람입니다.',
+              '화면 디자이너가 하는 일의 상당 부분은 사용자가 헷갈리지 않고 다음 단계로 넘어가도록 순서를 정리하는 것입니다.',
           },
           {
             id: 'd1-bigger',
@@ -153,7 +153,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             reaction:
               '개발자 동료가 "핵심 하나만 딱 살리니까 코드도 깔끔하고 제시간에 맞춰 끝낼 수 있어요!"라며 고마워했습니다.',
             roleTakeaway:
-              '실제 디자이너는 혼자 일하지 않습니다. 동료의 일정과 현실을 존중하면서 가장 중요한 경험만은 지켜내는 조율 능력이 핵심입니다.',
+              '디자이너는 개발자와 일정을 맞춰 가며 일합니다. 전부 넣을 수 없을 때 무엇을 남길지 정하는 것도 디자이너 몫입니다.',
           },
           {
             id: 'd3-insist',
@@ -163,7 +163,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             reaction:
               '효과를 급하게 넣다 보니 화면이 자주 멈추어, 오히려 손님들이 답답해하는 문제가 생겼습니다.',
             roleTakeaway:
-              '보기 좋은 이상향과 실제로 안정적으로 돌아가는 결과 사이의 균형을 잡는 것이 팀워크의 핵심입니다.',
+              '시안이 아무리 좋아도 실제 화면에서 느려지면 사용자는 불편해합니다. 일정 안에서 안정적으로 돌아가는지도 함께 봐야 합니다.',
           },
           {
             id: 'd3-dropall',
@@ -183,7 +183,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
     id: 'sales',
     label: '영업 · 영업관리 직군 체험',
     shortLabel: '영업 · 영업관리',
-    subtitle: '상대의 진짜 고민을 듣고, 서로 웃을 수 있는 해결책을 연결하는 하루',
+    subtitle: '상대의 고민을 듣고 양쪽이 받아들일 해결책을 찾는 하루',
     dailyGoal:
       '복잡한 숫자 계산이나 딱딱한 표 없이, 고객이나 매장 사장님의 입장에서 먼저 듣고 대안을 찾는 감각을 체험합니다.',
     fitPoints: [
@@ -211,7 +211,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             reaction:
               '원장님이 "사실 야간 당직 시간 정리할 때마다 매달 이틀씩 붙잡고 있어요"라며 속마음을 먼저 털어놓았습니다.',
             roleTakeaway:
-              '영업의 시작은 말을 많이 하는 것이 아니라, 상대가 지금 무엇 때문에 가장 힘들어하는지 정확히 듣는 것입니다.',
+              '영업은 상대가 지금 무엇 때문에 힘든지 듣는 데서 시작합니다. 제품 설명은 그다음입니다.',
           },
           {
             id: 's1-pitch',
@@ -231,7 +231,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             reaction:
               '원장님이 "왜 이렇게 싸지? 뭐가 부족한 건가?"라며 오히려 의아해하고 선뜻 믿지 못했습니다.',
             roleTakeaway:
-              '필요성을 느끼기 전에 꺼낸 큰 할인은 매력이 아니라 신뢰를 떨어뜨리는 신호가 될 수 있습니다.',
+              '상대가 필요성을 느끼기도 전에 큰 할인을 꺼내면, 제품에 문제가 있나 의심받을 수 있습니다.',
           },
         ],
       },
@@ -249,7 +249,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
           {
             id: 's2-shelf',
             title: '"딱 1주일만 눈높이 칸으로 옮기고, 한 줄 안내 카드만 붙여볼까요?" 제안하기',
-            detail: '제품 문제가 아니라 눈에 띄지 않는 위치 때문임을 부드럽게 함께 확인해 보자고 합니다.',
+            detail: '제품보다는 눈에 잘 안 띄는 진열 위치가 문제일 수 있다고 보고, 함께 확인해 보자고 제안합니다.',
             styleTag: '현장 해결형',
             reaction:
               '점장님이 "손님 눈높이에서 한 번도 안 봤네요, 딱 일주일만 바꿔봅시다!"라며 진열을 허락했고 주말부터 반응이 살아났습니다.',
@@ -292,12 +292,12 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
           {
             id: 's3-tradeoff',
             title: '"기본 가격은 유지하는 대신, 첫 달 빠른 배송과 초기 세팅을 무료로 챙겨드릴게요" 대안 주기',
-            detail: '모든 요구를 다 들어주지 못해도, 고객이 진짜 기분 좋을 다른 혜택을 대신 얹어 줍니다.',
+            detail: '요구를 다 들어주지는 못해도, 고객이 반길 만한 다른 혜택을 대신 제안합니다.',
             styleTag: '상생 협상형',
             reaction:
               '고객이 "초기 손이 많이 가는 부분을 해결해 주니 오히려 그게 더 편하겠네요. 계약 진행합시다!"라며 웃으며 합의했습니다.',
             roleTakeaway:
-              '좋은 영업은 무조건 깎아주거나 무조건 거절하는 것이 아니라, 서로에게 가치 있는 것을 주고받으며 함께 이기는 지점을 찾는 일입니다.',
+              '요구를 다 들어주거나 다 거절하기보다, 회사가 감당할 수 있는 선에서 고객에게 필요한 것을 주고받는 편이 계약으로 이어지기 쉽습니다.',
           },
           {
             id: 's3-givein',
@@ -334,10 +334,10 @@ export function getExperienceResultSummary(roleId: ExperienceRoleId, chosenTags:
       uniqueTags.includes('소통 조율형')
     return {
       headline: hasCoreFlow
-        ? '사용자의 마음과 팀의 호흡을 함께 읽는 감각이 돋보입니다!'
-        : '분위기와 시선을 과감하게 실험하는 감각이 돋보입니다!',
+        ? '사용자 입장과 팀 일정을 같이 챙기는 쪽이었어요.'
+        : '분위기와 시선을 과감하게 바꿔 보는 쪽이었어요.',
       description:
-        '어려운 용어를 몰라도 괜찮습니다. 화면 앞에서 멈칫하는 사람의 불편을 알아채고, 함께 일하는 동료와 눈높이를 맞추려는 생각 자체가 이미 디자인 직군의 핵심입니다.',
+        '용어는 몰라도 괜찮습니다. 화면 앞에서 멈칫하는 사람을 알아보고 동료와 일정을 맞추는 일이 디자이너가 매일 하는 일입니다.',
       tags: uniqueTags,
     }
   }
@@ -348,10 +348,10 @@ export function getExperienceResultSummary(roleId: ExperienceRoleId, chosenTags:
     uniqueTags.includes('상생 협상형')
   return {
     headline: hasBalancedSales
-      ? '상대의 진짜 고민을 먼저 듣고 함께 웃을 대안을 찾는 타입이시군요!'
-      : '눈앞의 기회를 놓치지 않고 빠르게 돌파구를 여는 추진력이 돋보입니다!',
+      ? '상대 이야기를 먼저 듣고 양쪽이 받아들일 만한 안을 찾는 쪽이었어요.'
+      : '기회가 보이면 빠르게 밀어붙이는 쪽이었어요.',
     description:
-      '영업은 무조건 말을 잘해야 하는 직군이 아닙니다. 상대가 왜 망설이는지 먼저 묻고, 현장에서 이유를 찾아 서로 좋은 합의를 끌어내는 그 과정이 바로 영업의 매력입니다.',
+      '말을 잘하는 것보다 상대가 왜 망설이는지 묻는 일이 더 많습니다. 현장에서 이유를 찾고 양쪽이 받아들일 조건을 맞추는 게 영업의 하루입니다.',
     tags: uniqueTags,
   }
 }

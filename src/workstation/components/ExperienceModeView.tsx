@@ -345,7 +345,7 @@ export function ExperienceModeView({
                   onClick={() => onProceedToSimulation(roleId)}
                   className="igno-btn igno-btn--primary w-full"
                 >
-                  <span>이름 적고 진짜 하루 시작하기</span>
+                  <span>이름 적고 실제 과제 시작하기</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
 

@@ -1299,7 +1299,7 @@ export function WorkspaceView({
                 {track.competencyLabels?.communication ?? '커뮤니케이션'} 네 가지예요.
               </p>
               <p className="ws-caption mt-3">
-                {levelProfile.code} · {difficulty.difficultyLabel} — {difficulty.aiRubricSummary}
+                {levelProfile.code} · {difficulty.difficultyLabel} · {difficulty.aiRubricSummary}
               </p>
               <button
                 type="button"
