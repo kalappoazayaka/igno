@@ -1,2 +1,20 @@
 [functions.igno-ai]
 verify_jwt = false
+
+# Account sign-up (src/workstation/services/auth.ts).
+# Applied to the hosted project with `supabase config push`, or set the same
+# values in the dashboard: Authentication → Sign In / Providers → Email,
+# and Authentication → URL Configuration.
+[auth]
+site_url = "https://kalappoazayaka.github.io/igno/"
+additional_redirect_urls = [
+  "https://kalappoazayaka.github.io/igno/?workstation",
+  "http://localhost:5173/?workstation",
+]
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+# New accounts must click the link in the confirmation email before they can log in.
+enable_confirmations = true
+secure_password_change = true
