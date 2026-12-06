@@ -49,5 +49,6 @@ Follow these for every Supabase change (tables, Edge Functions, auth):
 2. Never use the `service_role` key in client code or in any public environment variable (`VITE_*`, the Pages workflow). The browser only ever gets the publishable key.
 3. In servers and Edge Functions, never trust a `user_id` sent by the client. Verify the session with `supabase.auth.getUser()` (the caller's JWT) and use the id it returns.
 4. Sensitive columns such as `role`, `is_admin`, points or payment status must not be writable by the client: leave them out of UPDATE/INSERT policies (or guard them with a trigger/column privileges) and change them only from trusted server code. Do not store such values in `user_metadata`, which users can edit themselves.
+5. Never commit or expose API keys or secrets (Gemini, Anthropic, Supabase secret/service keys, tokens). They live only in Supabase Edge Function secrets or a local `.env` (git-ignored). `VITE_*` variables end up in the public bundle, so only the publishable key and public URLs may use that prefix. The repository is public: a leaked key must be revoked and rotated, not just deleted from the code.
 
 Current state: there are no tables yet. `igno-ai` (`verify_jwt = false`) takes no user id and serves guests too; if it ever acts per user, add rule 3 first.
