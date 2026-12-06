@@ -109,9 +109,9 @@ export function Header({
               onClick={onRequestSignOut}
               className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
               title={`${account.user.email} 로그아웃`}
-              aria-label={`${account.user.name} 계정 로그아웃`}
+              aria-label={`${account.user.email} 계정 로그아웃`}
             >
-              <span className="hidden max-w-[9rem] truncate lg:inline">{account.user.name}</span>
+              <span className="hidden lg:inline">로그아웃</span>
               <LogOut className="h-3.5 w-3.5" />
             </button>
           )}

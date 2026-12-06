@@ -82,7 +82,6 @@ export function OnboardingView({
   const activeCategory = activeTrack.category ?? 'design'
 
   const validateName = (): string | null => {
-    if (account) return account.user.name
     if (trimmedName.length < 2) {
       setNameError(NAME_ERROR)
       nameInputRef.current?.focus()
@@ -306,42 +305,45 @@ export function OnboardingView({
                   {activeTrack.title}
                 </div>
 
-                {account ? (
-                  <div className="font-serif-editorial mt-5 text-[30px] leading-none tracking-[-0.03em] text-[var(--charcoal)]">
-                    {account.user.name}
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} noValidate className="mt-5">
-                    <label htmlFor="candidate-name" className="ws-label block">
-                      이름
-                    </label>
-                    <input
-                      ref={nameInputRef}
-                      id="candidate-name"
-                      type="text"
-                      value={candidateName}
-                      onChange={(e) => {
-                        setCandidateName(e.target.value)
-                        if (nameError) setNameError('')
-                      }}
-                      placeholder="예: 김서아"
-                      maxLength={24}
-                      autoComplete="name"
-                      aria-invalid={Boolean(nameError)}
-                      aria-describedby={nameError ? 'candidate-name-error' : 'candidate-name-hint'}
-                      className={`igno-input mt-1.5 ${nameError ? 'igno-input--error' : ''}`}
-                    />
-                    {nameError ? (
-                      <p id="candidate-name-error" className="mt-1.5 text-[12px] text-[var(--revise)]">
-                        {nameError}
-                      </p>
-                    ) : (
-                      <p id="candidate-name-hint" className="ws-caption mt-1.5">
-                        사원증과 퇴근 보고서에 들어갈 이름이에요.
-                      </p>
-                    )}
-                  </form>
-                )}
+                <div
+                  className={`font-serif-editorial mt-5 min-h-[40px] border-b border-[var(--border)] pb-3 text-[30px] leading-none tracking-[-0.03em] transition-colors ${
+                    trimmedName ? 'text-[var(--charcoal)]' : 'text-[var(--border)]'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {trimmedName || '이름'}
+                </div>
+
+                <form onSubmit={handleSubmit} noValidate className="mt-5">
+                  <label htmlFor="candidate-name" className="ws-label block">
+                    이름
+                  </label>
+                  <input
+                    ref={nameInputRef}
+                    id="candidate-name"
+                    type="text"
+                    value={candidateName}
+                    onChange={(e) => {
+                      setCandidateName(e.target.value)
+                      if (nameError) setNameError('')
+                    }}
+                    placeholder="예: 김서아"
+                    maxLength={24}
+                    autoComplete="name"
+                    aria-invalid={Boolean(nameError)}
+                    aria-describedby={nameError ? 'candidate-name-error' : 'candidate-name-hint'}
+                    className={`igno-input mt-1.5 ${nameError ? 'igno-input--error' : ''}`}
+                  />
+                  {nameError ? (
+                    <p id="candidate-name-error" className="mt-1.5 text-[12px] text-[var(--revise)]">
+                      {nameError}
+                    </p>
+                  ) : (
+                    <p id="candidate-name-hint" className="ws-caption mt-1.5">
+                      사원증과 퇴근 보고서에 들어갈 이름이에요.
+                    </p>
+                  )}
+                </form>
 
                 <>
                   <ol className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5 text-[13px] text-[var(--graphite)]">
@@ -399,14 +401,7 @@ export function OnboardingView({
         </aside>
       </div>
 
-      {accountDialog && (
-        <AccountDialog
-          initialTab={accountDialog}
-          initialName={candidateName}
-          onNameChange={setCandidateName}
-          onClose={closeAccountDialog}
-        />
-      )}
+      {accountDialog && <AccountDialog initialTab={accountDialog} onClose={closeAccountDialog} />}
     </div>
   )
 }

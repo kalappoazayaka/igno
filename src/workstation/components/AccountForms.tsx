@@ -317,7 +317,7 @@ export function SignUpForm({
         <FieldError id="signup-name-msg" message={errors.name} />
       ) : (
         <p id="signup-name-msg" className="ws-caption mt-1.5">
-          사원증과 퇴근 보고서에 들어가요.
+          계정에 표시되는 이름이에요. 사원증 이름은 출근 준비에서 따로 적어요.
         </p>
       )}
 
