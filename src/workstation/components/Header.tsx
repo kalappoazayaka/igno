@@ -2,7 +2,6 @@ import { ArrowUpRight, Home, KeyRound, RotateCcw } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import type { AiProvider, ApiMode } from '@/workstation/services/api'
 import type { AppView, SimulationSession } from '@/workstation/types/simulation'
-import { formatVirtualTime } from '@/workstation/utils/image'
 
 interface HeaderProps {
   view: AppView
@@ -32,7 +31,7 @@ const TRACK_SHORT_LABELS: Record<string, string> = {
 }
 
 export function Header({
-  view,
+  view: _view,
   session,
   allTasksPassed,
   apiMode,
@@ -44,18 +43,11 @@ export function Header({
   onExitToIntro,
   onOpenApiKeyModal,
 }: HeaderProps) {
-  const navItems: Array<{ id: AppView; label: string }> = session
-    ? [
-        { id: 'workspace', label: '워크스페이스' },
-        { id: 'logs', label: `과정 로그 (${session.logs.length})` },
-      ]
-    : []
-
   return (
     <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--ivory)]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-[1520px] items-center justify-between gap-3 px-4 md:h-16 md:gap-4 md:px-10">
-        {/* Zone 1: Brand Lockup & Workday Clock */}
-        <div className="flex min-w-0 items-center gap-3 md:gap-4">
+      <div className="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-3 px-4 md:px-8">
+        {/* Left: IGNO Brand + Active Session One-Line Meta */}
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate(session ? 'workspace' : 'onboarding')}
@@ -66,48 +58,15 @@ export function Header({
           </button>
 
           {session && (
-            <div className="hidden items-center gap-2.5 border-l border-[var(--border)] pl-4 text-xs text-[var(--muted)] lg:flex">
-              <span className="tabular-nums font-medium text-[var(--charcoal)]">
-                {formatVirtualTime(session.virtualMinutesFromNine)}
+            <div className="hidden items-center gap-2 border-l border-[var(--border)] pl-3 text-xs text-[var(--muted)] sm:flex">
+              <span className="truncate font-medium text-[var(--charcoal)]">
+                {TRACK_SHORT_LABELS[session.trackId] ?? '실무 트랙'}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{TRACK_SHORT_LABELS[session.trackId] ?? '실무 트랙'}</span>
-              <span aria-hidden="true">·</span>
-              <span>{session.candidateName} 사원</span>
+              <span className="truncate">{session.candidateName}</span>
             </div>
           )}
         </div>
-
-        {/* Zone 2: Desktop Single-Row Text Tabs */}
-        {session ? (
-          <nav className="hidden items-center gap-6 md:flex" aria-label="주요 화면 이동">
-            {navItems.map((item) => {
-              const active = view === item.id || (view === 'ignium' && item.id === 'logs')
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item.id)}
-                  className={`relative whitespace-nowrap py-5 text-[13.5px] font-medium transition-colors ${
-                    active ? 'text-[var(--charcoal)]' : 'text-[var(--muted)] hover:text-[var(--charcoal)]'
-                  }`}
-                >
-                  {item.label}
-                  {active && (
-                    <span
-                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--charcoal)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              )
-            })}
-          </nav>
-        ) : (
-          <div className="hidden text-[12px] tracking-[0.14em] text-[var(--muted)] md:block">
-            직무 실무 모의근무
-          </div>
-        )}
 
         {/* Zone 3: Single Primary Action (+ BYOK Key button on static Pages only) */}
         <div className="flex shrink-0 items-center gap-2">
@@ -164,45 +123,6 @@ export function Header({
           )}
         </div>
       </div>
-
-      {/* Mobile Navigation Sub-Bar (<md, only when clocked in) */}
-      {session && (
-        <div className="border-t border-[var(--border)] bg-[var(--ivory)] md:hidden">
-          <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--sand)]/70 px-4 py-1.5 text-[11.5px] text-[var(--muted)]">
-            <div className="flex items-center gap-2">
-              <span className="tabular-nums font-semibold text-[var(--charcoal)]">
-                {formatVirtualTime(session.virtualMinutesFromNine)}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{TRACK_SHORT_LABELS[session.trackId] ?? '실무 트랙'}</span>
-            </div>
-            <span className="truncate font-medium text-[var(--charcoal)]">{session.candidateName} 사원</span>
-          </div>
-          <nav className="grid grid-cols-2" aria-label="모바일 화면 이동">
-            {navItems.map((item) => {
-              const active = view === item.id || (view === 'ignium' && item.id === 'logs')
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item.id)}
-                  className={`relative py-2.5 text-center text-[12.5px] font-medium transition-colors ${
-                    active ? 'text-[var(--charcoal)]' : 'text-[var(--muted)]'
-                  }`}
-                >
-                  {item.label}
-                  {active && (
-                    <span
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--charcoal)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              )
-            })}
-          </nav>
-        </div>
-      )}
     </header>
   )
 }

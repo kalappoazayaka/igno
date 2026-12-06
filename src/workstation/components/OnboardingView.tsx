@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { AlertTriangle, ArrowRight, Check, KeyRound, Trophy } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Check, KeyRound } from 'lucide-react'
 import type { ApiMode } from '@/workstation/services/api'
-import { LEVEL_LIST } from '@/workstation/data/entranceExam'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
 import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
 
@@ -176,7 +175,7 @@ export function OnboardingView({
             </div>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {filteredTracks.map((track) => {
               const isSelected = track.id === selectedTrack
               return (
@@ -186,58 +185,34 @@ export function OnboardingView({
                   onClick={() => setSelectedTrack(track.id)}
                   className={`group flex flex-col text-left transition-all duration-200 ${
                     isSelected
-                      ? 'border border-[var(--charcoal)] bg-[var(--sand)]'
+                      ? 'border-2 border-[var(--charcoal)] bg-[var(--sand)]'
                       : 'border border-[var(--border)] bg-[var(--ivory)] hover:border-[var(--graphite)]'
                   }`}
                 >
-                  {/* Visual Strip */}
-                  <div className="relative h-44 w-full overflow-hidden border-b border-[var(--border)] bg-[var(--stone-surface)]">
+                  <div className="relative h-36 w-full overflow-hidden border-b border-[var(--border)] bg-[var(--stone-surface)]">
                     <img
                       src={track.heroImage}
                       alt={track.title}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#141414]/80 via-[#141414]/30 to-transparent px-4 py-3 text-[11px] tracking-[0.14em] text-[var(--ivory)]">
-                      <span>{track.code}</span>
-                      <span>{track.company}</span>
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#141414]/80 via-[#141414]/30 to-transparent px-3.5 py-2.5 text-[11px] text-[var(--ivory)]">
+                      <span className="font-semibold">{track.company}</span>
+                      <span className="opacity-80">{track.leadName} 팀장</span>
                     </div>
                     {isSelected && (
-                      <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center bg-[var(--charcoal)] text-[var(--ivory)]">
-                        <Check className="h-4 w-4" />
+                      <div className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center bg-[var(--charcoal)] text-[var(--ivory)]">
+                        <Check className="h-3.5 w-3.5" />
                       </div>
                     )}
                   </div>
 
-                  {/* Body */}
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="text-[11px] font-medium tracking-[0.12em] text-[var(--muted)]">
-                      {track.englishTitle}
-                    </p>
-                    <h2 className="font-serif-editorial mt-1 text-[23px] font-bold leading-snug text-[var(--charcoal)]">
+                  <div className="flex flex-1 flex-col p-4">
+                    <h2 className="font-serif-editorial text-[20px] font-bold leading-snug text-[var(--charcoal)]">
                       {track.title}
                     </h2>
-                    <p className="mt-2.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--graphite)]">
                       {track.summary}
                     </p>
-
-                    {/* Lead Profile */}
-                    <div className="mt-5 flex items-center gap-3 border-t border-[var(--border)] pt-4">
-                      <img
-                        src={track.leadAvatar}
-                        alt={`${track.leadName} ${track.leadTitle}`}
-                        className="h-10 w-10 border border-[var(--border)] object-cover"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-semibold text-[var(--charcoal)]">
-                          {track.leadName} · {track.leadTitle}
-                        </div>
-                        <div className="truncate text-[12px] text-[var(--muted)]">{track.teamName}</div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 border-t border-[var(--border)] pt-3 text-[11.5px] text-[var(--muted)]">
-                      {track.focusAreas.join(' · ')}
-                    </div>
                   </div>
                 </button>
               )
@@ -245,18 +220,18 @@ export function OnboardingView({
           </div>
         </div>
 
-        {/* Right 4 Cols: Clock-In Card & Schedule */}
+        {/* Right 4 Cols: Focused Clock-In Card */}
         <div className="lg:col-span-4">
           <div className="border border-[var(--charcoal)] bg-[var(--ivory)] p-5 sm:p-6 lg:sticky lg:top-24">
-            <div className="border-b border-[var(--border)] pb-4">
-              <span className="igno-overline">STEP 02 · CLOCK IN</span>
-              <h2 className="font-serif-editorial mt-1 text-[22px] font-bold text-[var(--charcoal)]">
-                사원 출근 등록
+            <div className="border-b border-[var(--border)] pb-3.5">
+              <div className="text-[11px] font-semibold text-[var(--muted)]">{activeTrack.company}</div>
+              <h2 className="font-serif-editorial mt-0.5 text-[21px] font-bold text-[var(--charcoal)]">
+                {activeTrack.title}
               </h2>
             </div>
 
             <div className="mt-5">
-              <label htmlFor="candidate-name" className="block text-[12.5px] font-medium text-[var(--charcoal)]">
+              <label htmlFor="candidate-name" className="block text-[12.5px] font-semibold text-[var(--charcoal)]">
                 지원자 성함 <span className="text-[var(--revise)]">*</span>
               </label>
               <input
@@ -274,62 +249,12 @@ export function OnboardingView({
               {nameError && <p className="mt-1.5 text-[12px] text-[var(--revise)]">{nameError}</p>}
             </div>
 
-            {/* Selected Track Entrance Exam & Level Preview */}
-            <div className="mt-6 border-t border-[var(--border)] pt-5">
-              <div className="mb-2.5 flex items-center justify-between text-[11.5px] text-[var(--muted)]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--charcoal)]">
-                  <Trophy className="h-3.5 w-3.5" />
-                  <span>직무 입사시험 · 레벨 배정</span>
-                </span>
-                <span>5문항 · 약 2분</span>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5 text-[11.5px]">
-                {LEVEL_LIST.map((lvl) => (
-                  <div
-                    key={lvl.level}
-                    className="flex items-center justify-between border border-[var(--border)] bg-[var(--sand)]/45 px-2.5 py-1.5"
-                  >
-                    <span className="font-semibold text-[var(--charcoal)]">
-                      {lvl.code} {lvl.title}
-                    </span>
-                    <span className="tabular-nums text-[10.5px] text-[var(--muted)]">
-                      {lvl.minExamScore}점+
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">
-                입사시험 성적에 따라 시작 직급과 XP가 정해지며, 근무 중 활동으로 다음 레벨까지 승급할 수 있습니다.
-              </p>
-            </div>
-
-            {/* Selected Track Daily Schedule */}
-            <div className="mt-5 border-t border-[var(--border)] pt-4">
-              <div className="mb-2.5 flex items-center justify-between text-[11.5px] text-[var(--muted)]">
-                <span className="font-medium text-[var(--charcoal)]">{activeTrack.company} 일일 일정</span>
-                <span>4단계 · 돌발 1건 포함</span>
-              </div>
-              <ol className="space-y-2 text-[12.5px]">
-                {activeTrack.tasks.map((t) => (
-                  <li key={t.id} className="flex items-start gap-3">
-                    <span className="tabular-nums w-11 shrink-0 font-medium text-[var(--charcoal)]">
-                      {t.isTwist ? '??:??' : t.timeSlot}
-                    </span>
-                    <span className={t.isTwist ? 'font-medium text-[var(--revise)]' : 'text-[var(--graphite)]'}>
-                      {t.shortLabel}
-                      {t.isTwist ? ' (랜덤 시각 발생)' : ''}
-                    </span>
-                  </li>
-                ))}
-                <li className="flex items-start gap-3 border-t border-dashed border-[var(--border)] pt-2">
-                  <span className="tabular-nums w-11 shrink-0 font-medium text-[var(--charcoal)]">18:00</span>
-                  <span className="font-medium text-[var(--charcoal)]">퇴근 및 IGNIUM 인증서 발급</span>
-                </li>
-              </ol>
-            </div>
+            <p className="mt-4 bg-[var(--sand)]/65 px-3.5 py-2.5 text-[12px] leading-relaxed text-[var(--graphite)]">
+              5문항 직무 입사시험(약 2분) 결과에 따라 <strong className="text-[var(--charcoal)]">LV.1~4 직급</strong>이 배정되며, 총 4단계 실무 과제를 진행합니다.
+            </p>
 
             <button type="submit" className="igno-btn igno-btn--primary mt-5 w-full">
-              <span>입사시험 응시 및 레벨 배정</span>
+              <span>입사시험 시작하기</span>
               <ArrowRight className="h-4 w-4" />
             </button>
 
@@ -338,7 +263,7 @@ export function OnboardingView({
               onClick={handleSkipExam}
               className="mt-2.5 w-full py-1.5 text-center text-[12px] text-[var(--muted)] underline underline-offset-4 hover:text-[var(--charcoal)]"
             >
-              시험 건너뛰기 (LV.1 인턴으로 바로 출근)
+              시험 건너뛰기 · LV.1 바로 출근
             </button>
           </div>
         </div>
