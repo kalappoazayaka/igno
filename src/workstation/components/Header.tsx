@@ -15,6 +15,8 @@ interface HeaderProps {
   onOpenIgnium: () => void
   onExitToIntro: () => void
   onOpenApiKeyModal: () => void
+  /** Inline preview on the intro page: the intro button opens the full-screen view instead */
+  embedded?: boolean
 }
 
 /**
@@ -47,6 +49,7 @@ export function Header({
   onOpenIgnium,
   onExitToIntro,
   onOpenApiKeyModal,
+  embedded = false,
 }: HeaderProps) {
   const isExperience = view === 'experience'
   const current = getJourneyIndex(view, Boolean(session))
@@ -140,8 +143,8 @@ export function Header({
               onClick={onExitToIntro}
               className="igno-btn igno-btn--secondary igno-btn--sm whitespace-nowrap"
             >
-              <span>IGNO 소개</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>{embedded ? '크게 보기' : 'IGNO 소개'}</span>
+              {embedded ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
             </button>
           )}
         </div>

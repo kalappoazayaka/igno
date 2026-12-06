@@ -62,6 +62,11 @@ export default function WorkstationOverlay() {
       if (event.origin !== window.location.origin) return
       if (event.data?.type === 'igno:close-workstation') {
         close()
+      } else if (event.data?.type === 'igno:expand-workstation') {
+        // The inline preview asked for the full-screen view; reload the overlay frame
+        // so it picks up whatever session the preview saved to localStorage.
+        iframeRef.current?.contentWindow?.location.reload()
+        window.location.hash = WORKSTATION_HASH
       }
     }
     window.addEventListener('message', onMessage)

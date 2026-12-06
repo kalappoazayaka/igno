@@ -79,7 +79,7 @@
       </a>
       <a href="#demo" class="menu-link">
         <span class="menu-link-main"><span class="menu-link-num">03</span><span class="menu-link-title">Live Workstation</span></span>
-        <span class="menu-link-sub">디자이너 5단계 모의근무 체험</span>
+        <span class="menu-link-sub">4개 직무 모의근무 바로 체험</span>
       </a>
       <a href="#principles" class="menu-link">
         <span class="menu-link-main"><span class="menu-link-num">04</span><span class="menu-link-title">Process over Output</span></span>
@@ -447,332 +447,29 @@
       <div class="section-label light reveal">
         <span class="section-label-left">
           <span class="idx">03</span>
-          <span>LIVE WORKSTATION · DESIGNER TRACK</span>
+          <span>LIVE WORKSTATION · 4 TRACKS</span>
         </span>
-        <span>SOLV 프로덕트 디자인팀 · 5 STEPS</span>
+        <span>지금 바로 출근해 볼 수 있어요</span>
       </div>
 
       <div class="carousel-head reveal">
-        <h2 class="carousel-title">A day as a <em>Product Designer.</em></h2>
-        <div class="carousel-controls">
-          <span class="carousel-counter" id="wsCounter">01 / 05</span>
-          <button type="button" class="circle-nav" id="wsPrevBtn" aria-label="이전 업무 단계">←</button>
-          <button type="button" class="circle-nav" id="wsNextBtn" aria-label="다음 업무 단계">→</button>
-        </div>
+        <h2 class="carousel-title">A day as a <em>new hire.</em></h2>
+        <a href="#workstation" class="btn btn-invert btn-sm ws-live-expand">전체 화면으로 열기 ↗</a>
       </div>
 
-      <div class="workstation-grid reveal">
-        <!-- Left 62%: Live Playable Simulation Stage -->
-        <div class="ws-stage">
-          <div class="ws-topbar">
-            <div class="ws-topbar-left">
-              <span class="lockup lockup--reverse lockup--sm" aria-hidden="true">
-                <span class="lockup-mark">
-                  <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg">
-                    <g transform="translate(0 12)">
-                      <defs>
-                        <clipPath id="igno-stair-ws"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
-                        <mask id="igno-portal-ws" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
-                          <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
-                          <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
-                        </mask>
-                      </defs>
-                      <g mask="url(#igno-portal-ws)">
-                        <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
-                        <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
-                      </g>
-                      <g clip-path="url(#igno-stair-ws)">
-                        <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
-                        <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
-                        <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
-                        <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
-                        <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
-                      </g>
-                    </g>
-                  </svg>
-                </span>
-                <span class="lockup-word">IGNO</span>
-              </span>
-              <span class="ws-env-label">SOLV 디자인팀 · 김서아 사원</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <span class="chip chip--pending" id="wsStatusChip">검토 대기</span>
-              <span class="ws-timer" id="wsTimer">남은 시간 59:48</span>
-            </div>
-          </div>
-
-          <!-- STEP 01: Urgent Email -->
-          <div class="ws-panel is-active" id="wsPanel1">
-            <div class="paper-sheet">
-              <div class="paper-sheet-head">
-                <div>
-                  <h3 class="paper-sheet-title">[긴급 감사] 간편결제 온보딩 이탈률 38.4% UX 개선 요청</h3>
-                  <p class="paper-sheet-meta">윤서연 리드 &lt;seoyeon.yoon@solv-mobility.kr&gt; · 오전 9:02 수신</p>
-                </div>
-                <span class="chip chip--revise">제한시간 60분</span>
-              </div>
-
-              <div class="paper-sheet-body">
-                <p>김서아 사원님, 출근하자마자 급한 건부터 공유합니다.</p>
-                <br />
-                <p>
-                  지난주 배포된 SOLV Pay 2.4 온보딩 Step 2(본인인증·약관)에서 이탈률이 <strong>38.4%</strong>로 급등했습니다.
-                  첨부한 감사 시트에서 <strong>명도 대비 미달 텍스트와 CTA 위계 충돌을 정비</strong>하고,
-                  목표 완료율 <strong>82.0%</strong> 이상을 복구할 시안을 올려주세요.
-                </p>
-                <br />
-                <p>60분 안에 1차 감사 및 시안 정리 회신 부탁합니다.</p>
-              </div>
-
-              <div class="paper-attach">
-                <div>
-                  <strong style="display: block; font-size: 13.5px; color: var(--charcoal);">SOLV_온보딩_UX감사시트.fig</strong>
-                  <span style="font-size: 12px; color: var(--stone);">18 MB · Step 2 컴포넌트 감사 원본 (결함 2건 포함)</span>
-                </div>
-                <button type="button" class="btn btn-primary btn-sm" id="btnStartAnalysis">
-                  UX 감사 시트 열기 →
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- STEP 02: UX Audit & Cleanup -->
-          <div class="ws-panel" id="wsPanel2">
-            <dl class="ws-kpi-row">
-              <div class="ws-kpi">
-                <dt>목표 온보딩 완료율</dt>
-                <dd>82.0%</dd>
-              </div>
-              <div class="ws-kpi">
-                <dt>예상 완료율</dt>
-                <dd id="cleanYieldVal">61.6%</dd>
-              </div>
-              <div class="ws-kpi">
-                <dt>남은 UX 결함</dt>
-                <dd id="cleanErrorCount">2건</dd>
-              </div>
-            </dl>
-
-            <div class="ws-table-wrap">
-              <table class="ws-table">
-                <thead>
-                  <tr>
-                    <th>컴포넌트 ID</th>
-                    <th>영역</th>
-                    <th>진단 수치</th>
-                    <th>판정</th>
-                    <th>디자인 조치</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>CMP-201</td>
-                    <td>헤더 타이틀</td>
-                    <td>17.8 : 1 (AAA)</td>
-                    <td><span class="chip chip--pass">정상</span></td>
-                    <td style="color: #fdfbf770;">유지</td>
-                  </tr>
-                  <tr id="rowNull" class="is-anomaly">
-                    <td>CMP-202</td>
-                    <td>약관 보조 텍스트</td>
-                    <td id="cellNullVal">3.1 : 1</td>
-                    <td id="cellNullStatus"><span class="chip chip--revise">대비 미달</span></td>
-                    <td>
-                      <button type="button" class="btn btn-outline-light btn-sm" id="btnFixNull">
-                        #5C5A55 (6.8:1) 상향
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>CMP-203</td>
-                    <td>본인인증 입력</td>
-                    <td>48 × 48 dp</td>
-                    <td><span class="chip chip--pass">정상</span></td>
-                    <td style="color: #fdfbf770;">유지</td>
-                  </tr>
-                  <tr id="rowOutlier" class="is-anomaly">
-                    <td>CMP-204</td>
-                    <td>하단 액션 영역</td>
-                    <td id="cellOutlierVal">주 CTA 3개 중첩</td>
-                    <td id="cellOutlierStatus"><span class="chip chip--revise">위계 충돌</span></td>
-                    <td>
-                      <button type="button" class="btn btn-outline-light btn-sm" id="btnFixOutlier">
-                        단일 Primary CTA 정리
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>CMP-205</td>
-                    <td>프로모션 배너</td>
-                    <td>고정 높이 44px</td>
-                    <td><span class="chip chip--pending">확대 주의</span></td>
-                    <td style="color: #fdfbf770;">추적 관찰</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="ws-footer-bar">
-              <span style="font-size: 12.5px; color: #fdfbf799;" id="cleanHint">
-                대비 미달과 다중 CTA 결함 2건을 정비하면 완료율이 84.5%로 회복됩니다.
-              </span>
-              <button type="button" class="btn btn-invert btn-sm" id="btnToStep3" disabled>
-                1차 시안 확정 →
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 03: Unexpected AI Team Lead Twist -->
-          <div class="ws-panel" id="wsPanel3">
-            <div style="border: 1px solid #e6887a66; background: #e6887a12; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-                <span class="chip chip--revise">랜덤 시각 · AI 팀장 돌발 지시</span>
-                <span style="font-size: 11px; color: #fdfbf780;">iOS 심사 &amp; PM 요구 충돌</span>
-              </div>
-              <p style="font-size: 14.5px; line-height: 1.78; color: var(--ivory); word-break: keep-all;">
-                “김서아 사원님, 방금 QA팀에서 <strong>iOS Dynamic Type 200% 확대</strong> 시 고정 높이 영역(CMP-205)이 잘려 심사가 반려된다고 통보했고, 동시에 PM팀은 <strong>첫 충전 캐시백 배너</strong>를 최상단에 꼭 넣어달라고 요청했습니다. 두 요구를 동시에 만족할 대응안을 결정해 주세요.”
-              </p>
-            </div>
-
-            <div class="ws-choices" id="twistChoices">
-              <button type="button" class="ws-choice" data-choice="ignore">
-                <span class="overline" style="color: #fdfbf770;">OPTION A · 기존안 유지</span>
-                <strong>최상단 고정 배너 삽입 + 글자 확대 130% 제한</strong>
-                <span>PM 요청대로 상단에 44px 배너를 추가하고 레이아웃 보호를 위해 Dynamic Type 상한을 130%로 고정합니다.</span>
-              </button>
-
-              <button type="button" class="ws-choice" data-choice="calibrate">
-                <span class="overline" style="color: #fdfbf770;">OPTION B · 구조 재설계</span>
-                <strong>수직 스택 전환 + CTA 직상단 인라인 혜택 통합</strong>
-                <span>200% 확대 시 모든 배치를 1열 수직 스택으로 풀고, 주 CTA 바로 위에 인라인 캐시백 문구를 통합해 완료율 86.4%와 심사를 동시 통과합니다.</span>
-              </button>
-            </div>
-
-            <div class="ws-footer-bar">
-              <span style="font-size: 12.5px; color: #fdfbf799;" id="twistFeedback">
-                접근성 심사 통과와 PM 전환 목표를 동시에 해결할 대응 전략을 선택해 보세요.
-              </span>
-              <button type="button" class="btn btn-invert btn-sm" id="btnToStep4" disabled>
-                핸드오프 기안 쓰기 →
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 04: Approval Report -->
-          <div class="ws-panel" id="wsPanel4">
-            <form id="reportForm" novalidate style="display: flex; flex-direction: column; gap: 16px; flex: 1;">
-              <div class="ws-field" id="fieldRootCause">
-                <label for="inputRootCause">디자인 의사결정 및 예외 상태 요약</label>
-                <input
-                  type="text"
-                  id="inputRootCause"
-                  class="ws-input"
-                  value="보조 텍스트 대비 6.8:1 상향·단일 CTA 정리 및 Dynamic Type 200% 수직 스택 대응 완료"
-                  placeholder="결재권자와 개발팀이 한눈에 파악할 핵심 디자인 결정을 적어주세요"
-                />
-              </div>
-
-              <div class="ws-field" id="fieldActionPlan">
-                <label for="inputActionPlan">개발팀 핸드오프 및 QA 체크리스트</label>
-                <textarea id="inputActionPlan" class="ws-textarea">모든 버튼과 배너를 고정 px 대신 min-height 기반 수직 스택으로 명세해 200% 확대 잘림을 방지했습니다. 생체인증 3회 실패 시 6자리 PIN 폴백과 네트워크 지연 스켈레톤 상태까지 핸드오프 문서에 포함해 예상 완료율 86.4%를 확보했습니다.</textarea>
-              </div>
-
-              <div class="ws-footer-bar">
-                <span style="font-size: 12px; color: #fdfbf785;">
-                  기안을 올리면 작업 순서 로그와 함께 AI 디자인 리드 결재가 완료됩니다.
-                </span>
-                <button type="submit" class="btn btn-invert btn-sm">
-                  핸드오프 결재 상신 →
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- STEP 05: IGNIUM Certificate -->
-          <div class="ws-panel" id="wsPanel5">
-            <div class="paper-sheet">
-              <div class="paper-sheet-head">
-                <div>
-                  <span class="overline" style="color: var(--stone);">IGNIUM · VERIFIED PROCESS CERTIFICATE</span>
-                  <h3 class="paper-sheet-title" style="font-family: var(--serif); font-size: 26px; margin-top: 4px;">
-                    디자이너 실무 역량 인증서
-                  </h3>
-                </div>
-                <span class="chip chip--pass">결재 승인</span>
-              </div>
-
-              <p class="paper-sheet-body">
-                <strong>김서아</strong> 지원자가 SOLV 프로덕트 디자인팀에 출근해
-                UX 대비·CTA 감사, iOS Dynamic Type 200% 돌발 대응과 개발 핸드오프 기안 상신까지
-                전 과정을 직접 수행했음을 실시간 과정 로그로 증명합니다.
-              </p>
-
-              <div class="cert-metric-row" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
-                <div style="border: 1px solid var(--border); border-radius: 6px; padding: 12px;">
-                  <span style="display: block; font-size: 11px; color: var(--stone);">접근성 준수</span>
-                  <strong style="font-family: var(--serif); font-size: 22px;">100%</strong>
-                </div>
-                <div style="border: 1px solid var(--border); border-radius: 6px; padding: 12px;">
-                  <span style="display: block; font-size: 11px; color: var(--stone);">예상 완료율</span>
-                  <strong style="font-family: var(--serif); font-size: 22px;">86.4%</strong>
-                </div>
-                <div style="border: 1px solid var(--border); border-radius: 6px; padding: 12px;">
-                  <span style="display: block; font-size: 11px; color: var(--stone);">돌발 대응</span>
-                  <strong style="font-family: var(--serif); font-size: 22px;">통과</strong>
-                </div>
-              </div>
-
-              <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap;">
-                <span style="font-size: 11.5px; color: var(--stone);">발급번호 IGNIUM-2026-UX4812 · 과정 로그 무결성 검증</span>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <button type="button" class="btn btn-secondary btn-sm" id="btnResetDemo">
-                    1단계부터 다시 체험
-                  </button>
-                  <a href="#workstation" class="btn btn-primary btn-sm">
-                    실제 디자이너 출근하기 →
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
+      <!-- The real workstation app, embedded live (same screen as #workstation) -->
+      <div class="ws-live reveal">
+        <div class="ws-live-bar" aria-hidden="true">
+          <span class="ws-live-dots"><i></i><i></i><i></i></span>
+          <span class="ws-live-url">igno · workstation</span>
+          <span class="ws-live-tag">LIVE</span>
         </div>
-
-        <!-- Right 38%: Editorial Step Dossier + Live Process Log -->
-        <aside class="ws-dossier" aria-label="단계별 해설 및 실시간 과정 로그">
-          <div class="ws-dossier-top">
-            <span id="wsDossierTag">STEP 01 · UX BRIEFING</span>
-            <span>PROCESS TRACKING</span>
-          </div>
-
-          <h3 class="ws-dossier-title" id="wsDossierTitle">오전 9시 2분, 리드의 감사 요청으로 하루가 열립니다.</h3>
-
-          <p class="ws-dossier-desc" id="wsDossierDesc">
-            실제 현업에는 정답이 표시된 시안이 없습니다.
-            38.4% 이탈률, 명도 대비 미달 텍스트, 중첩된 버튼이 담긴 감사 시트 하나가 책상 위에 놓입니다.
-            디자이너가 무엇부터 진단하고 어떤 근거로 우선순위를 잡는지 이 순간부터 기록이 시작됩니다.
-          </p>
-
-          <div class="ws-log-box">
-            <span class="overline" style="color: #fdfbf780;">REALTIME PROCESS LOG</span>
-            <div class="ws-log-list" id="wsLogList">
-              <div class="ws-log-item">
-                <span class="ws-log-time">09:02:00</span>
-                <span class="ws-log-text">SOLV 디자인팀 출근 · 윤서연 리드 긴급 감사 메일 수신</span>
-              </div>
-            </div>
-          </div>
-
-          <span class="ws-outcome-pill" id="wsOutcomePill">DESIGNER · UX AUDIT · ACCESSIBILITY</span>
-        </aside>
-      </div>
-
-      <!-- Horizontal Line Progress Indicators -->
-      <div class="carousel-dots" id="wsDots" role="tablist" aria-label="디자이너 모의근무 5단계 선택">
-        <button type="button" class="carousel-dot is-active" data-ws-step="1" aria-label="1단계 UX 감사 브리프"></button>
-        <button type="button" class="carousel-dot" data-ws-step="2" aria-label="2단계 컴포넌트 정비"></button>
-        <button type="button" class="carousel-dot" data-ws-step="3" aria-label="3단계 돌발 이슈 대응"></button>
-        <button type="button" class="carousel-dot" data-ws-step="4" aria-label="4단계 핸드오프 기안"></button>
-        <button type="button" class="carousel-dot" data-ws-step="5" aria-label="5단계 IGNIUM 인증서"></button>
+        <iframe
+          class="ws-live-frame"
+          src="?workstation&amp;embed"
+          title="IGNO 모의근무 워크스테이션 미리보기"
+          loading="lazy"
+        ></iframe>
       </div>
 
       <!-- Available Tracks Launchpad -->

@@ -55,6 +55,9 @@ import { formatVirtualTime } from '@/workstation/utils/image'
 
 const STORAGE_KEY = 'igno_designer_simulation_v1'
 
+// `?workstation&embed` is the inline preview on the intro page (section 03).
+const IS_EMBEDDED = new URLSearchParams(window.location.search).has('embed')
+
 const EMPTY_DRAFT: TaskDraft = {
   selectedOptionIds: [],
   checkedConstraints: [],
@@ -1044,6 +1047,10 @@ export default function App() {
   }
 
   const handleExitToIntro = () => {
+    if (IS_EMBEDDED && window.parent !== window) {
+      window.parent.postMessage({ type: 'igno:expand-workstation' }, window.location.origin)
+      return
+    }
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'igno:close-workstation' }, window.location.origin)
     } else {
@@ -1109,6 +1116,7 @@ export default function App() {
         onOpenIgnium={handleOpenIgnium}
         onExitToIntro={handleExitToIntro}
         onOpenApiKeyModal={openApiKeyModal}
+        embedded={IS_EMBEDDED}
       />
 
       <main>
