@@ -33,8 +33,14 @@ export function initIntro() {
     .map((link) => document.querySelector(link.getAttribute("href")))
     .filter(Boolean);
 
+  const topbarProgress = document.getElementById("topbarProgress");
+
   function updateScrollMeter() {
     if (topbar) topbar.classList.toggle("is-scrolled", window.scrollY > 8);
+    if (topbarProgress) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      topbarProgress.style.setProperty("--progress", max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : "0");
+    }
     // Underline the section the reader is in
     const probe = window.scrollY + 120;
     let current = null;
@@ -230,4 +236,73 @@ export function initIntro() {
       }
     });
   });
+
+  /* --------------------------------------------------------------------------
+     Motion: hero load-in, pointer drift, staggered groups, count-up numbers
+     -------------------------------------------------------------------------- */
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hero = document.getElementById("top");
+  const heroCloud = document.getElementById("heroCloud");
+
+  if (hero) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("is-ready")));
+
+  if (hero && heroCloud && !reduceMotion && window.matchMedia("(hover: hover)").matches) {
+    let frame = 0;
+    hero.addEventListener("pointermove", (e) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const r = hero.getBoundingClientRect();
+        heroCloud.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+        heroCloud.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+        hero.classList.add("is-tracking");
+      });
+    });
+    hero.addEventListener("pointerleave", () => {
+      heroCloud.style.setProperty("--mx", "0");
+      heroCloud.style.setProperty("--my", "0");
+    });
+  }
+
+  function countUp(el) {
+    const target = Number(el.dataset.count);
+    const decimals = Number(el.dataset.decimals || 0);
+    if (reduceMotion || !Number.isFinite(target)) return;
+    const start = performance.now();
+    const duration = 1100;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (target * eased).toFixed(decimals);
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = target.toFixed(decimals);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const motionEls = document.querySelectorAll("[data-stagger], [data-animate]");
+  const showMotion = (el) => {
+    el.classList.add("is-visible");
+    el.querySelectorAll("[data-count]").forEach(countUp);
+  };
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    const motionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          showMotion(entry.target);
+          motionObserver.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -60px 0px" }
+    );
+    motionEls.forEach((el) => {
+      el.querySelectorAll("[data-count]").forEach((n) => {
+        n.textContent = (0).toFixed(Number(n.dataset.decimals || 0));
+      });
+      motionObserver.observe(el);
+    });
+  } else {
+    motionEls.forEach((el) => el.classList.add("is-visible"));
+  }
 }

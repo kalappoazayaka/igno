@@ -1,5 +1,6 @@
   <!-- Sticky top bar -->
   <header class="topbar" id="topbar">
+    <span class="topbar-progress" id="topbarProgress" aria-hidden="true"></span>
     <a href="#top" class="topbar-brand" aria-label="IGNO 맨 위로">
       <span class="lockup lockup--sm">
         <span class="lockup-mark">
@@ -314,7 +315,7 @@
         </h2>
       </div>
 
-      <div class="capabilities reveal">
+      <div class="capabilities" data-stagger>
         <article class="cap-cell">
           <span class="cap-kicker">01 / 20대 취업준비생</span>
           <h3 class="cap-heading">자소서 첫 줄 앞에서 멈추는 손</h3>
@@ -363,26 +364,26 @@
           </div>
         </div>
 
-        <div class="validity-bars" id="validityBars" role="group" aria-label="선발 도구별 직무 성과 예측 타당도 비교">
+        <div class="validity-bars" data-animate id="validityBars" role="group" aria-label="선발 도구별 직무 성과 예측 타당도 비교">
           <button type="button" class="v-row is-selected" data-v-idx="0">
             <span class="v-name">작업 샘플 평가</span>
             <span class="v-track"><span class="v-fill" style="--w: 94%"></span></span>
-            <span class="v-score">0.54</span>
+            <span class="v-score" data-count="0.54" data-decimals="2">0.54</span>
           </button>
           <button type="button" class="v-row" data-v-idx="1">
             <span class="v-name">구조화 면접</span>
             <span class="v-track"><span class="v-fill" style="--w: 88%"></span></span>
-            <span class="v-score">0.51</span>
+            <span class="v-score" data-count="0.51" data-decimals="2">0.51</span>
           </button>
           <button type="button" class="v-row" data-v-idx="2">
             <span class="v-name">비구조화 면접</span>
             <span class="v-track"><span class="v-fill" style="--w: 66%"></span></span>
-            <span class="v-score">0.38</span>
+            <span class="v-score" data-count="0.38" data-decimals="2">0.38</span>
           </button>
           <button type="button" class="v-row" data-v-idx="3">
             <span class="v-name">교육 연수 (학력)</span>
             <span class="v-track"><span class="v-fill" style="--w: 18%"></span></span>
-            <span class="v-score">0.10</span>
+            <span class="v-score" data-count="0.10" data-decimals="2">0.10</span>
           </button>
         </div>
       </div>
@@ -406,7 +407,7 @@
       </div>
 
       <!-- How the first day runs -->
-      <ol class="day-flow reveal" aria-label="모의근무 하루 흐름">
+      <ol class="day-flow" data-stagger aria-label="모의근무 하루 흐름">
         <li>
           <span class="day-flow-num">01</span>
           <strong>직무 고르기</strong>
@@ -435,7 +436,7 @@
           <span class="track-launch-eyebrow">직무 트랙 4개</span>
           <p class="track-launch-note">카드를 고르면 그 직무의 첫날로 바로 출근합니다.</p>
         </div>
-        <div class="track-launch-grid">
+        <div class="track-launch-grid" data-stagger>
           <a href="#workstation?track=uiux" class="track-launch-card" data-track-launch="uiux">
             <div class="track-launch-meta">
               <span class="track-launch-code">DESIGN · 01</span>
@@ -650,7 +651,7 @@
         </p>
       </div>
 
-      <div class="plan-grid reveal">
+      <div class="plan-grid" data-stagger>
         <article class="plan-card">
           <div class="plan-card-top">
             <span class="plan-card-name">학과형</span>
@@ -739,7 +740,7 @@
           <h3 class="roadmap-title">우리 학교 30명에서 시작해 <em>기업 채용까지.</em></h3>
           <p class="roadmap-note">요금과 지표는 초기 검증 단계의 목표치입니다.</p>
         </div>
-        <ol class="roadmap-steps">
+        <ol class="roadmap-steps" data-stagger>
           <li>
             <span class="roadmap-when">1~3개월</span>
             <strong>무료 파일럿</strong>
@@ -761,10 +762,10 @@
             <p>합격자 Pre-boarding과 채용 연계로 넓힙니다.</p>
           </li>
         </ol>
-        <dl class="roadmap-targets">
-          <div><dt>가상 하루 완주율</dt><dd>70% 이상</dd></div>
-          <div><dt>실무 체감 만족도</dt><dd>4.0 / 5.0</dd></div>
-          <div><dt>자소서·면접 활용률</dt><dd>50% 이상</dd></div>
+        <dl class="roadmap-targets" data-stagger>
+          <div><dt>가상 하루 완주율</dt><dd><span data-count="70">70</span>% 이상</dd></div>
+          <div><dt>실무 체감 만족도</dt><dd><span data-count="4.0" data-decimals="1">4.0</span> / 5.0</dd></div>
+          <div><dt>자소서·면접 활용률</dt><dd><span data-count="50">50</span>% 이상</dd></div>
           <div><dt>첫 유료 전환</dt><dd>학과 1곳</dd></div>
         </dl>
       </div>
