@@ -26,3 +26,24 @@ loadView.then(({ default: View }) => {
     </React.StrictMode>,
   )
 })
+
+// GitHub Pages lets browsers reuse index.html for 10 minutes, so right after a deploy
+// a visitor can be served the previous build. Compare our entry script with the live
+// one and reload once if they differ.
+if (import.meta.env.PROD) {
+  const current = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/"]')?.src
+  const KEY = 'igno_build_reload_at'
+  window.setTimeout(() => {
+    fetch(`${window.location.pathname}?build-check=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((html) => {
+        const live = html.match(/<script[^>]+type="module"[^>]+src="([^"]*\/assets\/[^"]+)"/)?.[1]
+        if (!current || !live || new URL(live, window.location.href).href === current) return
+        const last = Number(window.sessionStorage.getItem(KEY) || 0)
+        if (Date.now() - last < 60_000) return // never loop
+        window.sessionStorage.setItem(KEY, String(Date.now()))
+        window.location.reload()
+      })
+      .catch(() => {})
+  }, 1500)
+}
