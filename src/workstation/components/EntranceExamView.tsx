@@ -49,18 +49,20 @@ export function EntranceExamView({
   // Live streak & score calculation while solving
   let liveCorrect = 0
   let liveStreak = 0
+  let liveMaxStreak = 0
   for (let i = 0; i <= currentIndex; i++) {
     const ans = selectedAnswers[i]
     if (ans !== -1) {
       if (ans === questions[i].correctIndex) {
         liveCorrect += 1
         liveStreak += 1
+        if (liveStreak > liveMaxStreak) liveMaxStreak = liveStreak
       } else {
         liveStreak = 0
       }
     }
   }
-  const liveXpEstimate = liveCorrect * 30 + (liveStreak >= 3 ? (liveStreak - 2) * 15 : 0)
+  const liveXpEstimate = liveCorrect * 30 + (liveMaxStreak >= 3 ? (liveMaxStreak - 2) * 15 : 0)
 
   const handleSelectChoice = (choiceIdx: number) => {
     if (hasAnsweredCurrent) return
