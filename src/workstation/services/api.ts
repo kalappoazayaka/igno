@@ -15,6 +15,7 @@ import type {
 
 export type ApiMode = 'server' | 'supabase' | 'static-byok'
 export type AiProvider = 'gemini' | 'claude'
+export type GeminiThinkingLevel = 'LOW' | 'MEDIUM' | 'HIGH'
 
 const SUPABASE_FUNCTION_URL = (import.meta.env.VITE_SUPABASE_FUNCTION_URL || '').trim().replace(/\/+$/, '')
 const SUPABASE_PUBLISHABLE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim()
@@ -247,6 +248,7 @@ async function callBrowserGeminiJson<T>(
   systemInstruction: string,
   buildGeminiSchema: (TypeEnum: typeof import('@google/genai').Type) => Schema,
   attachedImage?: AttachedImage | null,
+  thinkingLevel: GeminiThinkingLevel = 'MEDIUM',
 ): Promise<{ data: T; modelUsed: string }> {
   const apiKey = getBrowserApiKey('gemini')
   if (!apiKey) {
@@ -256,7 +258,7 @@ async function callBrowserGeminiJson<T>(
     )
   }
 
-  const { GoogleGenAI, Type } = await import('@google/genai')
+  const { GoogleGenAI, ThinkingLevel, Type } = await import('@google/genai')
   const ai = new GoogleGenAI({ apiKey })
   const responseSchema = buildGeminiSchema(Type)
 
@@ -273,14 +275,21 @@ async function callBrowserGeminiJson<T>(
         systemInstruction,
         responseMimeType: 'application/json',
         responseSchema,
-        temperature: 0.45,
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel[thinkingLevel],
+        },
       },
     })
-    const text = response.text
+    const text = response.text?.trim() || ''
     if (!text) {
       throw new Error('AI 팀장 응답 본문이 비어 있습니다.')
     }
-    return { data: JSON.parse(text) as T, modelUsed: model }
+    const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()
+    try {
+      return { data: JSON.parse(cleaned) as T, modelUsed: model }
+    } catch {
+      throw new Error('Gemini AI 팀장 응답을 JSON으로 해석하는 중 오류가 발생했습니다. 다시 시도해 주세요.')
+    }
   }
 
   try {
@@ -412,6 +421,7 @@ async function runBrowserAiJson<T>(params: {
   jsonSchema: Record<string, unknown>
   buildGeminiSchema: (TypeEnum: typeof import('@google/genai').Type) => Schema
   attachedImage?: AttachedImage | null
+  thinkingLevel?: GeminiThinkingLevel
 }): Promise<{ data: T; modelUsed: string }> {
   const provider = getBrowserAiProvider()
   if (provider === 'claude') {
@@ -427,6 +437,7 @@ async function runBrowserAiJson<T>(params: {
     params.systemInstruction,
     params.buildGeminiSchema,
     params.attachedImage,
+    params.thinkingLevel,
   )
 }
 
@@ -605,6 +616,7 @@ export async function requestTaskReview(params: {
         required: ['verdict', 'headline', 'summary', 'strengths', 'improvements', 'visualCritique', 'nextAction', 'scores'],
       }),
       attachedImage,
+      thinkingLevel: 'MEDIUM',
     })
 
     return {
@@ -691,6 +703,7 @@ export async function requestLeadChat(params: {
         },
         required: ['reply', 'taggedHint'],
       }),
+      thinkingLevel: 'LOW',
     })
 
     return {
@@ -853,6 +866,7 @@ export async function requestIgniumReport(params: {
           'growthRecommendations',
         ],
       }),
+      thinkingLevel: 'MEDIUM',
     })
 
     const randomCode = String(Math.floor(1000 + Math.random() * 9000))
