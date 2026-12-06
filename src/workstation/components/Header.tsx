@@ -1,5 +1,6 @@
 import { ArrowUpRight, Home, KeyRound, RotateCcw } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
+import { getLevelProfile } from '@/workstation/data/entranceExam'
 import type { AiProvider, ApiMode } from '@/workstation/services/api'
 import type { AppView, SimulationSession } from '@/workstation/types/simulation'
 import { formatVirtualTime } from '@/workstation/utils/image'
@@ -73,7 +74,16 @@ export function Header({
               <span aria-hidden="true">·</span>
               <span>{TRACK_SHORT_LABELS[session.trackId] ?? '실무 트랙'}</span>
               <span aria-hidden="true">·</span>
-              <span>{session.candidateName} 사원</span>
+              <span>{session.candidateName}</span>
+              {session.gamification && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums border border-[var(--charcoal)] bg-[var(--sand)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--charcoal)]">
+                    {getLevelProfile(session.gamification.currentLevel).code}{' '}
+                    {getLevelProfile(session.gamification.currentLevel).title} · {session.gamification.xp} XP
+                  </span>
+                </>
+              )}
             </div>
           )}
         </div>

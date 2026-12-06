@@ -4,24 +4,32 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowRight,
+  Award,
   Check,
   CheckSquare,
   ChevronDown,
   ChevronUp,
   FileImage,
   HelpCircle,
+  Lightbulb,
   Lock,
   Mail,
   MessageSquare,
   Paperclip,
   RefreshCw,
   Send,
+  Sparkles,
   Square,
   Trash2,
   Upload,
   Zap,
 } from 'lucide-react'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
+import {
+  getLevelProfile,
+  getTaskLevelHint,
+  getXpProgressToNextLevel,
+} from '@/workstation/data/entranceExam'
 import {
   SalesDataSandbox,
   SalesEvalSummaryCard,
@@ -104,7 +112,19 @@ export function WorkspaceView({
   const [mobilePane, setMobilePane] = useState<'work' | 'review' | 'chat'>('work')
   const [selectedAttemptIdx, setSelectedAttemptIdx] = useState<number | null>(null)
   const [showQuickGuide, setShowQuickGuide] = useState(false)
+  const [showBadgesPanel, setShowBadgesPanel] = useState(false)
+  const [showLevelHint, setShowLevelHint] = useState(true)
   const [showOptionalExtras, setShowOptionalExtras] = useState(() => !isSales)
+
+  const gamification = session.gamification ?? {
+    startingLevel: 1 as const,
+    currentLevel: 1 as const,
+    xp: 0,
+    badges: [],
+  }
+  const levelProfile = getLevelProfile(gamification.currentLevel)
+  const xpProgress = getXpProgressToNextLevel(gamification.xp, gamification.currentLevel)
+  const levelHint = getTaskLevelHint(activeTask.id, gamification.currentLevel)
   const [showScoringGuide, setShowScoringGuide] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [uploadError, setUploadError] = useState('')
@@ -243,9 +263,33 @@ export function WorkspaceView({
             <span className="tabular-nums">
               {passedCount} / {track.tasks.length}단계 완료
             </span>
+            <span>·</span>
+            <span className="inline-flex items-center gap-1.5 border border-[var(--charcoal)] bg-[var(--ivory)] px-2 py-0.5 text-[11px] font-semibold text-[var(--charcoal)]">
+              <span>{levelProfile.code} {levelProfile.title}</span>
+              <span className="tabular-nums text-[var(--muted)]">· {gamification.xp} XP</span>
+            </span>
+            {xpProgress.nextLabel && (
+              <span className="hidden items-center gap-1.5 text-[11px] text-[var(--muted)] sm:inline-flex" title={`${xpProgress.nextLabel} 승급까지 ${xpProgress.remainingXp} XP 남음`}>
+                <span className="h-1.5 w-14 overflow-hidden bg-[var(--border)]">
+                  <span
+                    className="block h-full bg-[var(--charcoal)] transition-all duration-500"
+                    style={{ width: `${xpProgress.pct}%` }}
+                  />
+                </span>
+                <span className="tabular-nums">{xpProgress.remainingXp} XP 남음</span>
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-[11.5px]">
+            <button
+              type="button"
+              onClick={() => setShowBadgesPanel((prev) => !prev)}
+              className="inline-flex items-center gap-1 font-medium text-[var(--charcoal)] hover:underline"
+            >
+              <Award className="h-3.5 w-3.5" />
+              <span className="tabular-nums">뱃지 ({gamification.badges.length})</span>
+            </button>
             {isSales && !session.twistUnlocked && (
               <button
                 type="button"
@@ -273,6 +317,61 @@ export function WorkspaceView({
             </button>
           </div>
         </div>
+
+        {gamification.lastXpGain && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--pass-bg)] px-4 py-1.5 text-[11.5px] text-[var(--pass)]">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                {gamification.lastXpGain.leveledUp
+                  ? `🎉 레벨 승급! ${levelProfile.code} ${levelProfile.title} 달성 · +${gamification.lastXpGain.amount} XP (${gamification.lastXpGain.reason})`
+                  : `+${gamification.lastXpGain.amount} XP 적립 · ${gamification.lastXpGain.reason}`}
+              </span>
+            </span>
+            {xpProgress.nextLabel && (
+              <span className="tabular-nums text-[11px] opacity-85">
+                다음 승급({xpProgress.nextLabel})까지 {xpProgress.remainingXp} XP
+              </span>
+            )}
+          </div>
+        )}
+
+        {showBadgesPanel && (
+          <div className="border-b border-[var(--border)] bg-[var(--sand)]/40 px-4 py-2.5">
+            <div className="mb-1.5 flex items-center justify-between text-[11.5px]">
+              <strong className="text-[var(--charcoal)]">
+                획득 실무 뱃지 · {levelProfile.code} {levelProfile.title}
+                {levelProfile.xpBonusRate > 0 ? ` (과제 경험치 +${Math.round(levelProfile.xpBonusRate * 100)}% 보너스)` : ''}
+              </strong>
+              <button
+                type="button"
+                onClick={() => setShowBadgesPanel(false)}
+                className="text-[11px] text-[var(--muted)] hover:text-[var(--charcoal)]"
+              >
+                닫기
+              </button>
+            </div>
+            {gamification.badges.length === 0 ? (
+              <p className="text-[12px] text-[var(--muted)]">
+                아직 획득한 뱃지가 없습니다. 팀장 질문이나 과제 첫 통과 시 실무 뱃지가 해금됩니다.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {gamification.badges.map((b) => (
+                  <div
+                    key={b.id}
+                    className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--ivory)] px-2.5 py-1 text-[11.5px]"
+                    title={b.detail}
+                  >
+                    <Award className="h-3 w-3 text-[var(--pass)]" />
+                    <span className="font-semibold text-[var(--charcoal)]">{b.label}</span>
+                    <span className="hidden text-[11px] text-[var(--muted)] sm:inline">· {b.detail}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {showQuickGuide && (
           <div className="border-b border-[var(--border)] bg-[var(--sand)]/35 px-4 py-2.5 text-[12px] text-[var(--graphite)]">
@@ -619,6 +718,27 @@ export function WorkspaceView({
                   })}
                 </div>
               </div>
+
+              {levelHint && (
+                <div className="mt-4 border border-[var(--pending-border)] bg-[var(--pending-bg)] px-3.5 py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowLevelHint((prev) => !prev)}
+                    className="flex w-full items-center justify-between text-[12px] font-semibold text-[var(--pending)]"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Lightbulb className="h-3.5 w-3.5" />
+                      <span>{levelProfile.code} {levelProfile.title} 맞춤 실무 팁</span>
+                    </span>
+                    {showLevelHint ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                  </button>
+                  {showLevelHint && (
+                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--charcoal)]">
+                      {levelHint}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           </article>
 

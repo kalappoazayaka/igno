@@ -4,7 +4,57 @@ export type TrackCategory = 'design' | 'sales'
 
 export type TaskStatus = 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS'
 
-export type AppView = 'onboarding' | 'workspace' | 'logs' | 'ignium'
+export type AppView = 'onboarding' | 'exam' | 'workspace' | 'logs' | 'ignium'
+
+export type CompetencyLevel = 1 | 2 | 3 | 4
+
+export interface EntranceExamQuestion {
+  id: string
+  skillTag: string
+  prompt: string
+  choices: string[]
+  correctIndex: number
+  explanation: string
+}
+
+export interface EntranceExamAnswerRecord {
+  questionId: string
+  selectedIndex: number
+  isCorrect: boolean
+}
+
+export interface EntranceExamResult {
+  trackId: TrackId
+  score: number
+  correctCount: number
+  totalCount: number
+  maxStreak: number
+  assignedLevel: CompetencyLevel
+  earnedXp: number
+  skipped?: boolean
+  completedAt: string
+  answers: EntranceExamAnswerRecord[]
+}
+
+export interface GamificationBadge {
+  id: string
+  label: string
+  detail: string
+  unlockedAt: string
+}
+
+export interface GamificationState {
+  startingLevel: CompetencyLevel
+  currentLevel: CompetencyLevel
+  xp: number
+  badges: GamificationBadge[]
+  lastXpGain?: {
+    amount: number
+    reason: string
+    leveledUp?: boolean
+    timestamp: string
+  }
+}
 
 export interface DecisionOption {
   id: string
@@ -238,4 +288,6 @@ export interface SimulationSession {
   chatByTask: Record<string, ChatMessage[]>
   logs: ProcessLogEntry[]
   igniumReport: IgniumReport | null
+  examResult?: EntranceExamResult | null
+  gamification?: GamificationState
 }

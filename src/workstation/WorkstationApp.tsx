@@ -2,10 +2,17 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { KeyRound, X } from 'lucide-react'
 import { Header } from '@/workstation/components/Header'
 import { OnboardingView } from '@/workstation/components/OnboardingView'
+import { EntranceExamView } from '@/workstation/components/EntranceExamView'
 import { WorkspaceView } from '@/workstation/components/WorkspaceView'
 import { ProcessLogView } from '@/workstation/components/ProcessLogView'
 import { IgniumReportView } from '@/workstation/components/IgniumReportView'
 import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
+import {
+  computeLevelFromXp,
+  createInitialGamification,
+  createSkippedExamResult,
+  getLevelProfile,
+} from '@/workstation/data/entranceExam'
 import {
   calculateMarginPct,
   gradeTargetSelection,
@@ -29,6 +36,9 @@ import type {
   AppView,
   ChatMessage,
   CompetencyScores,
+  EntranceExamResult,
+  GamificationBadge,
+  GamificationState,
   ProcessLogEntry,
   SalesQuantitativeEval,
   SimulationSession,
@@ -82,16 +92,27 @@ function loadSavedSession(): SimulationSession | null {
     if (!parsed?.candidateName || !parsed?.trackId || !DESIGNER_TRACKS[parsed.trackId]) {
       return null
     }
-    if (!parsed.twistTriggerAfterStep || typeof parsed.twistTimeMinutes !== 'number') {
-      const fallback = parsed.twistUnlocked
+    const withGamification: SimulationSession = parsed.gamification
+      ? parsed
+      : {
+          ...parsed,
+          gamification: {
+            startingLevel: 1,
+            currentLevel: 1,
+            xp: 0,
+            badges: [],
+          },
+        }
+    if (!withGamification.twistTriggerAfterStep || typeof withGamification.twistTimeMinutes !== 'number') {
+      const fallback = withGamification.twistUnlocked
         ? { twistTriggerAfterStep: 2 as const, twistTimeMinutes: 300 }
         : rollRandomTwist()
       return {
-        ...parsed,
+        ...withGamification,
         ...fallback,
       }
     }
-    return parsed
+    return withGamification
   } catch {
     return null
   }
@@ -110,6 +131,7 @@ function getInitialTrackFromUrl(): TrackId | undefined {
 export default function App() {
   const [initialTrackId, setInitialTrackId] = useState<TrackId | undefined>(() => getInitialTrackFromUrl())
   const [session, setSession] = useState<SimulationSession | null>(() => loadSavedSession())
+  const [pendingCandidate, setPendingCandidate] = useState<{ candidateName: string; trackId: TrackId } | null>(null)
   const [view, setView] = useState<AppView>(() => (loadSavedSession() ? 'workspace' : 'onboarding'))
   const [apiMode, setApiMode] = useState<ApiMode>('server')
   const [aiProvider, setAiProvider] = useState<AiProvider>(() => getBrowserAiProvider())
@@ -300,20 +322,47 @@ export default function App() {
     }
   }, [session, activeTrack])
 
-  const handleStartWorkday = (candidateName: string, trackId: TrackId) => {
+  const handleStartExam = (candidateName: string, trackId: TrackId) => {
+    setPendingCandidate({ candidateName, trackId })
+    setView('exam')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleStartWorkday = (
+    candidateName: string,
+    trackId: TrackId,
+    examResult?: EntranceExamResult,
+  ) => {
     const track = DESIGNER_TRACKS[trackId]
     const nowIso = new Date().toISOString()
     const firstTask = track.tasks[0]
     const twistRoll = rollRandomTwist()
+    const effectiveExam = examResult ?? createSkippedExamResult(trackId)
+    const initialGamification = createInitialGamification(effectiveExam)
+    const startProfile = getLevelProfile(initialGamification.startingLevel)
 
     const initialLogs: ProcessLogEntry[] = [
+      ...(effectiveExam.skipped
+        ? []
+        : [
+            {
+              id: makeId('log'),
+              timestamp: nowIso,
+              virtualTime: '08:45',
+              stageLabel: '입사시험 · 레벨 배정',
+              category: 'CLOCK_IN' as const,
+              title: `${track.title} 입사시험 완료 — ${effectiveExam.score}점 (${startProfile.code} ${startProfile.title} 배정)`,
+              detail: `${effectiveExam.correctCount}/${effectiveExam.totalCount}문항 정답 · 시작 ${initialGamification.xp} XP · 뱃지 ${initialGamification.badges.length}개 획득`,
+              status: 'PASS' as const,
+            },
+          ]),
       {
         id: makeId('log'),
         timestamp: nowIso,
         virtualTime: '09:00',
         stageLabel: '출근 완료',
         category: 'CLOCK_IN',
-        title: `${candidateName} 사원 출근 완료 (${track.title})`,
+        title: `${candidateName} ${startProfile.title}(${startProfile.code}) 출근 완료 (${track.title})`,
         detail: `${track.company} · ${track.teamName} 배정 (${track.leadName} ${track.leadTitle})`,
         status: 'PASS',
       },
@@ -344,7 +393,10 @@ export default function App() {
       chatByTask: {},
       logs: initialLogs,
       igniumReport: null,
+      examResult: effectiveExam,
+      gamification: initialGamification,
     })
+    setPendingCandidate(null)
     setReviewError(null)
     setChatError(null)
     setIgniumError(null)
@@ -360,6 +412,7 @@ export default function App() {
       return
     }
     setSession(null)
+    setPendingCandidate(null)
     setReviewError(null)
     setChatError(null)
     setIgniumError(null)
@@ -538,10 +591,102 @@ export default function App() {
           })
         }
 
+        const wasAlreadyPassed = (prev.submissions[taskId] ?? []).some(
+          (s) => s.review.verdict === 'PASS',
+        )
+        const curGam: GamificationState = prev.gamification ?? {
+          startingLevel: 1,
+          currentLevel: 1,
+          xp: 0,
+          badges: [],
+        }
+        let nextGam: GamificationState = curGam
+
+        if (review.verdict === 'PASS' && !wasAlreadyPassed) {
+          const levelProf = getLevelProfile(curGam.currentLevel)
+          let rawXp = 100
+          const reasons: string[] = ['과제 승인 +100']
+          if (attempt === 1) {
+            rawXp += 30
+            reasons.push('1차 원샷 통과 +30')
+          }
+          if (task.isTwist) {
+            rawXp += 50
+            reasons.push('돌발 위기 돌파 +50')
+          }
+          if (salesEval?.targetAccuracyPct === 100) {
+            rawXp += 40
+            reasons.push('정답 100% +40')
+          }
+          if (salesEval?.marginPassed || salesEval?.roiPassed) {
+            rawXp += 30
+            reasons.push('수익성 PASS +30')
+          }
+          const gainedXp = Math.round(rawXp * (1 + levelProf.xpBonusRate))
+          const nextXp = curGam.xp + gainedXp
+          const nextLevel = computeLevelFromXp(nextXp, curGam.startingLevel)
+          const leveledUp = nextLevel > curGam.currentLevel
+
+          const newBadges: GamificationBadge[] = [...curGam.badges]
+          const pushBadge = (id: string, label: string, detail: string) => {
+            if (!newBadges.some((b) => b.id === id)) {
+              newBadges.push({ id, label, detail, unlockedAt: nowIso })
+            }
+          }
+          if (attempt === 1) {
+            pushBadge('one-shot', '원샷 통과', '수정 요청 없이 1차 제출 즉시 승인')
+          }
+          if (task.isTwist) {
+            pushBadge('crisis-solver', '돌발 위기 해결사', '예고 없는 긴급 돌발 상황 돌파')
+          }
+          if (salesEval?.targetAccuracyPct === 100) {
+            pushBadge('data-sniper', '데이터 저격수', '오류 명단·거래처 타깃 100% 정확 선별')
+          }
+          if (salesEval?.marginPassed || salesEval?.roiPassed) {
+            pushBadge('profit-guardian', '수익성 수호자', '목표 마진율/순 판촉 ROI 정량 기준 통과')
+          }
+          const allNowPassed = activeTrack.tasks.every(
+            (t) =>
+              t.id === taskId ||
+              (prev.submissions[t.id] ?? []).some((s) => s.review.verdict === 'PASS'),
+          )
+          if (allNowPassed) {
+            pushBadge('first-day-complete', '완벽한 첫 출근', '하루 4단계 실무 과제 전체 승인 완료')
+          }
+
+          if (leveledUp) {
+            const nextProf = getLevelProfile(nextLevel)
+            newLogs.push({
+              id: makeId('log'),
+              timestamp: nowIso,
+              virtualTime: formatVirtualTime(nextVirtualMin),
+              stageLabel: '역량 레벨 승급',
+              category: 'REVIEW',
+              title: `🎉 ${nextProf.code} ${nextProf.title} 승급 (${nextXp} XP 달성)`,
+              detail: `${levelProf.code} ${levelProf.title}에서 한 단계 성장했습니다.`,
+              status: 'PASS',
+            })
+          }
+
+          nextGam = {
+            ...curGam,
+            currentLevel: nextLevel,
+            xp: nextXp,
+            badges: newBadges,
+            lastXpGain: {
+              amount: gainedXp,
+              reason: reasons.join(' · '),
+              leveledUp,
+              timestamp: nowIso,
+            },
+          }
+        }
+
         return {
           ...prev,
           virtualMinutesFromNine: nextVirtualMin,
           twistUnlocked: prev.twistUnlocked || shouldUnlockTwist,
+          gamification: nextGam,
           submissions: {
             ...prev.submissions,
             [taskId]: [...(prev.submissions[taskId] ?? []), newSubmission],
@@ -582,8 +727,46 @@ export default function App() {
 
     setSession((prev) => {
       if (!prev) return prev
+      const totalQuestionsSoFar = Object.values(prev.chatByTask).reduce(
+        (acc, list) => acc + list.filter((m) => m.role === 'candidate').length,
+        0,
+      )
+      const curGam: GamificationState = prev.gamification ?? {
+        startingLevel: 1,
+        currentLevel: 1,
+        xp: 0,
+        badges: [],
+      }
+      let nextGam = curGam
+      if (totalQuestionsSoFar < 3) {
+        const nextXp = curGam.xp + 15
+        const nextLevel = computeLevelFromXp(nextXp, curGam.startingLevel)
+        const badges = [...curGam.badges]
+        if (!badges.some((b) => b.id === 'curious-asker')) {
+          badges.push({
+            id: 'curious-asker',
+            label: '적극 질문가',
+            detail: 'AI 팀장에게 1:1 질문으로 업무 맥락 확인',
+            unlockedAt: nowIso,
+          })
+        }
+        nextGam = {
+          ...curGam,
+          currentLevel: nextLevel,
+          xp: nextXp,
+          badges,
+          lastXpGain: {
+            amount: 15,
+            reason: 'AI 팀장 실무 질문 +15 XP',
+            leveledUp: nextLevel > curGam.currentLevel,
+            timestamp: nowIso,
+          },
+        }
+      }
+
       return {
         ...prev,
+        gamification: nextGam,
         chatByTask: {
           ...prev.chatByTask,
           [taskId]: [...(prev.chatByTask[taskId] ?? []), candidateMsg],
@@ -888,12 +1071,27 @@ export default function App() {
       />
 
       <main>
-        {!session || !activeTrack || view === 'onboarding' ? (
+        {view === 'exam' && pendingCandidate ? (
+          <EntranceExamView
+            candidateName={pendingCandidate.candidateName}
+            track={DESIGNER_TRACKS[pendingCandidate.trackId]}
+            onBackToOnboarding={() => {
+              setPendingCandidate(null)
+              setView('onboarding')
+            }}
+            onCompleteExam={(examResult) =>
+              handleStartWorkday(pendingCandidate.candidateName, pendingCandidate.trackId, examResult)
+            }
+          />
+        ) : !session || !activeTrack || view === 'onboarding' ? (
           <OnboardingView
             apiMode={apiMode}
             geminiConfigured={aiConfigured}
             initialTrackId={initialTrackId}
-            onStartWorkday={handleStartWorkday}
+            onStartExam={handleStartExam}
+            onSkipExamStart={(name, tId) =>
+              handleStartWorkday(name, tId, createSkippedExamResult(tId))
+            }
             onOpenApiKeyModal={openApiKeyModal}
           />
         ) : view === 'logs' ? (

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { AlertTriangle, ArrowRight, Check, KeyRound } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Check, KeyRound, Trophy } from 'lucide-react'
 import type { ApiMode } from '@/workstation/services/api'
+import { LEVEL_LIST } from '@/workstation/data/entranceExam'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
 import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
 
@@ -8,7 +9,8 @@ interface OnboardingViewProps {
   apiMode: ApiMode
   geminiConfigured: boolean | null
   initialTrackId?: TrackId
-  onStartWorkday: (candidateName: string, trackId: TrackId) => void
+  onStartExam: (candidateName: string, trackId: TrackId) => void
+  onSkipExamStart: (candidateName: string, trackId: TrackId) => void
   onOpenApiKeyModal: () => void
 }
 
@@ -16,7 +18,8 @@ export function OnboardingView({
   apiMode,
   geminiConfigured,
   initialTrackId,
-  onStartWorkday,
+  onStartExam,
+  onSkipExamStart,
   onOpenApiKeyModal,
 }: OnboardingViewProps) {
   const [categoryFilter, setCategoryFilter] = useState<'all' | TrackCategory>(() => {
@@ -62,7 +65,17 @@ export function OnboardingView({
       return
     }
     setNameError('')
-    onStartWorkday(trimmed, selectedTrack)
+    onStartExam(trimmed, selectedTrack)
+  }
+
+  const handleSkipExam = () => {
+    const trimmed = candidateName.trim()
+    if (trimmed.length < 2) {
+      setNameError('사원증과 IGNIUM 인증서에 표기될 성함을 2자 이상 입력해 주세요.')
+      return
+    }
+    setNameError('')
+    onSkipExamStart(trimmed, selectedTrack)
   }
 
   return (
@@ -261,13 +274,42 @@ export function OnboardingView({
               {nameError && <p className="mt-1.5 text-[12px] text-[var(--revise)]">{nameError}</p>}
             </div>
 
-            {/* Selected Track Daily Schedule */}
+            {/* Selected Track Entrance Exam & Level Preview */}
             <div className="mt-6 border-t border-[var(--border)] pt-5">
-              <div className="mb-3 flex items-center justify-between text-[11.5px] text-[var(--muted)]">
+              <div className="mb-2.5 flex items-center justify-between text-[11.5px] text-[var(--muted)]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--charcoal)]">
+                  <Trophy className="h-3.5 w-3.5" />
+                  <span>직무 입사시험 · 레벨 배정</span>
+                </span>
+                <span>5문항 · 약 2분</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 text-[11.5px]">
+                {LEVEL_LIST.map((lvl) => (
+                  <div
+                    key={lvl.level}
+                    className="flex items-center justify-between border border-[var(--border)] bg-[var(--sand)]/45 px-2.5 py-1.5"
+                  >
+                    <span className="font-semibold text-[var(--charcoal)]">
+                      {lvl.code} {lvl.title}
+                    </span>
+                    <span className="tabular-nums text-[10.5px] text-[var(--muted)]">
+                      {lvl.minExamScore}점+
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">
+                입사시험 성적에 따라 시작 직급과 XP가 정해지며, 근무 중 활동으로 다음 레벨까지 승급할 수 있습니다.
+              </p>
+            </div>
+
+            {/* Selected Track Daily Schedule */}
+            <div className="mt-5 border-t border-[var(--border)] pt-4">
+              <div className="mb-2.5 flex items-center justify-between text-[11.5px] text-[var(--muted)]">
                 <span className="font-medium text-[var(--charcoal)]">{activeTrack.company} 일일 일정</span>
                 <span>4단계 · 돌발 1건 포함</span>
               </div>
-              <ol className="space-y-2.5 text-[12.5px]">
+              <ol className="space-y-2 text-[12.5px]">
                 {activeTrack.tasks.map((t) => (
                   <li key={t.id} className="flex items-start gap-3">
                     <span className="tabular-nums w-11 shrink-0 font-medium text-[var(--charcoal)]">
@@ -286,9 +328,17 @@ export function OnboardingView({
               </ol>
             </div>
 
-            <button type="submit" className="igno-btn igno-btn--primary mt-6 w-full">
-              <span>09:00 출근하기</span>
+            <button type="submit" className="igno-btn igno-btn--primary mt-5 w-full">
+              <span>입사시험 응시 및 레벨 배정</span>
               <ArrowRight className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSkipExam}
+              className="mt-2.5 w-full py-1.5 text-center text-[12px] text-[var(--muted)] underline underline-offset-4 hover:text-[var(--charcoal)]"
+            >
+              시험 건너뛰기 (LV.1 인턴으로 바로 출근)
             </button>
           </div>
         </div>

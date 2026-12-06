@@ -1,5 +1,6 @@
-import { AlertTriangle, ArrowLeft, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Award, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
 import { IgnoLockup, StatusChip } from '@/workstation/components/IgnoBrand'
+import { getLevelProfile } from '@/workstation/data/entranceExam'
 import { computeSalesCertificateMetrics } from '@/workstation/data/salesData'
 import type { CompetencyScores, DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
 import { formatClockTimestamp } from '@/workstation/utils/image'
@@ -53,6 +54,10 @@ export function IgniumReportView({
 
   const isSales = track.category === 'sales'
   const salesCertMetrics = isSales ? computeSalesCertificateMetrics(track.id, session.submissions) : null
+  const gamification = session.gamification
+  const examResult = session.examResult
+  const startProfile = gamification ? getLevelProfile(gamification.startingLevel) : null
+  const finalProfile = gamification ? getLevelProfile(gamification.currentLevel) : null
 
   const certPrefix =
     track.id === 'uiux'
@@ -195,8 +200,47 @@ export function IgniumReportView({
           </div>
         </div>
 
+        {/* Entrance Exam & Level Progression Strip */}
+        {gamification && startProfile && finalProfile && (
+          <div className="mt-6 border border-[var(--line-light)] bg-[var(--ivory)]/5 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3 text-[12.5px]">
+                <span className="border border-[var(--line-light)] px-2 py-0.5 text-[11px] font-semibold text-[var(--pass-dark)]">
+                  최종 {finalProfile.code} · {finalProfile.title}
+                </span>
+                {examResult && !examResult.skipped && (
+                  <span className="tabular-nums text-[var(--ivory)]/80">
+                    입사시험 {examResult.score}점 ({examResult.correctCount}/{examResult.totalCount})
+                  </span>
+                )}
+                <span className="tabular-nums text-[var(--ivory)]/80">
+                  레벨 변화: {startProfile.code} → {finalProfile.code}
+                  {gamification.currentLevel > gamification.startingLevel ? ' (근무 중 승급!)' : ''}
+                </span>
+                <span className="tabular-nums font-semibold text-[var(--pending-dark)]">
+                  누적 {gamification.xp} XP
+                </span>
+              </div>
+
+              {gamification.badges.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {gamification.badges.map((b) => (
+                    <span
+                      key={b.id}
+                      className="inline-flex items-center gap-1 border border-[var(--line-light)] px-2 py-0.5 text-[11px] text-[var(--ivory)]/85"
+                    >
+                      <Award className="h-3 w-3 text-[var(--pass-dark)]" />
+                      <span>{b.label}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Footer Signature Line */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line-light)] pt-6 text-[12px] text-[var(--ivory)]/70">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line-light)] pt-6 text-[12px] text-[var(--ivory)]/70">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[var(--pass-dark)]" />
             <span>
