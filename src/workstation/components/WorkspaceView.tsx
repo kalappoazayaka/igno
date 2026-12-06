@@ -454,7 +454,7 @@ export function WorkspaceView({
       {workStep === 'brief' && (
         <article className="border border-[var(--border)] bg-[var(--ivory)] p-5 sm:p-7">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
                 <span>
                   {activeTask.senderName} · <span className="tabular-nums">{activeTask.timeSlot}</span>
@@ -534,7 +534,7 @@ export function WorkspaceView({
             </div>
 
             {/* Integrated Materials Viewer (1 view at a time via clean sub-tabs) */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <div className="border border-[var(--border)] bg-[var(--ivory)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)]/65 px-3 py-2">
                   <span className="px-1 text-[11.5px] font-semibold text-[var(--charcoal)]">
@@ -905,7 +905,7 @@ export function WorkspaceView({
             <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
               {hasQuickTools ? (
                 <>
-                  <div className="space-y-5 lg:col-span-6">
+                  <div className="min-w-0 space-y-5 lg:col-span-6">
                     {strategyChoicesSection}
                     {isSales && (
                       <SalesReportInputs
@@ -919,7 +919,7 @@ export function WorkspaceView({
                     {rationaleAndExtrasSection}
                   </div>
 
-                  <aside className="hidden space-y-4 border border-[var(--border)] bg-[var(--sand)]/35 p-4 lg:sticky lg:top-20 lg:col-span-6 lg:block">
+                  <aside className="hidden min-w-0 space-y-4 border border-[var(--border)] bg-[var(--sand)]/35 p-4 lg:sticky lg:top-20 lg:col-span-6 lg:block">
                     <div className="border-b border-[var(--border)] pb-2 text-[12px] font-semibold text-[var(--charcoal)]">
                       참고 데이터 표 · 계산기
                     </div>
@@ -950,7 +950,7 @@ export function WorkspaceView({
                 </>
               ) : (
                 <>
-                  <div className="space-y-5 lg:col-span-6">
+                  <div className="min-w-0 space-y-5 lg:col-span-6">
                     {strategyChoicesSection}
                     {isSales && (
                       <SalesReportInputs
@@ -963,7 +963,7 @@ export function WorkspaceView({
                     )}
                   </div>
 
-                  <div className="space-y-4 lg:col-span-6">
+                  <div className="min-w-0 space-y-4 lg:col-span-6">
                     {rationaleAndExtrasSection}
                   </div>
                 </>
@@ -1072,7 +1072,7 @@ export function WorkspaceView({
               )}
 
               <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-                <div className="space-y-5 lg:col-span-7">
+                <div className="min-w-0 space-y-5 lg:col-span-7">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <StatusChip
@@ -1129,7 +1129,7 @@ export function WorkspaceView({
                 </div>
 
                 {/* 4 Competency Scores */}
-                <div className="border border-[var(--border)] bg-[var(--sand)]/40 p-5 lg:col-span-5">
+                <div className="min-w-0 border border-[var(--border)] bg-[var(--sand)]/40 p-5 lg:col-span-5">
                   <div className="mb-3.5 flex items-center justify-between text-[12.5px]">
                     <span className="font-semibold text-[var(--charcoal)]">4대 역량 점수</span>
                     {viewedAvgScore !== null && (
@@ -1293,7 +1293,7 @@ export function WorkspaceView({
             <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7 sm:py-7">
               <div className="grid gap-6 md:grid-cols-12 md:gap-8">
               {/* Left Column: 4-Stage Tasks */}
-              <section className="md:col-span-7">
+              <section className="min-w-0 md:col-span-7">
                 <div className="mb-3 flex items-center justify-between text-[12px] font-semibold text-[var(--muted)]">
                   <span>오늘의 업무 단계</span>
                   <span className="tabular-nums">
@@ -1365,7 +1365,7 @@ export function WorkspaceView({
               </section>
 
               {/* Right Column: Level/XP/Badges, Tools, How-To */}
-              <div className="space-y-6 md:col-span-5">
+              <div className="min-w-0 space-y-6 md:col-span-5">
                 {/* 1. Level, XP & Badges */}
                 <section>
                   <div className="mb-3 text-[12px] font-semibold text-[var(--muted)]">내 직급 · 경험치 · 뱃지</div>
