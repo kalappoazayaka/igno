@@ -7,145 +7,6 @@ export function initIntro() {
   "use strict";
 
   /* --------------------------------------------------------------------------
-     0. Subtle Web Audio API Feedback (Opt-in via Sound Toggle)
-     -------------------------------------------------------------------------- */
-  let audioCtx = null;
-  let ambientGain = null;
-  let soundEnabled = false;
-
-  function playSoftTick(freq = 520, duration = 0.035) {
-    if (!soundEnabled || !audioCtx) return;
-    try {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    } catch (_) {
-      // Ignore audio errors when browser policy blocks playback
-    }
-  }
-
-  function toggleAmbientSound(btn) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) {
-      soundEnabled = !soundEnabled;
-      btn.classList.toggle("on", soundEnabled);
-      btn.setAttribute("aria-pressed", String(soundEnabled));
-      return;
-    }
-
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass();
-      // Subtle warm brown-like filtered low ambient room tone
-      const bufferSize = audioCtx.sampleRate * 2;
-      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const output = noiseBuffer.getChannelData(0);
-      let lastOut = 0;
-      for (let i = 0; i < bufferSize; i += 1) {
-        const white = Math.random() * 2 - 1;
-        output[i] = (lastOut + 0.02 * white) / 1.02;
-        lastOut = output[i];
-        output[i] *= 0.8;
-      }
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = noiseBuffer;
-      noise.loop = true;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 260;
-
-      ambientGain = audioCtx.createGain();
-      ambientGain.gain.value = 0.0001;
-
-      noise.connect(filter);
-      filter.connect(ambientGain);
-      ambientGain.connect(audioCtx.destination);
-      noise.start();
-    }
-
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-
-    soundEnabled = !soundEnabled;
-    btn.classList.toggle("on", soundEnabled);
-    btn.setAttribute("aria-pressed", String(soundEnabled));
-
-    const targetGain = soundEnabled ? 0.022 : 0.0001;
-    ambientGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.25);
-
-    if (soundEnabled) {
-      playSoftTick(600, 0.04);
-      showToast("사운드 켜짐", "사무실 배경음과 클릭 소리를 켰습니다.");
-    } else {
-      showToast("사운드 꺼짐", "배경 사운드를 껐습니다.");
-    }
-  }
-
-  const soundToggleBtn = document.getElementById("soundToggleBtn");
-  if (soundToggleBtn) {
-    soundToggleBtn.addEventListener("click", () => toggleAmbientSound(soundToggleBtn));
-  }
-
-  /* --------------------------------------------------------------------------
-     1. Toast Notification Helper
-     -------------------------------------------------------------------------- */
-  const toastStack = document.getElementById("toastStack");
-  let toastSeq = 0;
-
-  function showToast(title, text) {
-    if (!toastStack) return;
-    toastSeq += 1;
-    const stairId = `igno-stair-toast-${toastSeq}`;
-    const portalId = `igno-portal-toast-${toastSeq}`;
-    const toast = document.createElement("div");
-    toast.className = "toast";
-    toast.innerHTML = `
-      <svg class="toast-symbol" viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <g transform="translate(0 12)">
-          <defs>
-            <clipPath id="${stairId}"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
-            <mask id="${portalId}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
-              <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
-              <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
-            </mask>
-          </defs>
-          <g mask="url(#${portalId})">
-            <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
-            <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
-          </g>
-          <g clip-path="url(#${stairId})">
-            <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
-            <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
-            <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
-            <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
-            <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
-          </g>
-        </g>
-      </svg>
-      <div class="toast-body">
-        <span class="toast-title">${title}</span>
-        <span class="toast-text">${text}</span>
-      </div>
-    `;
-    toastStack.appendChild(toast);
-
-    requestAnimationFrame(() => toast.classList.add("is-visible"));
-
-    setTimeout(() => {
-      toast.classList.remove("is-visible");
-      setTimeout(() => toast.remove(), 260);
-    }, 3600);
-  }
-
-  /* --------------------------------------------------------------------------
      2. Scroll Reveal & Right-Rail Scroll Meter
      -------------------------------------------------------------------------- */
   const revealEls = document.querySelectorAll(".reveal");
@@ -166,32 +27,21 @@ export function initIntro() {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  const scrollMeterFill = document.getElementById("scrollMeterFill");
-  const symbolPill = document.querySelector(".symbol-pill");
-  const isTouchDevice = window.matchMedia && window.matchMedia("(hover: none)").matches;
-  const prefersReducedMotion =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const heroSection = document.getElementById("top");
-  const heroCloud = document.getElementById("heroCloud");
+  const topbar = document.getElementById("topbar");
+  const navLinks = document.querySelectorAll(".topbar-nav a");
+  const navTargets = [...navLinks]
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
 
   function updateScrollMeter() {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
-    if (scrollMeterFill) {
-      scrollMeterFill.style.height = `${pct}%`;
-    }
-    if (symbolPill) {
-      symbolPill.classList.toggle("is-shown", window.scrollY > window.innerHeight * 0.45);
-    }
-    // Gentle scroll-linked drift on touch devices where pointer parallax is unavailable
-    if (isTouchDevice && !prefersReducedMotion && heroSection && heroCloud) {
-      const heroH = heroSection.offsetHeight || window.innerHeight;
-      if (window.scrollY <= heroH) {
-        const progress = Math.min(1, Math.max(0, window.scrollY / heroH));
-        heroCloud.style.setProperty("--my", (progress * 1.1).toFixed(3));
-        heroCloud.style.setProperty("--mx", (Math.sin(progress * Math.PI) * 0.35).toFixed(3));
-      }
-    }
+    if (topbar) topbar.classList.toggle("is-scrolled", window.scrollY > 8);
+    // Underline the section the reader is in
+    const probe = window.scrollY + 120;
+    let current = null;
+    navTargets.forEach((el) => {
+      if (el.offsetTop <= probe) current = el.id;
+    });
+    navLinks.forEach((link) => link.classList.toggle("is-current", link.getAttribute("href") === `#${current}`));
   }
   window.addEventListener("scroll", updateScrollMeter, { passive: true });
   updateScrollMeter();
@@ -199,21 +49,6 @@ export function initIntro() {
   /* --------------------------------------------------------------------------
      3. Hero 3D Parallax Cloud (Pointer on desktop) & Touch Swipe Helper
      -------------------------------------------------------------------------- */
-  if (heroSection && heroCloud && !isTouchDevice && !prefersReducedMotion) {
-    heroSection.addEventListener("mousemove", (e) => {
-      const rect = heroSection.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      heroCloud.style.setProperty("--mx", nx.toFixed(3));
-      heroCloud.style.setProperty("--my", ny.toFixed(3));
-    });
-
-    heroSection.addEventListener("mouseleave", () => {
-      heroCloud.style.setProperty("--mx", "0");
-      heroCloud.style.setProperty("--my", "0");
-    });
-  }
-
   /** Horizontal swipe helper that preserves normal vertical scrolling. */
   function attachSwipe(el, onSwipeLeft, onSwipeRight) {
     if (!el) return;
@@ -262,7 +97,6 @@ export function initIntro() {
     menuOverlay.setAttribute("aria-hidden", String(!open));
     menuOpenBtn.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
-    playSoftTick(open ? 560 : 420);
   }
 
   if (menuOpenBtn) menuOpenBtn.addEventListener("click", () => setMenuOpen(true));
@@ -325,7 +159,6 @@ export function initIntro() {
     storyModal.setAttribute("aria-hidden", String(!open));
     document.body.style.overflow = open ? "hidden" : "";
     if (open) renderFilmScene(0);
-    playSoftTick(open ? 580 : 420);
   }
 
   if (openStoryModalBtn) openStoryModalBtn.addEventListener("click", () => setStoryModalOpen(true));
@@ -336,12 +169,12 @@ export function initIntro() {
     });
     attachSwipe(
       storyModal.querySelector(".film-frame"),
-      () => { playSoftTick(540); renderFilmScene(filmIdx + 1); },
-      () => { playSoftTick(480); renderFilmScene(filmIdx - 1); }
+      () => { renderFilmScene(filmIdx + 1); },
+      () => { renderFilmScene(filmIdx - 1); }
     );
   }
-  if (filmPrevBtn) filmPrevBtn.addEventListener("click", () => { playSoftTick(480); renderFilmScene(filmIdx - 1); });
-  if (filmNextBtn) filmNextBtn.addEventListener("click", () => { playSoftTick(540); renderFilmScene(filmIdx + 1); });
+  if (filmPrevBtn) filmPrevBtn.addEventListener("click", () => { renderFilmScene(filmIdx - 1); });
+  if (filmNextBtn) filmNextBtn.addEventListener("click", () => { renderFilmScene(filmIdx + 1); });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -349,28 +182,6 @@ export function initIntro() {
       if (storyModal && storyModal.classList.contains("open")) setStoryModalOpen(false);
     }
   });
-
-  // Cycling Role Window
-  const roleTrack = document.getElementById("roleTrack");
-  const roleWindow = document.getElementById("roleWindow");
-  let roleIdx = 0;
-  const totalRoles = 4;
-
-  function stepRoleWord() {
-    if (!roleTrack) return;
-    roleIdx = (roleIdx + 1) % totalRoles;
-    roleTrack.style.transform = `translateY(-${roleIdx * 1.12}em)`;
-  }
-
-  let roleTimer = setInterval(stepRoleWord, 2800);
-  if (roleWindow) {
-    roleWindow.addEventListener("click", () => {
-      clearInterval(roleTimer);
-      playSoftTick(520);
-      stepRoleWord();
-      roleTimer = setInterval(stepRoleWord, 2800);
-    });
-  }
 
   /* --------------------------------------------------------------------------
      6. Interactive Evidence Bars (Section 02)
@@ -392,7 +203,6 @@ export function initIntro() {
       if (evidenceCallout && validityNotes[idx]) {
         evidenceCallout.innerHTML = validityNotes[idx];
       }
-      playSoftTick(500);
     });
   });
 
@@ -422,89 +232,6 @@ export function initIntro() {
         btn.setAttribute("aria-expanded", "true");
         if (icon) icon.textContent = "−";
       }
-      playSoftTick(500);
     });
   });
-
-  /* --------------------------------------------------------------------------
-     9. Universities & Roadmap Story Carousel (Section 05)
-     -------------------------------------------------------------------------- */
-  const storyTrack = document.getElementById("storyTrack");
-  const storySlides = document.querySelectorAll("#storyTrack .story-slide");
-  const storyCounter = document.getElementById("storyCounter");
-  const storyPrevBtn = document.getElementById("storyPrevBtn");
-  const storyNextBtn = document.getElementById("storyNextBtn");
-  const storyDots = document.querySelectorAll("#storyDots .carousel-dot");
-  let storyIdx = 0;
-
-  function goToStorySlide(index) {
-    if (!storyTrack || !storySlides.length) return;
-    storyIdx = (index + storySlides.length) % storySlides.length;
-    storyTrack.style.transform = `translateX(-${storyIdx * 100}%)`;
-    if (storyCounter) storyCounter.textContent = `0${storyIdx + 1} / 0${storySlides.length}`;
-    storySlides.forEach((s, i) => s.classList.toggle("is-active", i === storyIdx));
-    storyDots.forEach((d, i) => d.classList.toggle("is-active", i === storyIdx));
-  }
-
-  if (storyPrevBtn) storyPrevBtn.addEventListener("click", () => { playSoftTick(460); goToStorySlide(storyIdx - 1); });
-  if (storyNextBtn) storyNextBtn.addEventListener("click", () => { playSoftTick(520); goToStorySlide(storyIdx + 1); });
-  storyDots.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      playSoftTick(500);
-      goToStorySlide(Number(dot.getAttribute("data-story-idx")));
-    });
-  });
-
-  attachSwipe(
-    document.querySelector(".story-viewport"),
-    () => { playSoftTick(520); goToStorySlide(storyIdx + 1); },
-    () => { playSoftTick(460); goToStorySlide(storyIdx - 1); }
-  );
-
-  /* --------------------------------------------------------------------------
-     10. Editorial Pilot Inquiry Form (Section 06)
-     -------------------------------------------------------------------------- */
-  let selectedPlan = "무료 파일럿 (30~50명)";
-  const planPills = document.querySelectorAll("#pilotPlanPills .plan-pill-btn");
-  const pilotForm = document.getElementById("pilotForm");
-  const pilotOrg = document.getElementById("pilotOrg");
-  const pilotEmail = document.getElementById("pilotEmail");
-  const pilotSubmitBtn = document.getElementById("pilotSubmitBtn");
-  const pilotFeedback = document.getElementById("pilotFeedback");
-
-  planPills.forEach((pill) => {
-    pill.addEventListener("click", () => {
-      selectedPlan = pill.getAttribute("data-plan") || selectedPlan;
-      planPills.forEach((p) => p.classList.toggle("is-active", p === pill));
-      playSoftTick(520);
-    });
-  });
-
-  if (pilotForm) {
-    pilotForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const org = pilotOrg.value.trim();
-      const email = pilotEmail.value.trim();
-      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-      if (!org || !validEmail) {
-        playSoftTick(350);
-        if (pilotFeedback) {
-          pilotFeedback.textContent = "기관명과 이메일 주소를 확인해 주세요.";
-          pilotFeedback.style.color = "var(--revise-dark)";
-        }
-        return;
-      }
-
-      playSoftTick(660, 0.06);
-      if (pilotSubmitBtn) pilotSubmitBtn.textContent = "안내 요청 완료";
-      if (pilotFeedback) {
-        pilotFeedback.textContent = `${org} (${selectedPlan}) 담당자 메일(${email})로 48시간 안에 데모 계정과 파일럿 운영 가이드를 보내드리겠습니다.`;
-        pilotFeedback.style.color = "var(--pass-dark)";
-      }
-      showToast("파일럿 안내 요청 완료", `${org} 담당자 메일로 운영 가이드를 보내드리겠습니다.`);
-      pilotOrg.value = "";
-      pilotEmail.value = "";
-    });
-  }
 }

@@ -74,7 +74,6 @@ html {
 
 /* Long single tokens (file names, cert numbers, e-mails) may break anywhere */
 #intro-root .paper-sheet-meta,
-#intro-root .pilot-feedback,
 #intro-root .footer-copy,
 #intro-root .ws-log-text {
   overflow-wrap: anywhere;
@@ -152,45 +151,8 @@ html {
   }
 
   /* ---- Floating chrome: rail moves from the right edge to the thumb zone ---- */
-  .side-controls {
-    top: auto;
-    right: calc(14px + env(safe-area-inset-right));
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    transform: none;
-    flex-direction: row;
-    gap: 8px;
-  }
-
-  .menu-pill {
-    width: auto;
-    height: 44px;
-    padding: 0 18px;
-    flex-direction: row;
-    gap: 3px;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    border-radius: var(--radius-pill);
-    box-shadow: 0 6px 18px #14141426;
-  }
-
-  .sound-toggle {
-    width: 44px;
-    height: 44px;
-    box-shadow: 0 6px 18px #1414141a;
-  }
 
   /* Move home symbol pill to bottom-left thumb zone so top reading area stays clear */
-  .symbol-pill {
-    top: auto;
-    left: calc(14px + env(safe-area-inset-left));
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    transform: translateY(16px);
-    box-shadow: 0 6px 18px #1414141a;
-  }
-
-  .symbol-pill.is-shown {
-    transform: translateY(0);
-  }
 
   /* Toasts float above content near the top, away from the thumb rail */
   .toast-stack {
@@ -321,29 +283,8 @@ html {
     padding: calc(88px + env(safe-area-inset-top)) var(--gutter) 96px;
   }
 
-  .hero::after {
-    background: radial-gradient(ellipse 90% 70% at 50% 50%, #fdfbf7fa 0%, #fdfbf7ee 55%, #fdfbf700 100%);
-  }
-
-  /* Drifting cards stay as a quiet backdrop at the corners only */
-  .cloud-card {
-    width: 150px;
-    padding: 10px 12px;
-    opacity: 0.5;
-    filter: none;
-  }
-
-  .cloud-card.is-dark-card {
-    background: var(--ivory);
-    color: var(--charcoal);
-    border-color: var(--border);
-  }
-
-  .cloud-card-title {
-    font-size: 15px;
-  }
-
-  .cloud-card-sub {
+  /* Below tablet width the slogan stands alone */
+  .cloud {
     display: none;
   }
 
@@ -381,12 +322,6 @@ html {
     max-width: 34em;
   }
 
-  .enter-button {
-    width: 152px;
-    height: 60px;
-    font-size: 13px;
-  }
-
   /* ---- Manifesto ---- */
   .manifesto-top {
     margin-bottom: 36px;
@@ -396,16 +331,6 @@ html {
     font-size: clamp(30px, 7.6vw, 48px);
     line-height: 1.24;
     letter-spacing: -0.03em;
-  }
-
-  .role-line {
-    margin-top: 28px;
-    gap: 12px;
-    font-size: clamp(24px, 7vw, 40px);
-  }
-
-  .role-window {
-    min-width: 4.6em;
   }
 
   .manifesto-note {
@@ -736,7 +661,7 @@ html {
   .contact-footer {
     min-height: 0;
     padding-top: 80px;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom)); /* room for the floating rail */
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
 
   .footer-headline {
@@ -749,36 +674,8 @@ html {
     line-height: 1.85;
   }
 
-  .pilot-form {
-    margin-top: 36px;
-  }
-
-  .plan-pill-btn {
-    min-height: 40px;
-    font-size: 13px;
-  }
-
-  .pilot-input-row {
-    gap: 4px;
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .pilot-line-input {
-    font-size: 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid #fdfbf773;
-  }
-
-  .pilot-line-input::placeholder {
-    font-size: 12px;
-  }
-
-  .pilot-submit {
-    margin-top: 14px;
-    height: 48px;
-    border: 1px solid #fdfbf766;
-    border-radius: var(--radius-sm);
+  .footer-cta {
+    margin-top: 32px;
   }
 
   .footer-bottom {
@@ -812,29 +709,6 @@ html {
    -------------------------------------------------------------------------- */
 
 @media (max-width: 560px) {
-  /* Only two quiet corner cards remain behind the slogan */
-  .cloud-card {
-    display: none;
-  }
-
-  .cloud-card:first-child,
-  .cloud-card:nth-child(5) {
-    display: block;
-  }
-
-  .cloud-card:first-child {
-    top: 7% !important;
-    right: 6% !important;
-    left: auto !important;
-  }
-
-  .cloud-card:nth-child(5) {
-    top: auto !important;
-    bottom: 10% !important;
-    left: 6% !important;
-    right: auto !important;
-  }
-
   .ws-dossier-top > span:last-child,
   .story-meta-row > span:last-child {
     display: none;
@@ -849,10 +723,6 @@ html {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
-  }
-
-  .inline-pill-badge span {
-    font-size: 9px;
   }
 
   /* ---- Sensor table becomes stacked log cards ---- */
@@ -1042,10 +912,6 @@ html {
     font-size: 30px;
   }
 
-  .menu-pill {
-    padding: 0 14px;
-  }
-
   .circle-nav {
     width: 44px;
     height: 44px;
@@ -1053,11 +919,6 @@ html {
 
   .paper-sheet {
     padding: 18px 14px;
-  }
-
-  .plan-pill-btn {
-    padding: 8px 12px;
-    font-size: 12px;
   }
 }
 
@@ -1087,39 +948,9 @@ html {
    -------------------------------------------------------------------------- */
 
 @media (hover: none) {
-  .enter-button:hover {
-    background: var(--ivory);
-    color: var(--charcoal);
-    transform: none;
-  }
 
-  .enter-button:active {
-    background: var(--charcoal);
-    color: var(--ivory);
-  }
-
-  .menu-pill:hover,
-  .sound-toggle:hover,
   .hero-lockup:hover {
     transform: none;
-  }
-
-  .symbol-pill.is-shown:hover {
-    background: #fdfbf7d4;
-    color: var(--charcoal);
-    border-color: var(--line);
-  }
-
-  @media (max-width: 800px) {
-    .symbol-pill.is-shown:hover {
-      transform: translateY(0);
-    }
-  }
-
-  @media (min-width: 801px) {
-    .symbol-pill.is-shown:hover {
-      transform: translate(-50%, 0);
-    }
   }
 
   .circle-nav:hover {
@@ -1148,11 +979,6 @@ html {
   .v-row:hover:not(.is-selected) {
     background: transparent;
     border-color: var(--line);
-  }
-
-  .role-window:hover {
-    background: transparent;
-    color: inherit;
   }
 
   .btn:hover:not(:disabled) {

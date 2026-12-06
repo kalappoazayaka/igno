@@ -1,9 +1,9 @@
-  <!-- Toast Notification Stack -->
-  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
-
-  <!-- Top-Center Floating IGNO Symbol Pill -->
-  <a href="#top" class="symbol-pill" aria-label="IGNO 맨 위로 이동">
-    <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Sticky top bar -->
+  <header class="topbar" id="topbar">
+    <a href="#top" class="topbar-brand" aria-label="IGNO 맨 위로">
+      <span class="lockup lockup--sm">
+        <span class="lockup-mark">
+          <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <g transform="translate(0 12)">
         <defs>
           <clipPath id="igno-stair-nav"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
@@ -25,25 +25,24 @@
         </g>
       </g>
     </svg>
-  </a>
-
-  <!-- Right-Edge Floating Editorial Rail -->
-  <div class="side-controls" aria-label="페이지 탐색 및 사운드 제어">
-    <button type="button" class="menu-pill" id="menuOpenBtn" aria-label="전체 목차 열기" aria-expanded="false">
-      <span>M</span>
-      <span>E</span>
-      <span>N</span>
-      <span>U</span>
-    </button>
-    <button type="button" class="sound-toggle" id="soundToggleBtn" aria-label="에디토리얼 사운드 켜기/끄기" aria-pressed="false" title="오피스 앰비언트 사운드">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-    <div class="scroll-meter" aria-hidden="true">
-      <div class="scroll-meter-fill" id="scrollMeterFill"></div>
+        </span>
+        <span class="lockup-word">IGNO</span>
+      </span>
+    </a>
+    <nav class="topbar-nav" aria-label="주요 섹션">
+      <a href="#problem">왜 필요한가</a>
+      <a href="#demo">미리 체험</a>
+      <a href="#principles">평가 방식</a>
+      <a href="#adoption">도입 요금</a>
+    </nav>
+    <div class="topbar-actions">
+      <a href="#workstation" class="btn btn-primary btn-sm topbar-cta">출근해 보기</a>
+      <button type="button" class="topbar-menu" id="menuOpenBtn" aria-label="전체 목차 열기" aria-expanded="false">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
     </div>
-  </div>
+  </header>
 
   <!-- Full-Screen Slide-Down Menu Overlay -->
   <div class="menu-overlay is-dark" id="menuOverlay" aria-hidden="true">
@@ -90,8 +89,8 @@
         <span class="menu-link-sub">도입 요금제와 파일럿 계획</span>
       </a>
       <a href="#contact" class="menu-link">
-        <span class="menu-link-main"><span class="menu-link-num">06</span><span class="menu-link-title">Pilot Inquiry</span></span>
-        <span class="menu-link-sub">무료 파일럿 시작하기</span>
+        <span class="menu-link-main"><span class="menu-link-num">06</span><span class="menu-link-title">Start</span></span>
+        <span class="menu-link-sub">지금 출근해 보기</span>
       </a>
     </nav>
     </div>
@@ -156,13 +155,6 @@
           </div>
         </div>
 
-        <div class="cloud-card depth--2 hide-mobile" style="top: 52%; left: 4%; --dur: 11s; --delay: -4s;">
-          <div class="cloud-card-inner">
-            <span class="cloud-card-meta">DIRTY DATASET</span>
-            <span class="cloud-card-title">999.40 V</span>
-            <span class="cloud-card-sub">LOG-1044 전압 스파이크 탐지 · 결측치 5.01V 보간</span>
-          </div>
-        </div>
 
         <div class="cloud-card depth-1" style="bottom: 13%; left: 12%; --dur: 9.2s; --delay: -2s;">
           <div class="cloud-card-inner">
@@ -180,13 +172,6 @@
           </div>
         </div>
 
-        <div class="cloud-card depth--2 hide-mobile" style="top: 48%; right: 6%; --dur: 10.6s; --delay: -5s;">
-          <div class="cloud-card-inner">
-            <span class="cloud-card-meta">PILOT · B2G MODEL</span>
-            <span class="cloud-card-title">학생 무료</span>
-            <span class="cloud-card-sub">대학 연간 계약 1건으로 수백 명에게 현장을 엽니다</span>
-          </div>
-        </div>
       </div>
 
       <!-- Center Editorial Spotlight: IGNO Logo Centerpiece + Flagship Slogan Typography -->
@@ -251,11 +236,12 @@
           IGNO에서는 실제 현장의 60분을 먼저 열어볼 수 있습니다.
         </p>
 
-        <a href="#workstation" class="enter-button" id="enterHeroBtn">출근하기 ↘</a>
+        <div class="hero-actions">
+          <a href="#workstation" class="btn btn-primary hero-cta" id="enterHeroBtn">가입 없이 출근해 보기</a>
+          <a href="#adoption" class="hero-cta-link">대학 담당자라면 도입 요금 보기</a>
+        </div>
       </div>
 
-      <span class="hero-edge hero-edge-left">IGNO ISSUE / 2026</span>
-      <span class="hero-edge hero-edge-right">SCROLL TO DISCOVER</span>
     </section>
 
     <!-- ====================================================================
@@ -277,51 +263,14 @@
         </p>
         <button type="button" class="play-button" id="openStoryModalBtn">
           <span class="play-circle" aria-hidden="true">▶</span>
-          <span>STORY REEL (04 SCENES)</span>
+          <span>네 장면으로 보기</span>
         </button>
       </div>
 
       <h2 class="manifesto-title reveal">
         우리는 <em>경력 없는 신입</em>에게
-        <span class="inline-pill-badge" aria-hidden="true">
-          <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg">
-            <g transform="translate(0 12)">
-              <defs>
-                <clipPath id="igno-stair-pill"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
-                <mask id="igno-portal-pill" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
-                  <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
-                  <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
-                </mask>
-              </defs>
-              <g mask="url(#igno-portal-pill)">
-                <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
-                <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
-              </g>
-              <g clip-path="url(#igno-stair-pill)">
-                <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
-                <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
-                <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
-                <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
-                <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
-              </g>
-            </g>
-          </svg>
-          <span>DAY 01</span>
-        </span>
         진짜 <em>첫 출근</em>을 건넵니다.
       </h2>
-
-      <div class="role-line reveal">
-        <span>ON DAY ONE, YOU FACE</span>
-        <button type="button" class="role-window" id="roleWindow" aria-label="실무 단계 전환하기" title="클릭해 다음 키워드 보기">
-          <span class="role-track" id="roleTrack">
-            <span>DATA</span>
-            <span>CRISIS</span>
-            <span>REPORT</span>
-            <span>IGNIUM</span>
-          </span>
-        </button>
-      </div>
 
       <div class="manifesto-note reveal">
         <p class="manifesto-pull">
@@ -474,18 +423,18 @@
       <!-- Available Tracks Launchpad -->
       <div class="track-launch-band" aria-label="지원 직무 트랙 바로가기">
         <div class="track-launch-head">
-          <span class="track-launch-eyebrow">AVAILABLE TRACKS · 지원 직무 트랙 (4)</span>
-          <p class="track-launch-note">직무 카드를 선택하면 해당 시나리오 워크스테이션으로 바로 출근합니다.</p>
+          <span class="track-launch-eyebrow">직무 트랙 4개</span>
+          <p class="track-launch-note">카드를 고르면 그 직무의 첫날로 바로 출근합니다.</p>
         </div>
         <div class="track-launch-grid">
           <a href="#workstation?track=uiux" class="track-launch-card" data-track-launch="uiux">
             <div class="track-launch-meta">
               <span class="track-launch-code">DESIGN · 01</span>
-              <span class="track-launch-tag">UX/UI</span>
+              <span class="track-launch-tag">UI/UX</span>
             </div>
-            <strong class="track-launch-title">UX/UI 프로덕트 디자인</strong>
+            <strong class="track-launch-title">UI/UX 프로덕트 디자인</strong>
             <span class="track-launch-desc">SOLV Pay UX 감사 · 접근성 개선 · 개발 핸드오프</span>
-            <span class="track-launch-cta">워크스테이션 출근 ↗</span>
+            <span class="track-launch-cta">이 직무로 출근 →</span>
           </a>
 
           <a href="#workstation?track=brand" class="track-launch-card" data-track-launch="brand">
@@ -495,27 +444,27 @@
             </div>
             <strong class="track-launch-title">브랜드 아이덴티티</strong>
             <span class="track-launch-desc">Atelier NORE 워드마크 · 컬러 시스템 · 가이드라인</span>
-            <span class="track-launch-cta">워크스테이션 출근 ↗</span>
+            <span class="track-launch-cta">이 직무로 출근 →</span>
           </a>
 
           <a href="#workstation?track=sales-b2b" class="track-launch-card track-launch-card--sales" data-track-launch="sales-b2b">
             <div class="track-launch-meta">
               <span class="track-launch-code">SALES · 03</span>
-              <span class="track-launch-tag track-launch-tag--new">NEW · B2B</span>
+              <span class="track-launch-tag">B2B</span>
             </div>
             <strong class="track-launch-title">영업 · B2B 솔루션</strong>
             <span class="track-launch-desc">CRM 더티 리드(BANT) 정제 · 25% 마진율 방어 협상</span>
-            <span class="track-launch-cta">B2B 영업 출근 ↗</span>
+            <span class="track-launch-cta">이 직무로 출근 →</span>
           </a>
 
           <a href="#workstation?track=sales-retail" class="track-launch-card track-launch-card--sales" data-track-launch="sales-retail">
             <div class="track-launch-meta">
               <span class="track-launch-code">SALES · 04</span>
-              <span class="track-launch-tag track-launch-tag--new">NEW · AM</span>
+              <span class="track-launch-tag">유통</span>
             </div>
             <strong class="track-launch-title">영업관리 · 유통/리테일</strong>
             <span class="track-launch-desc">거래처 더티 로그 정제 · 판촉 ROI 검증 · 납기 클레임 방어</span>
-            <span class="track-launch-cta">유통 영업 출근 ↗</span>
+            <span class="track-launch-cta">이 직무로 출근 →</span>
           </a>
         </div>
       </div>
@@ -682,220 +631,133 @@
           <span class="idx">05</span>
           <span>FOR UNIVERSITIES &amp; ROADMAP</span>
         </span>
-        <span>B2G ANNUAL LICENSE</span>
+        <span>연간 라이선스</span>
       </div>
 
-      <div class="carousel-head reveal">
+      <div class="adoption-head reveal">
         <h2 class="carousel-title">학생은 쓰고, <em>학교가 냅니다.</em></h2>
-        <div class="carousel-controls">
-          <span class="carousel-counter" id="storyCounter">01 / 04</span>
-          <button type="button" class="circle-nav" id="storyPrevBtn" aria-label="이전 도입 플랜">←</button>
-          <button type="button" class="circle-nav" id="storyNextBtn" aria-label="다음 도입 플랜">→</button>
-        </div>
+        <p class="adoption-lead">
+          학생 이용료는 기본 무료입니다. 학교는 규모에 맞는 연간 라이선스 하나를 고르면 됩니다.
+        </p>
       </div>
 
-      <div class="story-viewport reveal">
-        <div class="story-track" id="storyTrack">
-          <!-- Slide 01: 학과형 -->
-          <article class="story-slide is-active">
-            <div class="story-visual">
-              <div class="specimen-card">
-                <div class="specimen-top">
-                  <span class="overline" style="color: var(--stone);">PLAN 01 · DEPARTMENT</span>
-                  <span class="chip chip--neutral">가장 먼저 도입</span>
-                </div>
-                <div>
-                  <p style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">학과 · 단과대 · 사업단 연간 라이선스</p>
-                  <p class="specimen-price">연 300만 원</p>
-                </div>
-                <dl class="specimen-grid">
-                  <div class="specimen-metric">
-                    <dt>이용 트랙 범위</dt>
-                    <dd>전공 연관 트랙 1~2개</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>시나리오 업데이트</dt>
-                    <dd>학기마다 (연 2회)</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>인증서 발급</dt>
-                    <dd>기본 IGNIUM 역량 인증서</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>운영 지원</dt>
-                    <dd>관리자 매뉴얼 · 이메일</dd>
-                  </div>
-                </dl>
-              </div>
+      <div class="plan-grid reveal">
+        <article class="plan-card">
+          <div class="plan-card-top">
+            <span class="plan-card-name">학과형</span>
+            
+          </div>
+          <p class="plan-card-who">학과 · 단과대 · 사업단</p>
+          <p class="plan-card-price">연 300만 원</p>
+          <p class="plan-card-prose">단과대나 사업단 예산 안에서 바로 집행할 수 있는 금액입니다. 한 학기 만에 완주율과 만족도를 직접 확인할 수 있습니다.</p>
+          <dl class="plan-card-rows">
+            <div>
+              <dt>이용 트랙</dt>
+              <dd>전공 연관 트랙 1~2개</dd>
             </div>
-            <div class="story-copy">
-              <div class="story-meta-row">
-                <span>01 / DEPARTMENT PLAN</span>
-                <span>STUDENT FREE</span>
-              </div>
-              <h3 class="story-heading">학과 예산으로 여는 <br class="br-desktop" />부담 없이 시작하는 방법.</h3>
-              <p class="story-sub">Start small, prove impact in one semester.</p>
-              <p class="story-prose">
-                전교 단위 결재는 시간이 오래 걸립니다. 학과형은 단과대와 사업단 예산 안에서 바로 집행할 수 있도록
-                연 300만 원으로 정한 첫 유료 모델입니다. 전공과 맞닿은 직무 트랙 1~2개를 학생들에게 무료로 열어주고,
-                한 학기 만에 완주율과 만족도 데이터를 직접 확인해 볼 수 있습니다.
-              </p>
-              <span class="story-tag-pill">DEPARTMENT · 1~2 TRACKS · SEMI-ANNUAL</span>
+            <div>
+              <dt>시나리오 업데이트</dt>
+              <dd>학기마다 (연 2회)</dd>
             </div>
-          </article>
-
-          <!-- Slide 02: 취업지원처형 (주력) -->
-          <article class="story-slide">
-            <div class="story-visual">
-              <div class="specimen-card is-dark-specimen is-dark">
-                <div class="specimen-top">
-                  <span class="overline" style="color: #fdfbf785;">PLAN 02 · CAREER CENTER</span>
-                  <span class="chip chip--pass">주력 상품</span>
-                </div>
-                <div>
-                  <p style="font-size: 13px; color: #fdfbf799; margin-bottom: 6px;">대학 본부 취업지원처 연간 라이선스</p>
-                  <p class="specimen-price">연 900만 원</p>
-                </div>
-                <dl class="specimen-grid">
-                  <div class="specimen-metric">
-                    <dt>이용 트랙 범위</dt>
-                    <dd>IGNO 보유 트랙 전체</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>시나리오 업데이트</dt>
-                    <dd>분기마다 (연 4회)</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>인증서 발급</dt>
-                    <dd>대학 로고 공동명의 인증서</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>행정 연계</dt>
-                    <dd>성과 통계 리포트 · 비교과 연동</dd>
-                  </div>
-                </dl>
-              </div>
+            <div>
+              <dt>인증서</dt>
+              <dd>기본 IGNIUM 역량 인증서</dd>
             </div>
-            <div class="story-copy">
-              <div class="story-meta-row">
-                <span>02 / CAREER CENTER PLAN</span>
-                <span>CORE OFFERING</span>
-              </div>
-              <h3 class="story-heading">계약 1건으로 학생 수백 명에게 <br class="br-desktop" />실무 현장을 열어줍니다.</h3>
-              <p class="story-sub">One annual contract, campus-wide practice.</p>
-              <p class="story-prose">
-                취업지원처 담당자의 행정 부담을 줄이도록 짰습니다.
-                학생은 학번 로그인만으로 보유 직무 트랙 전체를 무료로 경험하고, 학교 로고가 함께 찍힌
-                공동명의 IGNIUM 인증서를 받습니다. 비교과 마일리지 연동과 학기별 성과 통계 리포트까지 한 번에 정리해 드립니다.
-              </p>
-              <span class="story-tag-pill">ALL TRACKS · CO-BRANDED CERT · REPORTS</span>
+            <div>
+              <dt>운영 지원</dt>
+              <dd>관리자 매뉴얼 · 이메일</dd>
             </div>
-          </article>
-
-          <!-- Slide 03: 대학 맞춤형 -->
-          <article class="story-slide">
-            <div class="story-visual">
-              <div class="specimen-card">
-                <div class="specimen-top">
-                  <span class="overline" style="color: var(--stone);">PLAN 03 · CUSTOM CAMPUS</span>
-                  <span class="chip chip--neutral">대규모 · 연합 대학</span>
-                </div>
-                <div>
-                  <p style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">산학협력 맞춤 구축 연간 라이선스</p>
-                  <p class="specimen-price">연 2,000만 원~</p>
-                </div>
-                <dl class="specimen-grid">
-                  <div class="specimen-metric">
-                    <dt>이용 트랙 범위</dt>
-                    <dd>전체 + 산학협력 전용 트랙</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>시나리오 제작</dt>
-                    <dd>학교 커리큘럼 맞춤 설계</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>인증서 &amp; 채용</dt>
-                    <dd>공동명의 + 협력 기업 연계</dd>
-                  </div>
-                  <div class="specimen-metric">
-                    <dt>전담 운영</dt>
-                    <dd>전담 매니저 · 교내 경진대회</dd>
-                  </div>
-                </dl>
-              </div>
+          </dl>
+        </article>
+        <article class="plan-card is-featured">
+          <div class="plan-card-top">
+            <span class="plan-card-name">취업지원처형</span>
+            <span class="plan-card-chip">주력</span>
+          </div>
+          <p class="plan-card-who">대학 본부 취업지원처</p>
+          <p class="plan-card-price">연 900만 원</p>
+          <p class="plan-card-prose">계약 1건으로 학생 수백 명이 학번 로그인만으로 전체 트랙을 씁니다. 비교과 마일리지 연동과 학기별 성과 리포트도 함께 드립니다.</p>
+          <dl class="plan-card-rows">
+            <div>
+              <dt>이용 트랙</dt>
+              <dd>IGNO 보유 트랙 전체</dd>
             </div>
-            <div class="story-copy">
-              <div class="story-meta-row">
-                <span>03 / ENTERPRISE UNIVERSITY</span>
-                <span>INDUSTRY BRIDGE</span>
-              </div>
-              <h3 class="story-heading">우리 학교 산학협력 기업의 과제를 <br class="br-desktop" />캠퍼스 안으로 들입니다.</h3>
-              <p class="story-sub">From campus curriculum to enterprise hiring.</p>
-              <p class="story-prose">
-                연합 대학과 대형 산학협력단이라면 지역·협력 기업의 실제 업무 맥락을 전용 시나리오로 옮겨 담을 수 있습니다.
-                교내 모의근무 경진대회를 함께 운영해 우수 완주자를 발굴하고,
-                검증된 과정 로그를 바탕으로 협력 기업의 채용 연계와 합격자 Pre-boarding까지 이어 갑니다.
-              </p>
-              <span class="story-tag-pill">CUSTOM SCENARIO · CONTEST · PRE-BOARDING</span>
+            <div>
+              <dt>시나리오 업데이트</dt>
+              <dd>분기마다 (연 4회)</dd>
             </div>
-          </article>
-
-          <!-- Slide 04: 로드맵 & 4대 성공 지표 -->
-          <article class="story-slide">
-            <div class="story-visual">
-              <div class="specimen-card">
-                <div class="specimen-top">
-                  <span class="overline" style="color: var(--stone);">PILOT TARGETS · 12-MONTH ROADMAP</span>
-                  <span class="chip chip--pending">파일럿 검증 목표</span>
-                </div>
-                <dl class="specimen-grid" style="border-top: 0; padding-top: 0;">
-                  <div class="specimen-metric" style="padding: 14px; border: 1px dashed var(--stone); border-radius: 8px;">
-                    <dt>가상 하루 완주율</dt>
-                    <dd style="font-family: var(--serif); font-size: 28px; font-weight: 700;">70% 이상</dd>
-                  </div>
-                  <div class="specimen-metric" style="padding: 14px; border: 1px dashed var(--stone); border-radius: 8px;">
-                    <dt>실무 체감 만족도</dt>
-                    <dd style="font-family: var(--serif); font-size: 28px; font-weight: 700;">4.0점 / 5.0</dd>
-                  </div>
-                  <div class="specimen-metric" style="padding: 14px; border: 1px dashed var(--stone); border-radius: 8px;">
-                    <dt>자소서·면접 활용률</dt>
-                    <dd style="font-family: var(--serif); font-size: 28px; font-weight: 700;">50% 이상</dd>
-                  </div>
-                  <div class="specimen-metric" style="padding: 14px; border: 1px dashed var(--stone); border-radius: 8px;">
-                    <dt>첫 유료 전환 목표</dt>
-                    <dd style="font-family: var(--serif); font-size: 28px; font-weight: 700;">학과 1곳</dd>
-                  </div>
-                </dl>
-                <p style="font-size: 11.5px; color: var(--stone);">
-                  * 요금과 파일럿 지표는 초기 검증 단계 목표치이며, 학생 이용료는 기본 무료입니다.
-                </p>
-              </div>
+            <div>
+              <dt>인증서</dt>
+              <dd>대학 로고 공동명의 인증서</dd>
             </div>
-            <div class="story-copy">
-              <div class="story-meta-row">
-                <span>04 / EXECUTION ROADMAP</span>
-                <span>STEP BY STEP</span>
-              </div>
-              <h3 class="story-heading">우리 학교 30명에서 시작해 <br class="br-desktop" />기업 채용까지 차근차근.</h3>
-              <p class="story-sub">Numbers we commit to proving first.</p>
-              <p class="story-prose">
-                처음 3개월은 우리 학교 산업경영·시스템공학과 학생 30~50명과 무료 파일럿을 돌리며
-                완주율 70%, 만족도 4.0점을 넘기는지 확인합니다.
-                4~6개월 차에는 그 성과 리포트를 들고 타 대학 2~3곳에 유료 전환을 제안하고,
-                7~12개월 차에 경영지원·마케팅 트랙을 넓힌 뒤 1년 이후 기업 Pre-boarding과 채용 연계로 확장합니다.
-              </p>
-              <span class="story-tag-pill">M1–3 PILOT · M4–6 PAID · M7–12 SCALE · Y1+ B2B</span>
+            <div>
+              <dt>행정 연계</dt>
+              <dd>성과 통계 리포트 · 비교과 연동</dd>
             </div>
-          </article>
-        </div>
+          </dl>
+        </article>
+        <article class="plan-card">
+          <div class="plan-card-top">
+            <span class="plan-card-name">대학 맞춤형</span>
+            
+          </div>
+          <p class="plan-card-who">연합 대학 · 대형 산학협력단</p>
+          <p class="plan-card-price">연 2,000만 원~</p>
+          <p class="plan-card-prose">협력 기업의 실제 업무 맥락을 전용 시나리오로 옮깁니다. 교내 경진대회로 우수 완주자를 찾고 채용 연계까지 이어 갑니다.</p>
+          <dl class="plan-card-rows">
+            <div>
+              <dt>이용 트랙</dt>
+              <dd>전체 + 산학협력 전용 트랙</dd>
+            </div>
+            <div>
+              <dt>시나리오 제작</dt>
+              <dd>학교 커리큘럼 맞춤 설계</dd>
+            </div>
+            <div>
+              <dt>인증서와 채용</dt>
+              <dd>공동명의 + 협력 기업 연계</dd>
+            </div>
+            <div>
+              <dt>전담 운영</dt>
+              <dd>전담 매니저 · 교내 경진대회</dd>
+            </div>
+          </dl>
+        </article>
       </div>
 
-      <!-- Bottom Line Indicators -->
-      <div class="carousel-dots" id="storyDots" role="tablist" aria-label="도입 플랜 및 로드맵 선택">
-        <button type="button" class="carousel-dot is-active" data-story-idx="0" aria-label="학과형 요금제"></button>
-        <button type="button" class="carousel-dot" data-story-idx="1" aria-label="취업지원처형 요금제"></button>
-        <button type="button" class="carousel-dot" data-story-idx="2" aria-label="대학 맞춤형 요금제"></button>
-        <button type="button" class="carousel-dot" data-story-idx="3" aria-label="로드맵 및 파일럿 지표"></button>
+      <div class="roadmap reveal">
+        <div class="roadmap-head">
+          <h3 class="roadmap-title">우리 학교 30명에서 시작해 <em>기업 채용까지.</em></h3>
+          <p class="roadmap-note">요금과 지표는 초기 검증 단계의 목표치입니다.</p>
+        </div>
+        <ol class="roadmap-steps">
+          <li>
+            <span class="roadmap-when">1~3개월</span>
+            <strong>무료 파일럿</strong>
+            <p>산업경영·시스템공학과 학생 30~50명과 운영하며 완주율과 만족도를 확인합니다.</p>
+          </li>
+          <li>
+            <span class="roadmap-when">4~6개월</span>
+            <strong>유료 전환</strong>
+            <p>성과 리포트를 들고 다른 대학 2~3곳에 유료 도입을 제안합니다.</p>
+          </li>
+          <li>
+            <span class="roadmap-when">7~12개월</span>
+            <strong>트랙 확장</strong>
+            <p>경영지원과 마케팅 트랙을 더합니다.</p>
+          </li>
+          <li>
+            <span class="roadmap-when">1년 이후</span>
+            <strong>기업 연계</strong>
+            <p>합격자 Pre-boarding과 채용 연계로 넓힙니다.</p>
+          </li>
+        </ol>
+        <dl class="roadmap-targets">
+          <div><dt>가상 하루 완주율</dt><dd>70% 이상</dd></div>
+          <div><dt>실무 체감 만족도</dt><dd>4.0 / 5.0</dd></div>
+          <div><dt>자소서·면접 활용률</dt><dd>50% 이상</dd></div>
+          <div><dt>첫 유료 전환</dt><dd>학과 1곳</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -903,49 +765,20 @@
          SECTION 06: EDITORIAL CONTACT & FOOTER (#contact — Dark #141414)
          ==================================================================== -->
     <footer class="contact-footer is-dark" id="contact">
-      <p class="footer-eyebrow reveal">PILOT &amp; DEMO INQUIRY · TEAM IGNITE</p>
+      <p class="footer-eyebrow reveal">TEAM IGNITE</p>
 
       <h2 class="footer-headline reveal">
         첫 출근을 앞둔 학생에게, <br class="br-desktop" /><em>미리 걸어볼 계단을.</em>
       </h2>
 
       <p class="footer-lead reveal">
-        연간 계약부터 결재받으실 필요는 없습니다.
-        이번 학기 학과 학생 30명의 무료 파일럿으로 먼저 현장의 반응을 살펴보세요.
-        기관명과 이메일을 남겨주시면 체험용 데모 계정과 파일럿 운영 가이드를 48시간 안에 직접 보내드립니다.
+        학생은 회원가입 없이 지금 바로 첫 출근을 해 볼 수 있습니다.
       </p>
 
-      <form class="pilot-form reveal" id="pilotForm" novalidate>
-        <div class="pilot-plan-pills" id="pilotPlanPills" role="group" aria-label="희망 도입 유형 선택">
-          <button type="button" class="plan-pill-btn is-active" data-plan="무료 파일럿 (30~50명)">무료 파일럿 (30~50명)</button>
-          <button type="button" class="plan-pill-btn" data-plan="학과형 (연 300만 원)">학과형 · 연 300만 원</button>
-          <button type="button" class="plan-pill-btn" data-plan="취업지원처형 (연 900만 원)">취업지원처형 · 연 900만 원</button>
-          <button type="button" class="plan-pill-btn" data-plan="대학 맞춤형 (연 2,000만 원~)">대학 맞춤형</button>
-          <button type="button" class="plan-pill-btn" data-plan="기업 Pre-boarding · 채용 연계">기업 채용 연계</button>
-        </div>
-
-        <div class="pilot-input-row">
-          <input
-            type="text"
-            id="pilotOrg"
-            class="pilot-line-input"
-            placeholder="소속 대학 · 학과 또는 기업명"
-            aria-label="소속 대학 또는 기관명"
-          />
-          <input
-            type="email"
-            id="pilotEmail"
-            class="pilot-line-input"
-            placeholder="안내 자료를 받으실 담당자 이메일"
-            aria-label="담당자 이메일 주소"
-          />
-          <button type="submit" class="pilot-submit" id="pilotSubmitBtn">
-            파일럿 안내 받기 ↗
-          </button>
-        </div>
-
-        <p class="pilot-feedback" id="pilotFeedback" aria-live="polite"></p>
-      </form>
+      <div class="footer-cta reveal">
+        <a href="#workstation" class="btn btn-invert">가입 없이 출근해 보기</a>
+        <a href="#adoption" class="footer-cta-link">도입 요금 다시 보기</a>
+      </div>
 
       <div class="footer-bottom">
         <div class="footer-brand-line">
