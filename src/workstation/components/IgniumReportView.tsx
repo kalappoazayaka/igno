@@ -257,7 +257,7 @@ export function IgniumReportView({
       <section className="mt-8 border border-[var(--border)] bg-[var(--ivory)] p-5 sm:p-6 md:mt-10 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
           <div>
-            <span className="igno-overline">AI TEAM LEAD EXECUTIVE REPORT</span>
+            <span className="igno-overline">AI 팀장 종합 보고</span>
             <h2 className="igno-heading mt-1">종합 평가 및 면접·자소서 어필 포인트</h2>
           </div>
           {report && (
@@ -317,13 +317,13 @@ export function IgniumReportView({
               </div>
               <div className="space-y-4 border-t border-[var(--border)] pt-5 md:col-span-5 md:border-l md:border-t-0 md:pl-5 md:pt-0">
                 <div>
-                  <div className="igno-overline">PROCESS HIGHLIGHT</div>
+                  <div className="igno-overline">과정에서 잘한 점</div>
                   <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--graphite)]">
                     {report.processHighlight}
                   </p>
                 </div>
                 <div className="border-t border-[var(--border)] pt-3">
-                  <div className="igno-overline">{twistTimeLabel} CRISIS RESPONSE</div>
+                  <div className="igno-overline">{twistTimeLabel} 돌발 대응</div>
                   <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--graphite)]">
                     {report.crisisAssessment}
                   </p>
@@ -333,7 +333,7 @@ export function IgniumReportView({
 
             {/* Interview / Cover Letter STAR Talking Points */}
             <div className="print-break-avoid border-t border-[var(--border)] pt-6">
-              <div className="igno-overline mb-4">INTERVIEW &amp; RESUME EVIDENCE (STAR)</div>
+              <div className="igno-overline mb-4">면접·자소서 근거 (STAR)</div>
               <div className="grid gap-4 md:grid-cols-3">
                 {report.interviewTalkingPoints.map((pt, idx) => (
                   <div key={idx} className="border border-[var(--border)] bg-[var(--sand)] p-5">
@@ -354,7 +354,7 @@ export function IgniumReportView({
 
             {/* Pre-employment Growth Recommendations */}
             <div className="border-t border-[var(--border)] pt-6">
-              <div className="igno-overline mb-3">PRE-EMPLOYMENT NEXT STEPS</div>
+              <div className="igno-overline mb-3">입사 전 다음 단계</div>
               <ul className="grid gap-3 md:grid-cols-2">
                 {report.growthRecommendations.map((rec, i) => (
                   <li key={i} className="border-l-2 border-[var(--charcoal)] pl-3.5 text-[13.5px] text-[var(--graphite)]">
@@ -371,7 +371,7 @@ export function IgniumReportView({
       <section className="mt-10 border-t border-[var(--charcoal)] pt-6">
         <div className="flex items-baseline justify-between">
           <div>
-            <span className="igno-overline">VERIFIED AUDIT TRAIL</span>
+            <span className="igno-overline">과정 기록 전체</span>
             <h2 className="igno-heading mt-1">전체 타임스탬프 과정 로그 ({session.logs.length}건)</h2>
           </div>
           <span className="tabular-nums text-[12px] text-[var(--muted)]">

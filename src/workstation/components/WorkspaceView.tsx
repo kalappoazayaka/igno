@@ -1446,8 +1446,8 @@ export function WorkspaceView({
                       <div className="mt-2.5">
                         <div className="h-1.5 w-full overflow-hidden bg-[var(--border)]">
                           <div
-                            className="h-full bg-[var(--charcoal)] transition-all duration-500"
-                            style={{ width: `${xpProgress.pct}%` }}
+                            className="h-full w-full origin-left bg-[var(--charcoal)] transition-transform duration-500"
+                            style={{ transform: `scaleX(${xpProgress.pct / 100})` }}
                           />
                         </div>
                         <div className="tabular-nums mt-1 text-[11px] text-[var(--muted)]">

@@ -59,7 +59,7 @@ export function ProcessLogView({
       </div>
 
       <section className="mt-7 md:mt-8">
-        <span className="igno-overline">Process over output</span>
+        <span className="igno-overline">결과보다 과정</span>
         <h1 className="ws-display mt-4">오늘 한 일</h1>
         <p className="ws-prose mt-4 max-w-2xl">
           결과만큼 과정도 봅니다. {session.candidateName} 님이 {track.company}에서 고르고, 묻고, 고쳐 낸 순간이
@@ -119,7 +119,7 @@ export function ProcessLogView({
         <div className="mt-10 hidden overflow-x-auto border-t border-[var(--charcoal)] md:block">
           <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
             <thead>
-              <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <tr className="border-b border-[var(--border)] text-[12px] tracking-normal text-[var(--muted)]">
                 <th className="py-3 pr-4 font-medium">가상 시각</th>
                 <th className="py-3 pr-4 font-medium">실제 기록</th>
                 <th className="py-3 pr-4 font-medium">단계</th>

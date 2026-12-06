@@ -32,7 +32,7 @@ export function SalesPipelineStepper({
   return (
     <div className="mb-5 border border-[var(--border)] bg-[var(--ivory)] px-4 py-3 sm:px-5">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="igno-overline">SALES PIPELINE STEPPER</span>
+        <span className="igno-overline">영업 진행 단계</span>
         <span className="tabular-nums text-[11px] font-medium text-[var(--charcoal)]">
           STEP 0{activeStepIndex + 1} / 0{steps.length}
         </span>

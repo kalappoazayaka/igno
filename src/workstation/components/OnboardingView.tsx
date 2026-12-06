@@ -136,7 +136,7 @@ export function OnboardingView({
       {/* Opening */}
       <section className="grid gap-8 border-b border-[var(--border)] pb-12 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-8">
-          <span className="igno-overline">Your first workday</span>
+          <span className="igno-overline">첫 출근</span>
           <h1 className="ws-display mt-4">
             오늘, 어느 회사로
             <br />
@@ -294,7 +294,7 @@ export function OnboardingView({
             <div className="ws-pass">
               <div className="ws-pass-head">
                 <IgnoLockup size="sm" reverse />
-                <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--ivory)]/60">
+                <span className="text-[12px] font-medium tracking-normal text-[var(--ivory)]/60">
                   Temporary pass
                 </span>
               </div>

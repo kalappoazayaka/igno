@@ -112,7 +112,7 @@ export function EntranceExamView({
           <section className="mt-10 overflow-hidden rounded-[var(--radius-card)] bg-[var(--charcoal)] text-[var(--ivory)]">
             <div className="grid gap-8 p-7 sm:p-10 md:grid-cols-12 md:items-end">
               <div className="md:col-span-7">
-                <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--ivory)]/55">
+                <span className="text-[12px] font-medium tracking-normal text-[var(--ivory)]/55">
                   입사시험 결과
                 </span>
                 <h1 className="font-serif-editorial mt-4 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[44px]">

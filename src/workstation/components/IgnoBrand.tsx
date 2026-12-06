@@ -175,7 +175,7 @@ export function StairProgress({ steps, compact = false }: { steps: StairStepItem
           <div key={step.code} className="flex flex-col justify-end gap-1.5">
             <div className="flex items-end" style={{ height: `${baseH + (steps.length - 1) * stepInc}px` }}>
               <div
-                className={`w-full transition-all duration-300 ${barClass}`}
+                className={`w-full transition-colors duration-300 ${barClass}`}
                 style={{ height: `${height}px` }}
                 title={`${step.code} ${step.label}`}
               />
