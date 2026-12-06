@@ -19,7 +19,7 @@ This is the canonical project structure. Start with task-relevant files below. O
 - `src/guidebook.tsx` - Guidebook entry; loads `src/App.tsx` and `src/index.css`
 - `src/App.tsx` - Design system guidebook component
 - `src/index.css` - Guidebook CSS and Tailwind CSS v4 import (guidebook view only)
-- `src/workstation/services/auth.ts` - Account sign-up/login on Supabase Auth (REST, publishable key only); session in localStorage or sessionStorage. `useAccount.ts` is the React hook. UI lives in `components/AccountForms.tsx` (inside the onboarding pass) and `components/AccountSheets.tsx` (logout, new password)
+- `src/workstation/services/auth.ts` - Account sign-up/login on Supabase Auth (REST, publishable key only); session in localStorage or sessionStorage. `useAccount.ts` is the React hook. UI: an account card above the onboarding pass opens `components/AccountDialog.tsx` (forms in `AccountForms.tsx`) and `components/AccountSheets.tsx` (logout, new password)
 - `src/workstation/data/legal.ts` - Sign-up agreements (terms, privacy consent, age, security notice, marketing). Bump `AGREEMENT_VERSION` when the text changes
 - `index.html` - Vite HTML shell containing the `#root` element, the Google Fonts link, and loading `src/main.tsx`
 - `package.json` - Project dependencies and the Vite build, development, preview, and formatting scripts
