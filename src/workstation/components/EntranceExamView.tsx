@@ -94,7 +94,7 @@ export function EntranceExamView({
     const initialGamification = createInitialGamification(result)
 
     return (
-      <div className="igno-enter mx-auto max-w-[960px] px-4 pb-20 pt-6 md:px-10 md:pt-10">
+      <div className="igno-enter mx-auto w-full max-w-[1440px] px-4 pb-20 pt-6 md:px-8 md:pt-10 lg:px-10">
         <div className="mb-4 flex items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
           <span>
             {track.code} · {track.title} · {candidateName} 지원자
@@ -292,7 +292,7 @@ export function EntranceExamView({
   }
 
   return (
-    <div className="igno-enter mx-auto max-w-[880px] px-4 pb-20 pt-6 md:px-10 md:pt-10">
+    <div className="igno-enter mx-auto w-full max-w-[1440px] px-4 pb-20 pt-6 md:px-8 md:pt-10 lg:px-10">
       {/* Top Status Bar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3.5">
         <div>

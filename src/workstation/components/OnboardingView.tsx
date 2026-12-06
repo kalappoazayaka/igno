@@ -78,7 +78,7 @@ export function OnboardingView({
   }
 
   return (
-    <div className="igno-enter mx-auto max-w-[1320px] px-4 pb-20 pt-6 md:px-10 md:pb-24 md:pt-10">
+    <div className="igno-enter mx-auto w-full max-w-[1600px] px-4 pb-20 pt-6 md:px-8 md:pb-24 md:pt-10 lg:px-10">
       {/* Server / Static BYOK AI API status notice if unconfigured */}
       {geminiConfigured === false && apiMode === 'static-byok' && (
         <div className="mt-0 mb-6 flex flex-col justify-between gap-3 border border-[var(--pending-border)] bg-[var(--pending-bg)] px-4 py-3.5 text-sm text-[var(--charcoal)] sm:flex-row sm:items-center">

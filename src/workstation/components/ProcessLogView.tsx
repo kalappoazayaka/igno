@@ -39,7 +39,7 @@ export function ProcessLogView({
   )
 
   return (
-    <div className="igno-enter mx-auto max-w-[1280px] px-4 pb-20 pt-6 md:px-10 md:pb-24 md:pt-10">
+    <div className="igno-enter mx-auto w-full max-w-[1600px] px-4 pb-20 pt-6 md:px-8 md:pb-24 md:pt-10 lg:px-10">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--charcoal)] pb-4">
         <button type="button" onClick={onBackToWorkspace} className="igno-btn igno-btn--secondary igno-btn--sm">
           <ArrowLeft className="h-3.5 w-3.5" />

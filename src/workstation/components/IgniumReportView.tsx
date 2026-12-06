@@ -73,7 +73,7 @@ export function IgniumReportView({
   )}`
 
   return (
-    <div className="igno-enter mx-auto max-w-[1140px] px-4 pb-20 pt-6 md:px-10 md:pb-24 md:pt-10">
+    <div className="igno-enter mx-auto w-full max-w-[1440px] px-4 pb-20 pt-6 md:px-8 md:pb-24 md:pt-10 lg:px-10">
       {/* Top Action Bar (hidden when printing) */}
       <div className="no-print flex flex-col gap-3 border-b border-[var(--charcoal)] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <button

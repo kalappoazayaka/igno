@@ -45,7 +45,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--ivory)]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-3 px-4 md:px-8">
+      <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-3 px-4 md:px-8 lg:px-10">
         {/* Left: IGNO Brand + Active Session One-Line Meta */}
         <div className="flex min-w-0 items-center gap-3">
           <button
