@@ -1176,18 +1176,22 @@ export function WorkspaceView({
         </section>
       )}
 
-      {/* ================= FULLSCREEN BURGER MENU OVERLAY ================= */}
+      {/* ================= WIDE FLOATING BURGER MENU OVERLAY ================= */}
       {drawerOpen && (
         <div
-          id="ws-burger-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="워크스페이스 메뉴"
-          className="igno-enter fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[var(--ivory)]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/45 p-3 backdrop-blur-xs sm:p-6 md:p-8"
+          onClick={() => setDrawerOpen(false)}
         >
-          {/* Sticky Top Bar */}
-          <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--sand)]">
-            <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between gap-4 px-4 py-4 sm:px-8">
+          <div
+            id="ws-burger-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="워크스페이스 메뉴"
+            onClick={(e) => e.stopPropagation()}
+            className="igno-enter flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1280px] flex-col overflow-hidden border border-[var(--charcoal)] bg-[var(--ivory)] shadow-2xl sm:max-h-[calc(100dvh-3rem)] md:max-h-[calc(100dvh-4rem)]"
+          >
+            {/* Header Bar */}
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--sand)] px-5 py-4 sm:px-7">
               <div>
                 <div className="text-[11px] font-semibold text-[var(--muted)]">
                   {track.company} · {formatVirtualTime(session.virtualMinutesFromNine)}
@@ -1206,11 +1210,10 @@ export function WorkspaceView({
                 <X className="h-4 w-4" />
               </button>
             </div>
-          </div>
 
-          {/* Balanced 2-Column Content Grid */}
-          <div className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-6 sm:px-8 sm:py-10">
-            <div className="grid gap-6 md:grid-cols-12 md:gap-8">
+            {/* Balanced 2-Column Content Grid */}
+            <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7 sm:py-7">
+              <div className="grid gap-6 md:grid-cols-12 md:gap-8">
               {/* Left Column: 4-Stage Tasks */}
               <section className="md:col-span-7">
                 <div className="mb-3 flex items-center justify-between text-[12px] font-semibold text-[var(--muted)]">
@@ -1392,6 +1395,7 @@ export function WorkspaceView({
                 </section>
               </div>
             </div>
+          </div>
           </div>
         </div>
       )}
