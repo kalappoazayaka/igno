@@ -7,6 +7,9 @@ import { EntranceExamView } from '@/workstation/components/EntranceExamView'
 import { WorkspaceView } from '@/workstation/components/WorkspaceView'
 import { ProcessLogView } from '@/workstation/components/ProcessLogView'
 import { IgniumReportView } from '@/workstation/components/IgniumReportView'
+import { NewPasswordSheet, SignOutSheet } from '@/workstation/components/AccountSheets'
+import { consumeAuthRedirect, signOut, type AuthSession } from '@/workstation/services/auth'
+import { useAccount } from '@/workstation/services/useAccount'
 import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
 import {
   computeLevelFromXp,
@@ -177,6 +180,39 @@ export default function App() {
   const [chatError, setChatError] = useState<string | null>(null)
   const [isIgniumLoading, setIsIgniumLoading] = useState(false)
   const [igniumError, setIgniumError] = useState<{ message: string; detail?: string } | null>(null)
+
+  const account = useAccount()
+  const [signOutOpen, setSignOutOpen] = useState(false)
+  const [recoverySession, setRecoverySession] = useState<AuthSession | null>(null)
+  const [accountNotice, setAccountNotice] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
+
+  // Links from account emails come back with the session in the URL fragment.
+  useEffect(() => {
+    void consumeAuthRedirect().then((result) => {
+      if (!result) return
+      if (result.type === 'error') {
+        setAccountNotice({ tone: 'error', text: result.message })
+      } else if (result.type === 'recovery') {
+        setRecoverySession(result.session)
+      } else {
+        setAccountNotice({ tone: 'info', text: `메일 인증이 끝났어요. ${result.session.user.name} 님으로 로그인됐습니다.` })
+      }
+    })
+  }, [])
+
+  const handleConfirmSignOut = (clearProgress: boolean) => {
+    setSignOutOpen(false)
+    void signOut()
+    if (clearProgress) {
+      setSession(null)
+      setPendingCandidate(null)
+      setReviewError(null)
+      setChatError(null)
+      setIgniumError(null)
+      setView('onboarding')
+    }
+    setAccountNotice({ tone: 'info', text: clearProgress ? '로그아웃하고 진행 기록을 지웠어요.' : '로그아웃했어요.' })
+  }
 
   // Listen for track selection messages from parent overlay
   useEffect(() => {
@@ -1117,7 +1153,25 @@ export default function App() {
         onExitToIntro={handleExitToIntro}
         onOpenApiKeyModal={openApiKeyModal}
         embedded={IS_EMBEDDED}
+        account={account}
+        onRequestSignOut={() => setSignOutOpen(true)}
       />
+
+      {accountNotice && (
+        <div className="no-print ws-shell pt-4">
+          <div className={`ws-note ${accountNotice.tone === 'error' ? 'ws-note--pending' : ''} justify-between`} role="status">
+            <span>{accountNotice.text}</span>
+            <button
+              type="button"
+              onClick={() => setAccountNotice(null)}
+              className="shrink-0 p-0.5 text-[var(--muted)] hover:text-[var(--charcoal)]"
+              aria-label="알림 닫기"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <main>
         {view === 'experience' ? (
@@ -1157,6 +1211,7 @@ export default function App() {
             }
             onStartExperience={handleStartExperience}
             onOpenApiKeyModal={openApiKeyModal}
+            onRequestSignOut={() => setSignOutOpen(true)}
           />
         ) : view === 'logs' ? (
           <ProcessLogView
@@ -1202,6 +1257,25 @@ export default function App() {
           />
         )}
       </main>
+
+      {signOutOpen && account && (
+        <SignOutSheet
+          session={account}
+          hasProgress={Boolean(session)}
+          onCancel={() => setSignOutOpen(false)}
+          onConfirm={handleConfirmSignOut}
+        />
+      )}
+
+      {recoverySession && (
+        <NewPasswordSheet
+          session={recoverySession}
+          onDone={(changed) => {
+            setRecoverySession(null)
+            if (changed) setAccountNotice({ tone: 'info', text: '비밀번호를 바꿨어요. 다음부터 새 비밀번호로 로그인하세요.' })
+          }}
+        />
+      )}
 
       {/* Static-Hosting Browser BYOK Modal (Gemini & Claude) */}
       {apiKeyModalOpen && (

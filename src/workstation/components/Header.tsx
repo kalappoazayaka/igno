@@ -1,6 +1,7 @@
-import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, LogOut, RotateCcw } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import type { AiProvider, ApiMode } from '@/workstation/services/api'
+import type { AuthSession } from '@/workstation/services/auth'
 import type { AppView, SimulationSession } from '@/workstation/types/simulation'
 
 interface HeaderProps {
@@ -17,6 +18,8 @@ interface HeaderProps {
   onOpenApiKeyModal: () => void
   /** Inline preview on the intro page: the intro button opens the full-screen view instead */
   embedded?: boolean
+  account?: AuthSession | null
+  onRequestSignOut?: () => void
 }
 
 /**
@@ -50,6 +53,8 @@ export function Header({
   onExitToIntro,
   onOpenApiKeyModal,
   embedded = false,
+  account = null,
+  onRequestSignOut,
 }: HeaderProps) {
   const isExperience = view === 'experience'
   const current = getJourneyIndex(view, Boolean(session))
@@ -98,6 +103,18 @@ export function Header({
         )}
 
         <div className="flex shrink-0 items-center gap-3">
+          {account && onRequestSignOut && (
+            <button
+              type="button"
+              onClick={onRequestSignOut}
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
+              title={`${account.user.email} 로그아웃`}
+              aria-label={`${account.user.name} 계정 로그아웃`}
+            >
+              <span className="hidden max-w-[9rem] truncate lg:inline">{account.user.name}</span>
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          )}
           {apiMode === 'static-byok' && (
             <button
               type="button"

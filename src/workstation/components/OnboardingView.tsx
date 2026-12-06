@@ -3,6 +3,9 @@ import { ArrowRight, Check } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import type { ApiMode } from '@/workstation/services/api'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
+import { LoginForm, SignUpForm, getDefaultAccountTab, type AccountTab } from '@/workstation/components/AccountForms'
+import { isAuthAvailable } from '@/workstation/services/auth'
+import { useAccount } from '@/workstation/services/useAccount'
 import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
 
 interface OnboardingViewProps {
@@ -13,6 +16,7 @@ interface OnboardingViewProps {
   onSkipExamStart: (candidateName: string, trackId: TrackId) => void
   onStartExperience: (role: TrackCategory) => void
   onOpenApiKeyModal: () => void
+  onRequestSignOut: () => void
 }
 
 const NAME_ERROR = '이름을 두 글자 이상 적어 주세요. 사원증과 퇴근 보고서에 그대로 들어갑니다.'
@@ -31,7 +35,16 @@ export function OnboardingView({
   onSkipExamStart,
   onStartExperience,
   onOpenApiKeyModal,
+  onRequestSignOut,
 }: OnboardingViewProps) {
+  const account = useAccount()
+  const [accountTab, setAccountTab] = useState<AccountTab>(() => (isAuthAvailable ? getDefaultAccountTab() : 'guest'))
+  const wasSignedIn = useRef(Boolean(account))
+  useEffect(() => {
+    // Just signed out: the next thing they need is the login form.
+    if (wasSignedIn.current && !account) setAccountTab('login')
+    wasSignedIn.current = Boolean(account)
+  }, [account])
   const [categoryFilter, setCategoryFilter] = useState<'all' | TrackCategory>(() => {
     if (initialTrackId && DESIGNER_TRACKS[initialTrackId]?.category === 'sales') return 'sales'
     return 'all'
@@ -71,9 +84,13 @@ export function OnboardingView({
 
   const activeTrack = TRACK_LIST.find((t) => t.id === selectedTrack) ?? TRACK_LIST[0]
   const trimmedName = candidateName.trim()
+  const displayName = account ? account.user.name : trimmedName
+  // Start buttons show once the candidate is signed in, or chose to continue without an account.
+  const canStart = Boolean(account) || accountTab === 'guest'
   const activeCategory = activeTrack.category ?? 'design'
 
   const validateName = (): string | null => {
+    if (account) return account.user.name
     if (trimmedName.length < 2) {
       setNameError(NAME_ERROR)
       nameInputRef.current?.focus()
@@ -83,8 +100,8 @@ export function OnboardingView({
     return trimmedName
   }
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault()
+  const handleSubmit = (event?: FormEvent) => {
+    event?.preventDefault()
     const name = validateName()
     if (name) onStartExam(name, selectedTrack)
   }
@@ -154,7 +171,7 @@ export function OnboardingView({
         </div>
       </section>
 
-      <form onSubmit={handleSubmit} className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10">
         {/* Track list */}
         <section className="min-w-0 lg:col-span-8" aria-labelledby="track-heading">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -231,7 +248,7 @@ export function OnboardingView({
             <span className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">출근 준비</span>
           </h2>
 
-          <div className="ws-pass lg:sticky lg:top-24">
+          <div className={`ws-pass ${canStart ? 'lg:sticky lg:top-24' : ''}`}>
             <div className="ws-pass-head">
               <IgnoLockup size="sm" reverse />
               <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--ivory)]/60">
@@ -246,72 +263,133 @@ export function OnboardingView({
               </div>
               <div
                 className={`font-serif-editorial mt-5 min-h-[40px] border-b border-[var(--border)] pb-3 text-[30px] leading-none tracking-[-0.03em] transition-colors ${
-                  trimmedName ? 'text-[var(--charcoal)]' : 'text-[var(--border)]'
+                  displayName ? 'text-[var(--charcoal)]' : 'text-[var(--border)]'
                 }`}
                 aria-hidden="true"
               >
-                {trimmedName || '이름'}
+                {displayName || '이름'}
               </div>
 
-              <label htmlFor="candidate-name" className="ws-label mt-5 block">
-                이름
-              </label>
-              <input
-                ref={nameInputRef}
-                id="candidate-name"
-                type="text"
-                value={candidateName}
-                onChange={(e) => {
-                  setCandidateName(e.target.value)
-                  if (nameError) setNameError('')
-                }}
-                placeholder="예: 김서아"
-                maxLength={24}
-                autoComplete="name"
-                aria-invalid={Boolean(nameError)}
-                aria-describedby={nameError ? 'candidate-name-error' : 'candidate-name-hint'}
-                className={`igno-input mt-2 ${nameError ? 'igno-input--error' : ''}`}
-              />
-              {nameError ? (
-                <p id="candidate-name-error" className="mt-2 text-[12px] text-[var(--revise)]">
-                  {nameError}
-                </p>
+              {account ? (
+                <div className="mt-4 flex items-start justify-between gap-3 text-[12.5px]">
+                  <div className="min-w-0">
+                    <span className="inline-flex items-center gap-1.5 text-[var(--charcoal)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--pass)]" aria-hidden="true" />
+                      로그인됨
+                    </span>
+                    <div className="mt-0.5 truncate text-[var(--muted)]">{account.user.email}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onRequestSignOut}
+                    className="shrink-0 text-[var(--muted)] underline underline-offset-4 hover:text-[var(--charcoal)]"
+                  >
+                    로그아웃
+                  </button>
+                </div>
               ) : (
-                <p id="candidate-name-hint" className="ws-caption mt-2">
-                  사원증과 퇴근 보고서에 들어갈 이름이에요.
-                </p>
+                isAuthAvailable && (
+                  <div className="ws-filter mt-5 grid w-full grid-cols-3" role="tablist" aria-label="출근 방법">
+                    {(
+                      [
+                        ['signup', '회원가입'],
+                        ['login', '로그인'],
+                        ['guest', '가입 없이'],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={accountTab === id}
+                        aria-controls="pass-panel"
+                        onClick={() => {
+                          setAccountTab(id)
+                          setNameError('')
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )
               )}
 
-              <ol className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5 text-[13px] text-[var(--graphite)]">
-                <li className="flex items-baseline gap-3">
-                  <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">i</span>
-                  <span>입사시험 5문항, 2분이면 끝나요</span>
-                </li>
-                <li className="flex items-baseline gap-3">
-                  <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">ii</span>
-                  <span>점수에 맞춰 LV.1–4 직급을 받아요</span>
-                </li>
-                <li className="flex items-baseline gap-3">
-                  <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">iii</span>
-                  <span>
-                    {activeTrack.leadName} 님이 맡긴 과제 {activeTrack.tasks.length}개를 18시까지 처리해요
-                  </span>
-                </li>
-              </ol>
-
-              <button type="submit" className="igno-btn igno-btn--primary mt-6 w-full">
-                <span>입사시험 보기</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <div className="mt-3 text-center">
-                <button
-                  type="button"
-                  onClick={handleSkipExam}
-                  className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
-                >
-                  시험 없이 LV.1로 바로 출근
-                </button>
+              <div id="pass-panel" role={account || !isAuthAvailable ? undefined : 'tabpanel'} className="mt-5">
+                {!account && accountTab === 'signup' && (
+                  <SignUpForm name={candidateName} onNameChange={setCandidateName} onSwitchTab={setAccountTab} />
+                )}
+                {!account && accountTab === 'login' && <LoginForm onSwitchTab={setAccountTab} />}
+                {!account && accountTab === 'guest' && (
+                  <form onSubmit={handleSubmit} noValidate>
+                    <label htmlFor="candidate-name" className="ws-label block">
+                      이름
+                    </label>
+                    <input
+                      ref={nameInputRef}
+                      id="candidate-name"
+                      type="text"
+                      value={candidateName}
+                      onChange={(e) => {
+                        setCandidateName(e.target.value)
+                        if (nameError) setNameError('')
+                      }}
+                      placeholder="예: 김서아"
+                      maxLength={24}
+                      autoComplete="name"
+                      aria-invalid={Boolean(nameError)}
+                      aria-describedby={nameError ? 'candidate-name-error' : 'candidate-name-hint'}
+                      className={`igno-input mt-1.5 ${nameError ? 'igno-input--error' : ''}`}
+                    />
+                    {nameError ? (
+                      <p id="candidate-name-error" className="mt-1.5 text-[12px] text-[var(--revise)]">
+                        {nameError}
+                      </p>
+                    ) : (
+                      <p id="candidate-name-hint" className="ws-caption mt-1.5">
+                        {isAuthAvailable
+                          ? '가입하지 않으면 진행 기록이 이 브라우저에만 남아요.'
+                          : '사원증과 퇴근 보고서에 들어갈 이름이에요.'}
+                      </p>
+                    )}
+                  </form>
+                )}
               </div>
+
+              {canStart && (
+                <>
+                  <ol className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5 text-[13px] text-[var(--graphite)]">
+                    <li className="flex items-baseline gap-3">
+                      <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">i</span>
+                      <span>입사시험 5문항, 2분이면 끝나요</span>
+                    </li>
+                    <li className="flex items-baseline gap-3">
+                      <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">ii</span>
+                      <span>점수에 맞춰 LV.1–4 직급을 받아요</span>
+                    </li>
+                    <li className="flex items-baseline gap-3">
+                      <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">iii</span>
+                      <span>
+                        {activeTrack.leadName} 님이 맡긴 과제 {activeTrack.tasks.length}개를 18시까지 처리해요
+                      </span>
+                    </li>
+                  </ol>
+
+                  <button type="button" onClick={() => handleSubmit()} className="igno-btn igno-btn--primary mt-6 w-full">
+                    <span>입사시험 보기</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <div className="mt-3 text-center">
+                    <button
+                      type="button"
+                      onClick={handleSkipExam}
+                      className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
+                    >
+                      시험 없이 LV.1로 바로 출근
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
 
             {apiMode === 'static-byok' && geminiConfigured === false && (
@@ -329,7 +407,7 @@ export function OnboardingView({
             )}
           </div>
         </aside>
-      </form>
+      </div>
     </div>
   )
 }
