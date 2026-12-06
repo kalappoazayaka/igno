@@ -207,10 +207,6 @@ export function initIntro() {
   });
 
   /* --------------------------------------------------------------------------
-     7. Live Workstation (Section 03) — the real app is embedded via iframe
-     -------------------------------------------------------------------------- */
-
-  /* --------------------------------------------------------------------------
      8. Working Principles Accordion (Section 04)
      -------------------------------------------------------------------------- */
   const accordionItems = document.querySelectorAll("#principlesAccordion .value-item");

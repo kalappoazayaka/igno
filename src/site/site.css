@@ -246,10 +246,7 @@
 
 .track-launch-band {
   width: 100%;
-  max-width: 1280px;
-  margin: 40px auto 0;
-  padding: 28px var(--gutter) 0;
-  border-top: 1px solid var(--line-light);
+  margin: 72px 0 0;
 }
 
 .track-launch-head {

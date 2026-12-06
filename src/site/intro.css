@@ -2260,72 +2260,57 @@ ol {
   }
 }
 
-/* ==========================================================================
-   Section 03: Live workstation embed — the real app in a quiet window frame
-   ========================================================================== */
-
-.ws-live {
-  overflow: hidden;
-  border: 1px solid #fdfbf747;
-  border-radius: 16px;
-  background: var(--ivory);
+/* Section 03: how the first day runs, four steps on one rule */
+.day-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.ws-live-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  height: 40px;
-  padding: 0 16px;
-  background: #1f1e1c;
-  color: #fdfbf7a6;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.day-flow li {
+  padding-top: 20px;
+  border-top: 1px solid #fdfbf747;
 }
 
-.ws-live-dots {
-  display: inline-flex;
-  gap: 6px;
-}
-
-.ws-live-dots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1px solid #fdfbf766;
-}
-
-.ws-live-url {
-  flex: 1;
-  text-align: center;
-}
-
-.ws-live-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.ws-live-tag::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #86c9a5;
-}
-
-.ws-live-frame {
+.day-flow-num {
   display: block;
-  width: 100%;
-  height: clamp(620px, 84vh, 880px);
-  border: 0;
-  background: var(--ivory);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 28px;
+  line-height: 1;
+  color: #fdfbf78c;
 }
 
-@media (max-width: 800px) {
-  .ws-live-frame {
-    height: 78vh;
+.day-flow strong {
+  display: block;
+  margin-top: 18px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ivory);
+}
+
+.day-flow p {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #fdfbf7a6;
+  word-break: keep-all;
+}
+
+@media (max-width: 960px) {
+  .day-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 36px;
+  }
+}
+
+@media (max-width: 560px) {
+  .day-flow {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
   }
 }
 
