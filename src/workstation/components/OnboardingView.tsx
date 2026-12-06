@@ -10,6 +10,7 @@ interface OnboardingViewProps {
   initialTrackId?: TrackId
   onStartExam: (candidateName: string, trackId: TrackId) => void
   onSkipExamStart: (candidateName: string, trackId: TrackId) => void
+  onStartExperience: (role: TrackCategory) => void
   onOpenApiKeyModal: () => void
 }
 
@@ -19,6 +20,7 @@ export function OnboardingView({
   initialTrackId,
   onStartExam,
   onSkipExamStart,
+  onStartExperience,
   onOpenApiKeyModal,
 }: OnboardingViewProps) {
   const [categoryFilter, setCategoryFilter] = useState<'all' | TrackCategory>(() => {
@@ -137,6 +139,34 @@ export function OnboardingView({
           </div>
         </div>
       )}
+
+      {/* Compact 2-Minute Role Experience Banner */}
+      <div className="mb-7 flex flex-col justify-between gap-3 border border-[var(--charcoal)] bg-[var(--sand)]/65 px-5 py-4 lg:flex-row lg:items-center">
+        <div>
+          <div className="text-[11px] font-semibold text-[var(--muted)]">가볍게 직군 체험하기 · 이름 입력 없음</div>
+          <p className="mt-0.5 text-[13.5px] text-[var(--charcoal)]">
+            <strong className="font-semibold">직무가 아직 낯선가요?</strong> · 어려운 데이터나 전문 용어 없이, 2분 만에 하루 업무를 가볍게 체험해 보세요.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onStartExperience('design')}
+            className="igno-btn igno-btn--secondary igno-btn--sm bg-[var(--ivory)] whitespace-nowrap"
+          >
+            <span>디자인 2분 체험</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onStartExperience('sales')}
+            className="igno-btn igno-btn--secondary igno-btn--sm bg-[var(--ivory)] whitespace-nowrap"
+          >
+            <span>영업 · 영업관리 2분 체험</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
 
       {/* Mock-Work Setup Form */}
       <form onSubmit={handleSubmit} className="grid gap-10 lg:grid-cols-12">
@@ -265,6 +295,16 @@ export function OnboardingView({
             >
               시험 건너뛰기 · LV.1 바로 출근
             </button>
+
+            <div className="mt-4 border-t border-[var(--border)] pt-3.5">
+              <button
+                type="button"
+                onClick={() => onStartExperience(activeTrack.category ?? 'design')}
+                className="w-full border border-[var(--border)] bg-[var(--sand)]/55 px-3 py-2 text-center text-[12px] font-medium text-[var(--charcoal)] transition-colors hover:border-[var(--charcoal)]"
+              >
+                이름 없이 · {activeTrack.category === 'sales' ? '영업 · 영업관리' : '디자인'} 2분 가볍게 체험하기
+              </button>
+            </div>
           </div>
         </div>
       </form>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { KeyRound, X } from 'lucide-react'
 import { Header } from '@/workstation/components/Header'
 import { OnboardingView } from '@/workstation/components/OnboardingView'
+import { ExperienceModeView } from '@/workstation/components/ExperienceModeView'
 import { EntranceExamView } from '@/workstation/components/EntranceExamView'
 import { WorkspaceView } from '@/workstation/components/WorkspaceView'
 import { ProcessLogView } from '@/workstation/components/ProcessLogView'
@@ -47,6 +48,7 @@ import type {
   TaskDraft,
   TaskStatus,
   TaskSubmission,
+  TrackCategory,
   TrackId,
 } from '@/workstation/types/simulation'
 import { formatVirtualTime } from '@/workstation/utils/image'
@@ -130,11 +132,34 @@ function getInitialTrackFromUrl(): TrackId | undefined {
   return undefined
 }
 
+function getInitialExperienceFromUrl(): { isExperience: boolean; role: TrackCategory } {
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const mode = params.get('mode')
+    const role = params.get('role')
+    if (mode === 'experience') {
+      return {
+        isExperience: true,
+        role: role === 'sales' ? 'sales' : 'design',
+      }
+    }
+  } catch {
+    // Ignore URL parse issues
+  }
+  return { isExperience: false, role: 'design' }
+}
+
 export default function App() {
   const [initialTrackId, setInitialTrackId] = useState<TrackId | undefined>(() => getInitialTrackFromUrl())
   const [session, setSession] = useState<SimulationSession | null>(() => loadSavedSession())
   const [pendingCandidate, setPendingCandidate] = useState<{ candidateName: string; trackId: TrackId } | null>(null)
-  const [view, setView] = useState<AppView>(() => (loadSavedSession() ? 'workspace' : 'onboarding'))
+  const [experienceRole, setExperienceRole] = useState<TrackCategory>(
+    () => getInitialExperienceFromUrl().role,
+  )
+  const [view, setView] = useState<AppView>(() => {
+    if (loadSavedSession()) return 'workspace'
+    return getInitialExperienceFromUrl().isExperience ? 'experience' : 'onboarding'
+  })
   const [apiMode, setApiMode] = useState<ApiMode>('server')
   const [aiProvider, setAiProvider] = useState<AiProvider>(() => getBrowserAiProvider())
   const [aiConfigured, setAiConfigured] = useState<boolean | null>(null)
@@ -327,6 +352,12 @@ export default function App() {
   const handleStartExam = (candidateName: string, trackId: TrackId) => {
     setPendingCandidate({ candidateName, trackId })
     setView('exam')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleStartExperience = (role: TrackCategory) => {
+    setExperienceRole(role)
+    setView('experience')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -1081,7 +1112,21 @@ export default function App() {
       />
 
       <main>
-        {view === 'exam' && pendingCandidate ? (
+        {view === 'experience' ? (
+          <ExperienceModeView
+            roleId={experienceRole}
+            onSwitchRole={(nextRole) => setExperienceRole(nextRole)}
+            onBackToOnboarding={() => {
+              setView('onboarding')
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+            onProceedToSimulation={(role) => {
+              setInitialTrackId(role === 'sales' ? 'sales-b2b' : 'uiux')
+              setView('onboarding')
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+          />
+        ) : view === 'exam' && pendingCandidate ? (
           <EntranceExamView
             candidateName={pendingCandidate.candidateName}
             track={DESIGNER_TRACKS[pendingCandidate.trackId]}
@@ -1102,6 +1147,7 @@ export default function App() {
             onSkipExamStart={(name, tId) =>
               handleStartWorkday(name, tId, createSkippedExamResult(tId))
             }
+            onStartExperience={handleStartExperience}
             onOpenApiKeyModal={openApiKeyModal}
           />
         ) : view === 'logs' ? (

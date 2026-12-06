@@ -31,7 +31,7 @@ const TRACK_SHORT_LABELS: Record<string, string> = {
 }
 
 export function Header({
-  view: _view,
+  view,
   session,
   allTasksPassed,
   apiMode,
@@ -57,7 +57,7 @@ export function Header({
             <IgnoLockup size="sm" />
           </button>
 
-          {session && (
+          {session ? (
             <div className="hidden items-center gap-2 border-l border-[var(--border)] pl-3 text-xs text-[var(--muted)] sm:flex">
               <span className="truncate font-medium text-[var(--charcoal)]">
                 {TRACK_SHORT_LABELS[session.trackId] ?? '실무 트랙'}
@@ -65,7 +65,13 @@ export function Header({
               <span aria-hidden="true">·</span>
               <span className="truncate">{session.candidateName}</span>
             </div>
-          )}
+          ) : view === 'experience' ? (
+            <div className="hidden items-center border-l border-[var(--border)] pl-3 text-xs sm:flex">
+              <span className="border border-[var(--charcoal)] bg-[var(--sand)] px-2 py-0.5 font-semibold text-[var(--charcoal)]">
+                직군 가볍게 체험
+              </span>
+            </div>
+          ) : null}
         </div>
 
         {/* Zone 3: Single Primary Action (+ BYOK Key button on static Pages only) */}

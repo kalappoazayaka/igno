@@ -4,7 +4,7 @@ export type TrackCategory = 'design' | 'sales'
 
 export type TaskStatus = 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS'
 
-export type AppView = 'onboarding' | 'exam' | 'workspace' | 'logs' | 'ignium'
+export type AppView = 'onboarding' | 'experience' | 'exam' | 'workspace' | 'logs' | 'ignium'
 
 export type CompetencyLevel = 1 | 2 | 3 | 4
 
