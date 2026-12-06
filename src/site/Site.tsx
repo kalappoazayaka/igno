@@ -24,7 +24,7 @@ const IntroPage = memo(function IntroPage() {
     initIntro()
   }, [])
 
-  return <div id="intro-root" ref={rootRef} dangerouslySetInnerHTML={{ __html: introMarkup }} />
+  return <div id="intro-root" ref={rootRef} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(introMarkup) }} />
 })
 
 export default function Site() {
