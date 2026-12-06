@@ -242,27 +242,8 @@ export function initIntro() {
      -------------------------------------------------------------------------- */
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hero = document.getElementById("top");
-  const heroCloud = document.getElementById("heroCloud");
 
   if (hero) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("is-ready")));
-
-  if (hero && heroCloud && !reduceMotion && window.matchMedia("(hover: hover)").matches) {
-    let frame = 0;
-    hero.addEventListener("pointermove", (e) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const r = hero.getBoundingClientRect();
-        heroCloud.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-        heroCloud.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
-        hero.classList.add("is-tracking");
-      });
-    });
-    hero.addEventListener("pointerleave", () => {
-      heroCloud.style.setProperty("--mx", "0");
-      heroCloud.style.setProperty("--my", "0");
-    });
-  }
 
   function countUp(el) {
     const target = Number(el.dataset.count);

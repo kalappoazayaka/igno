@@ -283,11 +283,6 @@ html {
     padding: calc(88px + env(safe-area-inset-top)) var(--gutter) 96px;
   }
 
-  /* Below tablet width the slogan stands alone */
-  .cloud {
-    display: none;
-  }
-
   .hero-copy {
     gap: 20px;
   }
@@ -931,10 +926,6 @@ html {
     min-height: auto;
     padding-top: 72px;
     padding-bottom: 72px;
-  }
-
-  .cloud {
-    display: none;
   }
 
   .video-modal {
