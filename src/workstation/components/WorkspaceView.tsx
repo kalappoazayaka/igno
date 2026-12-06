@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import {
   AlertCircle,
   AlertTriangle,
@@ -14,6 +14,7 @@ import {
   Lightbulb,
   Lock,
   Mail,
+  Menu,
   MessageSquare,
   Paperclip,
   RefreshCw,
@@ -22,6 +23,7 @@ import {
   Square,
   Trash2,
   Upload,
+  X,
   Zap,
 } from 'lucide-react'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
@@ -111,10 +113,19 @@ export function WorkspaceView({
   const [rightTab, setRightTab] = useState<'review' | 'chat'>('review')
   const [mobilePane, setMobilePane] = useState<'work' | 'review' | 'chat'>('work')
   const [selectedAttemptIdx, setSelectedAttemptIdx] = useState<number | null>(null)
-  const [showQuickGuide, setShowQuickGuide] = useState(false)
-  const [showBadgesPanel, setShowBadgesPanel] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [dismissedLevelUpTs, setDismissedLevelUpTs] = useState<string | null>(null)
   const [showLevelHint, setShowLevelHint] = useState(true)
   const [showOptionalExtras, setShowOptionalExtras] = useState(() => !isSales)
+
+  useEffect(() => {
+    if (!drawerOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [drawerOpen])
 
   const gamification = session.gamification ?? {
     startingLevel: 1 as const,
@@ -250,217 +261,294 @@ export function WorkspaceView({
 
   return (
     <div className="igno-enter mx-auto max-w-[1380px] px-4 pb-16 pt-4 md:px-8 md:pt-5">
-      {/* ================= UNIFIED TOP TASK BAR (Replaces Left Rail + Duplicate Steppers) ================= */}
-      <div className="mb-5 border border-[var(--border)] bg-[var(--ivory)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)]/60 px-4 py-2 text-[12px]">
-          <div className="flex flex-wrap items-center gap-2 text-[var(--muted)]">
-            <strong className="font-semibold text-[var(--charcoal)]">{track.company}</strong>
-            <span>·</span>
-            <span className="tabular-nums font-medium text-[var(--charcoal)]">
-              {formatVirtualTime(session.virtualMinutesFromNine)}
-            </span>
-            <span>·</span>
-            <span className="tabular-nums">
-              {passedCount} / {track.tasks.length}단계 완료
-            </span>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1.5 border border-[var(--charcoal)] bg-[var(--ivory)] px-2 py-0.5 text-[11px] font-semibold text-[var(--charcoal)]">
-              <span>{levelProfile.code} {levelProfile.title}</span>
-              <span className="tabular-nums text-[var(--muted)]">· {gamification.xp} XP</span>
-            </span>
-            {xpProgress.nextLabel && (
-              <span className="hidden items-center gap-1.5 text-[11px] text-[var(--muted)] sm:inline-flex" title={`${xpProgress.nextLabel} 승급까지 ${xpProgress.remainingXp} XP 남음`}>
-                <span className="h-1.5 w-14 overflow-hidden bg-[var(--border)]">
-                  <span
-                    className="block h-full bg-[var(--charcoal)] transition-all duration-500"
-                    style={{ width: `${xpProgress.pct}%` }}
-                  />
-                </span>
-                <span className="tabular-nums">{xpProgress.remainingXp} XP 남음</span>
-              </span>
-            )}
-          </div>
+      {/* ================= SLIM 1-ROW WORKSPACE BAR (All auxiliary controls inside Burger Menu) ================= */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border border-[var(--border)] bg-[var(--ivory)] px-3.5 py-2.5 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <button
+            type="button"
+            aria-expanded={drawerOpen}
+            aria-controls="ws-burger-drawer"
+            onClick={() => setDrawerOpen(true)}
+            className="inline-flex shrink-0 items-center gap-1.5 border border-[var(--charcoal)] bg-[var(--sand)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--charcoal)] transition-colors hover:bg-[var(--charcoal)] hover:text-[var(--ivory)]"
+          >
+            <Menu className="h-3.5 w-3.5" />
+            <span>메뉴</span>
+          </button>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11.5px]">
-            <button
-              type="button"
-              onClick={() => setShowBadgesPanel((prev) => !prev)}
-              className="inline-flex items-center gap-1 font-medium text-[var(--charcoal)] hover:underline"
-            >
-              <Award className="h-3.5 w-3.5" />
-              <span className="tabular-nums">뱃지 ({gamification.badges.length})</span>
-            </button>
-            {isSales && !session.twistUnlocked && (
-              <button
-                type="button"
-                onClick={onTriggerTwistNow}
-                className="inline-flex items-center gap-1 font-medium text-[var(--revise)] hover:underline"
-              >
-                <Zap className="h-3 w-3" />
-                <span>돌발 이슈 바로 체험</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenLogs}
-              className="text-[var(--muted)] hover:text-[var(--charcoal)] hover:underline"
-            >
-              활동 로그 ({session.logs.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowQuickGuide((prev) => !prev)}
-              className="inline-flex items-center gap-1 font-medium text-[var(--charcoal)] hover:underline"
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-              <span>이용 방법</span>
-            </button>
+          <div className="flex min-w-0 items-center gap-2 text-[13px]">
+            <span className="tabular-nums shrink-0 font-semibold text-[var(--muted)]">
+              0{activeTask.order}/0{track.tasks.length}
+            </span>
+            <span className="truncate font-semibold text-[var(--charcoal)]">
+              {activeTask.shortLabel}
+            </span>
           </div>
         </div>
 
-        {gamification.lastXpGain && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--pass-bg)] px-4 py-1.5 text-[11.5px] text-[var(--pass)]">
-            <span className="inline-flex items-center gap-1.5 font-semibold">
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          title="내 레벨, XP, 획득 뱃지 및 전체 단계 열기"
+          className="inline-flex shrink-0 items-center gap-1.5 border border-[var(--border)] bg-[var(--sand)]/70 px-2.5 py-1 text-[11.5px] font-semibold text-[var(--charcoal)] transition-colors hover:border-[var(--charcoal)]"
+        >
+          <span>{levelProfile.code} {levelProfile.title}</span>
+          <span className="tabular-nums text-[var(--muted)]">· {gamification.xp} XP</span>
+        </button>
+      </div>
+
+      {/* Level-Up Celebration Banner (Shown only on level-up until dismissed) */}
+      {gamification.lastXpGain?.leveledUp &&
+        dismissedLevelUpTs !== gamification.lastXpGain.timestamp && (
+          <div className="mb-5 flex items-center justify-between gap-3 border border-[var(--pass-border)] bg-[var(--pass-bg)] px-4 py-2.5 text-[12.5px] text-[var(--pass)]">
+            <span className="inline-flex items-center gap-2 font-semibold">
+              <Sparkles className="h-4 w-4 shrink-0" />
               <span>
-                {gamification.lastXpGain.leveledUp
-                  ? `🎉 레벨 승급! ${levelProfile.code} ${levelProfile.title} 달성 · +${gamification.lastXpGain.amount} XP (${gamification.lastXpGain.reason})`
-                  : `+${gamification.lastXpGain.amount} XP 적립 · ${gamification.lastXpGain.reason}`}
+                🎉 레벨 승급! {levelProfile.code} {levelProfile.title} 달성 (+{gamification.lastXpGain.amount} XP)
               </span>
             </span>
-            {xpProgress.nextLabel && (
-              <span className="tabular-nums text-[11px] opacity-85">
-                다음 승급({xpProgress.nextLabel})까지 {xpProgress.remainingXp} XP
-              </span>
-            )}
+            <button
+              type="button"
+              onClick={() => setDismissedLevelUpTs(gamification.lastXpGain?.timestamp ?? null)}
+              className="p-0.5 text-[var(--pass)] hover:opacity-75"
+              aria-label="승급 알림 닫기"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         )}
 
-        {showBadgesPanel && (
-          <div className="border-b border-[var(--border)] bg-[var(--sand)]/40 px-4 py-2.5">
-            <div className="mb-1.5 flex items-center justify-between text-[11.5px]">
-              <strong className="text-[var(--charcoal)]">
-                획득 실무 뱃지 · {levelProfile.code} {levelProfile.title}
-                {levelProfile.xpBonusRate > 0 ? ` (과제 경험치 +${Math.round(levelProfile.xpBonusRate * 100)}% 보너스)` : ''}
-              </strong>
+      {/* ================= SLIDE-OVER BURGER MENU DRAWER ================= */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex bg-[#141414]/45 backdrop-blur-xs"
+          onClick={() => setDrawerOpen(false)}
+        >
+          <div
+            id="ws-burger-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="워크스페이스 메뉴"
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-[360px] flex-col overflow-y-auto border-r border-[var(--charcoal)] bg-[var(--ivory)] shadow-xl"
+          >
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--sand)] px-5 py-4">
+              <div>
+                <div className="text-[11px] font-semibold tracking-[0.12em] text-[var(--muted)]">
+                  {track.company} · {formatVirtualTime(session.virtualMinutesFromNine)}
+                </div>
+                <div className="font-serif-editorial mt-0.5 text-[17px] font-bold text-[var(--charcoal)]">
+                  {session.candidateName} 사원 워크스페이스
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={() => setShowBadgesPanel(false)}
-                className="text-[11px] text-[var(--muted)] hover:text-[var(--charcoal)]"
+                onClick={() => setDrawerOpen(false)}
+                className="border border-[var(--border)] bg-[var(--ivory)] p-1.5 text-[var(--charcoal)] hover:border-[var(--charcoal)]"
+                aria-label="메뉴 닫기"
               >
-                닫기
+                <X className="h-4 w-4" />
               </button>
             </div>
-            {gamification.badges.length === 0 ? (
-              <p className="text-[12px] text-[var(--muted)]">
-                아직 획득한 뱃지가 없습니다. 팀장 질문이나 과제 첫 통과 시 실무 뱃지가 해금됩니다.
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {gamification.badges.map((b) => (
-                  <div
-                    key={b.id}
-                    className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--ivory)] px-2.5 py-1 text-[11.5px]"
-                    title={b.detail}
-                  >
-                    <Award className="h-3 w-3 text-[var(--pass)]" />
-                    <span className="font-semibold text-[var(--charcoal)]">{b.label}</span>
-                    <span className="hidden text-[11px] text-[var(--muted)] sm:inline">· {b.detail}</span>
+
+            <div className="space-y-6 p-5">
+              {/* 1. Level, XP & Badges */}
+              <section>
+                <div className="mb-2 text-[11px] font-semibold tracking-[0.12em] text-[var(--muted)]">
+                  내 직급 · 경험치 · 뱃지
+                </div>
+                <div className="border border-[var(--charcoal)] bg-[var(--sand)]/55 p-3.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[14px] font-bold text-[var(--charcoal)]">
+                      {levelProfile.code} · {levelProfile.title}
+                    </span>
+                    <span className="tabular-nums text-[12.5px] font-semibold text-[var(--charcoal)]">
+                      {gamification.xp} XP
+                    </span>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+                  {xpProgress.nextLabel ? (
+                    <div className="mt-2">
+                      <div className="h-1.5 w-full overflow-hidden bg-[var(--border)]">
+                        <div
+                          className="h-full bg-[var(--charcoal)] transition-all duration-500"
+                          style={{ width: `${xpProgress.pct}%` }}
+                        />
+                      </div>
+                      <div className="tabular-nums mt-1 text-[11px] text-[var(--muted)]">
+                        다음 승급({xpProgress.nextLabel})까지 {xpProgress.remainingXp} XP 남음
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-1 text-[11px] text-[var(--pass)]">최고 역량 레벨 달성</div>
+                  )}
 
-        {showQuickGuide && (
-          <div className="border-b border-[var(--border)] bg-[var(--sand)]/35 px-4 py-2.5 text-[12px] text-[var(--graphite)]">
-            <strong className="text-[var(--charcoal)]">진행 순서:</strong>{' '}
-            ① 왼쪽 위에서 지시 메일과 {isSales ? '데이터 표·계산기' : '참고 자료'}를 확인하고 →{' '}
-            ② 바로 아래 <strong>답안 작성 폼</strong>에 선택지·근거를 제출하면 →{' '}
-            ③ 오른쪽 <strong>AI 팀장 패널</strong>에서 점수와 피드백을 받습니다. (제출 전 질문 탭에서 1:1 질문 가능)
-          </div>
-        )}
+                  {levelProfile.xpBonusRate > 0 && (
+                    <div className="mt-2 text-[11px] font-medium text-[var(--pass)]">
+                      • 적용 혜택: 모든 과제 경험치 +{Math.round(levelProfile.xpBonusRate * 100)}% 보너스
+                    </div>
+                  )}
 
-        {/* 4-Stage Horizontal Task Tabs */}
-        <div className="grid grid-cols-2 gap-px bg-[var(--border)] md:grid-cols-4">
-          {track.tasks.map((task) => {
-            const st = taskStatuses[task.id]
-            const locked = st === 'LOCKED'
-            const active = task.id === activeTask.id
-
-            return (
-              <button
-                key={task.id}
-                type="button"
-                disabled={locked}
-                onClick={() => {
-                  setValidationError('')
-                  setSelectedAttemptIdx(null)
-                  setMobilePane('work')
-                  onSelectTask(task.id)
-                }}
-                className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors ${
-                  active
-                    ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
-                    : locked
-                      ? 'cursor-not-allowed bg-[var(--ivory)] opacity-45'
-                      : 'bg-[var(--ivory)] text-[var(--charcoal)] hover:bg-[var(--sand)]/70'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div
-                    className={`flex items-center gap-1.5 text-[10.5px] ${
-                      active ? 'text-[var(--ivory)]/70' : 'text-[var(--muted)]'
-                    }`}
-                  >
-                    <span className="tabular-nums font-semibold">0{task.order}</span>
-                    <span>·</span>
-                    <span className="tabular-nums">{task.timeSlot}</span>
-                    {task.isTwist && (
-                      <span className={active ? 'text-[var(--revise-dark)]' : 'text-[var(--revise)]'}>
-                        돌발
-                      </span>
+                  <div className="mt-3 border-t border-[var(--border)] pt-2.5">
+                    <div className="mb-1.5 text-[11px] font-semibold text-[var(--charcoal)]">
+                      획득 뱃지 ({gamification.badges.length}개)
+                    </div>
+                    {gamification.badges.length === 0 ? (
+                      <p className="text-[11.5px] text-[var(--muted)]">
+                        팀장 질문이나 과제 통과 시 실무 뱃지가 추가됩니다.
+                      </p>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {gamification.badges.map((b) => (
+                          <span
+                            key={b.id}
+                            title={b.detail}
+                            className="inline-flex items-center gap-1 border border-[var(--border)] bg-[var(--ivory)] px-2 py-0.5 text-[11px] text-[var(--charcoal)]"
+                          >
+                            <Award className="h-3 w-3 text-[var(--pass)]" />
+                            <span>{b.label}</span>
+                          </span>
+                        ))}
+                      </div>
                     )}
                   </div>
-                  <div className="mt-0.5 truncate text-[12.5px] font-semibold">
-                    {task.shortLabel}
-                  </div>
+                </div>
+              </section>
+
+              {/* 2. 4-Stage Daily Task List */}
+              <section>
+                <div className="mb-2 flex items-center justify-between text-[11px] font-semibold tracking-[0.12em] text-[var(--muted)]">
+                  <span>오늘의 업무 단계</span>
+                  <span className="tabular-nums">
+                    {passedCount} / {track.tasks.length} 완료
+                  </span>
+                </div>
+                <div className="divide-y divide-[var(--border)] border border-[var(--border)]">
+                  {track.tasks.map((task) => {
+                    const st = taskStatuses[task.id]
+                    const locked = st === 'LOCKED'
+                    const active = task.id === activeTask.id
+                    return (
+                      <button
+                        key={task.id}
+                        type="button"
+                        disabled={locked}
+                        onClick={() => {
+                          setValidationError('')
+                          setSelectedAttemptIdx(null)
+                          setMobilePane('work')
+                          setDrawerOpen(false)
+                          onSelectTask(task.id)
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors ${
+                          active
+                            ? 'bg-[var(--charcoal)] text-[var(--ivory)]'
+                            : locked
+                              ? 'cursor-not-allowed opacity-45'
+                              : 'bg-[var(--ivory)] text-[var(--charcoal)] hover:bg-[var(--sand)]/60'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div
+                            className={`flex items-center gap-1.5 text-[10.5px] ${
+                              active ? 'text-[var(--ivory)]/70' : 'text-[var(--muted)]'
+                            }`}
+                          >
+                            <span className="tabular-nums font-semibold">0{task.order}</span>
+                            <span>·</span>
+                            <span className="tabular-nums">{task.timeSlot}</span>
+                            {task.isTwist && (
+                              <span className={active ? 'text-[var(--revise-dark)]' : 'text-[var(--revise)]'}>
+                                · 돌발
+                              </span>
+                            )}
+                          </div>
+                          <div className="truncate text-[13px] font-semibold">{task.shortLabel}</div>
+                        </div>
+
+                        <div className="shrink-0 text-[11px] font-semibold">
+                          {locked ? (
+                            <Lock className="h-3.5 w-3.5 opacity-60" />
+                          ) : st === 'PASS' ? (
+                            <span className={active ? 'text-[var(--pass-dark)]' : 'text-[var(--pass)]'}>
+                              완료
+                            </span>
+                          ) : st === 'REVISE' ? (
+                            <span className={active ? 'text-[var(--revise-dark)]' : 'text-[var(--revise)]'}>
+                              수정
+                            </span>
+                          ) : (
+                            <span className={active ? 'text-[var(--ivory)]' : 'text-[var(--pending)]'}>
+                              진행 중
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+
+              {/* 3. Quick Tools */}
+              <section className="space-y-2">
+                <div className="text-[11px] font-semibold tracking-[0.12em] text-[var(--muted)]">
+                  빠른 실행 도구
                 </div>
 
-                <div className="shrink-0">
-                  {locked ? (
-                    <Lock className="h-3.5 w-3.5 opacity-60" />
-                  ) : st === 'PASS' ? (
-                    <span
-                      className={`inline-flex items-center gap-1 text-[10.5px] font-semibold ${
-                        active ? 'text-[var(--pass-dark)]' : 'text-[var(--pass)]'
-                      }`}
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      <span>완료</span>
-                    </span>
-                  ) : st === 'REVISE' ? (
-                    <span
-                      className={`text-[10.5px] font-semibold ${
-                        active ? 'text-[var(--revise-dark)]' : 'text-[var(--revise)]'
-                      }`}
-                    >
-                      수정
-                    </span>
-                  ) : (
-                    <span
-                      className={`h-2 w-2 rounded-full inline-block ${
-                        active ? 'bg-[var(--ivory)]' : 'bg-[var(--pending)]'
-                      }`}
-                    />
-                  )}
+                {isSales && !session.twistUnlocked && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false)
+                      onTriggerTwistNow()
+                    }}
+                    className="igno-btn igno-btn--secondary w-full justify-start border-[var(--revise-border)] bg-[var(--revise-bg)] text-[var(--revise)]"
+                  >
+                    <Zap className="h-4 w-4" />
+                    <span>돌발 이슈 바로 체험</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false)
+                    onOpenLogs()
+                  }}
+                  className="igno-btn igno-btn--secondary w-full justify-between"
+                >
+                  <span>활동 로그 전체 보기</span>
+                  <span className="tabular-nums text-[var(--muted)]">{session.logs.length}건 →</span>
+                </button>
+
+                {allTasksPassed && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false)
+                      onOpenIgnium()
+                    }}
+                    className="igno-btn igno-btn--primary w-full"
+                  >
+                    <span>18:00 IGNIUM 인증서 발급</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
+              </section>
+
+              {/* 4. Compact How-To Guide */}
+              <section className="border-t border-[var(--border)] pt-4 text-[12px] leading-relaxed text-[var(--graphite)]">
+                <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-[var(--charcoal)]">
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  <span>이용 방법</span>
                 </div>
-              </button>
-            )
-          })}
+                <p>
+                  ① 왼쪽 브리프와 {isSales ? '데이터 표·계산기' : '참고 시안'}를 확인한 뒤 ② 아래 답안 폼을 제출하면 ③ 오른쪽 AI 팀장이 점수와 피드백을 드립니다.
+                </p>
+              </section>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Urgent Twist Alert Banner */}
       {session.twistUnlocked && !session.twistAcknowledged && twistTask && (
