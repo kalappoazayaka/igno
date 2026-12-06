@@ -32,7 +32,7 @@ export const LEVEL_PROFILES: Record<CompetencyLevel, LevelProfile> = {
     nextLevelXp: 180,
     xpBonusRate: 0,
     tagline: '실무 기본 흐름과 핵심 용어를 차근차근 익히며 성장하는 단계',
-    perks: ['과제별 맞춤 실무 팁(힌트) 자동 제공', '기초부터 단계별 AI 코칭'],
+    perks: ['입문 난이도 · 맞춤 실무 팁(힌트) 제공', '기본 통과 기준(25자 · 마진 25% · 멘토 코칭)'],
   },
   2: {
     level: 2,
@@ -44,7 +44,7 @@ export const LEVEL_PROFILES: Record<CompetencyLevel, LevelProfile> = {
     nextLevelXp: 360,
     xpBonusRate: 0.05,
     tagline: '주어진 조건과 데이터를 정리해 스스로 초안을 만들 수 있는 단계',
-    perks: ['핵심 체크 힌트 제공', '모든 과제 경험치 +5% 보너스'],
+    perks: ['표준 난이도 · 핵심 체크 힌트 제공', '최소 50자 · ROI ±1.5%p · 경험치 +5% 보너스'],
   },
   3: {
     level: 3,
@@ -56,7 +56,7 @@ export const LEVEL_PROFILES: Record<CompetencyLevel, LevelProfile> = {
     nextLevelXp: 580,
     xpBonusRate: 0.1,
     tagline: '현업 수치 기준과 대안 조건을 직접 계산하고 설득할 수 있는 단계',
-    perks: ['현업 실무자 기준 정밀 리뷰', '모든 과제 경험치 +10% 보너스'],
+    perks: ['심화 난이도 · LV.3 추가 미션 부여 (힌트 없음)', '최소 80자 · B2B 마진 27% · 경험치 +10% 보너스'],
   },
   4: {
     level: 4,
@@ -68,7 +68,7 @@ export const LEVEL_PROFILES: Record<CompetencyLevel, LevelProfile> = {
     nextLevelXp: null,
     xpBonusRate: 0.2,
     tagline: '입사 첫날부터 실전에 바로 투입 가능한 최상위 예비 실무자',
-    perks: ['입사시험 만점 에이스 뱃지(만점 시)', '모든 과제 경험치 +20% 보너스'],
+    perks: ['최상위 챌린지 · 임원급 추가 조건 & 엄격 채점', '최소 120자 · B2B 마진 28% · 경험치 +20% 보너스'],
   },
 }
 
@@ -501,4 +501,96 @@ export function getTaskLevelHint(taskId: string, level: CompetencyLevel): string
     'sales-retail-04': '💡 힌트: 정리된 ROI(+52.0% → +72%+ 목표), B유통·E리테일 품절 12% 자동 알림, D리빙·H몰 성과연동 계약, 전산 오류 차단을 묶어 보고하세요.',
   }
   return hints[taskId] ?? null
+}
+
+export interface LevelDifficultyConfig {
+  level: CompetencyLevel
+  difficultyLabel: string
+  minRationaleLength: number
+  b2bTargetMarginPct: number
+  retailRoiTolerancePct: number
+  aiRubricSummary: string
+}
+
+export const LEVEL_DIFFICULTY_CONFIGS: Record<CompetencyLevel, LevelDifficultyConfig> = {
+  1: {
+    level: 1,
+    difficultyLabel: '입문 난이도',
+    minRationaleLength: 25,
+    b2bTargetMarginPct: 25,
+    retailRoiTolerancePct: 2.0,
+    aiRubricSummary: '친절한 멘토 코칭 · 맞춤 실무 팁 제공 · 최소 25자 · 마진 25%↑ / ROI ±2.0%p',
+  },
+  2: {
+    level: 2,
+    difficultyLabel: '표준 난이도',
+    minRationaleLength: 50,
+    b2bTargetMarginPct: 25,
+    retailRoiTolerancePct: 1.5,
+    aiRubricSummary: '신입 사원 표준 기준 · 핵심 팁 제공 · 최소 50자 · 마진 25%↑ / ROI ±1.5%p',
+  },
+  3: {
+    level: 3,
+    difficultyLabel: '심화 난이도',
+    minRationaleLength: 80,
+    b2bTargetMarginPct: 27,
+    retailRoiTolerancePct: 1.0,
+    aiRubricSummary: '현업 실무자 엄격 채점 · 심화 미션 추가 · 최소 80자 · 마진 27%↑ / ROI ±1.0%p',
+  },
+  4: {
+    level: 4,
+    difficultyLabel: '최상위 챌린지',
+    minRationaleLength: 120,
+    b2bTargetMarginPct: 28,
+    retailRoiTolerancePct: 0.5,
+    aiRubricSummary: '임원급 최상위 기준 · 에이스 챌린지 필수 · 최소 120자 · 마진 28%↑ / ROI ±0.5%p',
+  },
+}
+
+export function getLevelDifficultyConfig(level: CompetencyLevel): LevelDifficultyConfig {
+  return LEVEL_DIFFICULTY_CONFIGS[level] ?? LEVEL_DIFFICULTY_CONFIGS[1]
+}
+
+export function getTaskLevelChallenge(taskId: string, level: CompetencyLevel): string | null {
+  if (level <= 2) return null
+
+  const lv3Challenges: Record<string, string> = {
+    'uiux-01': '[LV.3 심화 미션] 약관 화면 분리 이후 가입 전환율 예상 개선 폭(%)과 측정할 핵심 지표를 1가지 이상 명시하세요.',
+    'uiux-02': '[LV.3 심화 미션] 터치 영역 48×48 확보 외에 잔액 숫자·상태 칩의 대비 수치를 구체적 수치로 적어 주세요.',
+    'uiux-03': '[LV.3 심화 미션] 기획자(PM)가 상단 배너를 끝까지 요구할 때를 대비한 A/B 테스트 제안 문장을 추가하세요.',
+    'uiux-04': '[LV.3 심화 미션] 4대 예외 상황별로 사용자에게 보여줄 실제 한국어 안내 문구 예시를 최소 2개 작성하세요.',
+    'brand-01': '[LV.3 심화 미션] 성수 팝업 매장 조명과 스마트폰 SNS 화면 간 색감 차이를 막는 검수 기준을 1문장 이상 추가하세요.',
+    'brand-02': '[LV.3 심화 미션] 포스터와 선물 상자 양쪽에서 로고 최소 너비(24mm)가 무너지지 않는 비율 기준을 설명하세요.',
+    'brand-03': '[LV.3 심화 미션] 아이보리 종이 띠지 추가에 따른 추가 단가/일정 리스크를 인쇄소와 어떻게 조율할지 적으세요.',
+    'brand-04': '[LV.3 심화 미션] 초도 인쇄 감리 현장에서 바로 불합격(재인쇄) 처리해야 할 기준 2가지를 명확히 지정하세요.',
+    'sales-b2b-01': '[LV.3 심화 미션] 목표 마진율을 27% 이상으로 잡고, 탈락한 저예산 리드 중 추후 재접촉할 1곳과 이유를 구분해 적으세요.',
+    'sales-b2b-02': '[LV.3 심화 미션] 목표 마진율 27% 이상(제안가 7,125만 원+)을 지키는 1차 견적을 내고, 초기 구축비·구독료 금액을 분리 기재하세요.',
+    'sales-b2b-03': '[LV.3 심화 미션] 마진율 27% 이상을 방어하면서도 고객이 경쟁사 대신 우리를 택하게 만드는 ROI 근거 1가지를 회신 메일에 넣으세요.',
+    'sales-b2b-04': '[LV.3 심화 미션] LD-106과 LD-109의 다음 주 미팅 목표(체크포인트)와 예상 계약 일정을 구체적으로 구분해 보고하세요.',
+    'sales-retail-01': '[LV.3 심화 미션] 빈칸(NaN) 2곳(ACC-06, ACC-10)을 적자처와 혼동하지 않도록 분리 검증하는 실사 절차를 적으세요.',
+    'sales-retail-02': '[LV.3 심화 미션] 순 판촉 ROI를 ±1.0%p 오차 이내로 맞추고, 절감한 행사비 1,200만 원의 채널별 배분 금액을 숫자로 제시하세요.',
+    'sales-retail-03': '[LV.3 심화 미션] 48시간 내 1차 40% 선적 시 타 매장 재고 부족이 번지지 않게 막는 안전선 기준을 함께 제시하세요.',
+    'sales-retail-04': '[LV.3 심화 미션] 차월 목표 순 ROI(+72% 이상) 달성을 위해 주간 점검 회의에서 추적할 핵심 KPI 2가지를 제시하세요.',
+  }
+
+  const lv4Challenges: Record<string, string> = {
+    'uiux-01': '[LV.4 에이스 챌린지] 개발 3일 리소스 안에서 마케팅 수신 동의율 하락(예: -5%p) 우려를 경영진/PM에게 설득하는 반박 대응 논리와 사후 보완(홈 배너) 플랜 B까지 제시하세요.',
+    'uiux-02': '[LV.4 에이스 챌린지] 1-Tap 결제 오작동(실수 터치)을 막는 안전장치 UX와, 잔액 부족 시 즉시 충전으로 이어지는 2단계 예외 흐름까지 함께 설계하세요.',
+    'uiux-03': '[LV.4 에이스 챌린지] QA 반려 조건(200% 확대·VoiceOver 순서)과 PM KPI(+15% 전환) 충돌을 데이터 지표 기반 실험(A/B 테스트 종료 기준 포함)으로 종결하는 임원 보고용 합의문을 작성하세요.',
+    'uiux-04': '[LV.4 에이스 챌린지] 4대 예외 상황 각각에 대해 ① UI 동작 ② 사용자 안내 문구 ③ 개발팀/QA 확인 기준을 표나 번호 목록으로 빈틈없이 정리하세요.',
+    'brand-01': '[LV.4 에이스 챌린지] 70-20-10 색 규율과 1도 인쇄 제약을 온·오프라인 비용 절감 효과 및 브랜드 자산 가치 상승 논리로 연결해 경영진을 설득하는 보고 문단을 작성하세요.',
+    'brand-02': '[LV.4 에이스 챌린지] 포스터(B2)→선물상자→SNS 정방형 썸네일까지 3가지 판형으로 확장될 때 여백과 타이포 비례를 유지하는 반응형 그리드 규칙을 제시하세요.',
+    'brand-03': '[LV.4 에이스 챌린지] 띠지 공정 추가 시 생기는 비용 상승·조립 오차(±1mm) 리스크와 백박 vs 실크스크린 실패 시 플랜 B(인서트 엽서 전환)까지 함께 설계하세요.',
+    'brand-04': '[LV.4 에이스 챌린지] 인쇄소·시공팀·매장 스태프 3자 간 책임 소재가 명확한 최종 감리 승인 기준(허용 오차·재작업 조건·조명 점검 체크리스트)을 완결형으로 작성하세요.',
+    'sales-b2b-01': '[LV.4 에이스 챌린지] 강화된 목표 마진 28% 기준에서 각 A급 리드 3곳의 1차 예상 제안가 상한선과, 탈락·보류 리드(결측/저마진/권한없음)에 대한 마케팅팀 피드백 루프를 모두 제시하세요.',
+    'sales-b2b-02': '[LV.4 에이스 챌린지] 내부 목표 마진율 28.0% 이상(제안가 ≥ 7,223만 원)을 사수하는 1차 견적서를 설계하고, 향후 고객 15% 할인 압박 시 꺼낼 단계별 양보 한계선(Walk-away Point)을 명시하세요.',
+    'sales-b2b-03': '[LV.4 에이스 챌린지] 최소 마진율 28.0% 이상을 유지하면서 고객의 "6,800만 원 맞춤" 요구를 거절하지 않고 설득하는 TCO(총소유비용) 비교 논리, 플랜 B 조건, 완성형 회신 메일을 작성하세요.',
+    'sales-b2b-04': '[LV.4 에이스 챌린지] 한빛테크 분기 분할 결제에 따른 대금 회수/중도 해지 리스크 통제 조항과, Q2 파이프라인 2.65억 목표 달성을 위한 주간 딜 리뷰·CRM 입력 자동 차단 규칙을 임원 보고 수준으로 작성하세요.',
+    'sales-retail-01': '[LV.4 에이스 챌린지] 이상 거래처 4곳(ACC-02·04·05·08)의 월간 매출 영향액과 순손실 합계(-690만 원)까지 정량 집계하고, 결측 NaN 2곳의 기회손실 추정 계획도 제시하세요.',
+    'sales-retail-02': '[LV.4 에이스 챌린지] 순 판촉 ROI를 ±0.5%p 정밀 오차 이내로 맞추고, 적자 2곳 성과연동(P4P) 전환 시 매출 감소 리스크를 막는 단계적 유예 조건(플랜 B)과 1,200만 원 재배치 예상 ROI를 계산해 제시하세요.',
+    'sales-retail-03': '[LV.4 에이스 챌린지] B유통 40% 긴급 분할 선적 + 대체 SKU 지원 실행 시 ① 타 채널(특히 E리테일 22.4%) 잠식 차단 기준 ② 추가 물류비 상쇄 계산 ③ 최민영 MD와 본부장을 동시에 설득하는 완성형 회신문을 작성하세요.',
+    'sales-retail-04': '[LV.4 에이스 챌린지] 정제 ROI(+52.0%→+72%+) 달성 로드맵, 결품 12% 자동 경보 임계치 근거, 성과연동 계약 표준안, ERP Validation 배포 일정을 물류·재무·IT 3개 부서 실행 계획으로 완결하세요.',
+  }
+
+  return level === 4 ? (lv4Challenges[taskId] ?? null) : (lv3Challenges[taskId] ?? null)
 }

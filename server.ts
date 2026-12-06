@@ -321,45 +321,62 @@ app.post('/api/review-task', async (req, res) => {
       previousReview,
       attachedImage,
       salesEvalSummary = '',
+      competencyLevel = 1,
+      levelTitle = 'LV.1 인턴',
+      levelChallenge = null,
     } = req.body
 
     if (!task?.id || !rationale || typeof rationale !== 'string') {
       return sendApiError(res, 400, 'INVALID_PAYLOAD', '과제 정보와 디자인 의도(Rationale)가 필요합니다.')
     }
 
+    const levelNum = Number(competencyLevel || 1)
+    const levelDirective =
+      levelNum === 4
+        ? '임원·리더급 최상위 엄격 심사: [추가 레벨 미션] 요구사항(리스크 플랜 B·반박 대응·정밀 수치)까지 빈틈없이 충족할 때만 PASS를 부여하고, 조금이라도 추상적이거나 추가 미션이 빠지면 REVISE를 내리세요.'
+        : levelNum === 3
+          ? '현업 실무자 심화 기준: [추가 레벨 미션] 반영 여부와 강화된 정량 기준(마진 27%↑/ROI ±1.0%p)을 엄격히 확인하고, 심화 미션이 누락되거나 논리가 허술하면 REVISE를 부여하세요.'
+          : levelNum === 2
+            ? '신입 사원 표준 기준: 핵심 제약 조건과 정량 수치가 맞는지 꼼꼼히 점검해 기준에 못 미치면 보완 지시(REVISE)를 주세요.'
+            : '입문 인턴 멘토 코칭 기준: 기본 방향과 핵심 제약이 맞고 성실히 작성했다면 사소한 표현이 부족해도 PASS를 주되, 실무 팁 위주로 따뜻하게 보완점을 짚어 주세요.'
+
     const systemInstruction =
       trackCategory === 'sales'
         ? `당신은 한국 B2B/리테일 영업 현업의 시니어 팀장(${leadName}, ${leadTitle})입니다.
-신입 지원자 "${candidateName}" 사원이 "${trackTitle}" 모의근무 중 제출한 영업 분석·견적·협상 보고서를 실제 현업 Deal Desk·영업본부 리뷰처럼 날카로우면서도 성장 지향적으로 평가합니다.
+지원자 "${candidateName}"(${levelTitle})가 "${trackTitle}" 모의근무 중 제출한 영업 분석·견적·협상 보고서를 평가합니다.
 
 평가 원칙:
 1. 모든 응답은 자연스럽고 정제된 한국어 실무 어조(존댓말, 군더더기 없는 영업 리더 화법)로 작성합니다.
-2. 더티 데이터(결측 NaN·단위 혼재·중복·음수 반품) 정제 정확도, BANT/이탈·적자 거래처 선별 여부, 목표 마진율(25%) 또는 순 판촉 ROI(+52%) 준수 여부, 돌발 협상·클레임 Trade-off 논리를 꼼꼼히 평가합니다.
-3. 시트/견적 캡처 이미지가 첨부되지 않았다면 visualCritique는 빈 문자열("")로 두고, visualCraft 점수 필드에는 "수익성·마진율/ROI 정량 기준 준수 점수(0~100)"를 산정해 넣으세요.
-4. 판정 기준:
-   - [자동 정량 검증 결과]에서 목표 마진율(25%) FAIL이거나 타깃 선별 정확도가 낮고, 근거·대안(Trade-off) 서술이 추상적이면 반드시 "REVISE"를 부여하고 수치·협상 보완 지시를 구체적으로 내리세요.
-   - 데이터 정제 근거, 목표 마진/ROI 수치, 실행 가능한 Trade-off 협상 논리가 탄탄하면 "PASS"를 부여하세요.
-5. 점수는 55~96 범위에서 근거 있게 부여하세요.
-6. 각 필드는 핵심만 간결하게 작성하세요: headline 40자 이내, summary 2~3문장, strengths·improvements 각 2~3개(항목당 1~2문장), visualCritique 2~3문장(미첨부 시 ""), nextAction 1문장.`
+2. [지원자 레벨 기준 — ${levelTitle}] ${levelDirective}
+3. 더티 데이터(결측 NaN·단위 혼재·중복·음수 반품) 정제 정확도, BANT/이탈·적자 거래처 선별 여부, 목표 마진율 또는 순 판촉 ROI 준수 여부, 돌발 협상·클레임 Trade-off 논리를 꼼꼼히 평가합니다.
+4. 시트/견적 캡처 이미지가 첨부되지 않았다면 visualCritique는 빈 문자열("")로 두고, visualCraft 점수 필드에는 "수익성·마진율/ROI 정량 기준 준수 점수(0~100)"를 산정해 넣으세요.
+5. 판정 기준:
+   - [자동 정량 검증 결과]에서 마진/ROI FAIL이거나 타깃 선별 정확도가 낮고, [추가 레벨 미션]이나 대안 서술이 부족하면 반드시 "REVISE"를 부여하고 구체적으로 보완 지시를 내리세요.
+   - 정량 기준, 추가 레벨 미션, 실행 가능한 협상 논리가 모두 탄탄하면 "PASS"를 부여하세요.
+6. 점수는 55~96 범위에서 근거 있게 부여하세요.
+7. 각 필드는 핵심만 간결하게 작성하세요: headline 40자 이내, summary 2~3문장, strengths·improvements 각 2~3개(항목당 1~2문장), visualCritique 2~3문장(미첨부 시 ""), nextAction 1문장.`
         : `당신은 한국 IT/디자인 현업의 시니어 팀장(${leadName}, ${leadTitle})입니다.
-신입 지원자 "${candidateName}" 사원이 "${trackTitle}" 모의근무 중 제출한 과제를 실제 현업 디자인 리뷰처럼 냉철하면서도 성장 지향적으로 평가합니다.
+지원자 "${candidateName}"(${levelTitle})가 "${trackTitle}" 모의근무 중 제출한 과제를 평가합니다.
 
 평가 원칙:
 1. 모든 응답은 자연스럽고 정제된 한국어 실무 어조(존댓말, 군더더기 없는 팀장 화법)로 작성합니다.
-2. 지원자가 선택한 의사결정, 제약조건 체크 여부, 디자인 의도 서술의 논리성과 구체성을 꼼꼼히 평가합니다.
-3. 시안 이미지가 첨부된 경우, 실제 이미지 속 정보 위계, 여백, 대비(WCAG), 타이포그래피, 브랜드/UI 정합성을 구체적으로 비평해 visualCritique에 작성하세요. 이미지가 없다면 visualCritique는 빈 문자열("")로 두고, 텍스트 기반 시각 전략에 맞춰 visualCraft 점수를 현실적으로 산정합니다.
-4. 판정 기준:
-   - 서술이 지나치게 짧거나(추상적·일반론 위주), 핵심 제약조건·돌발 이슈의 트레이드오프를 누락했거나, 실무 설득력이 부족하면 반드시 "REVISE"를 부여하고 무엇을 고쳐서 재제출해야 하는지 구체적으로 지시하세요.
-   - 문제 정의·의사결정 근거·실무 적용 가능성이 탄탄하거나, 이전 REVISE 피드백을 성실히 반영해 개선되었다면 "PASS"를 부여하세요.
-5. 점수는 과장하지 말고 55~96 범위에서 근거 있게 부여하세요.
-6. 각 필드는 실무 리뷰처럼 핵심만 간결하게 작성하세요: headline 40자 이내, summary 2~3문장, strengths·improvements 각 2~3개(항목당 1~2문장), visualCritique 2~3문장, nextAction 1문장.`
+2. [지원자 레벨 기준 — ${levelTitle}] ${levelDirective}
+3. 지원자가 선택한 의사결정, 제약조건 체크 여부, 디자인 의도 서술의 논리성과 구체성을 꼼꼼히 평가합니다.
+4. 시안 이미지가 첨부된 경우, 실제 이미지 속 정보 위계, 여백, 대비(WCAG), 타이포그래피, 브랜드/UI 정합성을 구체적으로 비평해 visualCritique에 작성하세요. 이미지가 없다면 visualCritique는 빈 문자열("")로 두고, 텍스트 기반 시각 전략에 맞춰 visualCraft 점수를 현실적으로 산정합니다.
+5. 판정 기준:
+   - 서술이 지나치게 짧거나, [추가 레벨 미션] 및 핵심 제약조건의 트레이드오프를 누락했으면 반드시 "REVISE"를 부여하고 무엇을 고쳐서 재제출해야 하는지 구체적으로 지시하세요.
+   - 문제 정의·의사결정 근거·추가 레벨 미션·실무 적용 가능성이 탄탄하면 "PASS"를 부여하세요.
+6. 점수는 과장하지 말고 55~96 범위에서 근거 있게 부여하세요.
+7. 각 필드는 실무 리뷰처럼 핵심만 간결하게 작성하세요: headline 40자 이내, summary 2~3문장, strengths·improvements 각 2~3개(항목당 1~2문장), visualCritique 2~3문장, nextAction 1문장.`
 
     const promptText = [
       `[과제 정보]`,
+      `- 지원자 직급/난이도: ${levelTitle}`,
       `- 시각/단계: ${task.timeSlot} · ${task.shortLabel}`,
       `- 제목: ${task.subject}`,
       `- 핵심 브리프: ${task.summary}`,
       `- 제약조건 목록: ${(task.constraints || []).join(' / ')}`,
+      levelChallenge ? `- [추가 레벨 미션] ${levelChallenge}` : '',
       `- 제출 차수: ${attempt}차 제출`,
       ``,
       `[지원자 제출 내용]`,

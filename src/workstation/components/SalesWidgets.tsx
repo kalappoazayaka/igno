@@ -493,14 +493,14 @@ export function SalesMiniCalculator({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--charcoal)]">
             <Calculator className="h-3.5 w-3.5" />
-            <span>견적 · 목표 마진율(25%) 시뮬레이터</span>
+            <span>견적 · 목표 마진율({targetMarginPct}%) 시뮬레이터</span>
           </div>
           <StatusChip
             status={passed ? 'PASS' : 'REVISE'}
             label={
               passed
                 ? `마진율 ${marginPct.toFixed(1)}% · PASS`
-                : `마진율 ${marginPct.toFixed(1)}% · 기준(25%) 미달 FAIL`
+                : `마진율 ${marginPct.toFixed(1)}% · 기준(${targetMarginPct}%) 미달 FAIL`
             }
           />
         </div>
@@ -646,10 +646,14 @@ export function SalesReportInputs({
   task,
   draft,
   onUpdateDraft,
+  overrideTargetMarginPct,
+  overrideRoiTolerancePct,
 }: {
   task: TaskScenario
   draft: TaskDraft
   onUpdateDraft: (patch: Partial<TaskDraft>) => void
+  overrideTargetMarginPct?: number
+  overrideRoiTolerancePct?: number
 }) {
   const cfg = task.salesConfig
   if (!cfg?.inputMode || cfg.inputMode === 'negotiation-report') return null
@@ -745,7 +749,7 @@ export function SalesReportInputs({
 
   if (cfg.inputMode === 'quote-margin') {
     const cost = cfg.defaultCost ?? 52_000_000
-    const targetMargin = cfg.targetMarginPct ?? 25
+    const targetMargin = overrideTargetMarginPct ?? cfg.targetMarginPct ?? 25
     const price = draft.proposedPrice ?? cfg.defaultQuotePrice ?? 76_000_000
     const discount = draft.discountRate ?? Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
     const marginPct = calculateMarginPct(price, cost)
@@ -759,7 +763,7 @@ export function SalesReportInputs({
           </span>
           <StatusChip
             status={passed ? 'PASS' : 'REVISE'}
-            label={`마진율 ${marginPct.toFixed(1)}% · ${passed ? '25% 이상 PASS' : '25% 미달 FAIL'}`}
+            label={`마진율 ${marginPct.toFixed(1)}% · ${passed ? `${targetMargin}% 이상 PASS` : `${targetMargin}% 미달 FAIL`}`}
           />
         </div>
 
@@ -805,13 +809,14 @@ export function SalesReportInputs({
 
   if (cfg.inputMode === 'promo-roi') {
     const roiVal = draft.submittedRoiPct ?? ''
+    const tol = overrideRoiTolerancePct ?? cfg.roiTolerancePct ?? 2.0
     return (
       <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/40 p-4">
         <label htmlFor="sales-promo-roi" className="block text-[13px] font-semibold text-[var(--charcoal)]">
           정량 검증 · 정제 후 10개 거래처 순 판촉 ROI (%) 입력 <span className="text-[var(--revise)]">*</span>
         </label>
         <p className="mt-1 text-[11.5px] text-[var(--muted)]">
-          공식: <code className="bg-[var(--ivory)] px-1 py-0.5">(총 판촉 매출 - 총 판촉비) / 총 판촉비 × 100</code> (중복 2행 제외)
+          공식: <code className="bg-[var(--ivory)] px-1 py-0.5">(총 판촉 매출 - 총 판촉비) / 총 판촉비 × 100</code> (현재 레벨 허용 오차 ±{tol}%p)
         </p>
         <div className="mt-2.5 flex items-center gap-2">
           <input

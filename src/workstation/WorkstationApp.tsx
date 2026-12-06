@@ -11,7 +11,9 @@ import {
   computeLevelFromXp,
   createInitialGamification,
   createSkippedExamResult,
+  getLevelDifficultyConfig,
   getLevelProfile,
+  getTaskLevelChallenge,
 } from '@/workstation/data/entranceExam'
 import {
   calculateMarginPct,
@@ -461,7 +463,12 @@ export default function App() {
     const scheduledStart = getScheduledMinute(task, session.twistTimeMinutes)
     const submitVirtualTime = formatVirtualTime(Math.max(session.virtualMinutesFromNine, scheduledStart + 18))
 
-    // Compute deterministic quantitative auto-grading for Sales tracks
+    const activeLevel = session.gamification?.currentLevel ?? 1
+    const levelProfile = getLevelProfile(activeLevel)
+    const difficulty = getLevelDifficultyConfig(activeLevel)
+    const levelChallenge = getTaskLevelChallenge(task.id, activeLevel)
+
+    // Compute deterministic quantitative auto-grading for Sales tracks (scaled by competency level)
     let salesEval: SalesQuantitativeEval | undefined
     const cfg = task.salesConfig
     if (cfg?.inputMode === 'select-targets' && cfg.groundTruthTargetIds) {
@@ -480,7 +487,7 @@ export default function App() {
       }
     } else if (cfg?.inputMode === 'quote-margin') {
       const cost = cfg.defaultCost ?? 52_000_000
-      const targetMargin = cfg.targetMarginPct ?? 25
+      const targetMargin = Math.max(cfg.targetMarginPct ?? 25, difficulty.b2bTargetMarginPct)
       const price = draft.proposedPrice ?? cfg.defaultQuotePrice ?? 76_000_000
       const discount =
         draft.discountRate ?? Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
@@ -491,19 +498,19 @@ export default function App() {
         marginPassed,
         proposedPrice: price,
         discountRate: discount,
-        formulaNote: `(제안가 ${(price / 10_000).toLocaleString()}만 - 원가 ${(cost / 10_000).toLocaleString()}만) ÷ 제안가 × 100 = ${marginPct.toFixed(1)}% (기준 ≥ ${targetMargin}%)`,
+        formulaNote: `(제안가 ${(price / 10_000).toLocaleString()}만 - 원가 ${(cost / 10_000).toLocaleString()}만) ÷ 제안가 × 100 = ${marginPct.toFixed(1)}% (${levelProfile.code} 기준 ≥ ${targetMargin}%)`,
         summaryLine: `제안가 ${(price / 10_000).toLocaleString()}만 원 (할인 ${discount}%) · 마진율 ${marginPct.toFixed(1)}% [${marginPassed ? `${targetMargin}% 기준 PASS` : `${targetMargin}% 미달 FAIL`}]`,
       }
     } else if (cfg?.inputMode === 'promo-roi') {
       const expected = cfg.expectedNetRoiPct ?? 52.0
-      const tol = cfg.roiTolerancePct ?? 2.0
+      const tol = Math.min(cfg.roiTolerancePct ?? 2.0, difficulty.retailRoiTolerancePct)
       const submittedRoi = Number((draft.submittedRoiPct ?? 0).toFixed(1))
       const roiPassed = Math.abs(submittedRoi - expected) <= tol
       salesEval = {
         submittedRoiPct: submittedRoi,
         expectedRoiPct: expected,
         roiPassed,
-        formulaNote: `(총 행사 매출 - 총 행사비) ÷ 총 행사비 × 100 · 정답 +${expected.toFixed(1)}% (±${tol}%p 이내 PASS)`,
+        formulaNote: `(총 행사 매출 - 총 행사비) ÷ 총 행사비 × 100 · 정답 +${expected.toFixed(1)}% (${levelProfile.code} ±${tol}%p 이내 PASS)`,
         summaryLine: `제출 순 판촉 ROI ${submittedRoi >= 0 ? `+${submittedRoi.toFixed(1)}` : submittedRoi.toFixed(1)}% (정답 +${expected.toFixed(1)}%, ±${tol}%p 허용) [${roiPassed ? 'PASS' : '오차 초과 FAIL'}]`,
       }
     }
@@ -524,6 +531,9 @@ export default function App() {
         previousReview,
         attachedImage: draft.attachedImage,
         salesEvalSummary: salesEval?.summaryLine,
+        competencyLevel: activeLevel,
+        levelTitle: `${levelProfile.code} ${levelProfile.title} (${difficulty.difficultyLabel})`,
+        levelChallenge,
       })
 
       const nowIso = new Date().toISOString()

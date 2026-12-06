@@ -28,7 +28,9 @@ import {
 } from 'lucide-react'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
 import {
+  getLevelDifficultyConfig,
   getLevelProfile,
+  getTaskLevelChallenge,
   getTaskLevelHint,
   getXpProgressToNextLevel,
 } from '@/workstation/data/entranceExam'
@@ -134,8 +136,10 @@ export function WorkspaceView({
     badges: [],
   }
   const levelProfile = getLevelProfile(gamification.currentLevel)
+  const difficulty = getLevelDifficultyConfig(gamification.currentLevel)
   const xpProgress = getXpProgressToNextLevel(gamification.xp, gamification.currentLevel)
   const levelHint = getTaskLevelHint(activeTask.id, gamification.currentLevel)
+  const levelChallenge = getTaskLevelChallenge(activeTask.id, gamification.currentLevel)
   const [showScoringGuide, setShowScoringGuide] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [uploadError, setUploadError] = useState('')
@@ -208,11 +212,10 @@ export function WorkspaceView({
       setValidationError('계산한 순 판촉 ROI(%) 수치를 입력해 주세요.')
       return
     }
-    if (draft.rationale.trim().length < 25) {
+    const minLen = difficulty.minRationaleLength
+    if (draft.rationale.trim().length < minLen) {
       setValidationError(
-        isSales
-          ? '판단 근거와 실행 계획을 25자 이상 구체적으로 작성해 주세요.'
-          : '디자인 의도와 판단 근거를 25자 이상 구체적으로 작성해 주세요.',
+        `${levelProfile.code} ${levelProfile.title} 기준에서는 판단 근거를 ${minLen}자 이상 구체적으로 작성해야 제출할 수 있습니다.`,
       )
       return
     }
@@ -756,7 +759,10 @@ export function WorkspaceView({
                     type={activeTask.salesConfig.calculatorType}
                     defaultQuotePrice={activeTask.salesConfig.defaultQuotePrice}
                     defaultCost={activeTask.salesConfig.defaultCost}
-                    targetMarginPct={activeTask.salesConfig.targetMarginPct}
+                    targetMarginPct={Math.max(
+                      activeTask.salesConfig.targetMarginPct ?? 25,
+                      difficulty.b2bTargetMarginPct,
+                    )}
                     onApplyMargin={(proposedPrice, discountRate) =>
                       onUpdateDraft(activeTask.id, { proposedPrice, discountRate })
                     }
@@ -825,6 +831,21 @@ export function WorkspaceView({
                       {levelHint}
                     </p>
                   )}
+                </div>
+              )}
+
+              {levelChallenge && (
+                <div className="mt-4 border border-[var(--charcoal)] bg-[var(--sand)] px-3.5 py-3">
+                  <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[var(--charcoal)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Zap className="h-3.5 w-3.5 text-[var(--revise)]" />
+                      <span>{levelProfile.code} {levelProfile.title} 추가 미션 ({difficulty.difficultyLabel})</span>
+                    </span>
+                    <span className="text-[10.5px] text-[var(--muted)]">필수 반영</span>
+                  </div>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--charcoal)]">
+                    {levelChallenge}
+                  </p>
                 </div>
               )}
             </div>
@@ -906,6 +927,8 @@ export function WorkspaceView({
                 task={activeTask}
                 draft={draft}
                 onUpdateDraft={(patch) => onUpdateDraft(activeTask.id, patch)}
+                overrideTargetMarginPct={difficulty.b2bTargetMarginPct}
+                overrideRoiTolerancePct={difficulty.retailRoiTolerancePct}
               />
             )}
 
@@ -916,7 +939,7 @@ export function WorkspaceView({
                   2. {activeTask.rationalePrompt} <span className="text-[var(--revise)]">*</span>
                 </label>
                 <span className="tabular-nums shrink-0 whitespace-nowrap text-[11.5px] text-[var(--muted)]">
-                  {draft.rationale.trim().length}자 · 권장 80자+
+                  {draft.rationale.trim().length}자 · {levelProfile.code} 최소 {difficulty.minRationaleLength}자
                 </span>
               </div>
               <textarea
@@ -929,7 +952,7 @@ export function WorkspaceView({
                 }}
                 placeholder={activeTask.rationalePlaceholder}
                 className={`igno-textarea ${
-                  validationError && draft.rationale.trim().length < 25 ? 'igno-textarea--error' : ''
+                  validationError && draft.rationale.trim().length < difficulty.minRationaleLength ? 'igno-textarea--error' : ''
                 }`}
               />
             </div>
@@ -1440,13 +1463,20 @@ export function WorkspaceView({
                     </p>
 
                     <div className="border-t border-[var(--border)] pt-3 text-[12px] text-[var(--muted)]">
-                      <div className="mb-1.5 font-semibold text-[var(--charcoal)]">채점 기준 (각 100점 · 4항목 평균)</div>
-                      {isSales && (
-                        <p className="mb-2 bg-[var(--sand)]/60 px-2.5 py-2 text-[11.5px] leading-relaxed text-[var(--graphite)]">
-                          • 선별 정확도: <code className="bg-[var(--ivory)] px-1">적중 ÷ max(선택, 정답) × 100</code>
-                          <br />• 수익성: 마진율 <strong>25%↑</strong> · 순 ROI <strong>+52% (±2%p)</strong>
-                        </p>
-                      )}
+                      <div className="mb-1.5 flex items-center justify-between gap-2 font-semibold text-[var(--charcoal)]">
+                        <span>채점 기준 (각 100점 · 4항목 평균)</span>
+                        <span className="border border-[var(--charcoal)] bg-[var(--sand)] px-1.5 py-0.5 text-[10.5px]">
+                          {levelProfile.code} · {difficulty.difficultyLabel}
+                        </span>
+                      </div>
+                      <p className="mb-2 bg-[var(--sand)]/60 px-2.5 py-2 text-[11.5px] leading-relaxed text-[var(--graphite)]">
+                        • <strong>적용 기준:</strong> {difficulty.aiRubricSummary}
+                        {isSales && (
+                          <>
+                            <br />• 선별 정확도: <code className="bg-[var(--ivory)] px-1">적중 ÷ max(선택, 정답) × 100</code>
+                          </>
+                        )}
+                      </p>
                       <ul className="space-y-1 text-[12px]">
                         <li>1. {track.competencyLabels?.problemDefinition ?? '문제 파악 및 제약 확인'}</li>
                         <li>2. {track.competencyLabels?.visualCraft ?? '시각 완성도 및 기준 준수'}</li>
