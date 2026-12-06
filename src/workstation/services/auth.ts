@@ -113,6 +113,7 @@ interface RawUser {
   id: string
   email?: string
   email_confirmed_at?: string | null
+  // user_metadata is editable by the user: never keep roles, admin flags or payment state here.
   user_metadata?: { name?: string; agreements?: AccountAgreements }
   identities?: unknown[]
 }

@@ -40,3 +40,14 @@ This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin con
 `src/main.tsx` imports `src/index.css`, so global font wiring belongs in `src/index.css`. Keep CSS `@import` statements first, then add any `@font-face` rules and font-family defaults there.
 
 Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascade layer overrides every layer regardless of specificity. Put global element styles, such as resets and defaults for `body`, headings, `button`, or `input`, inside `@layer base { ... }` so utility classes on those elements still apply. Tailwind's Preflight already applies `box-sizing: border-box`, removes default margins, and sets `font: inherit` on form controls, so do not repeat those rules.
+
+## Supabase security rules
+
+Follow these for every Supabase change (tables, Edge Functions, auth):
+
+1. Every new table gets RLS enabled in the same migration, with `auth.uid()`-based policies for SELECT, INSERT, UPDATE and DELETE written alongside it.
+2. Never use the `service_role` key in client code or in any public environment variable (`VITE_*`, the Pages workflow). The browser only ever gets the publishable key.
+3. In servers and Edge Functions, never trust a `user_id` sent by the client. Verify the session with `supabase.auth.getUser()` (the caller's JWT) and use the id it returns.
+4. Sensitive columns such as `role`, `is_admin`, points or payment status must not be writable by the client: leave them out of UPDATE/INSERT policies (or guard them with a trigger/column privileges) and change them only from trusted server code. Do not store such values in `user_metadata`, which users can edit themselves.
+
+Current state: there are no tables yet. `igno-ai` (`verify_jwt = false`) takes no user id and serves guests too; if it ever acts per user, add rule 3 first.
