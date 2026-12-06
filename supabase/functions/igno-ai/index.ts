@@ -10,8 +10,13 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "http://127.0.0.1:4173",
 ];
 
+type GeminiThinkingLevel = "LOW" | "MEDIUM" | "HIGH";
+
 const GEMINI_PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-4-hydrogen";
 const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_REVIEW_THINKING_LEVEL: GeminiThinkingLevel = "MEDIUM";
+const GEMINI_CHAT_THINKING_LEVEL: GeminiThinkingLevel = "LOW";
+const GEMINI_IGNIUM_THINKING_LEVEL: GeminiThinkingLevel = "MEDIUM";
 const CLAUDE_MODELS = [
   ...(Deno.env.get("CLAUDE_MODEL")?.trim() ? [Deno.env.get("CLAUDE_MODEL")!.trim()] : []),
   "claude-sonnet-5-5",
@@ -155,6 +160,8 @@ async function generateGeminiStructuredJson<T>(
   parts: Array<{ text: string } | { inline_data: { mime_type: string; data: string } }>,
   systemInstruction: string,
   responseSchema: Record<string, unknown>,
+  thinkingLevel: GeminiThinkingLevel,
+  routeTag = "unknown",
 ): Promise<{ data: T; modelUsed: string }> {
   const callModel = async (model: string): Promise<{ data: T; modelUsed: string }> => {
     const response = await fetch(
@@ -171,7 +178,9 @@ async function generateGeminiStructuredJson<T>(
           generationConfig: {
             responseMimeType: "application/json",
             responseSchema,
-            temperature: 0.45,
+            thinkingConfig: {
+              thinkingLevel,
+            },
           },
         }),
       },
@@ -184,14 +193,34 @@ async function generateGeminiStructuredJson<T>(
       throw new Error(`${response.status} ${errStatus}: ${errMsg}`);
     }
 
+    const usage = payload?.usageMetadata;
+    if (usage) {
+      console.info(
+        `[IGNO API] usage route=${routeTag} provider=gemini model=${model} thinking=${thinkingLevel} in=${usage.promptTokenCount ?? 0} cached=${usage.cachedContentTokenCount ?? 0} out=${usage.candidatesTokenCount ?? 0} thoughts=${usage.thoughtsTokenCount ?? 0} total=${usage.totalTokenCount ?? 0}`,
+      );
+    }
+
+    if (payload?.candidates?.[0]?.finishReason === "MAX_TOKENS") {
+      throw new Error("Gemini AI 팀장 응답이 길어져 중간에 끊겼습니다. 잠시 후 다시 시도해 주세요.");
+    }
+
     const candidateParts = payload?.candidates?.[0]?.content?.parts;
     const text = Array.isArray(candidateParts)
-      ? candidateParts.map((p: { text?: string }) => p?.text || "").join("")
+      ? candidateParts
+          .filter((p: { text?: string; thought?: boolean }) => !p?.thought && typeof p?.text === "string")
+          .map((p: { text?: string }) => p.text || "")
+          .join("")
+          .trim()
       : "";
     if (!text) {
       throw new Error("AI 팀장 응답 본문이 비어 있습니다.");
     }
-    return { data: JSON.parse(text) as T, modelUsed: model };
+    const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    try {
+      return { data: JSON.parse(cleaned) as T, modelUsed: model };
+    } catch {
+      throw new Error("Gemini AI 팀장 응답을 JSON으로 해석하는 중 오류가 발생했습니다. 다시 시도해 주세요.");
+    }
   };
 
   try {
@@ -229,6 +258,7 @@ async function generateClaudeStructuredJson<T>(
   systemInstruction: string,
   jsonSchema: Record<string, unknown>,
   attachedImage?: AttachedImagePayload | null,
+  routeTag = "unknown",
 ): Promise<{ data: T; modelUsed: string }> {
   const contentBlocks: Array<
     | { type: "text"; text: string }
@@ -288,6 +318,13 @@ async function generateClaudeStructuredJson<T>(
         continue;
       }
       throw lastError;
+    }
+
+    const usage = payload?.usage;
+    if (usage) {
+      console.info(
+        `[IGNO API] usage route=${routeTag} provider=claude model=${model} in=${usage.input_tokens ?? 0} cache_write=${usage.cache_creation_input_tokens ?? 0} cache_read=${usage.cache_read_input_tokens ?? 0} out=${usage.output_tokens ?? 0}`,
+      );
     }
 
     if (payload?.stop_reason === "max_tokens") {
@@ -567,6 +604,11 @@ Deno.serve(async (req: Request) => {
         claudeConfigured,
         aiConfigured: geminiConfigured || claudeConfigured,
         primaryModel: provider === "claude" ? CLAUDE_MODELS[0] : GEMINI_PRIMARY_MODEL,
+        geminiThinkingLevels: {
+          review: GEMINI_REVIEW_THINKING_LEVEL,
+          chat: GEMINI_CHAT_THINKING_LEVEL,
+          ignium: GEMINI_IGNIUM_THINKING_LEVEL,
+        },
       },
       200,
       corsHeaders,
@@ -779,6 +821,7 @@ Deno.serve(async (req: Request) => {
           systemInstruction,
           reviewJsonSchema,
           attachedImage,
+          "review-task",
         );
       } else {
         const parts: Array<
@@ -797,6 +840,8 @@ Deno.serve(async (req: Request) => {
           parts,
           systemInstruction,
           reviewGeminiSchema,
+          GEMINI_REVIEW_THINKING_LEVEL,
+          "review-task",
         );
       }
 
@@ -896,12 +941,16 @@ Deno.serve(async (req: Request) => {
               prompt,
               systemInstruction,
               chatJsonSchema,
+              null,
+              "lead-chat",
             )
           : await generateGeminiStructuredJson<{ reply: string; taggedHint: string }>(
               getGeminiApiKey(),
               [{ text: prompt }],
               systemInstruction,
               chatGeminiSchema,
+              GEMINI_CHAT_THINKING_LEVEL,
+              "lead-chat",
             );
 
       return jsonResponse(
@@ -1004,12 +1053,16 @@ Deno.serve(async (req: Request) => {
               prompt,
               systemInstruction,
               igniumJsonSchema,
+              null,
+              "generate-ignium",
             )
           : await generateGeminiStructuredJson<Record<string, unknown>>(
               getGeminiApiKey(),
               [{ text: prompt }],
               systemInstruction,
               igniumGeminiSchema,
+              GEMINI_IGNIUM_THINKING_LEVEL,
+              "generate-ignium",
             );
 
       const randomCode = String(Math.floor(1000 + Math.random() * 9000));

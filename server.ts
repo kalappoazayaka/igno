@@ -4,7 +4,7 @@ import cors from 'cors'
 import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { GoogleGenAI, Type, type Schema } from '@google/genai'
+import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -13,6 +13,9 @@ const app = express()
 const PORT = Number(process.env.PORT || 3001)
 const GEMINI_PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen'
 const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite'
+const GEMINI_REVIEW_THINKING_LEVEL = ThinkingLevel.MEDIUM
+const GEMINI_CHAT_THINKING_LEVEL = ThinkingLevel.LOW
+const GEMINI_IGNIUM_THINKING_LEVEL = ThinkingLevel.MEDIUM
 const CLAUDE_MODELS = [
   ...(process.env.CLAUDE_MODEL ? [process.env.CLAUDE_MODEL] : []),
   'claude-sonnet-5-5',
@@ -55,6 +58,8 @@ async function generateGeminiStructuredJson<T>(
   contents: Parameters<GoogleGenAI['models']['generateContent']>[0]['contents'],
   systemInstruction: string,
   responseSchema: Schema,
+  thinkingLevel: ThinkingLevel,
+  routeTag = 'unknown',
 ): Promise<{ data: T; modelUsed: string }> {
   const ai = new GoogleGenAI({ apiKey })
 
@@ -66,14 +71,27 @@ async function generateGeminiStructuredJson<T>(
         systemInstruction,
         responseMimeType: 'application/json',
         responseSchema,
-        temperature: 0.45,
+        thinkingConfig: {
+          thinkingLevel,
+        },
       },
     })
-    const text = response.text
+    const usage = response.usageMetadata
+    if (usage) {
+      console.info(
+        `[IGNO API] usage route=${routeTag} provider=gemini model=${model} thinking=${thinkingLevel} in=${usage.promptTokenCount ?? 0} cached=${usage.cachedContentTokenCount ?? 0} out=${usage.candidatesTokenCount ?? 0} thoughts=${usage.thoughtsTokenCount ?? 0} total=${usage.totalTokenCount ?? 0}`,
+      )
+    }
+    const text = response.text?.trim() || ''
     if (!text) {
       throw new Error('AI 팀장 응답 본문이 비어 있습니다.')
     }
-    return { data: JSON.parse(text) as T, modelUsed: model }
+    const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()
+    try {
+      return { data: JSON.parse(cleaned) as T, modelUsed: model }
+    } catch {
+      throw new Error('Gemini AI 팀장 응답을 JSON으로 해석하는 중 오류가 발생했습니다. 다시 시도해 주세요.')
+    }
   }
 
   try {
@@ -111,6 +129,7 @@ async function generateClaudeStructuredJson<T>(
   systemInstruction: string,
   jsonSchema: Record<string, unknown>,
   attachedImage?: { base64?: string; mimeType?: string } | null,
+  routeTag = 'unknown',
 ): Promise<{ data: T; modelUsed: string }> {
   const contentBlocks: Array<
     | { type: 'text'; text: string }
@@ -172,6 +191,13 @@ async function generateClaudeStructuredJson<T>(
       throw lastError
     }
 
+    const usage = payload?.usage
+    if (usage) {
+      console.info(
+        `[IGNO API] usage route=${routeTag} provider=claude model=${model} in=${usage.input_tokens ?? 0} cache_write=${usage.cache_creation_input_tokens ?? 0} cache_read=${usage.cache_read_input_tokens ?? 0} out=${usage.output_tokens ?? 0}`,
+      )
+    }
+
     if (payload?.stop_reason === 'max_tokens') {
       throw new Error('Claude AI 팀장 응답이 길어져 중간에 끊겼습니다. 잠시 후 다시 시도해 주세요.')
     }
@@ -217,6 +243,11 @@ app.get('/api/health', (_req, res) => {
     claudeConfigured,
     aiConfigured: geminiConfigured || claudeConfigured,
     primaryModel: provider === 'claude' ? CLAUDE_MODELS[0] : GEMINI_PRIMARY_MODEL,
+    geminiThinkingLevels: {
+      review: GEMINI_REVIEW_THINKING_LEVEL,
+      chat: GEMINI_CHAT_THINKING_LEVEL,
+      ignium: GEMINI_IGNIUM_THINKING_LEVEL,
+    },
   })
 })
 
@@ -407,6 +438,7 @@ app.post('/api/review-task', async (req, res) => {
         systemInstruction,
         reviewJsonSchema,
         attachedImage,
+        'review-task',
       )
     } else {
       const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [{ text: promptText }]
@@ -423,6 +455,8 @@ app.post('/api/review-task', async (req, res) => {
         [{ role: 'user', parts }],
         systemInstruction,
         reviewGeminiSchema,
+        GEMINI_REVIEW_THINKING_LEVEL,
+        'review-task',
       )
     }
 
@@ -519,12 +553,16 @@ app.post('/api/lead-chat', async (req, res) => {
             prompt,
             systemInstruction,
             chatJsonSchema,
+            null,
+            'lead-chat',
           )
         : await generateGeminiStructuredJson<{ reply: string; taggedHint: string }>(
             getGeminiApiKey(),
             prompt,
             systemInstruction,
             chatGeminiSchema,
+            GEMINI_CHAT_THINKING_LEVEL,
+            'lead-chat',
           )
 
     res.json({
@@ -687,12 +725,16 @@ app.post('/api/generate-ignium', async (req, res) => {
             prompt,
             systemInstruction,
             igniumJsonSchema,
+            null,
+            'generate-ignium',
           )
         : await generateGeminiStructuredJson<Record<string, unknown>>(
             getGeminiApiKey(),
             prompt,
             systemInstruction,
             igniumGeminiSchema,
+            GEMINI_IGNIUM_THINKING_LEVEL,
+            'generate-ignium',
           )
 
     const randomCode = String(Math.floor(1000 + Math.random() * 9000))
