@@ -1,4 +1,4 @@
-import { useLayoutEffect, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { GlassLayer, type GlassOptics } from '@/components/liquid-glass'
 import { useTheme } from '@/theme'
@@ -57,11 +57,67 @@ const SHADOW: Record<GlassTone, string> = {
 }
 
 /**
+ * Each glass shows a picture of the page behind it, taken when the glass moves or the page
+ * scrolls. While the page itself sits still, the kit keeps that picture. A window that opens over
+ * the page and closes again (a modal, the menu, the guidebook or workstation overlay), a tab
+ * coming back from the background or a resized window can leave it showing what was there a
+ * moment ago. Every one of those windows locks the body's scroll when it opens and unlocks it
+ * when it closes, so a change to `body.style` (or the others) has every glass take a new
+ * picture: once the change has settled, and again after the fade of the window that closed.
+ * The kit retakes the picture when a box that holds the glass scrolls, so a `scroll` event on
+ * the root element is how to ask.
+ */
+const RETAKE_AFTER = [120, 700]
+let watchers = 0
+let unwatch: (() => void) | null = null
+
+function retakeAll() {
+  document.documentElement.dispatchEvent(new Event('scroll'))
+}
+
+function watchPage() {
+  let timers: number[] = []
+  const soon = () => {
+    timers.forEach(clearTimeout)
+    timers = RETAKE_AFTER.map((ms) => window.setTimeout(retakeAll, ms))
+  }
+  const onVisible = () => document.visibilityState === 'visible' && soon()
+  const mo = new MutationObserver(soon)
+  mo.observe(document.body, { attributes: true, attributeFilter: ['style'] })
+  addEventListener('hashchange', soon)
+  addEventListener('pageshow', soon)
+  addEventListener('resize', soon)
+  document.addEventListener('visibilitychange', onVisible)
+  return () => {
+    timers.forEach(clearTimeout)
+    mo.disconnect()
+    removeEventListener('hashchange', soon)
+    removeEventListener('pageshow', soon)
+    removeEventListener('resize', soon)
+    document.removeEventListener('visibilitychange', onVisible)
+  }
+}
+
+/** One watcher for the whole page, however many cards there are. */
+function useRetakeOnWindowChange() {
+  useEffect(() => {
+    if (watchers++ === 0) unwatch = watchPage()
+    return () => {
+      if (--watchers === 0) {
+        unwatch?.()
+        unwatch = null
+      }
+    }
+  }, [])
+}
+
+/**
  * The glass and its drop shadow (an outer box-shadow cannot paint inside the host's own box).
  * Put it first inside an element marked `data-glass-host` (GlassPanel does both).
  */
 export function CardGlass({ tone = 'paper', live }: { tone?: GlassTone; live?: boolean }) {
   const night = useTheme() === 'dark'
+  useRetakeOnWindowChange()
   const look: Look = tone === 'ink' ? 'ink' : night ? 'night' : 'paper'
   return (
     <>
