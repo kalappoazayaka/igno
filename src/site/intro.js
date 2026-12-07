@@ -101,7 +101,12 @@ export function initIntro() {
       const travel = Math.max(1, r.height - window.innerHeight)
       const p = Math.min(1, Math.max(0, -r.top / travel))
       hero.style.setProperty('--hero-p', p.toFixed(4))
-      hero.style.setProperty('--z', easeInOut(seg(p, 0.16, 0.6)).toFixed(4))
+      const z = easeInOut(seg(p, 0.16, 0.6))
+      hero.style.setProperty('--z', z.toFixed(4))
+      // Plain switches as well as the formulas: the ink and the line stay hidden until
+      // they are due, even in a browser that cannot work the CSS math out
+      hero.classList.toggle('is-zooming', z > 0)
+      hero.classList.toggle('is-inked', p > 0.42)
     }
     const queueHeroProgress = () => {
       if (heroQueued) return

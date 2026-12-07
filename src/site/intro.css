@@ -828,7 +828,12 @@ ol {
   background: var(--charcoal);
   clip-path: circle(calc(var(--mw) * 0.2369 * (1 + var(--z) * 0.9) + var(--z) * var(--z) * 150vmax));
   opacity: clamp(0, var(--z) * 60, 1);
+  visibility: hidden;
   pointer-events: none;
+}
+
+.hero.is-zooming .hero-portal {
+  visibility: visible;
 }
 
 /* The line, character by character on the ink (intro.js splits it into .ch) */
@@ -851,7 +856,12 @@ ol {
   text-align: center;
   color: var(--ivory);
   word-break: keep-all;
+  visibility: hidden; /* shown once the ink covers the screen (.is-inked, intro.js) */
   pointer-events: none;
+}
+
+.hero.is-inked .hero-scroll-copy {
+  visibility: visible;
 }
 
 .hero-scroll-copy em {
