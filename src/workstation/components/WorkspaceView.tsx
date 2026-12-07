@@ -133,6 +133,7 @@ export function WorkspaceView({
   const [validationError, setValidationError] = useState('')
   const [chatInput, setChatInput] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const chatEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setWorkStep('brief')
@@ -158,6 +159,11 @@ export function WorkspaceView({
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [drawerOpen, chatOpen])
+
+  useEffect(() => {
+    if (!chatOpen) return
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [chatOpen, chats.length, isChatLoading, chatError])
 
   const gamification = session.gamification ?? {
     startingLevel: 1 as const,
@@ -1629,6 +1635,7 @@ export function WorkspaceView({
                   {chatError}
                 </div>
               )}
+              <div ref={chatEndRef} />
             </div>
 
             <form onSubmit={handleChatSubmit} className="border-t border-[var(--border)] bg-[var(--ivory)] p-3.5">
