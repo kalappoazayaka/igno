@@ -212,7 +212,8 @@ html {
 
   /* ---- Hero ---- */
   .hero {
-    height: 180svh;
+    --mw: clamp(150px, 46vw, 230px);
+    height: 220svh;
   }
 
   .hero-pin {
@@ -224,12 +225,12 @@ html {
     display: none;
   }
 
-  .hero-orb-slot {
-    width: clamp(220px, 64vw, 320px);
+  .hero-word {
+    font-size: clamp(36px, 11vw, 52px);
   }
 
-  .hero-lockup {
-    font-size: clamp(28px, 8vw, 40px);
+  .hero-scroll-copy {
+    font-size: clamp(26px, 7.6vw, 40px);
   }
 
   /* ---- Manifesto ---- */
@@ -516,10 +517,6 @@ html {
     --gutter-right: 16px;
   }
 
-  .hero-lockup {
-    font-size: 28px;
-  }
-
   .circle-nav {
     width: 44px;
     height: 44px;
@@ -542,14 +539,15 @@ html {
     padding-bottom: 72px;
   }
 
-  .hero-scroll-copy,
-  .hero-scroll-cue {
-    display: none;
+  .hero {
+    --hero-p: 0 !important;
+    --z: 0 !important;
   }
 
-  .hero-logo-wrap {
-    opacity: 1;
-    transform: none;
+  .hero-scroll-copy,
+  .hero-scroll-cue,
+  .hero-portal {
+    display: none;
   }
 }
 
@@ -558,10 +556,6 @@ html {
    -------------------------------------------------------------------------- */
 
 @media (hover: none) {
-  .hero-lockup:hover {
-    transform: none;
-  }
-
   .circle-nav:hover {
     background: transparent;
     color: var(--ivory);
