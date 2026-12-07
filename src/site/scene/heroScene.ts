@@ -463,11 +463,23 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
     }
   })
   io.observe(host)
-  wake()
+
+  /* ---------- theme: on the dark page the charcoal moon turns pale so it still reads ---------- */
+  const moonMat = moon.material as MeshPhysicalMaterial
+  function applyTheme() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark'
+    moonMat.color.set(dark ? '#e4dacb' : CHARCOAL)
+    ringMat.emissiveIntensity = dark ? 0.8 : 0.6
+    wake()
+  }
+  const themeObserver = new MutationObserver(applyTheme)
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  applyTheme()
 
   return {
     destroy() {
       if (raf) cancelAnimationFrame(raf)
+      themeObserver.disconnect()
       io.disconnect()
       ro.disconnect()
       hero.removeEventListener('pointermove', onPointerMove)

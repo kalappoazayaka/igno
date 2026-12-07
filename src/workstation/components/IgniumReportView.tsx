@@ -4,6 +4,7 @@ import { getLevelProfile } from '@/workstation/data/entranceExam'
 import { computeSalesCertificateMetrics } from '@/workstation/data/salesData'
 import type { CompetencyScores, DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
 import { formatClockTimestamp } from '@/workstation/utils/image'
+import { GlassBtn } from '@/workstation/components/GlassBtn'
 
 interface IgniumReportViewProps {
   track: DesignerTrack
@@ -94,14 +95,14 @@ export function IgniumReportView({
             <RotateCcw className="h-3.5 w-3.5" />
             <span>다른 직무로 다시 출근</span>
           </button>
-          <button
+          <GlassBtn
             type="button"
             onClick={() => window.print()}
             className="igno-btn igno-btn--primary igno-btn--sm w-full sm:w-auto"
           >
             <Printer className="h-3.5 w-3.5" />
             <span>PDF로 저장</span>
-          </button>
+          </GlassBtn>
         </div>
       </div>
 
@@ -294,14 +295,14 @@ export function IgniumReportView({
                 {generateError.detail && (
                   <p className="mt-1 font-mono text-[11px] text-[var(--muted)]">{generateError.detail}</p>
                 )}
-                <button
+                <GlassBtn
                   type="button"
                   onClick={onRetryGenerate}
                   className="igno-btn igno-btn--secondary igno-btn--sm mt-3"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>종합 리포트 다시 생성하기</span>
-                </button>
+                </GlassBtn>
               </div>
             </div>
           </div>

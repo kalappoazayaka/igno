@@ -12,6 +12,8 @@ import {
   type ExperienceRoleId,
 } from '@/workstation/data/experienceMode'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
+import { GlassBtn } from '@/workstation/components/GlassBtn'
+import { GlassTabs } from '@/components/liquid-glass'
 
 interface ExperienceModeViewProps {
   roleId: ExperienceRoleId
@@ -95,26 +97,14 @@ export function ExperienceModeView({
             <span>직무 고르기로</span>
           </button>
 
-          <div
-            className="ws-filter"
-            role="tablist"
+          <GlassTabs
             aria-label="직군 체험 전환"
-          >
-            {(['design', 'sales'] as const).map((id) => {
-              const active = roleId === id
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSelectRole(id)}
-                >
-                  {EXPERIENCE_SCENARIOS[id].label}
-                </button>
-              )
-            })}
-          </div>
+            size="md"
+            className="ws-glass-tabs"
+            value={roleId}
+            onValueChange={handleSelectRole}
+            options={(['design', 'sales'] as const).map((id) => ({ value: id, label: EXPERIENCE_SCENARIOS[id].label }))}
+          />
         </div>
 
         {/* Simple 3-Scene Step Indicator */}
@@ -248,7 +238,7 @@ export function ExperienceModeView({
                   </div>
 
                   <div className="flex justify-end pt-2">
-                    <button
+                    <GlassBtn
                       type="button"
                       onClick={handleNext}
                       className="igno-btn igno-btn--primary w-full sm:w-auto"
@@ -259,7 +249,7 @@ export function ExperienceModeView({
                           : '결과 보기'}
                       </span>
                       <ArrowRight className="h-4 w-4" />
-                    </button>
+                    </GlassBtn>
                   </div>
                 </div>
               ) : (
@@ -340,22 +330,22 @@ export function ExperienceModeView({
               </div>
 
               <div className="space-y-2.5 border-t border-[var(--border)] pt-4">
-                <button
+                <GlassBtn
                   type="button"
                   onClick={() => onProceedToSimulation(roleId)}
                   className="igno-btn igno-btn--primary w-full"
                 >
                   <span>이름 적고 실제 과제 시작하기</span>
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </GlassBtn>
 
-                <button
+                <GlassBtn
                   type="button"
                   onClick={() => handleSelectRole(otherRoleId)}
                   className="igno-btn igno-btn--secondary w-full"
                 >
                   <span>{otherScenario.shortLabel} 직군도 2분 체험하기</span>
-                </button>
+                </GlassBtn>
 
                 <button
                   type="button"

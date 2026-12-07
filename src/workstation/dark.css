@@ -1,0 +1,144 @@
+:root {
+  --glass-surface: var(--ivory);
+}
+
+/* ==========================================================================
+   Workstation dark mode (<html data-theme="dark">, src/theme.ts)
+   The palette tokens flip: --ivory becomes the dark paper and --charcoal the light ink,
+   so every surface, rule and label that uses them follows without its own rule.
+   Charcoal panels therefore turn into ivory panels: the same contrast, inverted.
+   The functional colours swap with their "-dark" pair so each stays readable on its
+   surface. Print always uses the light palette.
+   ========================================================================== */
+
+@media screen {
+  [data-theme='dark'] {
+    --ivory: #121110;
+    --charcoal: #f1ece3;
+
+    --sand: #1c1a18;
+    --stone-surface: #221f1c;
+    --mist: #26231f;
+    --border: #36322d;
+    --stone: #8f8a82;
+    --muted: #ada79d;
+    --graphite: #d3cdc3;
+    --line: rgba(241, 236, 227, 0.18);
+    --line-light: rgba(18, 17, 16, 0.2);
+
+    --pass: #86c9a5;
+    --pass-dark: #2f5d46;
+    --pass-bg: rgba(134, 201, 165, 0.1);
+    --pass-border: rgba(134, 201, 165, 0.4);
+    --pending: #d9a54a;
+    --pending-dark: #9a6a1f;
+    --pending-bg: rgba(217, 165, 74, 0.1);
+    --pending-border: rgba(217, 165, 74, 0.4);
+    --revise: #e6887a;
+    --revise-dark: #9b3b2e;
+    --revise-bg: rgba(230, 136, 122, 0.1);
+    --revise-border: rgba(230, 136, 122, 0.4);
+
+    /* Night light: the warm key is a low lamp, the cool fill a blue dusk. */
+    --light-warm: #6b4a24;
+    --light-warm-soft: #2a2017;
+    --light-cool: #141920;
+    --glass-fill: rgba(30, 28, 26, 0.56);
+    --glass-fill-strong: rgba(30, 28, 26, 0.74);
+    --glass-edge: rgba(255, 255, 255, 0.08);
+    --glass-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 24px 48px -24px rgba(0, 0, 0, 0.75);
+
+    /* What the Liquid Glass controls bend where nothing is drawn. */
+    --glass-surface: var(--ivory);
+  }
+
+  [data-theme='dark'] .ws-app::before {
+    background:
+      radial-gradient(52% 46% at 92% 0%, var(--light-warm-soft), transparent 72%),
+      radial-gradient(30% 30% at 100% 0%, rgba(255, 190, 120, 0.12), transparent 70%),
+      radial-gradient(44% 44% at 0% 100%, var(--light-cool), transparent 72%);
+  }
+
+  [data-theme='dark'] .ws-header {
+    background: rgba(18, 17, 16, 0.66);
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+  }
+
+  [data-theme='dark'] .ws-card--ink,
+  [data-theme='dark'] .ws-pass {
+    border-color: rgba(241, 236, 227, 0.36);
+  }
+
+  [data-theme='dark'] .ws-card--tint,
+  [data-theme='dark'] .ws-note {
+    background-color: rgba(36, 33, 30, 0.62);
+  }
+
+  [data-theme='dark'] .ws-track:hover {
+    border-color: rgba(241, 236, 227, 0.32);
+  }
+
+  [data-theme='dark'] .ws-track[aria-pressed='true'] {
+    box-shadow:
+      inset 0 0 0 1px var(--charcoal),
+      0 30px 50px -28px rgba(0, 0, 0, 0.8),
+      0 0 40px -12px rgba(255, 200, 140, 0.25);
+  }
+
+  [data-theme='dark'] .ws-choice {
+    background-color: rgba(32, 30, 27, 0.6);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  [data-theme='dark'] .ws-choice[aria-pressed='true'] {
+    background-color: rgba(44, 41, 37, 0.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 12px 24px -16px rgba(0, 0, 0, 0.7);
+  }
+
+  [data-theme='dark'] .ws-filter {
+    background-color: rgba(32, 30, 27, 0.6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 6px 16px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  [data-theme='dark'] .ws-actionbar {
+    background-color: rgba(18, 17, 16, 0.94);
+    border-top-color: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 -12px 32px -24px rgba(0, 0, 0, 0.8);
+  }
+
+  [data-theme='dark'] .ws-toast {
+    background-color: rgba(241, 236, 227, 0.94);
+    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.8);
+  }
+
+  [data-theme='dark'] .igno-input,
+  [data-theme='dark'] .igno-textarea {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  [data-theme='dark'] .igno-stair-todo {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+  }
+
+  [data-theme='dark'] [data-lit]::after {
+    background: radial-gradient(
+      420px circle at var(--lx, 50%) var(--ly, -20%),
+      rgba(255, 226, 190, 0.1),
+      rgba(255, 210, 160, 0.03) 38%,
+      transparent 62%
+    );
+  }
+
+  [data-theme='dark'] img {
+    /* Reference photos sit a touch lower so they do not glare against the dark paper. */
+    filter: brightness(0.92);
+  }
+}

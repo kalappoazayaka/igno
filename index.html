@@ -11,6 +11,16 @@
       href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;0,6..96,900;1,6..96,400;1,6..96,900&family=DM+Sans:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@300;400;600;700;900&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // IGNO theme before the first paint (src/theme.ts keeps it in step afterwards).
+      ;(function () {
+        var t = null
+        try { t = localStorage.getItem('igno-theme') } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.setAttribute('data-theme', t)
+        document.documentElement.style.colorScheme = t
+      })()
+    </script>
     <!-- figma:head-end -->
   </head>
   <body>

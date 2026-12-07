@@ -19,6 +19,7 @@ import {
   getLevelProfile,
 } from '@/workstation/data/entranceExam'
 import type { DesignerTrack, EntranceExamResult } from '@/workstation/types/simulation'
+import { GlassBtn } from '@/workstation/components/GlassBtn'
 
 interface EntranceExamViewProps {
   candidateName: string
@@ -253,14 +254,14 @@ export function EntranceExamView({
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>다시 풀기</span>
               </button>
-              <button
+              <GlassBtn
                 type="button"
                 onClick={() => onCompleteExam(result)}
                 className="igno-btn igno-btn--primary w-full sm:w-auto"
               >
                 <span>09:00 출근하기</span>
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </GlassBtn>
             </div>
           </div>
         </div>
@@ -395,7 +396,7 @@ export function EntranceExamView({
           )}
 
           <div className="mt-10 flex justify-end">
-            <button
+            <GlassBtn
               type="button"
               disabled={!hasAnsweredCurrent}
               onClick={handleNext}
@@ -403,7 +404,7 @@ export function EntranceExamView({
             >
               <span>{currentIndex + 1 < questions.length ? '다음 문제' : '결과 보기'}</span>
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </GlassBtn>
           </div>
         </article>
       </div>

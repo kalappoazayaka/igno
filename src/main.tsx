@@ -1,5 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { initTheme } from './theme'
+
+initTheme()
 
 // `?guide` renders the official IGNO Design System Guidebook;
 // `?workstation` renders the Designer Mock Workday Simulation;

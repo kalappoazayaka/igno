@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* `dark:` follows <html data-theme="dark"> (src/theme.ts), like the Liquid Glass kit. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 /* ==========================================================================
    IGNO Design System Vol. 01 — Editorial Workplace Tokens
    Reference: https://tokens-movie-69140613.figma.site/#design-system

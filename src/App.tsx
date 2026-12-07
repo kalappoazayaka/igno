@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { AppIcon, ConstructionMark, Lockup, LogoMark } from './components/brand'
 import { attachLightField } from './lightField'
+import ThemeToggle from './components/ThemeToggle'
+import { DarkModeSpec, GlassButtons, GlassControls } from './guide/GlassShowcase'
 
 const chapters = [
   { id: 'brand', no: '01', title: 'Brand' },
@@ -287,14 +289,6 @@ function useActiveChapter() {
   return active
 }
 
-function ArrowIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.2" />
-    </svg>
-  )
-}
-
 function CrossIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -432,6 +426,7 @@ export default function App() {
           </ul>
         </nav>
         <div className="nav-meta">
+          <ThemeToggle label="다크 모드" compact />
           <span>Design System</span>
           <span>Guidebook v1.0</span>
         </div>
@@ -850,6 +845,15 @@ export default function App() {
               ))}
             </div>
           </Block>
+
+          <Block
+            label="3.5 Dark mode"
+            title="다크 모드"
+            intro="밤에는 두 색의 자리가 바뀝니다. 아이보리가 종이, 차콜이 잉크였다면 다크 모드에서는 따뜻한 검정이 종이가 되고 크림색이 잉크가 됩니다. 새 색은 만들지 않고 토큰만 뒤집습니다."
+            note="견본 색과 로고는 다크 모드에서도 실제 값 그대로 보여 줍니다."
+          >
+            <DarkModeSpec />
+          </Block>
         </Chapter>
 
         <Chapter
@@ -1090,6 +1094,15 @@ export default function App() {
               ))}
             </div>
           </Block>
+
+          <Block
+            label="6.5 Liquid Glass"
+            title="손에 쥐는 유리"
+            intro="버튼, 탭, 스위치처럼 손으로 만지는 컨트롤은 진짜로 빛을 굴절시키는 Liquid Glass로 그립니다. 누르면 부풀고, 선택은 돋보기처럼 미끄러져 갑니다. 뒤에 비칠 빛이나 무늬가 있어야 유리가 살아납니다."
+            note="src/components/liquid-glass · WebGL2. 테마는 html의 data-theme를 따릅니다."
+          >
+            <GlassControls />
+          </Block>
         </Chapter>
 
         <Chapter
@@ -1178,32 +1191,7 @@ export default function App() {
             title="버튼"
             intro="버튼 문구는 ‘업무 시작하기’처럼 무슨 일이 일어나는지 알리는 동사로 쓰세요."
           >
-            <div className="panel-grid grid-3">
-              <div className="component-cell glass" data-lit>
-                <button className="btn btn-primary" type="button">
-                  업무 시작하기 <ArrowIcon />
-                </button>
-                <button className="btn btn-primary btn-sm" type="button">
-                  제출
-                </button>
-                <span className="overline muted">Primary · 한 화면에 하나</span>
-              </div>
-              <div className="component-cell glass" data-lit>
-                <button className="btn btn-secondary" type="button">
-                  임시 저장
-                </button>
-                <button className="btn btn-secondary btn-sm" type="button" disabled>
-                  비활성
-                </button>
-                <span className="overline muted">Secondary · 보조 행동</span>
-              </div>
-              <div className="component-cell glass" data-lit>
-                <button className="btn btn-ghost" type="button">
-                  업무 지시서 보기 <ArrowIcon />
-                </button>
-                <span className="overline muted">Ghost · 이동과 링크</span>
-              </div>
-            </div>
+            <GlassButtons />
           </Block>
 
           <Block

@@ -53,6 +53,8 @@ import type {
 } from '@/workstation/types/simulation'
 import { formatVirtualTime } from '@/workstation/utils/image'
 import { attachLightField } from '@/lightField'
+import { GlassBtn } from '@/workstation/components/GlassBtn'
+import { GlassTabs } from '@/components/liquid-glass'
 
 const STORAGE_KEY = 'igno_designer_simulation_v1'
 
@@ -1304,24 +1306,17 @@ export default function App() {
               </button>
             </div>
 
-            <div className="ws-filter mt-5 grid w-full grid-cols-2" role="tablist" aria-label="AI 제공자 선택">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modalProvider === 'gemini'}
-                onClick={() => handleSwitchModalProvider('gemini')}
-              >
-                Gemini (Google)
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modalProvider === 'claude'}
-                onClick={() => handleSwitchModalProvider('claude')}
-              >
-                Claude (Anthropic)
-              </button>
-            </div>
+            <GlassTabs
+              aria-label="AI 제공자 선택"
+              size="lg"
+              className="ws-glass-tabs mt-5"
+              value={modalProvider}
+              onValueChange={handleSwitchModalProvider}
+              options={[
+                { value: 'gemini', label: 'Gemini (Google)' },
+                { value: 'claude', label: 'Claude (Anthropic)' },
+              ]}
+            />
 
             <p className="mt-4 text-[13px] leading-relaxed text-[var(--graphite)]">
               키를 넣으면 팀장 채점, 질문 답변, 퇴근 보고서 총평이 실제 AI로 동작해요. 키는 이 브라우저의{' '}
@@ -1362,16 +1357,16 @@ export default function App() {
                 <span />
               )}
               <div className="flex items-center gap-2">
-                <button
+                <GlassBtn
                   type="button"
                   onClick={() => setApiKeyModalOpen(false)}
                   className="igno-btn igno-btn--secondary igno-btn--sm"
                 >
                   취소
-                </button>
-                <button type="submit" className="igno-btn igno-btn--primary igno-btn--sm">
+                </GlassBtn>
+                <GlassBtn type="submit" className="igno-btn igno-btn--primary igno-btn--sm">
                   저장하기
-                </button>
+                </GlassBtn>
               </div>
             </div>
           </form>

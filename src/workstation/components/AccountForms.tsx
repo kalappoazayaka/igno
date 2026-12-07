@@ -11,6 +11,7 @@ import {
   validateEmail,
 } from '@/workstation/services/auth'
 import { AGREEMENT_DOCS, type AgreementDoc } from '@/workstation/data/legal'
+import { GlassBtn } from '@/workstation/components/GlassBtn'
 
 const HAS_ACCOUNT_FLAG = 'igno_has_account_v1'
 
@@ -452,10 +453,10 @@ export function SignUpForm({
 
       {formError && <FormAlert tone="error">{formError}</FormAlert>}
 
-      <button type="submit" className="igno-btn igno-btn--primary mt-5 w-full" disabled={busy} aria-busy={busy}>
+      <GlassBtn type="submit" className="igno-btn igno-btn--primary mt-5 w-full" disabled={busy} aria-busy={busy}>
         <span>{busy ? '가입하는 중…' : '가입하고 출근 준비'}</span>
         {!busy && <ArrowRight className="h-4 w-4" />}
-      </button>
+      </GlassBtn>
       <p className="mt-3 text-center text-[12.5px] text-[var(--muted)]">
         이미 계정이 있나요?{' '}
         <button
@@ -515,9 +516,9 @@ function CheckEmailNotice({ email, onSwitchTab }: { email: string; onSwitchTab: 
       </p>
       {message && <FormAlert tone={message.tone}>{message.text}</FormAlert>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => onSwitchTab('login')} className="igno-btn igno-btn--primary igno-btn--sm">
+        <GlassBtn type="button" onClick={() => onSwitchTab('login')} className="igno-btn igno-btn--primary igno-btn--sm">
           로그인하러 가기
-        </button>
+        </GlassBtn>
         <button
           type="button"
           onClick={() => void resend()}
@@ -661,14 +662,14 @@ export function LoginForm({ onSwitchTab }: { onSwitchTab: (tab: AccountTab) => v
         </p>
         {emailField}
         {alert && <FormAlert tone={alert.tone}>{alert.text}</FormAlert>}
-        <button
+        <GlassBtn
           type="submit"
           className="igno-btn igno-btn--primary mt-5 w-full"
           disabled={busy || cooldown.left > 0}
           aria-busy={busy}
         >
           {cooldown.left > 0 ? `다시 보내기 (${cooldown.left}초)` : busy ? '보내는 중…' : '재설정 메일 보내기'}
-        </button>
+        </GlassBtn>
         <div className="mt-3 text-center">
           <button
             type="button"
@@ -739,7 +740,7 @@ export function LoginForm({ onSwitchTab }: { onSwitchTab: (tab: AccountTab) => v
         <FormAlert tone="error">여러 번 틀려서 잠시 막았어요. {lockLeft}초 뒤에 다시 시도해 주세요.</FormAlert>
       )}
 
-      <button
+      <GlassBtn
         type="submit"
         className="igno-btn igno-btn--primary mt-5 w-full"
         disabled={busy || lockLeft > 0}
@@ -747,7 +748,7 @@ export function LoginForm({ onSwitchTab }: { onSwitchTab: (tab: AccountTab) => v
       >
         <span>{busy ? '확인하는 중…' : '로그인'}</span>
         {!busy && <ArrowRight className="h-4 w-4" />}
-      </button>
+      </GlassBtn>
       <p className="mt-3 text-center text-[12.5px] text-[var(--muted)]">
         처음이라면{' '}
         <button

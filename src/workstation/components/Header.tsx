@@ -1,8 +1,10 @@
 import { ArrowRight, ArrowUpRight, LogOut, RotateCcw } from 'lucide-react'
+import ThemeToggle from '@/components/ThemeToggle'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import type { AiProvider, ApiMode } from '@/workstation/services/api'
 import type { AuthSession } from '@/workstation/services/auth'
 import type { AppView, SimulationSession } from '@/workstation/types/simulation'
+import { GlassBtn } from '@/workstation/components/GlassBtn'
 
 interface HeaderProps {
   view: AppView
@@ -133,18 +135,20 @@ export function Header({
             </button>
           )}
 
+          <ThemeToggle label="다크" compact />
+
           {session && view !== 'onboarding' && view !== 'exam' && view !== 'experience' ? (
             allTasksPassed ? (
-              <button
+              <GlassBtn
                 type="button"
                 onClick={onOpenIgnium}
                 className="igno-btn igno-btn--primary igno-btn--sm whitespace-nowrap"
               >
                 <span>퇴근 보고서</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
+              </GlassBtn>
             ) : (
-              <button
+              <GlassBtn
                 type="button"
                 onClick={onReset}
                 className="igno-btn igno-btn--secondary igno-btn--sm whitespace-nowrap"
@@ -152,17 +156,17 @@ export function Header({
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">처음부터</span>
-              </button>
+              </GlassBtn>
             )
           ) : (
-            <button
+            <GlassBtn
               type="button"
               onClick={onExitToIntro}
               className="igno-btn igno-btn--secondary igno-btn--sm whitespace-nowrap"
             >
               <span>{embedded ? '크게 보기' : 'IGNO 소개'}</span>
               {embedded ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
-            </button>
+            </GlassBtn>
           )}
         </div>
       </div>

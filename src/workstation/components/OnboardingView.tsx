@@ -7,6 +7,8 @@ import { AccountDialog } from '@/workstation/components/AccountDialog'
 import { isAuthAvailable } from '@/workstation/services/auth'
 import { useAccount } from '@/workstation/services/useAccount'
 import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
+import { GlassBtn } from '@/workstation/components/GlassBtn'
+import { GlassTabs } from '@/components/liquid-glass'
 
 interface OnboardingViewProps {
   apiMode: ApiMode
@@ -197,20 +199,22 @@ export function OnboardingView({
               <span className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">어떤 일을 해볼까요</span>
             </h2>
 
-            <div className="ws-filter" role="tablist" aria-label="직군으로 좁히기">
-              {FILTERS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={categoryFilter === tab.id}
-                  onClick={() => handleCategoryChange(tab.id)}
-                >
-                  {tab.label}
-                  <span className="ml-1.5 tabular-nums opacity-60">{countFor(tab.id)}</span>
-                </button>
-              ))}
-            </div>
+            <GlassTabs
+              aria-label="직군으로 좁히기"
+              size="md"
+              className="ws-glass-tabs"
+              value={categoryFilter}
+              onValueChange={handleCategoryChange}
+              options={FILTERS.map((tab) => ({
+                value: tab.id,
+                label: (
+                  <>
+                    {tab.label}
+                    <span className="ml-1.5 tabular-nums opacity-60">{countFor(tab.id)}</span>
+                  </>
+                ),
+              }))}
+            />
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
@@ -298,20 +302,20 @@ export function OnboardingView({
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <button
+                      <GlassBtn
                         type="button"
                         onClick={() => setAccountDialog('login')}
                         className="igno-btn igno-btn--secondary igno-btn--sm"
                       >
                         로그인
-                      </button>
-                      <button
+                      </GlassBtn>
+                      <GlassBtn
                         type="button"
                         onClick={() => setAccountDialog('signup')}
                         className="igno-btn igno-btn--secondary igno-btn--sm"
                       >
                         회원가입
-                      </button>
+                      </GlassBtn>
                     </div>
                   </div>
                 )}
@@ -388,14 +392,14 @@ export function OnboardingView({
                     </li>
                   </ol>
 
-                  <button
+                  <GlassBtn
                     type="button"
                     onClick={() => handleSubmit()}
                     className="igno-btn igno-btn--primary mt-6 w-full"
                   >
                     <span>입사시험 보기</span>
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </GlassBtn>
                   <div className="mt-3 text-center">
                     <button
                       type="button"
