@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "liquid-glass": {
+      "commit": "6dedc5d0e7f54b04740bf250d82dab23f9f0a72e",
+      "computedHash": "084738065b7181e374d5889b6085b4abd4884cb0e5afa176113ed04cb9441fa0",
+      "skillPath": "skills/liquid-glass/SKILL.md",
+      "source": "bilalgursen/liquid-glass",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
