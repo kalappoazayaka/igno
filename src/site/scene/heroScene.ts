@@ -3,39 +3,51 @@ import {
   AmbientLight,
   CanvasTexture,
   Clock,
-  Color,
   DirectionalLight,
-  DoubleSide,
   Group,
   HemisphereLight,
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
   PMREMGenerator,
-  RingGeometry,
   Scene,
   SphereGeometry,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
+  TorusGeometry,
   Vector2,
   WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 /**
- * Hero scene: a smooth Saturn-inspired planet with flat multi-band concentric
- * rings (Cassini & Encke gaps), real planetary oblateness and tilt, and
- * full depth occlusion so the back half of the ring disappears behind the globe.
- * Theme-aware textures ensure crisp editorial contrast in both light and dark modes.
+ * Hero scene: the IGNO planet, drawn from the logo rather than from astronomy.
+ * The globe is the logo's portal disc (one smooth ink sphere, no bands), the ring is
+ * the logo's thin portal ring, and three stair blocks, low to high like the logo's
+ * steps, climb around it as it turns. Light mode is ink on paper; dark mode flips to
+ * paper on ink and the globe glows with the site's warm morning light.
  * With `journey` (the intro page) the scene runs on a fixed full-screen stage: while the
  * pinned hero scrolls by, the planet grows, turns its rings open, spins and rises; after
  * it, the planet travels down the whole page, landing on each section's slot and tucking
  * toward the right edge between them (see `render`).
  */
 
-const INNER_R = 1.28
-const OUTER_R = 2.38
+const GLOBE_R = 1
+const RING_R = 1.55 // the logo's ring stands clear of its disc
+const RING_TUBE = 0.026
+const STEP_W = 0.22
+const STEP_HEIGHTS = [0.16, 0.3, 0.44] // the three steps, low to high
+const STEP_GAP = 0.24 // radians between steps along the ring
+/** Resting orbit turn: the steps rise low to high along the upper left of the ring, climbing as in the logo. */
+const STEPS_REST = STEP_GAP - (Math.PI + 0.5)
+
+/** Ink and paper per theme, as in the logo (dark mode flips them). */
+const PALETTE = {
+  light: { globe: '#171614', ink: '#1d1b19', glow: '#000000', haloOpacity: 0.2 },
+  dark: { globe: '#f3eadb', ink: '#e9e1d4', glow: '#ffcf8f', haloOpacity: 0.5 },
+}
 
 type SceneHandle = { destroy: () => void }
 
@@ -56,153 +68,6 @@ export interface SceneLayout {
    * and `anchor` the hero's slot.
    */
   journey?: string
-}
-
-function createSaturnSurfaceTexture(dark: boolean): CanvasTexture {
-  const w = 1024
-  const h = 512
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const ctx = canvas.getContext('2d')!
-
-  const grad = ctx.createLinearGradient(0, 0, 0, h)
-  const stops: Array<[number, string]> = dark
-    ? [
-        [0.0, '#625447'],
-        [0.12, '#86725c'],
-        [0.24, '#b39670'],
-        [0.36, '#d3b88c'],
-        [0.45, '#e8d2ab'],
-        [0.5, '#f2e1c2'],
-        [0.56, '#e3cb9f'],
-        [0.68, '#be9f74'],
-        [0.8, '#937b5f'],
-        [0.91, '#756352'],
-        [1.0, '#5a4d41'],
-      ]
-    : [
-        [0.0, '#4f4338'],
-        [0.11, '#685849'],
-        [0.23, '#8d7255'],
-        [0.35, '#ad8d66'],
-        [0.45, '#c6a57a'],
-        [0.5, '#d8bc90'],
-        [0.56, '#c7a77c'],
-        [0.67, '#9f815d'],
-        [0.79, '#836a50'],
-        [0.9, '#625344'],
-        [1.0, '#4b4036'],
-      ]
-
-  for (const [offset, color] of stops) {
-    grad.addColorStop(offset, color)
-  }
-  ctx.fillStyle = grad
-  ctx.fillRect(0, 0, w, h)
-
-  // Subtle laminar atmospheric bands (smooth horizontal belts, zero lumpy noise)
-  const belts: Array<[number, number, string, number]> = [
-    [0.17, 0.018, dark ? '#f5ebd8' : '#2e251d', 0.08],
-    [0.28, 0.012, dark ? '#4b3f33' : '#f2dfc2', 0.07],
-    [0.39, 0.02, dark ? '#fff6e4' : '#3d3126', 0.07],
-    [0.49, 0.028, '#fff7e8', dark ? 0.14 : 0.11],
-    [0.61, 0.016, dark ? '#564739' : '#3a2f25', 0.08],
-    [0.72, 0.014, dark ? '#e8d3ae' : '#e8d0aa', 0.06],
-    [0.83, 0.02, dark ? '#4b3e32' : '#2b221a', 0.08],
-  ]
-  for (const [cy, bandH, col, alpha] of belts) {
-    const y0 = (cy - bandH) * h
-    const y1 = (cy + bandH) * h
-    const bandGrad = ctx.createLinearGradient(0, y0, 0, y1)
-    const c = new Color(col)
-    const rgb = `${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}`
-    bandGrad.addColorStop(0, `rgba(${rgb}, 0)`)
-    bandGrad.addColorStop(0.5, `rgba(${rgb}, ${alpha})`)
-    bandGrad.addColorStop(1, `rgba(${rgb}, 0)`)
-    ctx.fillStyle = bandGrad
-    ctx.fillRect(0, y0, w, y1 - y0)
-  }
-
-  const tex = new CanvasTexture(canvas)
-  tex.colorSpace = SRGBColorSpace
-  tex.needsUpdate = true
-  return tex
-}
-
-function createSaturnRingTexture(dark: boolean): CanvasTexture {
-  const w = 512
-  const h = 8
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const ctx = canvas.getContext('2d')!
-  const img = ctx.createImageData(w, h)
-  const data = img.data
-
-  const c1 = new Color(dark ? '#9c8669' : '#574839')
-  const c2 = new Color(dark ? '#edd9b8' : '#9c8162')
-  const c3 = new Color(dark ? '#f7ecd6' : '#c0a27a')
-  const c4 = new Color(dark ? '#d9be94' : '#7a644e')
-  const tmp = new Color()
-
-  for (let x = 0; x < w; x++) {
-    const u = x / (w - 1)
-    let alpha = 0
-
-    // Concentric ringlets mimic real Cassini Saturn ring optical depth
-    const fineRipple = 0.5 + 0.5 * Math.sin(u * 190) * Math.cos(u * 73)
-
-    if (u >= 0.02 && u < 0.18) {
-      // Faint inner C-ring
-      const t = (u - 0.02) / 0.16
-      alpha = (0.14 + 0.18 * Math.sin(t * Math.PI * 0.85)) * (0.88 + 0.12 * fineRipple)
-      tmp.lerpColors(c1, c4, t * 0.6)
-    } else if (u >= 0.18 && u < 0.585) {
-      // Dense luminous B-ring
-      const t = (u - 0.18) / 0.405
-      const groove = 0.9 + 0.1 * Math.sin(t * 28)
-      alpha = (0.76 + 0.18 * Math.sin(t * Math.PI)) * groove * (0.94 + 0.06 * fineRipple)
-      tmp.lerpColors(c2, c3, 0.35 + 0.65 * Math.sin(t * Math.PI))
-    } else if (u >= 0.585 && u < 0.66) {
-      // Cassini Division gap
-      const t = (u - 0.585) / 0.075
-      const edgeFade = t < 0.15 ? 1 - t / 0.15 : t > 0.85 ? (t - 0.85) / 0.15 : 0
-      alpha = 0.03 + 0.18 * edgeFade
-      tmp.copy(c1)
-    } else if (u >= 0.66 && u < 0.925) {
-      // Medium A-ring with narrow Encke gap around u = 0.845
-      const t = (u - 0.66) / 0.265
-      const enckeDist = Math.abs(u - 0.848)
-      const encke = enckeDist < 0.011 ? enckeDist / 0.011 : 1
-      alpha = (0.54 + 0.18 * Math.sin(t * Math.PI)) * encke * (0.92 + 0.08 * fineRipple)
-      tmp.lerpColors(c4, c2, 0.4 + 0.4 * Math.sin(t * Math.PI))
-    } else if (u >= 0.955 && u <= 0.985) {
-      // Outer F-ring hair-line
-      const t = (u - 0.955) / 0.03
-      alpha = 0.34 * Math.sin(t * Math.PI)
-      tmp.copy(c3)
-    }
-
-    const rByte = Math.round(tmp.r * 255)
-    const gByte = Math.round(tmp.g * 255)
-    const bByte = Math.round(tmp.b * 255)
-    const aByte = Math.max(0, Math.min(255, Math.round(alpha * 255)))
-
-    for (let y = 0; y < h; y++) {
-      const idx = (y * w + x) * 4
-      data[idx] = rByte
-      data[idx + 1] = gByte
-      data[idx + 2] = bByte
-      data[idx + 3] = aByte
-    }
-  }
-
-  ctx.putImageData(img, 0, 0)
-  const tex = new CanvasTexture(canvas)
-  tex.colorSpace = SRGBColorSpace
-  tex.needsUpdate = true
-  return tex
 }
 
 function radialTexture(stops: [number, string][]) {
@@ -271,7 +136,7 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   const camera = new PerspectiveCamera(30, 1, 0.1, 100)
   camera.position.set(0, 0, 11.5)
 
-  /* ---------- Lighting: sculpted Saturn key + warm rim fill ---------- */
+  /* ---------- Lighting: warm morning key from the upper right + warm rim fill ---------- */
   const ambient = new AmbientLight(0xffffff, 0.36)
   scene.add(ambient)
   const hemi = new HemisphereLight(0xf6efe4, 0x4e4237, 0.65)
@@ -287,81 +152,50 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   scene.add(world)
   const body = new Group() // gentle float & pointer tilt
   world.add(body)
-  const tiltGroup = new Group() // authentic planetary axial tilt shared by globe & equatorial ring
+  const tiltGroup = new Group() // tilt shared by the globe and its ring
   tiltGroup.rotation.set(0.38, 0, -0.34)
   body.add(tiltGroup)
 
-  /* ---------- Subtle dark-mode backdrop glow (kept minimal in light mode) ---------- */
+  /* ---------- Morning light behind the planet (warm, as the site's key light) ---------- */
   const haloTex = radialTexture([
-    [0, 'rgba(255, 218, 168, 0.36)'],
-    [0.5, 'rgba(255, 224, 185, 0.10)'],
+    [0, 'rgba(255, 207, 143, 0.55)'],
+    [0.45, 'rgba(255, 214, 160, 0.16)'],
     [1, 'rgba(255, 236, 214, 0)'],
   ])
-  const haloMat = new SpriteMaterial({
-    map: haloTex,
-    depthWrite: false,
-    transparent: true,
-    opacity: 0.12,
-  })
+  const haloMat = new SpriteMaterial({ map: haloTex, depthWrite: false, transparent: true, opacity: 0.2 })
   const halo = new Sprite(haloMat)
-  halo.scale.setScalar(6.0)
+  halo.scale.setScalar(4.6)
   halo.position.z = -2.2
   world.add(halo)
 
-  /* ---------- Smooth opaque Saturn globe (occludes back of ring via depthWrite) ---------- */
-  const lightSurfaceTex = createSaturnSurfaceTexture(false)
-  const darkSurfaceTex = createSaturnSurfaceTexture(true)
-  const planetGeo = new SphereGeometry(1, small ? 64 : 96, small ? 48 : 72)
-  const planetMat = new MeshStandardMaterial({
-    map: lightSurfaceTex,
-    roughness: 0.84,
-    metalness: 0.02,
-    envMapIntensity: 0.25,
-    transparent: false,
-    depthWrite: true,
-    depthTest: true,
-  })
+  /* ---------- The globe: the logo's portal disc as a sphere ---------- */
+  const planetGeo = new SphereGeometry(GLOBE_R, small ? 64 : 96, small ? 48 : 72)
+  // Matte, so it reads as the logo's flat ink disc rather than a glossy ball
+  const planetMat = new MeshStandardMaterial({ roughness: 0.7, metalness: 0, envMapIntensity: 0.22 })
   const planet = new Mesh(planetGeo, planetMat)
-  planet.scale.set(1, 0.915, 1) // authentic Saturn polar flattening
-  planet.renderOrder = 1
   tiltGroup.add(planet)
 
-  /* ---------- Flat concentric Saturn ring system with radial UV & Cassini division ---------- */
-  const lightRingTex = createSaturnRingTexture(false)
-  const darkRingTex = createSaturnRingTexture(true)
-  const ringGeo = new RingGeometry(INNER_R, OUTER_R, small ? 96 : 160, 1)
-  const posAttr = ringGeo.attributes.position
-  const uvAttr = ringGeo.attributes.uv
-  for (let i = 0; i < posAttr.count; i++) {
-    const r = Math.hypot(posAttr.getX(i), posAttr.getY(i))
-    const u = Math.min(1, Math.max(0, (r - INNER_R) / (OUTER_R - INNER_R)))
-    uvAttr.setXY(i, u, 0.5)
-  }
-  uvAttr.needsUpdate = true
-
-  const ringMat = new MeshStandardMaterial({
-    map: lightRingTex,
-    emissiveMap: lightRingTex,
-    emissive: new Color('#ffffff'),
-    emissiveIntensity: 0.24,
-    transparent: true,
-    opacity: 0.96,
-    roughness: 0.88,
-    metalness: 0.0,
-    envMapIntensity: 0.2,
-    side: DoubleSide,
-    depthTest: true,
-    depthWrite: false,
-    alphaTest: 0.01,
-  })
-  const ring = new Mesh(ringGeo, ringMat)
+  /* ---------- The orbit: the portal ring and three steps climbing around it ---------- */
+  const orbit = new Group() // lies in the tilt group's XZ plane; turns about its normal
+  tiltGroup.add(orbit)
+  const inkMat = new MeshStandardMaterial({ roughness: 0.55, metalness: 0, envMapIntensity: 0.3 })
+  const ringGeo = new TorusGeometry(RING_R, RING_TUBE, 12, small ? 160 : 240)
+  const ring = new Mesh(ringGeo, inkMat)
   ring.rotation.x = Math.PI / 2
-  ring.renderOrder = 2
-  tiltGroup.add(ring)
+  orbit.add(ring)
+
+  const stepGeos = STEP_HEIGHTS.map((h) => new RoundedBoxGeometry(STEP_W, h, STEP_W, 3, 0.025))
+  stepGeos.forEach((geo, i) => {
+    const step = new Mesh(geo, inkMat)
+    const angle = i * STEP_GAP
+    step.position.set(Math.cos(angle) * RING_R, STEP_HEIGHTS[i] / 2, Math.sin(angle) * RING_R)
+    step.rotation.y = -angle
+    orbit.add(step)
+  })
 
   /* ---------- Framing ---------- */
-  const OBJ_W = OUTER_R * 2 + 0.16
-  const OBJ_H = 2.65
+  const OBJ_W = (RING_R + STEP_W) * 2 + 0.5 // a little air around the ring
+  const OBJ_H = 2.4
   const anchorEl = anchorSelector ? hero.querySelector<HTMLElement>(anchorSelector) : null
   const story = Boolean(journey && anchorEl)
   const slots = story ? Array.from(document.querySelectorAll<HTMLElement>(journey!)) : []
@@ -541,14 +375,15 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
       const pose = storyPose(scrollEased)
       place(pose.x, pose.y, pose.w)
       body.scale.setScalar(Math.max(0.001, grow * hoverScale * pose.zoom))
-      planet.rotation.y = spin + scrollEased * 0.003
+      // Scrolling turns the ring; the steps climb round it, highest step leading
+      orbit.rotation.y = STEPS_REST - (spin * 2 + scrollEased * 0.003)
       tiltGroup.rotation.x = 0.38 + pose.lead * 0.42 - pose.sway * 0.1
       tiltGroup.rotation.z = -0.34 + pose.lead * 0.22 + pose.sway * 0.18
       body.position.y = Math.sin(t * 0.65) * 0.045 + pose.lift
       renderer.toneMappingExposure = baseExposure + 0.08 + pose.lead * 0.06
     } else {
       body.scale.setScalar(Math.max(0.001, grow * hoverScale))
-      planet.rotation.y = spin
+      orbit.rotation.y = STEPS_REST - spin * 2
       body.position.y = Math.sin(t * 0.65) * 0.045
       // Scroll drift
       camera.position.y = -scrollP * 1.2
@@ -590,20 +425,20 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   /* ---------- Theme sync: clear contrast on both Ivory light mode and Dark paper ---------- */
   function applyTheme() {
     isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark'
-    planetMat.map = isDarkTheme ? darkSurfaceTex : lightSurfaceTex
-    planetMat.needsUpdate = true
+    const c = isDarkTheme ? PALETTE.dark : PALETTE.light
+    planetMat.color.set(c.globe)
+    planetMat.emissive.set(c.glow)
+    planetMat.emissiveIntensity = isDarkTheme ? 0.3 : 0
+    inkMat.color.set(c.ink)
+    inkMat.emissive.set(c.glow)
+    inkMat.emissiveIntensity = isDarkTheme ? 0.08 : 0
 
-    const activeRingTex = isDarkTheme ? darkRingTex : lightRingTex
-    ringMat.map = activeRingTex
-    ringMat.emissiveMap = activeRingTex
-    ringMat.emissiveIntensity = isDarkTheme ? 0.36 : 0.22
-    ringMat.needsUpdate = true
-
-    ambient.intensity = isDarkTheme ? 0.34 : 0.42
-    hemi.intensity = isDarkTheme ? 0.62 : 0.72
-    sun.intensity = isDarkTheme ? 2.45 : 2.25
-    rimLight.intensity = isDarkTheme ? 0.6 : 0.4
-    haloMat.opacity = isDarkTheme ? 0.42 : 0.06
+    // Light mode keeps the fill low so the ink stays near the logo's black
+    ambient.intensity = isDarkTheme ? 0.34 : 0.16
+    hemi.intensity = isDarkTheme ? 0.62 : 0.32
+    sun.intensity = isDarkTheme ? 2.45 : 1.8
+    rimLight.intensity = isDarkTheme ? 0.6 : 0.55
+    haloMat.opacity = c.haloOpacity
     wake()
   }
   const themeObserver = new MutationObserver(applyTheme)
@@ -622,13 +457,10 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
       window.removeEventListener('scroll', onScroll)
       planetGeo.dispose()
       ringGeo.dispose()
+      stepGeos.forEach((geo) => geo.dispose())
       planetMat.dispose()
-      ringMat.dispose()
+      inkMat.dispose()
       haloMat.dispose()
-      lightSurfaceTex.dispose()
-      darkSurfaceTex.dispose()
-      lightRingTex.dispose()
-      darkRingTex.dispose()
       haloTex.dispose()
       envMap.dispose()
       pmrem.dispose()
