@@ -262,11 +262,7 @@ export function ExperienceModeView({
                     </button>
                   </div>
                 </div>
-              ) : (
-                <p className="ws-caption">
-                  하나를 고르면 현장 반응이 바로 보여요. 다른 보기를 눌러 비교해 봐도 괜찮아요.
-                </p>
-              )}
+              ) : null}
             </div>
           </div>
         </section>
@@ -325,8 +321,7 @@ export function ExperienceModeView({
             {/* Right Column: Fit Points + Next Actions */}
             <div className="ws-card ws-card--tint min-w-0 space-y-5 p-6 sm:p-7 lg:col-span-5">
               <div>
-                <div className="text-[12px] font-semibold text-[var(--muted)]">직무 미리보기</div>
-                <h3 className="font-serif-editorial mt-1 text-[19px] font-bold text-[var(--charcoal)]">
+                <h3 className="font-serif-editorial text-[19px] font-bold text-[var(--charcoal)]">
                   이 직군, 이런 분과 잘 맞아요
                 </h3>
                 <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-[var(--graphite)]">

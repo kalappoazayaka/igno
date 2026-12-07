@@ -168,8 +168,7 @@ export function OnboardingView({
           <h3 className="font-serif-editorial mt-3 text-[21px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
             {track.title}
           </h3>
-          <p className="ws-italic mt-1 text-[14px] text-[var(--muted)]">{track.englishTitle}</p>
-          <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+            <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">
             {track.summary}
           </p>
           <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-[12px] text-[var(--muted)]">
@@ -220,8 +219,7 @@ export function OnboardingView({
         </div>
         <div className="lg:col-span-4">
           <p className="ws-prose">
-            다섯 곳의 팀이 신입 한 명을 기다리고 있습니다. 직무를 고르고 이름을 적으면, 짧은 입사시험을 거쳐 아침 9시에 첫
-            업무 메일이 도착합니다.
+            직무를 고르고 출근하면 아침 9시에 첫 업무 메일이 도착합니다.
           </p>
           <p className="mt-4 text-[13px] text-[var(--muted)]">
             직무가 아직 낯설다면{' '}
@@ -324,7 +322,7 @@ export function OnboardingView({
                     <div className="min-w-0">
                       <span className="igno-overline">계정</span>
                       <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--muted)]">
-                        가입하지 않아도 바로 출근할 수 있어요.
+                        비회원도 바로 출근 가능
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
@@ -377,20 +375,16 @@ export function OnboardingView({
                     maxLength={24}
                     autoComplete="name"
                     aria-invalid={Boolean(nameError)}
-                    aria-describedby={nameError ? 'candidate-name-error' : 'candidate-name-hint'}
+                    aria-describedby={nameError ? 'candidate-name-error' : undefined}
                     className={`font-serif-editorial mt-2 w-full rounded-none border-0 border-b-2 bg-transparent px-0 pb-3 pt-1 text-[28px] font-bold leading-none tracking-[-0.03em] text-[var(--charcoal)] placeholder:font-normal placeholder:text-[var(--stone)]/60 transition-colors focus:outline-none sm:text-[30px] ${
                       nameError
                         ? 'border-[var(--revise)] focus:border-[var(--revise)]'
                         : 'border-[var(--border)] hover:border-[var(--graphite)] focus:border-[var(--charcoal)]'
                     }`}
                   />
-                  {nameError ? (
+                  {nameError && (
                     <p id="candidate-name-error" className="mt-2 text-[12px] text-[var(--revise)]">
                       {nameError}
-                    </p>
-                  ) : (
-                    <p id="candidate-name-hint" className="ws-caption mt-2">
-                      사원증과 퇴근 보고서에 들어갈 이름이에요.
                     </p>
                   )}
                 </form>
@@ -399,16 +393,16 @@ export function OnboardingView({
                   <ol className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5 text-[13px] text-[var(--graphite)]">
                     <li className="flex items-baseline gap-3">
                       <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">i</span>
-                      <span>입사시험 5문항, 2분이면 끝나요</span>
+                      <span>입사시험 5문항 (2분)</span>
                     </li>
                     <li className="flex items-baseline gap-3">
                       <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">ii</span>
-                      <span>점수에 맞춰 LV.1–4 직급을 받아요</span>
+                      <span>점수별 LV.1–4 배정</span>
                     </li>
                     <li className="flex items-baseline gap-3">
                       <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">iii</span>
                       <span>
-                        {activeTrack.leadName} 님이 맡긴 과제 {activeTrack.tasks.length}개를 18시까지 처리해요
+                        {activeTrack.leadName} 팀장 과제 {activeTrack.tasks.length}개
                       </span>
                     </li>
                   </ol>

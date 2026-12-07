@@ -27,7 +27,6 @@ export default function WorkstationOverlay() {
   const [open, setOpen] = useState(isWorkstationHash)
   const [mounted, setMounted] = useState(isWorkstationHash)
   const [selectedTrack, setSelectedTrack] = useState<string | null>(() => extractTrackFromHash())
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
 
@@ -80,7 +79,7 @@ export default function WorkstationOverlay() {
     document.body.style.overflow = anyOverlayOpen ? 'hidden' : ''
 
     if (open) {
-      closeButtonRef.current?.focus({ preventScroll: true })
+      iframeRef.current?.focus({ preventScroll: true })
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') close()
       }
@@ -92,8 +91,8 @@ export default function WorkstationOverlay() {
     if (target?.closest('[aria-hidden="true"]')) target = document.getElementById('menuOpenBtn')
     if (target?.isConnected && target.offsetParent !== null) {
       target.focus({ preventScroll: true })
-    } else if (document.activeElement === closeButtonRef.current) {
-      closeButtonRef.current?.blur()
+    } else if (iframeRef.current && document.activeElement === iframeRef.current) {
+      iframeRef.current.blur()
     }
     returnFocusRef.current = null
   }, [open, close])
@@ -112,27 +111,11 @@ export default function WorkstationOverlay() {
       aria-label="IGNO 디자이너 모의근무 워크스페이스"
       aria-hidden={!open}
     >
-      <div className="gb-overlay-bar">
-        <span className="gb-overlay-meta">IGNO Workplace / Live Simulation</span>
-        <span className="gb-overlay-title">Workstation</span>
-        <div className="gb-overlay-actions">
-          <a
-            href={`${window.location.pathname}?workstation${selectedTrack ? `&track=${encodeURIComponent(selectedTrack)}` : ''}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="menu-close gb-overlay-newtab"
-          >
-            새 탭 ↗
-          </a>
-          <button ref={closeButtonRef} type="button" className="menu-close gb-overlay-close" onClick={close}>
-            CLOSE ×
-          </button>
-        </div>
-      </div>
       <div className="gb-overlay-frame">
         {mounted && (
           <iframe
             ref={iframeRef}
+            tabIndex={-1}
             title="IGNO 모의근무 워크스테이션"
             src={`${window.location.pathname}?workstation${selectedTrack ? `&track=${encodeURIComponent(selectedTrack)}` : ''}`}
             onLoad={handleFrameLoad}

@@ -1324,9 +1324,8 @@ export default function App() {
             </div>
 
             <p className="mt-4 text-[13px] leading-relaxed text-[var(--graphite)]">
-              키를 넣으면 팀장 채점, 질문 답변, 퇴근 보고서 총평이 실제 AI로 동작해요. 키는 이 브라우저의{' '}
-              <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장되고, 선택한 AI
-              회사 말고는 어디에도 보내지 않습니다.
+              키를 입력하면 팀장 채점, 질문, 퇴근 보고서가 실제 AI로 동작합니다. 키는{' '}
+              <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장됩니다.
             </p>
 
             <div className="mt-4">

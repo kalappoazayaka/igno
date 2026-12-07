@@ -297,7 +297,7 @@ export function WorkspaceView({
 
   return (
     <>
-      <div className="igno-enter ws-shell pt-8 md:pt-12">
+      <div className="igno-enter ws-shell pb-28 pt-8 md:pt-12">
       {/* ================= 1. TASK HEADER ================= */}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div className="min-w-0">
@@ -410,7 +410,7 @@ export function WorkspaceView({
                 {levelProfile.code} {levelProfile.title}로 올라갔어요
               </div>
               <div className="text-[12px] text-[var(--ivory)]/65">
-                방금 +{gamification.lastXpGain.amount} XP를 받았습니다. 다음 과제부터 기준이 조금 높아져요.
+                +{gamification.lastXpGain.amount} XP · 다음 과제부터 기준 상향
               </div>
             </div>
             <button
@@ -453,8 +453,8 @@ export function WorkspaceView({
         <div className="ws-toast mt-8 flex-col items-start sm:flex-row sm:items-center" role="status">
           <IgnoSymbol className="ws-toast-mark h-6 w-auto" />
           <div className="min-w-0 flex-1">
-            <div className="text-[13.5px] font-medium">오늘 과제를 모두 마쳤어요</div>
-            <div className="text-[12px] text-[var(--ivory)]/65">퇴근 보고서에서 하루를 정리하고 IGNIUM 인증서를 받으세요.</div>
+            <div className="text-[13.5px] font-medium">오늘 과제 완료</div>
+            <div className="text-[12px] text-[var(--ivory)]/65">퇴근 보고서에서 IGNIUM 인증서를 발급받으세요.</div>
           </div>
           <button
             type="button"
@@ -680,9 +680,7 @@ export function WorkspaceView({
           {/* Single Primary CTA */}
           <div className="ws-actionbar -mx-[var(--ws-pad)] px-[var(--ws-pad)]">
             <div className="ws-actionbar-inner">
-            <span className="ws-caption hidden sm:inline">
-              다 읽었다면 답을 정리해 보세요. 쓰던 내용은 자동으로 저장돼요.
-            </span>
+            <span />
             <button
               type="button"
               onClick={() => {
@@ -707,10 +705,8 @@ export function WorkspaceView({
               <span className="ws-num text-[22px] leading-none">1</span>
               <div>
                 <div className="text-[15px] font-medium text-[var(--charcoal)]">{activeTask.decisionPrompt}</div>
-                {!activeTask.decisionPrompt.includes('선택') && (
-                  <div className="ws-caption mt-0.5">
-                    {activeTask.decisionMultiSelect ? '해당하는 것을 모두 고르세요' : '하나만 고르세요'}
-                  </div>
+                {activeTask.decisionMultiSelect && !activeTask.decisionPrompt.includes('선택') && (
+                  <div className="ws-caption mt-0.5">복수 선택 가능</div>
                 )}
               </div>
             </div>
@@ -907,7 +903,7 @@ export function WorkspaceView({
           <form onSubmit={handleFormSubmit}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-serif-editorial text-[22px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
-                {activeStatus === 'REVISE' ? '피드백을 반영해 다시 써 볼까요' : '두 가지만 정리하면 됩니다'}
+                {activeStatus === 'REVISE' ? '수정본 작성' : '답안 작성'}
               </h2>
               <span className="ws-caption tabular-nums">
                 {submissions.length === 0
@@ -1048,7 +1044,6 @@ export function WorkspaceView({
                   </span>
                   근거
                 </span>
-                <span className="hidden sm:inline">자동 저장 중</span>
               </div>
               <button
                 type="submit"
@@ -1245,13 +1240,7 @@ export function WorkspaceView({
               {/* Single Primary Next-Step CTA */}
               <div className="ws-actionbar -mx-[var(--ws-pad)] px-[var(--ws-pad)]">
               <div className="ws-actionbar-inner">
-                <span className="ws-caption hidden sm:inline">
-                  {activeStatus === 'REVISE'
-                    ? '고칠 점만 반영하면 됩니다. 이전 답안은 그대로 남아 있어요.'
-                    : activeStatus === 'PASS' && nextTask
-                      ? `다음은 ${nextTask.timeSlot} ${nextTask.shortLabel}입니다.`
-                      : '오늘 하루를 정리할 시간이에요.'}
-                </span>
+                <span />
                 {activeStatus === 'REVISE' ? (
                   <button
                     type="button"
@@ -1298,14 +1287,10 @@ export function WorkspaceView({
                 아직 받은 피드백이 없어요
               </h2>
               <p className="ws-prose mt-3">
-                답안을 제출하면 {track.leadName} {track.leadTitle}가 바로 읽고 여기에 의견을 남깁니다. 기준은{' '}
-                {track.competencyLabels?.problemDefinition ?? '문제 파악'},{' '}
-                {track.competencyLabels?.visualCraft ?? '완성도'},{' '}
-                {track.competencyLabels?.designRationale ?? '판단 논리'},{' '}
-                {track.competencyLabels?.communication ?? '커뮤니케이션'} 네 가지예요.
+                답안을 제출하면 {track.leadName} {track.leadTitle}의 피드백이 여기에 표시됩니다.
               </p>
               <p className="ws-caption mt-3">
-                {levelProfile.code} · {difficulty.difficultyLabel} · {difficulty.aiRubricSummary}
+                {levelProfile.code} · {difficulty.difficultyLabel}
               </p>
               <button
                 type="button"
@@ -1407,13 +1392,6 @@ export function WorkspaceView({
                             )}
                           </div>
                           <div className="mt-0.5 truncate text-[15px] font-medium">{task.shortLabel}</div>
-                          <div
-                            className={`mt-0.5 truncate text-[12px] ${
-                              active ? 'text-[var(--ivory)]/80' : 'text-[var(--graphite)]'
-                            }`}
-                          >
-                            {task.subject}
-                          </div>
                         </div>
 
                         <div className="shrink-0 text-[12px] font-semibold">
@@ -1582,7 +1560,7 @@ export function WorkspaceView({
 
             <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
               <p className="text-[12px] leading-relaxed text-[var(--muted)]">
-                조건이 헷갈리거나 판단이 막히면 편하게 물어보세요. 좋은 질문도 실력이라, 질문할 때마다 15 XP가 쌓여요.
+                조건이 헷갈리면 바로 질문하세요 (+15 XP).
               </p>
 
               {chats.length === 0 && (

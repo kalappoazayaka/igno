@@ -17,8 +17,7 @@ export function DarkModeSpec() {
       <div className="component-cell component-cell--stack glass" data-lit>
         <ThemeToggle size="md" label="다크 모드" />
         <p className="muted">
-          소개 페이지, 워크스테이션, 이 가이드북이 같은 설정(<code>igno-theme</code>)을 씁니다. 한 곳에서 켜면 열려 있는
-          다른 화면도 함께 바뀝니다. 처음에는 기기의 설정을 따릅니다.
+          모든 화면이 <code>igno-theme</code> 설정을 공유합니다.
         </p>
       </div>
       <dl className="spec-list token-list glass dark-map">

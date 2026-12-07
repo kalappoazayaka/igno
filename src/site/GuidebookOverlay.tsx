@@ -15,7 +15,7 @@ export default function GuidebookOverlay() {
   const [open, setOpen] = useState(isGuideHash)
   // Load the guidebook on first open, then keep it mounted so its scroll position survives.
   const [mounted, setMounted] = useState(isGuideHash)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const iframeRef = useRef<HTMLIFrameElement>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
 
   const close = useCallback(() => {
@@ -38,13 +38,24 @@ export default function GuidebookOverlay() {
   }, [])
 
   useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      if (event.data?.type === 'igno:close-guidebook') {
+        close()
+      }
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [close])
+
+  useEffect(() => {
     const intro = document.getElementById('intro-root')
     const anyOverlayOpen = open || window.location.hash === '#workstation'
     intro?.toggleAttribute('inert', anyOverlayOpen)
     document.body.style.overflow = anyOverlayOpen ? 'hidden' : ''
 
     if (open) {
-      closeButtonRef.current?.focus({ preventScroll: true })
+      iframeRef.current?.focus({ preventScroll: true })
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') close()
       }
@@ -57,9 +68,9 @@ export default function GuidebookOverlay() {
     if (target?.closest('[aria-hidden="true"]')) target = document.getElementById('menuOpenBtn')
     if (target?.isConnected && target.offsetParent !== null) {
       target.focus({ preventScroll: true })
-    } else if (document.activeElement === closeButtonRef.current) {
-      // Nothing to return to: don't leave focus on a control that is sliding out of view.
-      closeButtonRef.current?.blur()
+    } else if (iframeRef.current && document.activeElement === iframeRef.current) {
+      // Nothing to return to: don't leave focus on a view that is sliding out of view.
+      iframeRef.current.blur()
     }
     returnFocusRef.current = null
   }, [open, close])
@@ -79,16 +90,11 @@ export default function GuidebookOverlay() {
       aria-label="IGNO 디자인 시스템 가이드북"
       aria-hidden={!open}
     >
-      <div className="gb-overlay-bar">
-        <span className="gb-overlay-meta">IGNO Design System / Vol. 01</span>
-        <span className="gb-overlay-title">Guidebook</span>
-        <button ref={closeButtonRef} type="button" className="menu-close gb-overlay-close" onClick={close}>
-          CLOSE ×
-        </button>
-      </div>
       <div className="gb-overlay-frame">
         {mounted && (
           <iframe
+            ref={iframeRef}
+            tabIndex={-1}
             title="IGNO 디자인 시스템 가이드북"
             src={`${window.location.pathname}?guide`}
             onLoad={handleFrameLoad}

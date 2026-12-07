@@ -38,11 +38,10 @@
 }
 
 /* ---------- Glass surfaces ---------- */
-.ws-header {
+.ws-topbar-menu,
+.ws-floating-theme-pill {
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
-  background: rgba(253, 251, 247, 0.62);
-  border-bottom-color: rgba(20, 20, 20, 0.08);
 }
 
 .ws-card,
@@ -222,7 +221,8 @@
   .ws-track,
   .ws-pass,
   .ws-sheet,
-  .ws-header,
+  .ws-topbar-menu,
+  .ws-floating-theme-pill,
   .ws-actionbar {
     background-color: var(--ivory);
   }
@@ -233,7 +233,8 @@
   .ws-track,
   .ws-pass,
   .ws-sheet,
-  .ws-header,
+  .ws-topbar-menu,
+  .ws-floating-theme-pill,
   .ws-actionbar,
   .ws-filter {
     -webkit-backdrop-filter: none;

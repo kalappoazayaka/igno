@@ -2,7 +2,7 @@
    Intro dark mode (<html data-theme="dark">, src/theme.ts). Loaded last.
    The palette tokens flip: --ivory is the dark paper, --charcoal the light ink,
    so the editorial sections follow on their own. The blocks that are already
-   dark (the #demo section, the footer, the menu, the story film, the featured
+   dark (the #demo section, the footer, the menu, the featured
    plan, the specimen) keep their light-on-dark tokens and sit one step above the
    page, so they still read as islands. Functional colours swap with their
    "-dark" pair.
@@ -47,7 +47,7 @@
 }
 
 /* The dark islands keep the light palette's ink and paper, one step above the page. */
-[data-theme='dark'] :is(.is-dark, .is-dark-specimen, .plan-card.is-featured, .toast, .track-launch-card, .video-modal) {
+[data-theme='dark'] :is(.is-dark, .is-dark-specimen, .plan-card.is-featured, .toast, .track-launch-card) {
   --ivory: #fdfbf7;
   --charcoal: #1d1c1a;
   --sand: #f3efe7;

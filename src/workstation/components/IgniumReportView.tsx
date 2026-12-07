@@ -141,8 +141,8 @@ export function IgniumReportView({
             </div>
             <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--ivory)]/75">
               {isSales
-                ? `위 지원자는 IGNO 가상 모의근무 환경에서 CRM·거래처 더티 데이터 정제 및 타깃 선별, 수익성(마진·ROI) 산출, ${twistTimeLabel} 예고 없는 돌발 협상·클레임 대응, 최종 수주·운영 보고 기안까지의 전 과정을 직접 수행하고 AI 리더(${track.leadName} ${track.leadTitle})의 최종 승인을 획득하였음을 타임스탬프 과정 로그로 증명합니다.`
-                : `위 지원자는 IGNO 가상 모의근무 환경에서 누락 브리프 역질문(Gate 1), 구조 합의 및 A/B 추천 근거 제출(Gate 2), ${twistTimeLabel} 유관부서 돌발 변수·추상 피드백 조율(Gate 3), 규격 핸드오프·표준 네이밍·EOD/KPT 회고까지의 전 과정을 직접 수행하고 AI 리더(${track.leadName} ${track.leadTitle})의 최종 승인을 획득하였음을 타임스탬프 과정 로그로 증명합니다.`}
+                ? `IGNO 모의근무에서 데이터 정제, 수익성 산출, ${twistTimeLabel} 돌발 협상·클레임 대응, 최종 보고까지 수행해 ${track.leadName} ${track.leadTitle}의 승인을 받았음을 과정 로그로 증명합니다.`
+                : `IGNO 모의근무에서 브리프 역질문(Gate 1), 구조·A/B 근거 제출(Gate 2), ${twistTimeLabel} 돌발 변수 조율(Gate 3), 규격 핸드오프·KPT까지 수행해 ${track.leadName} ${track.leadTitle}의 승인을 받았음을 과정 로그로 증명합니다.`}
             </p>
           </div>
 
@@ -178,11 +178,11 @@ export function IgniumReportView({
                     value: `${overallAvg}점`,
                     sub: report ? `등급 ${report.overallGrade}` : '4대 역량 평균',
                   },
-                  { label: `${twistTimeLabel} 돌발 대응`, value: 'PASS', sub: '수용·절충·설득 조율 통과' },
+                  { label: `${twistTimeLabel} 돌발 대응`, value: 'PASS', sub: '수용·절충·설득 통과' },
                   {
                     label: `${track.competencyLabels?.problemDefinition ?? '문제 해석 · 논리'} / ${track.competencyLabels?.designRationale ?? '핸드오프 · 위생'}`,
                     value: `${averageScores.problemDefinition} · ${averageScores.designRationale}`,
-                    sub: '100점 만점 기준',
+                    sub: '100점 만점',
                   },
                   {
                     label: `${track.competencyLabels?.visualCraft ?? '시각 완성도 · 사용성'} / ${track.competencyLabels?.communication ?? '소통 · 돌발 대응'}`,
@@ -246,7 +246,7 @@ export function IgniumReportView({
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[var(--pass-dark)]" />
             <span>
-              과정 로그 {session.logs.length}건 · 수정 반영 {revisionCount}회 · 과정 로그 무결성 검증 완료
+              과정 로그 {session.logs.length}건 · 수정 반영 {revisionCount}회 · 무결성 검증 완료
             </span>
           </div>
           <div className="font-serif-editorial italic text-[var(--ivory)]">
@@ -273,7 +273,7 @@ export function IgniumReportView({
           <div className="mt-6 space-y-4">
             <div className="flex items-center gap-2 text-[13.5px] font-medium text-[var(--charcoal)]">
               <RefreshCw className="h-4 w-4 animate-spin" />
-              <span>하루 동안의 타임스탬프 과정 로그를 분석해 IGNIUM 종합 리포트를 작성하고 있습니다...</span>
+              <span>과정 로그 기반 리포트를 작성하고 있습니다...</span>
             </div>
             <div className="igno-skeleton h-20 w-full" />
             <div className="grid gap-4 md:grid-cols-3">

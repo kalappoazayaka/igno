@@ -63,7 +63,6 @@ html {
 #intro-root .cap-heading,
 #intro-root .value-name,
 #intro-root .ws-dossier-title,
-#intro-root .film-quote,
 #intro-root .manifesto-pull {
   text-wrap: balance;
 }
@@ -84,8 +83,7 @@ html {
 #intro-root .ws-kpi dd,
 #intro-root .cert-metric-row strong,
 #intro-root .specimen-price,
-#intro-root .cap-kicker,
-#intro-root .film-top > span {
+#intro-root .cap-kicker {
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -135,8 +133,7 @@ html {
   }
 
   .story-viewport,
-  .ws-stage,
-  .film-frame {
+  .ws-stage {
     touch-action: pan-y;
   }
 
@@ -181,49 +178,6 @@ html {
     align-items: flex-start;
     gap: 6px;
     font-size: 9px;
-  }
-
-  /* ---- Story reel modal ---- */
-  .video-modal {
-    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
-    align-items: stretch;
-  }
-
-  .film-frame {
-    padding: 22px 20px 24px;
-    gap: 20px;
-    justify-content: space-between;
-  }
-
-  .film-stage {
-    min-height: 0;
-    flex: 1;
-    padding: 28px 0;
-  }
-
-  .film-quote {
-    font-size: clamp(26px, 7vw, 36px);
-    line-height: 1.28;
-  }
-
-  .film-caption {
-    font-size: 15px;
-    line-height: 1.8;
-  }
-
-  .film-controls {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
-  }
-
-  .film-progress-bars {
-    justify-content: center;
-  }
-
-  .film-nav-buttons > .btn {
-    flex: 1;
-    height: 44px;
   }
 
   /* ---- Section rhythm ---- */
@@ -602,11 +556,6 @@ html {
     min-height: auto;
     padding-top: 72px;
     padding-bottom: 72px;
-  }
-
-  .video-modal {
-    align-items: flex-start;
-    overflow-y: auto;
   }
 }
 

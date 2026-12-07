@@ -112,9 +112,9 @@ export function SignOutSheet({
             {clearProgress && <Check className="h-3 w-3" strokeWidth={3} />}
           </span>
           <span>
-            이 브라우저에 남은 진행 기록도 지우기
+            브라우저에 남은 기록도 지우기
             <span className="mt-0.5 block text-[11.5px] text-[var(--muted)]">
-              공용 컴퓨터라면 체크하세요. 지운 기록은 되살릴 수 없어요.
+              삭제 후 복구할 수 없습니다.
             </span>
           </span>
         </label>
