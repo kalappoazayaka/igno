@@ -15,6 +15,16 @@ const VERCEL_ORIGIN_PATTERN = /^https:\/\/igno(?:-[a-z0-9-]+)?\.vercel\.app$/;
 const GEMINI_PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-4-hydrogen";
 const GEMINI_FAST_MODEL = Deno.env.get("GEMINI_FAST_MODEL")?.trim() || "gemini-3.5-flash-lite";
 const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+/**
+ * Tried after the configured models when they are busy or missing. The "-latest" aliases
+ * follow Google's current Flash models, so the chain keeps working when a name is retired.
+ */
+const GEMINI_STABLE_FALLBACKS = [
+  "gemini-flash-latest",
+  "gemini-2.5-flash",
+  "gemini-flash-lite-latest",
+  "gemini-2.5-flash-lite",
+];
 const CLAUDE_MODELS = [
   ...(Deno.env.get("CLAUDE_MODEL")?.trim() ? [Deno.env.get("CLAUDE_MODEL")!.trim()] : []),
   "claude-sonnet-5-5",
@@ -158,24 +168,28 @@ async function generateGeminiStructuredJson<T>(
   parts: Array<{ text: string } | { inline_data: { mime_type: string; data: string } }>,
   systemInstruction: string,
   responseSchema: Record<string, unknown>,
-  options?: { models?: string[]; timeoutMs?: number },
+  options?: { models?: string[]; timeoutMs?: number; budgetMs?: number },
 ): Promise<{ data: T; modelUsed: string }> {
   const timeoutMs = options?.timeoutMs ?? 18_000;
+  // The whole chain must answer before the browser gives up (30-35 s)
+  const deadline = Date.now() + (options?.budgetMs ?? 26_000);
   const candidateModels = Array.from(
     new Set(
-      (options?.models && options.models.length > 0
-        ? options.models
-        : [GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL]
-      ).filter(Boolean),
+      [
+        ...(options?.models && options.models.length > 0
+          ? options.models
+          : [GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL]),
+        ...GEMINI_STABLE_FALLBACKS,
+      ].filter(Boolean),
     ),
   );
 
-  const callModel = async (model: string): Promise<{ data: T; modelUsed: string }> => {
+  const callModel = async (model: string, callTimeout: number): Promise<{ data: T; modelUsed: string }> => {
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(callTimeout),
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
@@ -209,51 +223,42 @@ async function generateGeminiStructuredJson<T>(
     return { data: JSON.parse(text) as T, modelUsed: model };
   };
 
-  let lastError: Error | null = null;
-  for (let i = 0; i < candidateModels.length; i++) {
-    const model = candidateModels[i];
-    try {
-      return await callModel(model);
-    } catch (err: unknown) {
-      lastError = err instanceof Error ? err : new Error(String(err));
-      const message = lastError.message;
-      const lower = message.toLowerCase();
-      const isTimeout =
-        lastError.name === "TimeoutError" ||
-        lastError.name === "AbortError" ||
-        lower.includes("timed out") ||
-        lower.includes("aborted");
-      const shouldFallback =
-        isTimeout ||
-        message.includes("400") ||
-        message.includes("403") ||
-        message.includes("404") ||
-        message.includes("429") ||
-        message.includes("500") ||
-        message.includes("502") ||
-        message.includes("503") ||
-        message.includes("504") ||
-        lower.includes("not found") ||
-        lower.includes("not supported") ||
-        lower.includes("unavailable") ||
-        lower.includes("high demand") ||
-        lower.includes("overloaded") ||
-        lower.includes("invalid") ||
-        lower.includes("permission") ||
-        lower.includes("fetch") ||
-        lower.includes("network");
+  const isBusy = (message: string) => {
+    const lower = message.toLowerCase();
+    return (
+      message.startsWith("503") ||
+      message.startsWith("429") ||
+      message.startsWith("500") ||
+      lower.includes("high demand") ||
+      lower.includes("overloaded") ||
+      lower.includes("unavailable")
+    );
+  };
 
-      if (shouldFallback && i < candidateModels.length - 1) {
-        console.warn(
-          `[IGNO API] Model "${model}" failed (${message}); retrying with "${candidateModels[i + 1]}".`,
-        );
-        continue;
+  // A failure on one model never ends the chain: the next model is tried. A busy model
+  // (503/429/500) gets one short second try first, since its spikes are often momentary.
+  const failures: string[] = [];
+  for (const model of candidateModels) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 1_500) break;
+      try {
+        return await callModel(model, Math.min(timeoutMs, remaining));
+      } catch (err: unknown) {
+        const e = err instanceof Error ? err : new Error(String(err));
+        const message = e.name === "TimeoutError" || e.name === "AbortError" ? "timed out" : e.message;
+        failures.push(`${model}: ${message.slice(0, 160)}`);
+        if (attempt === 0 && isBusy(message)) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          continue;
+        }
+        break;
       }
-      throw lastError;
     }
+    if (deadline - Date.now() < 1_500) break;
   }
-
-  throw lastError ?? new Error("AI 팀장 응답을 가져오지 못했습니다.");
+  console.warn(`[IGNO API] Every Gemini model failed:\n${failures.join("\n")}`);
+  throw new Error(failures.length ? failures.join(" | ") : "AI 팀장 응답을 가져오지 못했습니다.");
 }
 
 async function generateClaudeStructuredJson<T>(
@@ -940,8 +945,9 @@ Deno.serve(async (req: Request) => {
               systemInstruction,
               chatGeminiSchema,
               {
-                models: [GEMINI_FAST_MODEL, "gemini-2.5-flash", GEMINI_PRIMARY_MODEL],
+                models: [GEMINI_FAST_MODEL, GEMINI_PRIMARY_MODEL],
                 timeoutMs: 12_000,
+                budgetMs: 24_000,
               },
             );
 

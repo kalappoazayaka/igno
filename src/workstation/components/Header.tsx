@@ -3,7 +3,6 @@ import { RotateCcw } from 'lucide-react'
 import { LogoMark } from '@/components/brand'
 import ThemeToggle from '@/components/ThemeToggle'
 import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
-import type { ApiMode, AiProvider } from '@/workstation/services/api'
 import type { AuthSession } from '@/workstation/services/auth'
 import type { AppView, SimulationSession } from '@/workstation/types/simulation'
 
@@ -11,14 +10,10 @@ interface HeaderProps {
   view: AppView
   session: SimulationSession | null
   allTasksPassed: boolean
-  apiMode: ApiMode
-  aiProvider: AiProvider
-  hasBrowserKey: boolean
   onNavigate: (view: AppView) => void
   onReset: () => void
   onOpenIgnium: () => void
   onExitToIntro: () => void
-  onOpenApiKeyModal: () => void
   embedded?: boolean
   account?: AuthSession | null
   onRequestSignOut?: () => void
@@ -43,14 +38,10 @@ export function Header({
   view,
   session,
   allTasksPassed,
-  apiMode,
-  aiProvider,
-  hasBrowserKey,
   onNavigate,
   onReset,
   onOpenIgnium,
   onExitToIntro,
-  onOpenApiKeyModal,
   embedded = false,
   account,
   onRequestSignOut,
@@ -101,13 +92,6 @@ export function Header({
     }
     return { label: '기록 보기 →', onClick: () => onNavigate('logs') }
   })()
-
-  const aiLabel =
-    apiMode === 'static-byok'
-      ? hasBrowserKey
-        ? `AI 키 · ${aiProvider === 'claude' ? 'Claude' : 'Gemini'} 연결됨`
-        : 'AI 키 연결'
-      : 'AI 설정'
 
   const newTabHref =
     typeof window !== 'undefined'
@@ -228,17 +212,6 @@ export function Header({
           </div>
 
           <div className="ws-menu-actions">
-            <button
-              type="button"
-              className="ws-menu-action"
-              onClick={() => {
-                closeMenu()
-                onOpenApiKeyModal()
-              }}
-            >
-              {aiLabel}
-            </button>
-
             {account && onRequestSignOut && (
               <button
                 type="button"

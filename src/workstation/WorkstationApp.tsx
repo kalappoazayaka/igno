@@ -1139,9 +1139,6 @@ export default function App() {
         view={view}
         session={session}
         allTasksPassed={allTasksPassed}
-        apiMode={apiMode}
-        aiProvider={aiProvider}
-        hasBrowserKey={hasBrowserKey}
         onNavigate={(next) => {
           setView(next)
           window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -1149,7 +1146,6 @@ export default function App() {
         onReset={handleReset}
         onOpenIgnium={handleOpenIgnium}
         onExitToIntro={handleExitToIntro}
-        onOpenApiKeyModal={openApiKeyModal}
         embedded={IS_EMBEDDED}
         account={account}
         onRequestSignOut={() => setSignOutOpen(true)}
