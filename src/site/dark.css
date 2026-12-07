@@ -160,6 +160,11 @@
   align-items: center;
 }
 
+/* The switch's glass reaches past its track: give it room before the CTA. */
+.topbar-actions .igno-theme-toggle {
+  margin-inline-end: 12px;
+}
+
 .igno-theme-toggle label span:first-child {
   color: var(--muted);
   font-family: var(--sans);

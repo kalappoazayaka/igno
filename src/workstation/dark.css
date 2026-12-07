@@ -142,3 +142,26 @@
     filter: brightness(0.92);
   }
 }
+
+/* ---------- The theme switch (src/components/ThemeToggle.tsx) ---------- */
+.igno-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+}
+
+.igno-theme-toggle label span:first-child {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* The switch's glass reaches past its track: give it room before the next button. */
+.ws-header .igno-theme-toggle {
+  margin-inline: 0 6px;
+}
+
+@media (min-width: 640px) {
+  .ws-header .igno-theme-toggle {
+    margin-inline: 6px 12px;
+  }
+}
