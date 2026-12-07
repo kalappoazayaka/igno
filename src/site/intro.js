@@ -57,29 +57,6 @@ export function initIntro() {
   })
 
   /* --------------------------------------------------------------------------
-     5. Interactive Evidence Bars (Section 02)
-     -------------------------------------------------------------------------- */
-  const validityNotes = [
-    '<strong>작업 샘플 평가 (r = 0.54)</strong>: 실제 데이터와 제약 조건으로 일해 보게 하여 직무 성과를 가장 정확히 예측합니다.',
-    '<strong>구조화 면접 (r = 0.51)</strong>: 정해진 루브릭으로 예측력을 높이지만 실제 데이터 처리 능력까지 검증하긴 어렵습니다.',
-    '<strong>비구조화 면접 (r = 0.38)</strong>: 면접관 주관이 개입하기 쉬워 언변과 실제 업무 역량을 구분하기 어렵습니다.',
-    '<strong>교육 연수 · 학력 (r = 0.10)</strong>: 성실함을 가늠할 순 있지만 실무 성과 예측력은 작업 샘플의 5분의 1 수준입니다.',
-  ]
-
-  const vRows = document.querySelectorAll('#validityBars .v-row')
-  const evidenceCallout = document.getElementById('evidenceCallout')
-
-  vRows.forEach((row) => {
-    row.addEventListener('click', () => {
-      const idx = Number(row.getAttribute('data-v-idx'))
-      vRows.forEach((r) => r.classList.toggle('is-selected', r === row))
-      if (evidenceCallout && validityNotes[idx]) {
-        evidenceCallout.innerHTML = validityNotes[idx]
-      }
-    })
-  })
-
-  /* --------------------------------------------------------------------------
      6. Working Principles Accordion (Section 04)
      -------------------------------------------------------------------------- */
   const accordionItems = document.querySelectorAll('#principlesAccordion .value-item')
