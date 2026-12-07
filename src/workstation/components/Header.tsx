@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { LogoMark } from '@/components/brand'
 import ThemeToggle from '@/components/ThemeToggle'
 import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
@@ -116,6 +117,18 @@ export function Header({
   return (
     <>
       <header className="ws-topbar no-print">
+        {/* Always in view once a day has started, next to the menu */}
+        {session && (
+          <button
+            type="button"
+            className="ws-topbar-reset"
+            onClick={onReset}
+            title="지금 세션을 지우고 직무 선택부터 다시 시작합니다"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>처음부터 다시</span>
+          </button>
+        )}
         <button
           ref={menuBtnRef}
           type="button"
