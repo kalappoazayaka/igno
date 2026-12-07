@@ -38,6 +38,10 @@
     --revise-dark: #9b3b2e;
     --revise-bg: rgba(230, 136, 122, 0.1);
     --revise-border: rgba(230, 136, 122, 0.4);
+    --active: #d98a3d;
+    --active-ink: #e9a961;
+    --active-border: #b26f2c;
+    --active-bg: rgba(217, 138, 61, 0.14);
 
     /* Night light: the warm key is a low lamp, the cool fill a blue dusk. */
     --light-warm: #6b4a24;
@@ -110,6 +114,14 @@
     background-color: rgba(18, 17, 16, 0.94);
     border-top-color: rgba(255, 255, 255, 0.07);
     box-shadow: 0 -12px 32px -24px rgba(0, 0, 0, 0.8);
+  }
+
+  [data-theme='dark'] .ws-actionbar.ws-actionbar--floating {
+    background-color: rgba(28, 26, 24, 0.94);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 14px 36px -20px rgba(0, 0, 0, 0.8);
   }
 
   [data-theme='dark'] .ws-toast {

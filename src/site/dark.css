@@ -28,6 +28,10 @@
   --pending-bg: #d9a54a18;
   --pending-dark: #9a6a1f;
   --revise: #e6887a;
+  --active: #d98a3d;
+  --active-ink: #e9a961;
+  --active-border: #b26f2c;
+  --active-bg: rgba(217, 138, 61, 0.14);
   --revise-bg: #e6887a18;
   --revise-dark: #9b3b2e;
 

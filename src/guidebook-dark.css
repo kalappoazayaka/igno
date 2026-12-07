@@ -24,6 +24,10 @@
     --pass: #86c9a5;
     --pending: #d9a54a;
     --revise: #e6887a;
+    --active: #d98a3d;
+    --active-ink: #e9a961;
+    --active-border: #b26f2c;
+    --active-bg: rgba(217, 138, 61, 0.14);
 
     /* Night light: the warm key is a low lamp, the cool fill a blue dusk. */
     --light-warm: #6b4a24;
@@ -49,6 +53,10 @@
     --pass: #2f5d46;
     --pending: #9a6a1f;
     --revise: #9b3b2e;
+    --active: #c26d1f;
+    --active-ink: #a85a14;
+    --active-border: #9e5514;
+    --active-bg: rgba(194, 109, 31, 0.12);
   }
 
   /* Specimens print the exact charcoal, not the lifted island tone. */
@@ -61,6 +69,10 @@
     --pass: #86c9a5;
     --pending: #d9a54a;
     --revise: #e6887a;
+    --active: #d98a3d;
+    --active-ink: #e9a961;
+    --active-border: #b26f2c;
+    --active-bg: rgba(217, 138, 61, 0.14);
   }
 
   [data-theme='dark'] .chapter--dark {
