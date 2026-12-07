@@ -3,8 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { AppIcon, ConstructionMark, Lockup, LogoMark } from './components/brand'
 import { attachLightField } from './lightField'
 import ThemeToggle from './components/ThemeToggle'
-import { DarkModeSpec, GlassCards } from './guide/GlassShowcase'
-import GuideGlass from './guide/GuideGlass'
+import { DarkModeSpec } from './guide/DarkModeSpec'
 
 const chapters = [
   { id: 'brand', no: '01', title: 'Brand' },
@@ -1112,15 +1111,6 @@ export default function App() {
               ))}
             </div>
           </Block>
-
-          <Block
-            label="6.5 Liquid Glass"
-            title="카드는 유리로"
-            intro="카드는 진짜로 빛을 굴절시키는 Liquid Glass로 그립니다. 가장자리가 뒤의 빛과 무늬를 안쪽으로 끌어당기고, 얇게 서리가 껴서 글자가 또렷하게 남습니다. 버튼은 유리로 만들지 않습니다. 유리 버튼은 서로 가까워지면 물방울처럼 녹아 붙기 때문입니다."
-            note="src/components/GlassSurface.tsx · WebGL2. 낮에는 아이보리, 밤에는 따뜻한 검정 유리입니다."
-          >
-            <GlassCards />
-          </Block>
         </Chapter>
 
         <Chapter
@@ -1393,7 +1383,6 @@ export default function App() {
           </div>
         </footer>
       </main>
-      <GuideGlass />
     </div>
   )
 }

@@ -7,7 +7,6 @@ import { AccountDialog } from '@/workstation/components/AccountDialog'
 import { isAuthAvailable } from '@/workstation/services/auth'
 import { useAccount } from '@/workstation/services/useAccount'
 import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
-import { CardGlass } from '@/components/GlassSurface'
 
 interface OnboardingViewProps {
   apiMode: ApiMode
@@ -225,9 +224,8 @@ export function OnboardingView({
                   aria-pressed={isSelected}
                   onClick={() => handlePickTrack(track.id)}
                   className="ws-track group"
-                  data-glass-host=""
+                 
                 >
-                  <CardGlass />
                   <div className="ws-track-media">
                     <img src={track.heroImage} alt="" loading="lazy" />
                     {isSelected && (

@@ -256,25 +256,3 @@
     display: none;
   }
 }
-
-/* ==========================================================================
-   Liquid Glass cards (src/components/GlassSurface.tsx)
-   Once the glass draws a card's face the kit clears its border and shadow, so the job card's
-   hover and selected states move to an outline, which the glass leaves alone.
-   ========================================================================== */
-.ws-track[data-glass-ready] {
-  outline: 1px solid transparent;
-  outline-offset: -1px;
-  transition:
-    outline-color 220ms ease,
-    transform 320ms var(--ease-reveal);
-}
-
-.ws-track[data-glass-ready]:hover {
-  outline-color: var(--graphite);
-}
-
-.ws-track[data-glass-ready][aria-pressed='true'] {
-  outline: 2px solid var(--charcoal);
-  outline-offset: -2px;
-}

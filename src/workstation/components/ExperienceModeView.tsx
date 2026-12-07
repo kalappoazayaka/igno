@@ -12,7 +12,6 @@ import {
   type ExperienceRoleId,
 } from '@/workstation/data/experienceMode'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
-import { CardGlass } from '@/components/GlassSurface'
 
 interface ExperienceModeViewProps {
   roleId: ExperienceRoleId
@@ -226,8 +225,7 @@ export function ExperienceModeView({
 
               {/* Instant Reaction + Role Insight */}
               {selectedChoice ? (
-                <div className="igno-enter ws-card ws-card--tint space-y-4 p-5 sm:p-6" role="status" data-glass-host="">
-                  <CardGlass />
+                <div className="igno-enter ws-card ws-card--tint space-y-4 p-5 sm:p-6" role="status">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="igno-overline">이렇게 고르면</span>
                     <StatusChip status="NEUTRAL" label={selectedChoice.styleTag} />
@@ -325,8 +323,7 @@ export function ExperienceModeView({
             </div>
 
             {/* Right Column: Fit Points + Next Actions */}
-            <div className="ws-card ws-card--tint min-w-0 space-y-5 p-6 sm:p-7 lg:col-span-5" data-glass-host="">
-              <CardGlass />
+            <div className="ws-card ws-card--tint min-w-0 space-y-5 p-6 sm:p-7 lg:col-span-5">
               <div>
                 <div className="text-[12px] font-semibold text-[var(--muted)]">직무 미리보기</div>
                 <h3 className="font-serif-editorial mt-1 text-[19px] font-bold text-[var(--charcoal)]">

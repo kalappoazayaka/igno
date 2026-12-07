@@ -53,8 +53,6 @@
     --glass-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 24px 48px -24px rgba(0, 0, 0, 0.75);
 
-    /* What the Liquid Glass controls bend where nothing is drawn. */
-    --glass-surface: var(--ivory);
   }
 
   [data-theme='dark'] .ws-app::before {
@@ -156,18 +154,7 @@
 }
 
 /* ---------- The theme switch (src/components/ThemeToggle.tsx) ---------- */
-.igno-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-}
-
-.igno-theme-toggle label span:first-child {
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 500;
-}
-
-/* The switch's glass reaches past its track: give it room before the next button. */
+/* Room before the next button. */
 .ws-header .igno-theme-toggle {
   margin-inline: 0 6px;
 }

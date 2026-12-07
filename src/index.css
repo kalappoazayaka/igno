@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500;1,6..72,600;1,6..72,700&family=DM+Sans:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@300;400;700&display=swap');
 @import 'tailwindcss';
 
-/* `dark:` follows <html data-theme="dark"> (src/theme.ts), like the Liquid Glass kit. */
+/* `dark:` follows <html data-theme="dark"> (src/theme.ts). */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root {

@@ -7,11 +7,6 @@
    Print always uses the light palette.
    ========================================================================== */
 
-:root {
-  /* What the Liquid Glass controls bend where nothing is drawn. */
-  --glass-surface: var(--ivory);
-}
-
 @media screen {
   [data-theme='dark'] {
     --ivory: #121110;
@@ -120,17 +115,10 @@
   }
 }
 
-/* ---------- Liquid Glass in the guidebook ---------- */
-.igno-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-}
-
-.igno-theme-toggle label span:first-child {
+/* ---------- The theme switch (src/components/ThemeToggle.tsx) ---------- */
+.nav-meta .igno-theme-toggle__label {
   color: var(--stone);
-  font-family: var(--sans);
   font-size: 12px;
-  font-weight: 500;
 }
 
 /* On narrow screens the side nav becomes a top bar: the footer text goes, the switch stays. */
@@ -141,7 +129,7 @@
     margin: 0;
   }
 
-  .nav-meta > span:not(.igno-theme-toggle) {
+  .nav-meta > span {
     display: none;
   }
 }

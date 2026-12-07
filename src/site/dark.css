@@ -45,8 +45,6 @@
   --glass-edge: rgba(255, 255, 255, 0.08);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 24px 48px -24px rgba(0, 0, 0, 0.75);
 
-  /* What the Liquid Glass controls bend where nothing is drawn. */
-  --glass-surface: var(--ivory);
 }
 
 /* The dark islands keep the light palette's ink and paper, one step above the page. */
@@ -154,24 +152,11 @@
   filter: brightness(0.92);
 }
 
-/* ---------- Liquid Glass (src/site/IntroGlass.tsx) ---------- */
-.glass-slot {
+/* ---------- The theme switch (src/components/ThemeToggle.tsx, portalled by IntroSlots.tsx) ---------- */
+.theme-slot {
   display: contents;
 }
 
-.igno-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* The switch's glass reaches past its track: give it room before the CTA. */
 .topbar-actions .igno-theme-toggle {
   margin-inline-end: 12px;
-}
-
-.igno-theme-toggle label span:first-child {
-  color: var(--muted);
-  font-family: var(--sans);
-  font-size: 12.5px;
-  font-weight: 500;
 }

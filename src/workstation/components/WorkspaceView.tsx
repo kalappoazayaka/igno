@@ -46,7 +46,6 @@ import type {
   TaskStatus,
 } from '@/workstation/types/simulation'
 import { formatVirtualTime, processUploadedImage } from '@/workstation/utils/image'
-import { CardGlass } from '@/components/GlassSurface'
 
 interface WorkspaceViewProps {
   track: DesignerTrack
@@ -582,8 +581,7 @@ export function WorkspaceView({
 
             {/* Integrated Materials Viewer (1 view at a time via clean sub-tabs) */}
             <div className="min-w-0 lg:col-span-7">
-              <div className="ws-card overflow-hidden lg:sticky lg:top-24" data-glass-host="">
-                <CardGlass />
+              <div className="ws-card overflow-hidden lg:sticky lg:top-24">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 sm:px-5">
                   <span className="igno-overline">참고 자료</span>
                   <div className="ws-filter" role="tablist" aria-label="참고 자료 전환">
@@ -978,8 +976,7 @@ export function WorkspaceView({
                     {rationaleAndExtrasSection}
                   </div>
 
-                  <aside className="ws-card hidden min-w-0 space-y-4 p-5 lg:sticky lg:top-24 lg:col-span-6 lg:block" data-glass-host="">
-                    <CardGlass />
+                  <aside className="ws-card hidden min-w-0 space-y-4 p-5 lg:sticky lg:top-24 lg:col-span-6 lg:block">
                     <div className="igno-overline">옆에 두고 보는 표 · 계산기</div>
                     {activeTask.salesConfig?.sandboxType && (
                       <SalesDataSandbox
@@ -1204,8 +1201,7 @@ export function WorkspaceView({
                 </div>
 
                 {/* 4 Competency Scores */}
-                <div className="ws-card ws-card--tint min-w-0 p-6 sm:p-7 lg:col-span-5" data-glass-host="">
-                  <CardGlass />
+                <div className="ws-card ws-card--tint min-w-0 p-6 sm:p-7 lg:col-span-5">
                   <div className="igno-overline">역량 점수</div>
                   {viewedAvgScore !== null && (
                     <div className="mt-4 flex items-baseline gap-2 border-b border-[var(--border)] pb-5">
@@ -1442,8 +1438,7 @@ export function WorkspaceView({
                 {/* 1. Level, XP & Badges */}
                 <section>
                   <div className="igno-overline mb-3">내 직급</div>
-                  <div className="ws-card ws-card--tint p-5" data-glass-host="">
-                    <CardGlass />
+                  <div className="ws-card ws-card--tint p-5">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-[15px] font-bold text-[var(--charcoal)]">
                         {levelProfile.code} · {levelProfile.title}

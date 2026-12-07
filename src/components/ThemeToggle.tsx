@@ -1,16 +1,12 @@
-import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { setTheme, useTheme } from '@/theme'
+import './theme-toggle.css'
 
 /**
  * The one dark-mode switch every IGNO view shows (intro top bar, guidebook, workstation).
- * It is the Liquid Glass kit's Switch: flipping it changes the theme at once, everywhere.
+ * Flipping it changes the theme at once, everywhere. The switch looks the same in both
+ * themes: off is a frosted grey track, on fills it with the amber of the morning key light.
  * `compact` hides the word on phones; it stays the switch's accessible name.
- *
- * The switch is drawn the same way in both themes (always the kit's light glass): off is the
- * kit's grey track, on fills the track with the amber of the morning key light, so the state
- * reads at a glance on either page.
  */
-const ON = '#c9873a'
 export default function ThemeToggle({
   size = 'sm',
   label = '다크 모드',
@@ -22,16 +18,17 @@ export default function ThemeToggle({
 }) {
   const dark = useTheme() === 'dark'
   return (
-    <span className={compact ? 'igno-theme-toggle max-sm:[&_label>span:first-child]:sr-only' : 'igno-theme-toggle'}>
-      <Switch
-        label={label}
-        labelSide="left"
-        size={size}
-        theme="light"
-        color={ON}
-        checked={dark}
-        onChange={(on) => setTheme(on ? 'dark' : 'light')}
-      />
-    </span>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      className={`igno-theme-toggle igno-theme-toggle--${size}${compact ? ' igno-theme-toggle--compact' : ''}`}
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+    >
+      <span className="igno-theme-toggle__label">{label}</span>
+      <span className="igno-theme-toggle__track" aria-hidden="true">
+        <span className="igno-theme-toggle__thumb" />
+      </span>
+    </button>
   )
 }

@@ -1,0 +1,20 @@
+/* 3.5 Dark mode in the guidebook (src/guide/DarkModeSpec.tsx): the token map. */
+.dark-map dd {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dark-map-chip {
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 4px;
+  display: inline-block;
+  height: 14px;
+  width: 14px;
+}
+
+.dark-map-arrow {
+  color: var(--ink-3);
+  padding: 0 2px;
+}

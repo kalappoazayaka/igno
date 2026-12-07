@@ -1,36 +1,5 @@
 import ThemeToggle from '@/components/ThemeToggle'
-import { GlassPanel } from '@/components/GlassSurface'
-import './glass-showcase.css'
-
-/**
- * 6.5: Liquid Glass is for cards. Three cards over the morning light and a striped backdrop, so
- * the bend at their rims shows: two paper cards (ivory by day, warm black at night) and one ink
- * card, which stays dark in either theme.
- */
-export function GlassCards() {
-  return (
-    <div className="lg-stage">
-      <span className="lg-stage-light" aria-hidden="true" />
-      <div className="lg-cards">
-        <GlassPanel as="article" className="lg-note">
-          <span className="overline">09:02 · 업무 메일</span>
-          <strong>주간 보고서, 금요일 17시까지</strong>
-          <p>결측치가 섞인 원본 데이터가 첨부되어 있어요.</p>
-        </GlassPanel>
-        <GlassPanel as="article" className="lg-note">
-          <span className="overline">남은 시간</span>
-          <strong className="lg-figure">02:14</strong>
-          <p>3단계 초안까지 끝내면 멘토 검토가 열립니다.</p>
-        </GlassPanel>
-        <GlassPanel as="article" tone="ink" className="lg-note lg-note--ink">
-          <span className="overline">팀장 피드백</span>
-          <strong>근거 한 줄만 더 붙여 주세요</strong>
-          <p>이탈 구간은 잘 짚었어요. 숫자의 출처를 표 아래에 적어 두면 됩니다.</p>
-        </GlassPanel>
-      </div>
-    </div>
-  )
-}
+import './dark-mode-spec.css'
 
 const darkTokens = [
   { token: '--ivory', light: '#FDFBF7', dark: '#121110', role: '종이 → 밤의 종이' },

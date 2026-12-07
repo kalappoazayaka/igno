@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* `dark:` follows <html data-theme="dark"> (src/theme.ts), like the Liquid Glass kit. */
+/* `dark:` follows <html data-theme="dark"> (src/theme.ts). */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /* ==========================================================================
