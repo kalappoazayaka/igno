@@ -15,7 +15,7 @@ This is the canonical project structure. Start with task-relevant files below. O
 
 - `src/main.tsx` - React entrypoint; renders the IGNO intro page by default, or the design system guidebook when the URL has `?guide`. Each view is lazy-loaded so only its own global CSS enters the document.
 - `src/site/Site.tsx` - Intro page: mounts the original static markup (`src/site/intro.html`, styles `src/site/intro.css`, behaviour `src/site/intro.js`) plus the guidebook overlay
-- `src/site/scene/heroScene.ts` - Three.js glass staircase and portal (no cast shadows) for the intro hero, the guidebook cover and the workstation's track picker (lazy-loaded, desktop/tablet). `src/site/glass.css` is the intro's glass and light layer, imported last in `Site.tsx`
+- `src/site/scene/heroScene.ts` - Three.js frosted glass light orb with the portal ring (reacts to the pointer, no cast shadows) for the intro hero, the guidebook cover and the workstation's track picker (lazy-loaded, desktop/tablet). `src/site/glass.css` is the intro's glass and light layer, imported last in `Site.tsx`
 - `src/workstation/glass.css` - Workstation glass and light layer (loaded after `workstation.css` in `entry.tsx`)
 - `src/lightField.ts` - Pointer light for the guidebook and the workstation (live mode follows React views): `[data-lit]` highlight, `[data-tilt]` 3D tilt, `[data-spot]` spotlight (the intro runs the same logic in `intro.js`)
 - `src/site/GuidebookOverlay.tsx` - Full-screen layer that opens the guidebook in an iframe (`?guide`) whenever the URL hash is `#design-system`; overlay styles live in `src/site/site.css`

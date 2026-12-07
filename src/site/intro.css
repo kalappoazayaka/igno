@@ -3070,7 +3070,7 @@ ol {
   z-index: 5;
 }
 
-/* The email card becomes a glass pane in front of the staircase */
+/* The email card becomes a glass pane in front of the light orb */
 .hp-window {
   background: var(--glass-fill);
   border: 1px solid var(--glass-edge);

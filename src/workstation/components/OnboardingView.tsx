@@ -64,7 +64,7 @@ export function OnboardingView({
     idle(() => {
       void import('@/site/scene/heroScene').then(({ mountHeroScene }) => {
         if (cancelled) return
-        handle = mountHeroScene(stage, opening, { anchor: null, width: 280, at: [0.52, 0.48] })
+        handle = mountHeroScene(stage, opening, { anchor: null, width: 240, at: [0.53, 0.5] })
         if (handle) opening.classList.add('has-stage')
       })
     })
@@ -156,7 +156,7 @@ export function OnboardingView({
         </p>
       )}
 
-      {/* Opening: the glass staircase from the intro page stands between the title and the note */}
+      {/* Opening: the glass light orb from the intro page stands between the title and the note */}
       <section
         ref={openingRef}
         className="ws-opening grid gap-8 border-b border-[var(--border)] pb-12 lg:grid-cols-12 lg:items-end"

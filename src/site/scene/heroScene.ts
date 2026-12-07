@@ -1,66 +1,109 @@
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
   AmbientLight,
   CanvasTexture,
   Clock,
   Color,
   DirectionalLight,
-  EdgesGeometry,
-  BoxGeometry,
-  LineBasicMaterial,
-  LineSegments,
-  FrontSide,
   Group,
   HemisphereLight,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   PerspectiveCamera,
-  PlaneGeometry,
   PMREMGenerator,
-  PointLight,
   Raycaster,
   Scene,
   SphereGeometry,
+  Sprite,
+  SpriteMaterial,
   SRGBColorSpace,
   TorusGeometry,
-  Box3,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 /**
- * Hero scene: a glass staircase that climbs toward a dark sphere inside a lit ring.
- * It is the brand idea (one step at a time, toward the first day) staged in light,
- * drawn behind the hero copy. The 2D logo itself is untouched.
+ * Hero scene: a frosted glass orb with a warm light inside, circled by the thin
+ * portal ring of the logo and a small charcoal moon travelling along it.
  *
- * Interaction: the pointer turns the staircase a little and moves the morning light,
- * hovering a step lifts it, scrolling past the hero settles the scene.
+ * It reacts like something soft: the surface breathes slowly, swells toward the
+ * pointer, ripples while hovered and pulses when pressed. The ring tilts with
+ * the pointer and the key light follows it. No cast shadows.
  */
 
-const STEP_COUNT = 5
-const IVORY = new Color('#fdfbf7')
 const WARM = new Color('#ffd9a3')
 const CHARCOAL = new Color('#141414')
+const RING_R = 1.5
 
 type SceneHandle = { destroy: () => void }
 
-function easeOutCubic(t: number) {
-  return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3)
+export interface SceneLayout {
+  /** Element inside `hero` the object stands behind. null places it at `at`. */
+  anchor?: string | null
+  /** Object width in px (ring included). Default: 32% of the canvas, at most 460. */
+  width?: number
+  /** Object centre as fractions of the canvas when there is no anchor (default 0.7, 0.4). */
+  at?: [number, number]
 }
 
-function lightPoolTexture() {
+/* Ashima 3D simplex noise (MIT), used to move the glass surface */
+const NOISE = /* glsl */ `
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+10.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0);
+  const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy));
+  vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);
+  vec3 l=1.0-g;
+  vec3 i1=min(g.xyz,l.zxy);
+  vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;
+  vec3 x2=x0-i2+C.yyy;
+  vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857;
+  vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z);
+  vec4 x_=floor(j*ns.z);
+  vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy;
+  vec4 y=y_*ns.x+ns.yyyy;
+  vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);
+  vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0;
+  vec4 s1=floor(b1)*2.0+1.0;
+  vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;
+  vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);
+  vec3 p1=vec3(a0.zw,h.y);
+  vec3 p2=vec3(a1.xy,h.z);
+  vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(0.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);
+  m=m*m;
+  return 105.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+`
+
+function radialTexture(stops: [number, string][]) {
   const size = 256
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')!
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  g.addColorStop(0, 'rgba(255, 214, 160, 0.85)')
-  g.addColorStop(0.45, 'rgba(255, 224, 186, 0.28)')
-  g.addColorStop(1, 'rgba(255, 236, 214, 0)')
+  stops.forEach(([stop, color]) => g.addColorStop(stop, color))
   ctx.fillStyle = g
   ctx.fillRect(0, 0, size, size)
   const tex = new CanvasTexture(canvas)
@@ -68,13 +111,8 @@ function lightPoolTexture() {
   return tex
 }
 
-export interface SceneLayout {
-  /** Element inside `hero` the object stands behind. null places it at `at`. */
-  anchor?: string | null
-  /** Object width in px on wide screens (default: 36% of the canvas, at most 520). */
-  width?: number
-  /** Object centre as fractions of the canvas when there is no anchor (default 0.7, 0.4). */
-  at?: [number, number]
+function easeOutCubic(t: number) {
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3)
 }
 
 /**
@@ -92,6 +130,7 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   } catch {
     return null
   }
+  if (!renderer.getContext()) return null
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75))
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
@@ -105,110 +144,168 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   scene.environment = envMap
 
   const camera = new PerspectiveCamera(30, 1, 0.1, 100)
+  camera.position.set(0, 0, 10)
 
-  /* ---------- lights: a warm morning key, a cool sky fill, a glow in the ring ---------- */
-  scene.add(new AmbientLight(0xffffff, 0.25))
-  scene.add(new HemisphereLight(0xf4f1ec, 0xd8cfc2, 0.6))
-
-  const sun = new DirectionalLight(WARM, 2.6)
-  sun.position.set(5, 9, 6)
+  /* ---------- light: warm key from the upper right, cool sky fill ---------- */
+  scene.add(new AmbientLight(0xffffff, 0.3))
+  scene.add(new HemisphereLight(0xf4f1ec, 0xd8cfc2, 0.7))
+  const sun = new DirectionalLight(WARM, 2.2)
+  sun.position.set(4, 5, 6)
   scene.add(sun)
-  scene.add(sun.target)
 
-  /* ---------- the staircase ---------- */
-  const world = new Group()
+  const world = new Group() // placed and scaled by frame()
   scene.add(world)
+  const body = new Group() // floats and turns
+  world.add(body)
 
-  const stairs = new Group()
-  world.add(stairs)
-
-  // Frosted glass: a translucent warm body, a clear coat that catches the light, bright edges
-  const glass = new MeshPhysicalMaterial({
-    color: new Color('#ece2d3'),
-    metalness: 0,
-    roughness: 0.16,
-    transparent: true,
-    opacity: 0.55,
-    clearcoat: 1,
-    clearcoatRoughness: 0.06,
-    envMapIntensity: 1.6,
-    side: FrontSide,
-  })
-  const edgeMat = new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })
-  const edgeShade = new LineBasicMaterial({ color: 0x8d8a84, transparent: true, opacity: 0.5 })
-
-  const stepW = 0.92
-  const stepD = 1.5
-  const rise = 0.56
-  const steps: { mesh: Mesh; baseY: number; height: number; lift: number }[] = []
-  for (let i = 0; i < STEP_COUNT; i += 1) {
-    const height = rise * (i + 1)
-    const geo = new RoundedBoxGeometry(stepW, height, stepD, 4, 0.06)
-    const mesh = new Mesh(geo, glass)
-    mesh.position.set(i * (stepW + 0.05), height / 2, 0)
-    // crisp outline: a white lit edge and a faint grey one just inside it
-    const edges = new EdgesGeometry(new BoxGeometry(stepW, height, stepD))
-    mesh.add(new LineSegments(edges, edgeMat))
-    const inner = new LineSegments(edges, edgeShade)
-    inner.scale.setScalar(0.985)
-    mesh.add(inner)
-    mesh.userData.index = i
-    stairs.add(mesh)
-    steps.push({ mesh, baseY: height / 2, height, lift: 0 })
-  }
-  const stairsWidth = STEP_COUNT * (stepW + 0.05)
-  stairs.position.x = -stairsWidth / 2
-
-  /* ---------- the portal: a dark sphere inside a lit ring, above the last step ---------- */
-  const portal = new Group()
-  portal.position.set(stairsWidth / 2 + 0.55, rise * STEP_COUNT + 1.25, -0.2)
-  world.add(portal)
-
-  const sphere = new Mesh(
-    new SphereGeometry(0.78, 64, 48),
-    new MeshPhysicalMaterial({
-      color: CHARCOAL,
-      roughness: 0.32,
-      metalness: 0.1,
-      clearcoat: 1,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 0.9,
+  /* ---------- halo behind the orb, so it sits in the page light ---------- */
+  const halo = new Sprite(
+    new SpriteMaterial({
+      map: radialTexture([
+        [0, 'rgba(255, 214, 160, 0.55)'],
+        [0.5, 'rgba(255, 226, 190, 0.16)'],
+        [1, 'rgba(255, 236, 214, 0)'],
+      ]),
+      depthWrite: false,
+      transparent: true,
     }),
   )
-  portal.add(sphere)
+  halo.scale.setScalar(5.2)
+  halo.position.z = -1.6
+  world.add(halo)
 
+  /* ---------- warm core: the light inside the glass ---------- */
+  const core = new Sprite(
+    new SpriteMaterial({
+      map: radialTexture([
+        [0, 'rgba(255, 240, 218, 0.8)'],
+        [0.4, 'rgba(255, 212, 158, 0.4)'],
+        [1, 'rgba(255, 205, 145, 0)'],
+      ]),
+      blending: AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+    }),
+  )
+  core.scale.setScalar(0.9)
+  body.add(core)
+  const glow = new Sprite(
+    new SpriteMaterial({
+      map: radialTexture([
+        [0, 'rgba(255, 226, 186, 0.7)'],
+        [0.3, 'rgba(255, 205, 140, 0.4)'],
+        [0.65, 'rgba(255, 190, 120, 0.1)'],
+        [1, 'rgba(255, 190, 120, 0)'],
+      ]),
+      blending: AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+    }),
+  )
+  glow.scale.setScalar(2.4)
+  body.add(glow)
+
+  /* ---------- the glass shell, displaced on the GPU ---------- */
+  const uniforms = {
+    uTime: { value: 0 },
+    uAmp: { value: 0.035 },
+    uPull: { value: 0 },
+    uPointer: { value: new Vector3(0, 0, 1) },
+  }
+  const shellMat = new MeshPhysicalMaterial({
+    color: new Color('#f3ece2'),
+    roughness: 0.2,
+    metalness: 0,
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
+    iridescence: 0.35,
+    iridescenceIOR: 1.25,
+    sheen: 0.4,
+    sheenColor: new Color('#fff1dc'),
+    envMapIntensity: 1.5,
+    transparent: true,
+    opacity: 1,
+  })
+  shellMat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms)
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      /* glsl */ `float orbFacing = abs(dot(normalize(normal), normalize(vViewPosition)));
+float orbRim = pow(1.0 - orbFacing, 2.2);
+diffuseColor.a = mix(0.16, 0.92, orbRim);
+outgoingLight += vec3(1.0, 0.93, 0.84) * orbRim * 0.25;
+#include <opaque_fragment>`,
+    )
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        /* glsl */ `#include <common>
+uniform float uTime;
+uniform float uAmp;
+uniform float uPull;
+uniform vec3 uPointer;
+${NOISE}
+float orbDisp(vec3 n) {
+  float d = snoise(n * 1.1 + vec3(uTime * 0.18, uTime * 0.14, uTime * 0.11)) * uAmp;
+  d += snoise(n * 2.2 - uTime * 0.24) * uAmp * 0.18;
+  float facing = max(dot(n, uPointer), 0.0);
+  d += uPull * facing * facing * facing;
+  return d;
+}
+vec3 orbPos(vec3 n) { return n * (1.0 + orbDisp(n)); }`,
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        /* glsl */ `vec3 orbN = normalize(position);
+vec3 orbT = normalize(cross(orbN, abs(orbN.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+vec3 orbB = cross(orbN, orbT);
+vec3 orbP = orbPos(orbN);
+vec3 orbP1 = orbPos(normalize(orbN + orbT * 0.01));
+vec3 orbP2 = orbPos(normalize(orbN + orbB * 0.01));
+vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
+#ifdef USE_TANGENT
+  vec3 objectTangent = vec3(tangent.xyz);
+#endif`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        /* glsl */ `vec3 transformed = orbP;
+#ifdef USE_ALPHAHASH
+  vPosition = vec3(position);
+#endif`,
+      )
+  }
+  const shell = new Mesh(new SphereGeometry(1, small ? 112 : 160, small ? 84 : 120), shellMat)
+  shell.renderOrder = 2
+  body.add(shell)
+
+  /* ---------- portal ring and its small charcoal moon ---------- */
+  const ringGroup = new Group()
+  ringGroup.rotation.set(1.22, -0.32, 0.18)
+  body.add(ringGroup)
   const ringMat = new MeshPhysicalMaterial({
     color: new Color('#f6efe4'),
     emissive: WARM,
-    emissiveIntensity: 0.55,
+    emissiveIntensity: 0.6,
     roughness: 0.25,
     metalness: 0.2,
+    transparent: true,
   })
-  const ring = new Mesh(new TorusGeometry(1.08, 0.028, 24, 160), ringMat)
-  portal.add(ring)
-
-  const glow = new PointLight(WARM, 9, 9, 1.6)
-  glow.position.set(-0.4, -0.2, 0.9)
-  portal.add(glow)
-
-  /* ---------- floor: a pool of warm light under the stairs (no cast shadows) ---------- */
-  const pool = new Mesh(
-    new PlaneGeometry(9, 6),
-    new MeshBasicMaterial({ map: lightPoolTexture(), transparent: true, depthWrite: false }),
+  const ring = new Mesh(new TorusGeometry(RING_R, 0.014, 16, 220), ringMat)
+  ringGroup.add(ring)
+  const moon = new Mesh(
+    new SphereGeometry(0.11, 32, 24),
+    new MeshPhysicalMaterial({ color: CHARCOAL, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }),
   )
-  pool.rotation.x = -Math.PI / 2
-  pool.position.set(0.6, 0.002, 0.4)
-  world.add(pool)
+  ringGroup.add(moon)
 
-  world.rotation.y = -0.52
+  // hover target: the undisplaced sphere
+  const hitTarget = new Mesh(new SphereGeometry(1.05, 24, 16), new MeshBasicMaterial({ visible: false }))
+  body.add(hitTarget)
 
-  /* ---------- framing: the object stands behind the top-right corner of the email card,
-       so the glass card overlaps its lower half on every screen size ---------- */
-  world.updateMatrixWorld(true)
-  const bounds = new Box3().setFromObject(stairs).union(new Box3().setFromObject(portal))
-  const objectCenter = bounds.getCenter(new Vector3())
-  const objectSize = bounds.getSize(new Vector3())
-  const CAM_Y = 3
+  /* ---------- framing ---------- */
+  const OBJ_W = RING_R * 2 + 0.2
+  const OBJ_H = 2.7
   const anchorEl = anchorSelector ? hero.querySelector<HTMLElement>(anchorSelector) : null
 
   function frame() {
@@ -216,30 +313,21 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
     const h = host.clientHeight || 1
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    camera.fov = 30
-    camera.position.set(0, CAM_Y, 15)
-    camera.lookAt(0, CAM_Y - 1, 0)
     camera.updateProjectionMatrix()
 
     const hr = host.getBoundingClientRect()
     const ar = anchorEl?.getBoundingClientRect()
     const wide = w > 1080
-    // screen point the object should be centred on
-    const targetPxW = fixedWidth ?? (wide ? Math.min(520, w * 0.36) : Math.min(360, w * 0.84))
-    const objHpx = targetPxW * (objectSize.y / objectSize.x)
-    // wide: up and to the right of the card; narrow: in the gap above the card, overlapping its top
-    const ax = ar ? (wide ? ar.left - hr.left + ar.width * 0.78 : w * 0.5) : w * at[0]
-    const ay = ar ? ar.top - hr.top - objHpx * 0.3 : h * at[1]
-    const ndc = new Vector3((ax / w) * 2 - 1, -((ay / h) * 2 - 1), 0.5).unproject(camera)
-    const dir = ndc.sub(camera.position).normalize()
-    const hit = camera.position.clone().add(dir.multiplyScalar(-camera.position.z / dir.z))
+    const targetPxW = fixedWidth ?? (wide ? Math.min(460, w * 0.32) : Math.min(320, w * 0.78))
+    const objHpx = targetPxW * (OBJ_H / OBJ_W)
+    // wide: up and to the right of the card; narrow: in the gap above the card
+    const ax = ar ? (wide ? ar.left - hr.left + ar.width * 0.74 : w * 0.5) : w * at[0]
+    const ay = ar ? ar.top - hr.top - objHpx * 0.16 : h * at[1]
 
-    // size the object as a share of the screen width, measured on the z = 0 plane
-    const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(hit)
+    const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
     const worldPerPx = (halfH * 2) / h
-    const scale = (targetPxW * worldPerPx) / objectSize.x
-    world.scale.setScalar(scale)
-    world.position.set(hit.x - objectCenter.x * scale, hit.y - objectCenter.y * scale, -objectCenter.z * scale)
+    world.scale.setScalar((targetPxW * worldPerPx) / OBJ_W)
+    world.position.set((ax - w / 2) * worldPerPx, -(ay - h / 2) * worldPerPx, 0)
   }
   frame()
 
@@ -247,100 +335,123 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   const pointer = new Vector2(0, 0)
   const target = new Vector2(0, 0)
   const raycaster = new Raycaster()
-  let hovered = -1
+  let inside = false
+  let hovered = false
+  let pulse = 0
   let scrollP = 0
 
   const onPointerMove = (e: PointerEvent) => {
     const r = host.getBoundingClientRect()
-    target.set(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1))
-    raycaster.setFromCamera(target, camera)
-    const hit = raycaster.intersectObjects(stairs.children, false)[0]
-    hovered = hit ? (hit.object.userData.index as number) : -1
-    wake()
+    const ndc = new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1))
+    inside = true
+    raycaster.setFromCamera(ndc, camera)
+    hovered = raycaster.intersectObject(hitTarget, false).length > 0
+    // pointer relative to the orb, so the glass leans toward the hand wherever the orb sits
+    const c = new Vector3()
+    world.getWorldPosition(c).project(camera)
+    target.set(Math.max(-1, Math.min(1, (ndc.x - c.x) * 1.4)), Math.max(-1, Math.min(1, (ndc.y - c.y) * 1.4)))
   }
   const onPointerLeave = () => {
     target.set(0, 0)
-    hovered = -1
-    wake()
+    inside = false
+    hovered = false
+  }
+  const onPointerDown = () => {
+    if (hovered) pulse = 1
   }
   const onScroll = () => {
     const r = hero.getBoundingClientRect()
     scrollP = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)))
-    wake()
   }
   const finePointer = window.matchMedia('(hover: hover)').matches
   if (finePointer && !reduceMotion) {
     hero.addEventListener('pointermove', onPointerMove)
     hero.addEventListener('pointerleave', onPointerLeave)
+    hero.addEventListener('pointerdown', onPointerDown)
   }
   if (!reduceMotion) window.addEventListener('scroll', onScroll, { passive: true })
 
-  const ro = new ResizeObserver(() => {
-    frame()
-    wake()
-  })
-  ro.observe(host)
-
-  /* ---------- loop: runs only while visible and while something is still moving ---------- */
+  /* ---------- loop: runs while on screen (the glass breathes), paused off screen ---------- */
   const clock = new Clock()
   const startAt = performance.now()
+  const pointerDir = new Vector3()
   let raf = 0
   let visible = true
-  let idleFrames = 0
+  let amp = 0.035
+  let pull = 0
+  let glowScale = 1
 
   function render() {
     raf = 0
-    const t = (performance.now() - startAt) / 1000
+    const t = reduceMotion ? 2 : (performance.now() - startAt) / 1000
     const dt = Math.min(0.05, clock.getDelta())
-    let moving = false
+    const k = (rate: number) => Math.min(1, dt * rate)
 
-    // entrance: steps grow one after another, then the portal arrives
-    steps.forEach((s, i) => {
-      const grow = reduceMotion ? 1 : easeOutCubic((t - 0.15 - i * 0.12) / 0.9)
-      const liftTarget = hovered === i ? 0.14 : 0
-      s.lift += (liftTarget - s.lift) * Math.min(1, dt * 10)
-      s.mesh.scale.y = Math.max(0.001, grow)
-      s.mesh.position.y = (s.height * s.mesh.scale.y) / 2 + s.lift
-      if (grow < 1 || Math.abs(liftTarget - s.lift) > 0.001) moving = true
-    })
-    const arrive = reduceMotion ? 1 : easeOutCubic((t - 0.85) / 1.1)
-    portal.scale.setScalar(Math.max(0.001, arrive))
-    ringMat.emissiveIntensity = 0.55 * arrive
-    glow.intensity = 9 * arrive
-    if (arrive < 1) moving = true
+    // entrance: the orb swells in, then the ring opens around it
+    const grow = reduceMotion ? 1 : easeOutCubic((t - 0.1) / 1.1)
+    const ringIn = reduceMotion ? 1 : easeOutCubic((t - 0.55) / 1.2)
+    body.scale.setScalar(Math.max(0.001, grow))
+    ringGroup.scale.setScalar(0.6 + 0.4 * ringIn)
+    ringMat.opacity = ringIn
 
-    // pointer: turn the staircase a little and move the morning light with it
-    pointer.lerp(target, Math.min(1, dt * 4))
-    if (pointer.distanceTo(target) > 0.0005) moving = true
-    world.rotation.y = -0.52 + pointer.x * 0.22
-    world.rotation.x = pointer.y * -0.04
-    sun.position.set(world.position.x + 5 + pointer.x * 4, world.position.y + 9 + pointer.y * 2, world.position.z + 6)
-    sun.target.position.copy(world.position)
-    sun.target.updateMatrixWorld()
-    ring.rotation.z = pointer.x * 0.25
+    pointer.lerp(target, k(3))
+    pulse = Math.max(0, pulse - dt * 1.4)
 
-    // scroll: the scene settles down and back as the hero leaves
-    const settle = 1 - scrollP * 0.35
-    camera.position.y = CAM_Y + scrollP * 1.2
-    renderer.toneMappingExposure = 1.05 * settle + 0.2
+    // surface: calm breathing, ripples while hovered, a swell toward the pointer, a pulse on press
+    amp += ((hovered ? 0.06 : 0.035) + pulse * 0.08 - amp) * k(2.5)
+    pull += ((inside ? (hovered ? 0.12 : 0.06) : 0) - pull) * k(2.5)
+    uniforms.uTime.value = t
+    uniforms.uAmp.value = amp
+    uniforms.uPull.value = pull
+    pointerDir.set(pointer.x * 1.4, pointer.y * 1.2, 0.9).normalize()
+    uniforms.uPointer.value.copy(pointerDir)
+
+    // float, and turn a little toward the pointer
+    body.position.y = Math.sin(t * 0.7) * 0.06
+    body.rotation.y = pointer.x * 0.25
+    body.rotation.x = -pointer.y * 0.18
+    ringGroup.rotation.x = 1.22 + pointer.y * 0.22
+    ringGroup.rotation.y = -0.32 + pointer.x * 0.28
+    const a = t * 0.32
+    moon.position.set(Math.cos(a) * RING_R, Math.sin(a) * RING_R, 0)
+
+    // the light inside brightens when the pointer comes close
+    glowScale += ((hovered ? 1.25 : 1) + pulse * 0.35 - glowScale) * k(4)
+    glow.scale.setScalar(2.4 * glowScale)
+    core.scale.setScalar(0.9 * (0.95 + 0.05 * Math.sin(t * 1.4) + pulse * 0.2))
+    ringMat.emissiveIntensity = (0.5 + (hovered ? 0.35 : 0) + pulse * 0.6) * ringIn
+
+    // key light follows the pointer
+    sun.position.set(world.position.x + 4 + pointer.x * 3, world.position.y + 5 + pointer.y * 2, 6)
+
+    // scroll: the orb drifts up and dims as the section leaves
+    camera.position.y = -scrollP * 1.2
+    renderer.toneMappingExposure = 1.05 * (1 - scrollP * 0.3) + 0.15
 
     renderer.render(scene, camera)
-
-    idleFrames = moving ? 0 : idleFrames + 1
-    if (visible && idleFrames < 4) raf = requestAnimationFrame(render)
+    if (visible && !reduceMotion) raf = requestAnimationFrame(render)
   }
 
   function wake() {
-    idleFrames = 0
     if (!raf && visible) {
       clock.getDelta()
       raf = requestAnimationFrame(render)
     }
   }
 
+  const ro = new ResizeObserver(() => {
+    frame()
+    if (reduceMotion) wake()
+  })
+  ro.observe(host)
+
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     if (visible) wake()
+    else if (raf) {
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
   })
   io.observe(host)
   wake()
@@ -352,6 +463,7 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
       ro.disconnect()
       hero.removeEventListener('pointermove', onPointerMove)
       hero.removeEventListener('pointerleave', onPointerLeave)
+      hero.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('scroll', onScroll)
       scene.traverse((obj) => {
         const mesh = obj as Mesh
