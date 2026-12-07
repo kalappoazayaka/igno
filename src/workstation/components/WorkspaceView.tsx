@@ -46,8 +46,7 @@ import type {
   TaskStatus,
 } from '@/workstation/types/simulation'
 import { formatVirtualTime, processUploadedImage } from '@/workstation/utils/image'
-import { GlassBtn } from '@/workstation/components/GlassBtn'
-import { GlassTabs } from '@/components/liquid-glass'
+import { CardGlass } from '@/components/GlassSurface'
 
 interface WorkspaceViewProps {
   track: DesignerTrack
@@ -330,7 +329,7 @@ export function WorkspaceView({
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">{gamification.xp} XP</span>
           </button>
-          <GlassBtn
+          <button
             type="button"
             aria-expanded={chatOpen}
             aria-controls="ws-chat-drawer"
@@ -342,7 +341,7 @@ export function WorkspaceView({
             {questionCount > 0 && (
               <span className="tabular-nums text-[11.5px] text-[var(--muted)]">{questionCount}</span>
             )}
-          </GlassBtn>
+          </button>
           <button
             type="button"
             aria-expanded={drawerOpen}
@@ -436,7 +435,7 @@ export function WorkspaceView({
             </div>
             <p className="font-serif-editorial mt-0.5 text-[16px] font-bold">{twistTask.twistBannerTitle}</p>
           </div>
-          <GlassBtn
+          <button
             type="button"
             onClick={() => {
               setWorkStep('brief')
@@ -446,7 +445,7 @@ export function WorkspaceView({
           >
             <span>메일 열기</span>
             <ArrowRight className="h-3.5 w-3.5" />
-          </GlassBtn>
+          </button>
         </div>
       )}
 
@@ -458,14 +457,14 @@ export function WorkspaceView({
             <div className="text-[13.5px] font-medium">오늘 과제를 모두 마쳤어요</div>
             <div className="text-[12px] text-[var(--ivory)]/65">퇴근 보고서에서 하루를 정리하고 IGNIUM 인증서를 받으세요.</div>
           </div>
-          <GlassBtn
+          <button
             type="button"
             onClick={onOpenIgnium}
             className="igno-btn igno-btn--reverse igno-btn--sm w-full shrink-0 sm:w-auto"
           >
             <span>퇴근 보고서 열기</span>
             <ArrowRight className="h-3.5 w-3.5" />
-          </GlassBtn>
+          </button>
         </div>
       )}
 
@@ -583,17 +582,26 @@ export function WorkspaceView({
 
             {/* Integrated Materials Viewer (1 view at a time via clean sub-tabs) */}
             <div className="min-w-0 lg:col-span-7">
-              <div className="ws-card overflow-hidden lg:sticky lg:top-24">
+              <div className="ws-card overflow-hidden lg:sticky lg:top-24" data-glass-host="">
+                <CardGlass />
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 sm:px-5">
                   <span className="igno-overline">참고 자료</span>
-                  <GlassTabs
-                    aria-label="참고 자료 전환"
-                    size="md"
-                    className="ws-glass-tabs"
-                    value={resolvedMaterialTab}
-                    onValueChange={setMaterialTab}
-                    options={materialTabs.map((t) => ({ value: t.id, label: t.label }))}
-                  />
+                  <div className="ws-filter" role="tablist" aria-label="참고 자료 전환">
+                    {materialTabs.map((t) => {
+                      const active = resolvedMaterialTab === t.id
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setMaterialTab(t.id)}
+                        >
+                          {t.label}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
 
                 <div className="p-4 sm:p-5">
@@ -677,7 +685,7 @@ export function WorkspaceView({
             <span className="ws-caption hidden sm:inline">
               다 읽었다면 답을 정리해 보세요. 쓰던 내용은 자동으로 저장돼요.
             </span>
-            <GlassBtn
+            <button
               type="button"
               onClick={() => {
                 setWorkStep('submit')
@@ -687,7 +695,7 @@ export function WorkspaceView({
             >
               <span>답안 쓰러 가기</span>
               <ArrowRight className="h-4 w-4" />
-            </GlassBtn>
+            </button>
             </div>
           </div>
         </article>
@@ -970,7 +978,8 @@ export function WorkspaceView({
                     {rationaleAndExtrasSection}
                   </div>
 
-                  <aside className="ws-card hidden min-w-0 space-y-4 p-5 lg:sticky lg:top-24 lg:col-span-6 lg:block">
+                  <aside className="ws-card hidden min-w-0 space-y-4 p-5 lg:sticky lg:top-24 lg:col-span-6 lg:block" data-glass-host="">
+                    <CardGlass />
                     <div className="igno-overline">옆에 두고 보는 표 · 계산기</div>
                     {activeTask.salesConfig?.sandboxType && (
                       <SalesDataSandbox
@@ -1044,7 +1053,7 @@ export function WorkspaceView({
                 </span>
                 <span className="hidden sm:inline">자동 저장 중</span>
               </div>
-              <GlassBtn
+              <button
                 type="submit"
                 disabled={isReviewLoading}
                 className="igno-btn igno-btn--primary w-full sm:w-auto"
@@ -1057,7 +1066,7 @@ export function WorkspaceView({
                       : `${track.leadName} 님께 제출하기`}
                 </span>
                 <ArrowRight className="h-4 w-4" />
-              </GlassBtn>
+              </button>
               </div>
             </div>
           </form>
@@ -1093,14 +1102,14 @@ export function WorkspaceView({
                   {reviewError.detail && (
                     <p className="mt-1 font-mono text-[11px] text-[var(--muted)]">{reviewError.detail}</p>
                   )}
-                  <GlassBtn
+                  <button
                     type="button"
                     onClick={() => onSubmitTask(activeTask.id)}
                     className="igno-btn igno-btn--secondary igno-btn--sm mt-3"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     <span>다시 검토 요청하기</span>
-                  </GlassBtn>
+                  </button>
                 </div>
               </div>
             </div>
@@ -1195,7 +1204,8 @@ export function WorkspaceView({
                 </div>
 
                 {/* 4 Competency Scores */}
-                <div className="ws-card ws-card--tint min-w-0 p-6 sm:p-7 lg:col-span-5">
+                <div className="ws-card ws-card--tint min-w-0 p-6 sm:p-7 lg:col-span-5" data-glass-host="">
+                  <CardGlass />
                   <div className="igno-overline">역량 점수</div>
                   {viewedAvgScore !== null && (
                     <div className="mt-4 flex items-baseline gap-2 border-b border-[var(--border)] pb-5">
@@ -1247,7 +1257,7 @@ export function WorkspaceView({
                       : '오늘 하루를 정리할 시간이에요.'}
                 </span>
                 {activeStatus === 'REVISE' ? (
-                  <GlassBtn
+                  <button
                     type="button"
                     onClick={() => {
                       setWorkStep('submit')
@@ -1257,9 +1267,9 @@ export function WorkspaceView({
                   >
                     <span>고쳐서 다시 내기</span>
                     <ArrowRight className="h-4 w-4" />
-                  </GlassBtn>
+                  </button>
                 ) : activeStatus === 'PASS' && nextTask && nextTaskUnlocked ? (
-                  <GlassBtn
+                  <button
                     type="button"
                     onClick={() => {
                       setSelectedAttemptIdx(null)
@@ -1269,16 +1279,16 @@ export function WorkspaceView({
                   >
                     <span>다음 과제로</span>
                     <ArrowRight className="h-4 w-4" />
-                  </GlassBtn>
+                  </button>
                 ) : activeStatus === 'PASS' && !nextTask && allTasksPassed ? (
-                  <GlassBtn
+                  <button
                     type="button"
                     onClick={onOpenIgnium}
                     className="igno-btn igno-btn--primary w-full sm:w-auto"
                   >
                     <span>퇴근 보고서 열기</span>
                     <ArrowRight className="h-4 w-4" />
-                  </GlassBtn>
+                  </button>
                 ) : null}
               </div>
               </div>
@@ -1301,7 +1311,7 @@ export function WorkspaceView({
               <p className="ws-caption mt-3">
                 {levelProfile.code} · {difficulty.difficultyLabel} · {difficulty.aiRubricSummary}
               </p>
-              <GlassBtn
+              <button
                 type="button"
                 onClick={() => {
                   setWorkStep('submit')
@@ -1311,7 +1321,7 @@ export function WorkspaceView({
               >
                 <span>답안 쓰러 가기</span>
                 <ArrowRight className="h-4 w-4" />
-              </GlassBtn>
+              </button>
             </div>
           )}
         </section>
@@ -1432,7 +1442,8 @@ export function WorkspaceView({
                 {/* 1. Level, XP & Badges */}
                 <section>
                   <div className="igno-overline mb-3">내 직급</div>
-                  <div className="ws-card ws-card--tint p-5">
+                  <div className="ws-card ws-card--tint p-5" data-glass-host="">
+                    <CardGlass />
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-[15px] font-bold text-[var(--charcoal)]">
                         {levelProfile.code} · {levelProfile.title}
@@ -1486,7 +1497,7 @@ export function WorkspaceView({
                 <section className="space-y-2.5">
                   <div className="igno-overline">더 보기</div>
                   {isSales && !session.twistUnlocked && (
-                    <GlassBtn
+                    <button
                       type="button"
                       onClick={() => {
                         setDrawerOpen(false)
@@ -1496,10 +1507,10 @@ export function WorkspaceView({
                     >
                       <Zap className="h-4 w-4" />
                       <span>돌발 이슈 바로 체험</span>
-                    </GlassBtn>
+                    </button>
                   )}
 
-                  <GlassBtn
+                  <button
                     type="button"
                     onClick={() => {
                       setDrawerOpen(false)
@@ -1509,10 +1520,10 @@ export function WorkspaceView({
                   >
                     <span>오늘 한 일 기록</span>
                     <span className="tabular-nums text-[var(--muted)]">{session.logs.length}건 →</span>
-                  </GlassBtn>
+                  </button>
 
                   {allTasksPassed && (
-                    <GlassBtn
+                    <button
                       type="button"
                       onClick={() => {
                         setDrawerOpen(false)
@@ -1522,7 +1533,7 @@ export function WorkspaceView({
                     >
                       <span>퇴근 보고서 열기</span>
                       <ArrowRight className="h-4 w-4" />
-                    </GlassBtn>
+                    </button>
                   )}
                 </section>
 
@@ -1642,14 +1653,14 @@ export function WorkspaceView({
                   className="igno-input h-11 text-[13px]"
                   disabled={isChatLoading}
                 />
-                <GlassBtn
+                <button
                   type="submit"
                   disabled={isChatLoading || !chatInput.trim()}
                   className="igno-btn igno-btn--primary h-11 shrink-0 px-4"
                   aria-label="질문 전송"
                 >
                   <Send className="h-3.5 w-3.5" />
-                </GlassBtn>
+                </button>
               </div>
             </form>
           </div>

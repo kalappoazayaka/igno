@@ -38,7 +38,7 @@
     </nav>
     <div class="topbar-actions">
       <span class="glass-slot" data-glass="theme"></span>
-      <span class="glass-slot" data-glass="topbar-cta"></span>
+      <a href="#workstation" class="btn btn-primary btn-sm topbar-cta">출근해 보기</a>
       <button type="button" class="topbar-menu" id="menuOpenBtn" aria-label="전체 목차 열기" aria-expanded="false">
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
@@ -124,7 +124,10 @@
           <span class="film-bar"></span>
           <span class="film-bar"></span>
         </div>
-        <div class="film-nav-buttons"><span class="glass-slot" data-glass="film-nav"></span></div>
+        <div class="film-nav-buttons" style="display: flex; gap: 10px;">
+          <button type="button" class="btn btn-outline-light btn-sm" id="filmPrevBtn">← 이전 장면</button>
+          <button type="button" class="btn btn-invert btn-sm" id="filmNextBtn">다음 장면 →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -199,7 +202,7 @@
         </p>
 
         <div class="hero-actions">
-          <span class="glass-slot" data-glass="hero-cta"></span>
+          <a href="#workstation" class="btn btn-primary hero-cta" id="enterHeroBtn">가입 없이 출근해 보기</a>
           <a href="#adoption" class="hero-cta-link">대학 담당자라면 도입 요금 보기</a>
         </div>
       </div>
@@ -435,7 +438,7 @@
 
       <div class="carousel-head reveal">
         <h2 class="carousel-title">A day as a <em lang="en">new hire.</em></h2>
-        <span class="glass-slot" data-glass="demo-cta"></span>
+        <a href="#workstation" class="btn btn-invert btn-sm">출근해 보기</a>
       </div>
 
       <!-- How the first day runs -->
@@ -818,7 +821,7 @@
       </p>
 
       <div class="footer-cta reveal">
-        <span class="glass-slot" data-glass="footer-cta"></span>
+        <a href="#workstation" class="btn btn-invert">가입 없이 출근해 보기</a>
         <a href="#adoption" class="footer-cta-link">도입 요금 다시 보기</a>
       </div>
 

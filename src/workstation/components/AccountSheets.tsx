@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { createPortal } from 'react-dom'
 import { Check, Eye, EyeOff, X } from 'lucide-react'
 import { AuthError, checkPassword, updatePassword, type AuthSession } from '@/workstation/services/auth'
-import { GlassBtn } from '@/workstation/components/GlassBtn'
 
 export function Sheet({ label, onClose, children }: { label: string; onClose?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -121,16 +120,16 @@ export function SignOutSheet({
         </label>
       )}
       <div className="mt-6 flex items-center justify-end gap-2 border-t border-[var(--border)] pt-4">
-        <GlassBtn type="button" onClick={onCancel} className="igno-btn igno-btn--secondary igno-btn--sm">
+        <button type="button" onClick={onCancel} className="igno-btn igno-btn--secondary igno-btn--sm">
           취소
-        </GlassBtn>
-        <GlassBtn
+        </button>
+        <button
           type="button"
           onClick={() => onConfirm(clearProgress)}
           className="igno-btn igno-btn--primary igno-btn--sm"
         >
           로그아웃
-        </GlassBtn>
+        </button>
       </div>
     </Sheet>
   )
@@ -220,12 +219,12 @@ export function NewPasswordSheet({ session, onDone }: { session: AuthSession; on
           </p>
         )}
         <div className="mt-6 flex items-center justify-end gap-2 border-t border-[var(--border)] pt-4">
-          <GlassBtn type="button" onClick={() => onDone(false)} className="igno-btn igno-btn--secondary igno-btn--sm">
+          <button type="button" onClick={() => onDone(false)} className="igno-btn igno-btn--secondary igno-btn--sm">
             나중에
-          </GlassBtn>
-          <GlassBtn type="submit" disabled={busy} className="igno-btn igno-btn--primary igno-btn--sm">
+          </button>
+          <button type="submit" disabled={busy} className="igno-btn igno-btn--primary igno-btn--sm">
             {busy ? '바꾸는 중…' : '비밀번호 바꾸기'}
-          </GlassBtn>
+          </button>
         </div>
       </form>
     </Sheet>

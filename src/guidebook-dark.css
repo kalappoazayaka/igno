@@ -41,7 +41,7 @@
   }
 
   /* Islands that were dark in the light theme stay dark, lifted a step off the page. */
-  [data-theme='dark'] :is(.chapter--dark, .book-footer, .glass--dark),
+  [data-theme='dark'] :is(.chapter--dark, .book-footer, .glass--dark, .glass-demo--dark),
   /* Colour and logo specimens show the real brand values. */
   [data-theme='dark'] :is(.swatch-primary, .ratio-bar, .variation-stage, .anatomy-stage, .misuse-stage) {
     --ivory: #fdfbf7;

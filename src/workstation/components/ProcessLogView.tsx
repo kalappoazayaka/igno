@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
 import type { DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
 import { formatClockTimestamp } from '@/workstation/utils/image'
-import { GlassBtn } from '@/workstation/components/GlassBtn'
 
 interface ProcessLogViewProps {
   track: DesignerTrack
@@ -52,10 +51,10 @@ export function ProcessLogView({
         </button>
 
         {allTasksPassed && (
-          <GlassBtn type="button" onClick={onOpenIgnium} className="igno-btn igno-btn--primary igno-btn--sm">
+          <button type="button" onClick={onOpenIgnium} className="igno-btn igno-btn--primary igno-btn--sm">
             <span>퇴근 보고서 열기</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
-          </GlassBtn>
+          </button>
         )}
       </div>
 

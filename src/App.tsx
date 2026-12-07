@@ -3,7 +3,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import { AppIcon, ConstructionMark, Lockup, LogoMark } from './components/brand'
 import { attachLightField } from './lightField'
 import ThemeToggle from './components/ThemeToggle'
-import { DarkModeSpec, GlassButtons, GlassControls } from './guide/GlassShowcase'
+import { DarkModeSpec, GlassCards } from './guide/GlassShowcase'
+import GuideGlass from './guide/GuideGlass'
 
 const chapters = [
   { id: 'brand', no: '01', title: 'Brand' },
@@ -296,6 +297,14 @@ function useActiveChapter() {
   }, [])
 
   return active
+}
+
+function ArrowIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  )
 }
 
 function CrossIcon() {
@@ -1106,11 +1115,11 @@ export default function App() {
 
           <Block
             label="6.5 Liquid Glass"
-            title="손에 쥐는 유리"
-            intro="버튼, 탭, 스위치처럼 손으로 만지는 컨트롤은 진짜로 빛을 굴절시키는 Liquid Glass로 그립니다. 누르면 부풀고, 선택은 돋보기처럼 미끄러져 갑니다. 뒤에 비칠 빛이나 무늬가 있어야 유리가 살아납니다."
-            note="src/components/liquid-glass · WebGL2. 테마는 html의 data-theme를 따릅니다."
+            title="카드는 유리로"
+            intro="카드는 진짜로 빛을 굴절시키는 Liquid Glass로 그립니다. 가장자리가 뒤의 빛과 무늬를 안쪽으로 끌어당기고, 얇게 서리가 껴서 글자가 또렷하게 남습니다. 버튼은 유리로 만들지 않습니다. 유리 버튼은 서로 가까워지면 물방울처럼 녹아 붙기 때문입니다."
+            note="src/components/GlassSurface.tsx · WebGL2. 낮에는 아이보리, 밤에는 따뜻한 검정 유리입니다."
           >
-            <GlassControls />
+            <GlassCards />
           </Block>
         </Chapter>
 
@@ -1200,7 +1209,32 @@ export default function App() {
             title="버튼"
             intro="버튼 문구는 ‘업무 시작하기’처럼 무슨 일이 일어나는지 알리는 동사로 쓰세요."
           >
-            <GlassButtons />
+            <div className="panel-grid grid-3">
+              <div className="component-cell glass" data-lit>
+                <button className="btn btn-primary" type="button">
+                  업무 시작하기 <ArrowIcon />
+                </button>
+                <button className="btn btn-primary btn-sm" type="button">
+                  제출
+                </button>
+                <span className="overline muted">Primary · 한 화면에 하나</span>
+              </div>
+              <div className="component-cell glass" data-lit>
+                <button className="btn btn-secondary" type="button">
+                  임시 저장
+                </button>
+                <button className="btn btn-secondary btn-sm" type="button" disabled>
+                  비활성
+                </button>
+                <span className="overline muted">Secondary · 보조 행동</span>
+              </div>
+              <div className="component-cell glass" data-lit>
+                <button className="btn btn-ghost" type="button">
+                  업무 지시서 보기 <ArrowIcon />
+                </button>
+                <span className="overline muted">Ghost · 이동과 링크</span>
+              </div>
+            </div>
           </Block>
 
           <Block
@@ -1359,6 +1393,7 @@ export default function App() {
           </div>
         </footer>
       </main>
+      <GuideGlass />
     </div>
   )
 }

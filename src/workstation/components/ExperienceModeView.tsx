@@ -12,8 +12,7 @@ import {
   type ExperienceRoleId,
 } from '@/workstation/data/experienceMode'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
-import { GlassBtn } from '@/workstation/components/GlassBtn'
-import { GlassTabs } from '@/components/liquid-glass'
+import { CardGlass } from '@/components/GlassSurface'
 
 interface ExperienceModeViewProps {
   roleId: ExperienceRoleId
@@ -97,14 +96,26 @@ export function ExperienceModeView({
             <span>직무 고르기로</span>
           </button>
 
-          <GlassTabs
+          <div
+            className="ws-filter"
+            role="tablist"
             aria-label="직군 체험 전환"
-            size="md"
-            className="ws-glass-tabs"
-            value={roleId}
-            onValueChange={handleSelectRole}
-            options={(['design', 'sales'] as const).map((id) => ({ value: id, label: EXPERIENCE_SCENARIOS[id].label }))}
-          />
+          >
+            {(['design', 'sales'] as const).map((id) => {
+              const active = roleId === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectRole(id)}
+                >
+                  {EXPERIENCE_SCENARIOS[id].label}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         {/* Simple 3-Scene Step Indicator */}
@@ -215,7 +226,8 @@ export function ExperienceModeView({
 
               {/* Instant Reaction + Role Insight */}
               {selectedChoice ? (
-                <div className="igno-enter ws-card ws-card--tint space-y-4 p-5 sm:p-6" role="status">
+                <div className="igno-enter ws-card ws-card--tint space-y-4 p-5 sm:p-6" role="status" data-glass-host="">
+                  <CardGlass />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="igno-overline">이렇게 고르면</span>
                     <StatusChip status="NEUTRAL" label={selectedChoice.styleTag} />
@@ -238,7 +250,7 @@ export function ExperienceModeView({
                   </div>
 
                   <div className="flex justify-end pt-2">
-                    <GlassBtn
+                    <button
                       type="button"
                       onClick={handleNext}
                       className="igno-btn igno-btn--primary w-full sm:w-auto"
@@ -249,7 +261,7 @@ export function ExperienceModeView({
                           : '결과 보기'}
                       </span>
                       <ArrowRight className="h-4 w-4" />
-                    </GlassBtn>
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -313,7 +325,8 @@ export function ExperienceModeView({
             </div>
 
             {/* Right Column: Fit Points + Next Actions */}
-            <div className="ws-card ws-card--tint min-w-0 space-y-5 p-6 sm:p-7 lg:col-span-5">
+            <div className="ws-card ws-card--tint min-w-0 space-y-5 p-6 sm:p-7 lg:col-span-5" data-glass-host="">
+              <CardGlass />
               <div>
                 <div className="text-[12px] font-semibold text-[var(--muted)]">직무 미리보기</div>
                 <h3 className="font-serif-editorial mt-1 text-[19px] font-bold text-[var(--charcoal)]">
@@ -330,22 +343,22 @@ export function ExperienceModeView({
               </div>
 
               <div className="space-y-2.5 border-t border-[var(--border)] pt-4">
-                <GlassBtn
+                <button
                   type="button"
                   onClick={() => onProceedToSimulation(roleId)}
                   className="igno-btn igno-btn--primary w-full"
                 >
                   <span>이름 적고 실제 과제 시작하기</span>
                   <ArrowRight className="h-4 w-4" />
-                </GlassBtn>
+                </button>
 
-                <GlassBtn
+                <button
                   type="button"
                   onClick={() => handleSelectRole(otherRoleId)}
                   className="igno-btn igno-btn--secondary w-full"
                 >
                   <span>{otherScenario.shortLabel} 직군도 2분 체험하기</span>
-                </GlassBtn>
+                </button>
 
                 <button
                   type="button"

@@ -36,24 +36,18 @@
   background: repeating-linear-gradient(115deg, rgba(241, 236, 227, 0.06) 0 2px, transparent 2px 22px);
 }
 
-.lg-stage-row {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  justify-content: space-between;
-}
-
-.lg-stage-row--split {
-  align-items: stretch;
+.lg-cards {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .lg-note {
+  border-radius: 20px;
   display: grid;
   font-family: var(--sans);
-  gap: 6px;
-  max-width: 320px;
-  padding: 20px 22px;
+  gap: 8px;
+  padding: 22px 24px;
 }
 
 .lg-note strong {
@@ -68,15 +62,21 @@
   font-size: 14px;
 }
 
-.lg-controls {
-  display: grid;
-  gap: 18px;
-  min-width: 260px;
+.lg-note .lg-figure {
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
 }
 
-.lg-slide {
-  max-width: 420px;
-  width: 100%;
+/* The ink card stays dark in either theme: its text keeps the light palette's ink. */
+.lg-note--ink {
+  color: #fdfbf7;
+}
+
+.lg-note--ink p,
+.lg-note--ink .overline {
+  color: rgba(253, 251, 247, 0.72);
 }
 
 .dark-map dd {
@@ -97,6 +97,12 @@
 .dark-map-arrow {
   color: var(--ink-3);
   padding: 0 2px;
+}
+
+@media (max-width: 900px) {
+  .lg-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 720px) {

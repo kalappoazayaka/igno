@@ -14,7 +14,6 @@ import type {
   TaskDraft,
   TaskScenario,
 } from '@/workstation/types/simulation'
-import { GlassBtn } from '@/workstation/components/GlassBtn'
 
 /**
  * 5-Step Compact Sales Pipeline Stepper
@@ -545,13 +544,13 @@ export function SalesMiniCalculator({
             <code className="bg-[var(--ivory)] px-1 py-0.5 text-[11px]">(제안가-원가)/제안가×100</code>
           </div>
           {onApplyMargin && (
-            <GlassBtn
+            <button
               type="button"
               onClick={() => onApplyMargin(proposedPrice, discountPct)}
               className="igno-btn igno-btn--secondary igno-btn--sm"
             >
               <span>제출 폼에 반영</span>
-            </GlassBtn>
+            </button>
           )}
         </div>
       </div>
@@ -627,13 +626,13 @@ export function SalesMiniCalculator({
           · 공식 <code className="bg-[var(--ivory)] px-1 py-0.5 text-[11px]">(매출-비용)/비용×100</code>
         </div>
         {onApplyRoi && (
-          <GlassBtn
+          <button
             type="button"
             onClick={() => onApplyRoi(Number(roiPct.toFixed(1)))}
             className="igno-btn igno-btn--secondary igno-btn--sm"
           >
             <span>제출 폼에 반영</span>
-          </GlassBtn>
+          </button>
         )}
       </div>
     </div>
@@ -964,13 +963,13 @@ export function SalesTwistTriggerControl({ onTrigger }: { onTrigger: () => void 
           <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--graphite)]">
             단계 진행 시 랜덤 시각에 자동 발생하며, 지금 바로 테스트 발동할 수 있습니다.
           </p>
-          <GlassBtn
+          <button
             type="button"
             onClick={onTrigger}
             className="igno-btn igno-btn--secondary igno-btn--sm mt-2.5 w-full bg-[var(--ivory)]"
           >
             <span>돌발 이벤트 즉시 발동</span>
-          </GlassBtn>
+          </button>
         </div>
       </div>
     </div>
