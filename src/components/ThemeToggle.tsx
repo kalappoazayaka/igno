@@ -6,11 +6,11 @@ import { setTheme, useTheme } from '@/theme'
  * It is the Liquid Glass kit's Switch: flipping it changes the theme at once, everywhere.
  * `compact` hides the word on phones; it stays the switch's accessible name.
  *
- * The switch looks the same in both themes: always the kit's light glass, and the track keeps
- * one neutral grey whether it is on or off (dark mode is on, so a coloured "on" track would
- * make the control change colour with the page). Only the knob's side tells the state.
+ * The switch is drawn the same way in both themes (always the kit's light glass): off is the
+ * kit's grey track, on fills the track with the amber of the morning key light, so the state
+ * reads at a glance on either page.
  */
-const TRACK = '#c6c5c9' // the kit's light-theme track (glass/tokens.ts)
+const ON = '#c9873a'
 export default function ThemeToggle({
   size = 'sm',
   label = '다크 모드',
@@ -28,7 +28,7 @@ export default function ThemeToggle({
         labelSide="left"
         size={size}
         theme="light"
-        color={TRACK}
+        color={ON}
         checked={dark}
         onChange={(on) => setTheme(on ? 'dark' : 'light')}
       />
