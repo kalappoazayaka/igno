@@ -79,6 +79,7 @@ export function OnboardingView({
       setSelectedTrack(initialTrackId)
       const cat = DESIGNER_TRACKS[initialTrackId].category ?? 'design'
       if (cat === 'sales') setCategoryFilter('sales')
+      else setCategoryFilter((prev) => (prev === 'sales' ? 'all' : prev))
     }
   }, [initialTrackId])
 
@@ -86,6 +87,9 @@ export function OnboardingView({
     if (categoryFilter === 'all') return true
     return (track.category ?? 'design') === categoryFilter
   })
+
+  const designTracks = TRACK_LIST.filter((track) => (track.category ?? 'design') === 'design')
+  const salesTracks = TRACK_LIST.filter((track) => track.category === 'sales')
 
   const countFor = (id: 'all' | TrackCategory) =>
     id === 'all' ? TRACK_LIST.length : TRACK_LIST.filter((t) => (t.category ?? 'design') === id).length
@@ -135,6 +139,50 @@ export function OnboardingView({
     }
   }
 
+  const renderTrackCard = (track: (typeof TRACK_LIST)[number]) => {
+    const isSelected = track.id === selectedTrack
+    const order = TRACK_LIST.findIndex((t) => t.id === track.id) + 1
+    return (
+      <button
+        key={track.id}
+        type="button"
+        aria-pressed={isSelected}
+        onClick={() => handlePickTrack(track.id)}
+        className="ws-track group"
+      >
+        <div className="ws-track-media">
+          <img src={track.heroImage} alt="" loading="lazy" />
+          {isSelected && (
+            <span className="absolute right-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--charcoal)] px-3 text-[11.5px] font-medium text-[var(--ivory)]">
+              <Check className="h-3 w-3" />
+              선택됨
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="igno-overline truncate">{track.company}</span>
+            <span className="ws-num shrink-0 text-[18px] text-[var(--stone)]">0{order}</span>
+          </div>
+          <h3 className="font-serif-editorial mt-3 text-[21px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
+            {track.title}
+          </h3>
+          <p className="ws-italic mt-1 text-[14px] text-[var(--muted)]">{track.englishTitle}</p>
+          <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+            {track.summary}
+          </p>
+          <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-[12px] text-[var(--muted)]">
+            <span className="truncate">
+              {track.leadName} · {track.leadTitle}
+            </span>
+            <span className="shrink-0 tabular-nums">과제 {track.tasks.length}개</span>
+          </div>
+        </div>
+      </button>
+    )
+  }
+
   return (
     <div className="igno-enter ws-shell pb-24 pt-10 md:pt-16">
       {/* Developer-facing setup notices stay quiet and out of the main flow */}
@@ -172,7 +220,7 @@ export function OnboardingView({
         </div>
         <div className="lg:col-span-4">
           <p className="ws-prose">
-            네 곳의 팀이 신입 한 명을 기다리고 있습니다. 직무를 고르고 이름을 적으면, 짧은 입사시험을 거쳐 아침 9시에 첫
+            다섯 곳의 팀이 신입 한 명을 기다리고 있습니다. 직무를 고르고 이름을 적으면, 짧은 입사시험을 거쳐 아침 9시에 첫
             업무 메일이 도착합니다.
           </p>
           <p className="mt-4 text-[13px] text-[var(--muted)]">
@@ -213,52 +261,33 @@ export function OnboardingView({
             </div>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {filteredTracks.map((track) => {
-              const isSelected = track.id === selectedTrack
-              const order = TRACK_LIST.findIndex((t) => t.id === track.id) + 1
-              return (
-                <button
-                  key={track.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => handlePickTrack(track.id)}
-                  className="ws-track group"
-                 
-                >
-                  <div className="ws-track-media">
-                    <img src={track.heroImage} alt="" loading="lazy" />
-                    {isSelected && (
-                      <span className="absolute right-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--charcoal)] px-3 text-[11.5px] font-medium text-[var(--ivory)]">
-                        <Check className="h-3 w-3" />
-                        선택됨
-                      </span>
-                    )}
-                  </div>
+          {categoryFilter === 'all' ? (
+            <div>
+              <div>
+                <div className="mb-4 flex items-baseline justify-between gap-2">
+                  <h3 className="igno-overline">디자인</h3>
+                  <span className="text-[12px] tabular-nums text-[var(--stone)]">세부 직군 {designTracks.length}</span>
+                </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  {designTracks.map(renderTrackCard)}
+                </div>
+              </div>
 
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="igno-overline truncate">{track.company}</span>
-                      <span className="ws-num shrink-0 text-[18px] text-[var(--stone)]">0{order}</span>
-                    </div>
-                    <h3 className="font-serif-editorial mt-3 text-[21px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
-                      {track.title}
-                    </h3>
-                    <p className="ws-italic mt-1 text-[14px] text-[var(--muted)]">{track.englishTitle}</p>
-                    <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">
-                      {track.summary}
-                    </p>
-                    <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-[12px] text-[var(--muted)]">
-                      <span className="truncate">
-                        {track.leadName} · {track.leadTitle}
-                      </span>
-                      <span className="shrink-0 tabular-nums">과제 {track.tasks.length}개</span>
-                    </div>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
+              <div className="mt-10 border-t border-[var(--border)] pt-8">
+                <div className="mb-4 flex items-baseline justify-between gap-2">
+                  <h3 className="igno-overline">영업 · 영업관리</h3>
+                  <span className="text-[12px] tabular-nums text-[var(--stone)]">세부 직군 {salesTracks.length}</span>
+                </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  {salesTracks.map(renderTrackCard)}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2">
+              {filteredTracks.map(renderTrackCard)}
+            </div>
+          )}
         </section>
 
         {/* Account card + temporary employee pass */}

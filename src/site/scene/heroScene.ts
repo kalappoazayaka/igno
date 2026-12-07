@@ -46,6 +46,8 @@ export interface SceneLayout {
   anchor?: string | null
   /** Object width in px (ring included). Default: 29% of the canvas, at most 420. */
   width?: number
+  /** Fit the object width to the anchor box width when an anchor element is present. */
+  fitAnchor?: boolean
   /** Object centre as fractions of the canvas when there is no anchor (default 0.7, 0.4). */
   at?: [number, number]
   /** Object centre as fractions of the anchor's box. Without it the object sits up and to the right of the anchor. */
@@ -122,7 +124,7 @@ function easeOutCubic(t: number) {
  * @param hero   section that drives pointer and scroll
  */
 export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: SceneLayout = {}): SceneHandle | null {
-  const { anchor: anchorSelector = null, width: fixedWidth, at = [0.7, 0.4], anchorAt } = layout
+  const { anchor: anchorSelector = null, width: fixedWidth, fitAnchor = false, at = [0.7, 0.4], anchorAt } = layout
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const small = window.matchMedia('(max-width: 800px)').matches
 
@@ -320,7 +322,10 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
     const hr = host.getBoundingClientRect()
     const ar = anchorEl?.getBoundingClientRect()
     const wide = w > 1080
-    const targetPxW = fixedWidth ?? (wide ? Math.min(420, w * 0.29) : Math.min(270, w * 0.64))
+    const targetPxW =
+      ar && fitAnchor
+        ? ar.width
+        : fixedWidth ?? (wide ? Math.min(420, w * 0.29) : Math.min(270, w * 0.64))
     const objHpx = targetPxW * (OBJ_H / OBJ_W)
     // wide: up and to the right of the card; narrow: in the gap above the card
     let ax = w * at[0]

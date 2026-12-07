@@ -7,7 +7,7 @@ export function initIntro() {
   'use strict'
 
   /* --------------------------------------------------------------------------
-     2. Scroll Reveal & Right-Rail Scroll Meter
+     1. Scroll Reveal
      -------------------------------------------------------------------------- */
   const revealEls = document.querySelectorAll('.reveal')
   if ('IntersectionObserver' in window && revealEls.length) {
@@ -27,31 +27,8 @@ export function initIntro() {
     revealEls.forEach((el) => el.classList.add('is-visible'))
   }
 
-  const topbar = document.getElementById('topbar')
-  const navLinks = document.querySelectorAll('.topbar-nav a')
-  const navTargets = [...navLinks].map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean)
-
-  const topbarProgress = document.getElementById('topbarProgress')
-
-  function updateScrollMeter() {
-    if (topbar) topbar.classList.toggle('is-scrolled', window.scrollY > 8)
-    if (topbarProgress) {
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      topbarProgress.style.setProperty('--progress', max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : '0')
-    }
-    // Underline the section the reader is in
-    const probe = window.scrollY + 120
-    let current = null
-    navTargets.forEach((el) => {
-      if (el.offsetTop <= probe) current = el.id
-    })
-    navLinks.forEach((link) => link.classList.toggle('is-current', link.getAttribute('href') === `#${current}`))
-  }
-  window.addEventListener('scroll', updateScrollMeter, { passive: true })
-  updateScrollMeter()
-
   /* --------------------------------------------------------------------------
-     3. Hero 3D Parallax Cloud (Pointer on desktop) & Touch Swipe Helper
+     2. Touch Swipe Helper
      -------------------------------------------------------------------------- */
   /** Horizontal swipe helper that preserves normal vertical scrolling. */
   function attachSwipe(el, onSwipeLeft, onSwipeRight) {
@@ -89,7 +66,7 @@ export function initIntro() {
   }
 
   /* --------------------------------------------------------------------------
-     4. Full-Screen Slide-Down Menu Overlay
+     3. Full-Screen Slide-Down Menu Overlay
      -------------------------------------------------------------------------- */
   const menuOverlay = document.getElementById('menuOverlay')
   const menuOpenBtn = document.getElementById('menuOpenBtn')
@@ -112,7 +89,7 @@ export function initIntro() {
   }
 
   /* --------------------------------------------------------------------------
-     5. Manifesto Story Reel Modal & Cycling Role Window
+     4. Manifesto Story Reel Modal
      -------------------------------------------------------------------------- */
   const storyScenes = [
     {
@@ -125,12 +102,12 @@ export function initIntro() {
       meta: '장면 02 / 04',
       quote: '첫 과제는 <em>오전 9시 2분의 메일</em>로 옵니다.',
       caption:
-        '정제된 교과서 예제가 아니라 결측치와 전압 스파이크가 섞인 원본 데이터를 받고, 60분 안에 처리해야 합니다.',
+        '정제된 교과서 예제가 아니라 핵심 조건이 빠진 업무 요청서나 오류가 섞인 원본 데이터를 받고, 60분 안에 정리해 제출해야 합니다.',
     },
     {
       meta: '장면 03 / 04',
       quote: '결과물보다 <em>손끝의 판단 순서</em>를 기록합니다.',
-      caption: 'AI 팀장이 기준을 95%에서 97%로 올렸을 때 원인을 어떻게 다시 찾았는지도 IGNIUM 인증서에 남습니다.',
+      caption: '일하는 중간에 AI 팀장이 기준을 바꾸거나 돌발 요청을 던졌을 때, 근거를 바탕으로 조율하고 수정한 과정이 IGNIUM 인증서에 남습니다.',
     },
     {
       meta: '장면 04 / 04',
@@ -203,7 +180,7 @@ export function initIntro() {
   })
 
   /* --------------------------------------------------------------------------
-     6. Interactive Evidence Bars (Section 02)
+     5. Interactive Evidence Bars (Section 02)
      -------------------------------------------------------------------------- */
   const validityNotes = [
     '<strong>작업 샘플 평가 (r = 0.54)</strong>: 실제 업무와 같은 데이터와 제약 조건을 주고 처리 과정을 보는 방식으로, 입사 후 직무 성과를 가장 잘 예측합니다. IGNO 모의근무도 이 방식을 따릅니다.',
@@ -226,7 +203,7 @@ export function initIntro() {
   })
 
   /* --------------------------------------------------------------------------
-     8. Working Principles Accordion (Section 04)
+     6. Working Principles Accordion (Section 04)
      -------------------------------------------------------------------------- */
   const accordionItems = document.querySelectorAll('#principlesAccordion .value-item')
   accordionItems.forEach((item) => {
@@ -251,73 +228,23 @@ export function initIntro() {
   })
 
   /* --------------------------------------------------------------------------
-     Motion: hero load-in, pointer drift, staggered groups, count-up numbers
+     Motion: hero load-in, 3D orb stage, staggered groups, count-up numbers
      -------------------------------------------------------------------------- */
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const hero = document.getElementById('top')
 
   if (hero) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-ready')))
 
-  // Floating notes lean with the pointer, nearer notes (higher --depth) move more
-  const heroFloat = document.getElementById('heroFloat')
-  if (hero && heroFloat && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
-    let fx = 0
-    let fy = 0
-    let floatQueued = false
-    const paintFloat = () => {
-      floatQueued = false
-      heroFloat.style.setProperty('--px', fx.toFixed(3))
-      heroFloat.style.setProperty('--py', fy.toFixed(3))
-    }
-    hero.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect()
-      fx = ((e.clientX - r.left) / r.width) * 2 - 1
-      fy = ((e.clientY - r.top) / r.height) * 2 - 1
-      if (!floatQueued) {
-        floatQueued = true
-        requestAnimationFrame(paintFloat)
-      }
-    })
-    hero.addEventListener('pointerleave', () => {
-      fx = 0
-      fy = 0
-      requestAnimationFrame(paintFloat)
-    })
-  }
-
-  // Smoothly cycle the lead feature sentence around the orb
-  const heroFeatureLine = document.getElementById('heroFeatureLine')
-  if (heroFeatureLine && !reduceMotion) {
-    const featurePhrases = [
-      '입사 전, 실제 직무의 하루를 먼저 경험해요',
-      '어려운 용어 없이 가볍게 직군을 맛볼 수 있어요',
-      'AI 팀장에게 묻고 바로 피드백을 받아보세요',
-      '결과보다 고민하고 판단한 과정을 기록해요',
-    ]
-    let phraseIdx = 0
-    window.setInterval(() => {
-      if (document.hidden) return
-      heroFeatureLine.classList.add('is-swapping')
-      window.setTimeout(() => {
-        phraseIdx = (phraseIdx + 1) % featurePhrases.length
-        heroFeatureLine.textContent = featurePhrases[phraseIdx]
-        heroFeatureLine.classList.remove('is-swapping')
-      }, 260)
-    }, 3600)
-  }
-
-  // 3D stage loads after first paint so the copy never waits for WebGL
   const heroStage = document.getElementById('heroStage')
   if (hero && heroStage) {
-    const loadStage = () =>
+    requestAnimationFrame(() => {
       import('./scene/heroScene')
         .then(({ mountHeroScene }) => {
-          const layout = { anchor: '.hero-float', anchorAt: [0.5, 0.46] }
+          const layout = { anchor: '.hero-orb-slot', anchorAt: [0.5, 0.5], fitAnchor: true }
           if (mountHeroScene(heroStage, hero, layout)) hero.classList.add('has-stage')
         })
         .catch(() => {})
-    if ('requestIdleCallback' in window) window.requestIdleCallback(loadStage, { timeout: 1200 })
-    else setTimeout(loadStage, 300)
+    })
   }
 
   function countUp(el) {
@@ -339,7 +266,6 @@ export function initIntro() {
   const motionEls = document.querySelectorAll('[data-stagger], [data-animate]')
   const showMotion = (el) => {
     el.classList.add('is-visible')
-    // once the entrance has played, tilt responds without the stagger delay
     setTimeout(() => el.classList.add('is-settled'), 1400)
     el.querySelectorAll('[data-count]').forEach(countUp)
   }
@@ -395,7 +321,6 @@ export function initIntro() {
         const x = px - r.left
         const y = py - r.top
         const inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height
-        // distance from the panel edge, 0 inside
         const dx = Math.max(-x, 0, x - r.width)
         const dy = Math.max(-y, 0, y - r.height)
         const near = Math.max(0, 1 - Math.hypot(dx, dy) / 160)

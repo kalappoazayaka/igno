@@ -1,4 +1,4 @@
-export type TrackId = 'uiux' | 'brand' | 'sales-b2b' | 'sales-retail'
+export type TrackId = 'uiux' | 'brand' | 'content' | 'sales-b2b' | 'sales-retail'
 
 export type TrackCategory = 'design' | 'sales'
 
