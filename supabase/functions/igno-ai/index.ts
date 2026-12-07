@@ -19,12 +19,81 @@ const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
  * Tried after the configured models when they are busy or missing. The "-latest" aliases
  * follow Google's current Flash models, so the chain keeps working when a name is retired.
  */
-const GEMINI_STABLE_FALLBACKS = [
-  "gemini-flash-latest",
-  "gemini-2.5-flash",
-  "gemini-flash-lite-latest",
-  "gemini-2.5-flash-lite",
-];
+const GEMINI_STABLE_FALLBACKS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+
+/* ---------- Gemini model health (kept per function instance) ----------
+ * A model that runs out of quota (429), is overloaded (503) or does not exist for this key
+ * (404) is benched for a while, so the next requests go straight to a model that still has
+ * room instead of failing on it first. The model that answered last is tried first.
+ */
+const benchedUntil = new Map<string, number>();
+let lastGoodModel: string | null = null;
+let discoveredModels: string[] = [];
+let discoveredAt = 0;
+
+const BENCH_QUOTA_MS = 10 * 60 * 1000; // quota windows are per minute or per day; 10 min unless Google says
+const BENCH_BUSY_MS = 45 * 1000;
+const BENCH_MISSING_MS = 6 * 60 * 60 * 1000;
+
+function bench(model: string, ms: number) {
+  benchedUntil.set(model, Date.now() + ms);
+  if (lastGoodModel === model) lastGoodModel = null;
+}
+
+function isBenched(model: string): boolean {
+  const until = benchedUntil.get(model);
+  if (!until) return false;
+  if (Date.now() >= until) {
+    benchedUntil.delete(model);
+    return false;
+  }
+  return true;
+}
+
+/**
+ * The text models this key can call, newest first (Flash before Pro, Pro being slower and
+ * scarcer on quota). Listed once an hour; a failed listing just leaves the list as it was.
+ */
+async function discoverGeminiModels(apiKey: string): Promise<string[]> {
+  if (Date.now() - discoveredAt < 60 * 60 * 1000) return discoveredModels;
+  discoveredAt = Date.now();
+  try {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+      headers: { "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(3_000),
+    });
+    if (!response.ok) return discoveredModels;
+    const payload = await response.json().catch(() => null);
+    const models = Array.isArray(payload?.models) ? payload.models : [];
+    const skip = /(image|tts|audio|live|embed|vision|learnlm|gemma|aqa|robotics|computer|thinking|exp|preview|native)/i;
+    const names = models
+      .filter((m: { name?: string; supportedGenerationMethods?: string[] }) =>
+        Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+      .map((m: { name: string }) => String(m.name).replace(/^models\//, ""))
+      .filter((name: string) => name.startsWith("gemini-") && !skip.test(name));
+    const version = (name: string) => Number(name.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? 0);
+    const tier = (name: string) => (name.includes("flash-lite") ? 1 : name.includes("flash") ? 0 : 2);
+    names.sort((a: string, b: string) => tier(a) - tier(b) || version(b) - version(a));
+    discoveredModels = names.slice(0, 8);
+  } catch {
+    // keep the previous list
+  }
+  return discoveredModels;
+}
+
+/** Google's suggested wait (RetryInfo.retryDelay, e.g. "37s"), if the error carries one. */
+function retryDelayMs(payload: unknown): number | null {
+  const details = (payload as { error?: { details?: Array<{ retryDelay?: string }> } })?.error?.details;
+  const delay = Array.isArray(details) ? details.find((d) => d?.retryDelay)?.retryDelay : undefined;
+  const seconds = delay ? Number.parseFloat(delay) : NaN;
+  return Number.isFinite(seconds) ? seconds * 1000 : null;
+}
+
+class GeminiCallError extends Error {
+  constructor(message: string, readonly status: number, readonly retryAfterMs: number | null) {
+    super(message);
+  }
+}
 const CLAUDE_MODELS = [
   ...(Deno.env.get("CLAUDE_MODEL")?.trim() ? [Deno.env.get("CLAUDE_MODEL")!.trim()] : []),
   "claude-sonnet-5-5",
@@ -173,16 +242,18 @@ async function generateGeminiStructuredJson<T>(
   const timeoutMs = options?.timeoutMs ?? 18_000;
   // The whole chain must answer before the browser gives up (30-35 s)
   const deadline = Date.now() + (options?.budgetMs ?? 26_000);
-  const candidateModels = Array.from(
+  const preferred =
+    options?.models && options.models.length > 0 ? options.models : [GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL];
+  const discovered = await discoverGeminiModels(apiKey);
+  const chain = Array.from(
     new Set(
-      [
-        ...(options?.models && options.models.length > 0
-          ? options.models
-          : [GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL]),
-        ...GEMINI_STABLE_FALLBACKS,
-      ].filter(Boolean),
+      [lastGoodModel, ...preferred, ...discovered, ...GEMINI_STABLE_FALLBACKS].filter(
+        (m): m is string => Boolean(m),
+      ),
     ),
   );
+  // Benched models go last rather than nowhere: if every model is benched, still try them
+  const candidateModels = [...chain.filter((m) => !isBenched(m)), ...chain.filter((m) => isBenched(m))];
 
   const callModel = async (model: string, callTimeout: number): Promise<{ data: T; modelUsed: string }> => {
     const response = await fetch(
@@ -210,7 +281,7 @@ async function generateGeminiStructuredJson<T>(
     if (!response.ok) {
       const errStatus = String(payload?.error?.status || response.status);
       const errMsg = String(payload?.error?.message || `HTTP ${response.status}`);
-      throw new Error(`${response.status} ${errStatus}: ${errMsg}`);
+      throw new GeminiCallError(`${response.status} ${errStatus}: ${errMsg}`, response.status, retryDelayMs(payload));
     }
 
     const candidateParts = payload?.candidates?.[0]?.content?.parts;
@@ -223,35 +294,39 @@ async function generateGeminiStructuredJson<T>(
     return { data: JSON.parse(text) as T, modelUsed: model };
   };
 
-  const isBusy = (message: string) => {
-    const lower = message.toLowerCase();
-    return (
-      message.startsWith("503") ||
-      message.startsWith("429") ||
-      message.startsWith("500") ||
-      lower.includes("high demand") ||
-      lower.includes("overloaded") ||
-      lower.includes("unavailable")
-    );
-  };
-
-  // A failure on one model never ends the chain: the next model is tried. A busy model
-  // (503/429/500) gets one short second try first, since its spikes are often momentary.
+  // A failure on one model never ends the chain: the next model is tried.
+  //  - 429 (quota used up): benched until Google's retry time, next model at once.
+  //  - 404 / 403 (not available to this key): benched for hours, next model at once.
+  //  - 503 / 500 / timeout (busy): one short second try, then benched briefly.
   const failures: string[] = [];
   for (const model of candidateModels) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const remaining = deadline - Date.now();
       if (remaining < 1_500) break;
       try {
-        return await callModel(model, Math.min(timeoutMs, remaining));
+        const result = await callModel(model, Math.min(timeoutMs, remaining));
+        lastGoodModel = model;
+        benchedUntil.delete(model);
+        return result;
       } catch (err: unknown) {
         const e = err instanceof Error ? err : new Error(String(err));
-        const message = e.name === "TimeoutError" || e.name === "AbortError" ? "timed out" : e.message;
-        failures.push(`${model}: ${message.slice(0, 160)}`);
-        if (attempt === 0 && isBusy(message)) {
+        const timedOut = e.name === "TimeoutError" || e.name === "AbortError";
+        const status = e instanceof GeminiCallError ? e.status : 0;
+        failures.push(`${model}: ${(timedOut ? "timed out" : e.message).slice(0, 160)}`);
+        if (status === 429) {
+          bench(model, (e as GeminiCallError).retryAfterMs ?? BENCH_QUOTA_MS);
+          break;
+        }
+        if (status === 404 || status === 403 || (status === 400 && /not (found|supported)/i.test(e.message))) {
+          bench(model, BENCH_MISSING_MS);
+          break;
+        }
+        const busy = timedOut || status === 503 || status === 500 || /high demand|overloaded/i.test(e.message);
+        if (busy && attempt === 0 && deadline - Date.now() > 4_000) {
           await new Promise((resolve) => setTimeout(resolve, 600));
           continue;
         }
+        if (busy) bench(model, BENCH_BUSY_MS);
         break;
       }
     }
