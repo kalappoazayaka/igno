@@ -247,7 +247,7 @@ export function EntranceExamView({
             )}
           </section>
 
-          <div className="ws-actionbar">
+          <div className="ws-actionbar ws-actionbar--floating">
             <div className="ws-actionbar-inner">
               <button type="button" onClick={handleRetake} className="igno-btn igno-btn--ghost text-[13px]">
                 <RotateCcw className="h-3.5 w-3.5" />

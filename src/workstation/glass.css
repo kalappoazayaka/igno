@@ -109,6 +109,13 @@
   box-shadow: 0 -12px 32px -24px rgba(72, 52, 28, 0.3);
 }
 
+.ws-actionbar.ws-actionbar--floating {
+  border-color: rgba(20, 20, 20, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 36px -20px rgba(72, 52, 28, 0.28);
+}
+
 .ws-toast {
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);

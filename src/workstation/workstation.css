@@ -806,6 +806,40 @@
   padding-block: 14px;
 }
 
+.ws-actionbar--floating {
+  bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding-inline: 24px;
+  box-shadow: 0 14px 36px -22px rgba(20, 20, 20, 0.28);
+}
+
+.ws-actionbar--floating .ws-actionbar-inner {
+  padding-block: 16px;
+}
+
+.ws-actionbar--floating .igno-btn--ghost {
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+.ws-actionbar--floating .igno-btn--primary {
+  padding-inline: 24px;
+  border-radius: 10px;
+}
+
+@media (max-width: 639px) {
+  .ws-actionbar--floating {
+    bottom: 12px;
+    border-radius: 16px;
+    padding-inline: 18px;
+  }
+
+  .ws-actionbar--floating .ws-actionbar-inner {
+    padding-block: 14px;
+  }
+}
+
 /* Guidebook notification: charcoal sheet with the mark */
 .ws-toast {
   display: flex;
