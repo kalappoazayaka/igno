@@ -15,6 +15,85 @@ const VERCEL_ORIGIN_PATTERN = /^https:\/\/igno(?:-[a-z0-9-]+)?\.vercel\.app$/;
 const GEMINI_PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-4-hydrogen";
 const GEMINI_FAST_MODEL = Deno.env.get("GEMINI_FAST_MODEL")?.trim() || "gemini-3.5-flash-lite";
 const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+/**
+ * Tried after the configured models when they are busy or missing. The "-latest" aliases
+ * follow Google's current Flash models, so the chain keeps working when a name is retired.
+ */
+const GEMINI_STABLE_FALLBACKS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+
+/* ---------- Gemini model health (kept per function instance) ----------
+ * A model that runs out of quota (429), is overloaded (503) or does not exist for this key
+ * (404) is benched for a while, so the next requests go straight to a model that still has
+ * room instead of failing on it first. The model that answered last is tried first.
+ */
+const benchedUntil = new Map<string, number>();
+let lastGoodModel: string | null = null;
+let discoveredModels: string[] = [];
+let discoveredAt = 0;
+
+const BENCH_QUOTA_MS = 10 * 60 * 1000; // quota windows are per minute or per day; 10 min unless Google says
+const BENCH_BUSY_MS = 45 * 1000;
+const BENCH_MISSING_MS = 6 * 60 * 60 * 1000;
+
+function bench(model: string, ms: number) {
+  benchedUntil.set(model, Date.now() + ms);
+  if (lastGoodModel === model) lastGoodModel = null;
+}
+
+function isBenched(model: string): boolean {
+  const until = benchedUntil.get(model);
+  if (!until) return false;
+  if (Date.now() >= until) {
+    benchedUntil.delete(model);
+    return false;
+  }
+  return true;
+}
+
+/**
+ * The text models this key can call, newest first (Flash before Pro, Pro being slower and
+ * scarcer on quota). Listed once an hour; a failed listing just leaves the list as it was.
+ */
+async function discoverGeminiModels(apiKey: string): Promise<string[]> {
+  if (Date.now() - discoveredAt < 60 * 60 * 1000) return discoveredModels;
+  discoveredAt = Date.now();
+  try {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+      headers: { "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(3_000),
+    });
+    if (!response.ok) return discoveredModels;
+    const payload = await response.json().catch(() => null);
+    const models = Array.isArray(payload?.models) ? payload.models : [];
+    const skip = /(image|tts|audio|live|embed|vision|learnlm|gemma|aqa|robotics|computer|thinking|exp|preview|native)/i;
+    const names = models
+      .filter((m: { name?: string; supportedGenerationMethods?: string[] }) =>
+        Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+      .map((m: { name: string }) => String(m.name).replace(/^models\//, ""))
+      .filter((name: string) => name.startsWith("gemini-") && !skip.test(name));
+    const version = (name: string) => Number(name.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? 0);
+    const tier = (name: string) => (name.includes("flash-lite") ? 1 : name.includes("flash") ? 0 : 2);
+    names.sort((a: string, b: string) => tier(a) - tier(b) || version(b) - version(a));
+    discoveredModels = names.slice(0, 8);
+  } catch {
+    // keep the previous list
+  }
+  return discoveredModels;
+}
+
+/** Google's suggested wait (RetryInfo.retryDelay, e.g. "37s"), if the error carries one. */
+function retryDelayMs(payload: unknown): number | null {
+  const details = (payload as { error?: { details?: Array<{ retryDelay?: string }> } })?.error?.details;
+  const delay = Array.isArray(details) ? details.find((d) => d?.retryDelay)?.retryDelay : undefined;
+  const seconds = delay ? Number.parseFloat(delay) : NaN;
+  return Number.isFinite(seconds) ? seconds * 1000 : null;
+}
+
+class GeminiCallError extends Error {
+  constructor(message: string, readonly status: number, readonly retryAfterMs: number | null) {
+    super(message);
+  }
+}
 const CLAUDE_MODELS = [
   ...(Deno.env.get("CLAUDE_MODEL")?.trim() ? [Deno.env.get("CLAUDE_MODEL")!.trim()] : []),
   "claude-sonnet-5-5",
@@ -158,24 +237,30 @@ async function generateGeminiStructuredJson<T>(
   parts: Array<{ text: string } | { inline_data: { mime_type: string; data: string } }>,
   systemInstruction: string,
   responseSchema: Record<string, unknown>,
-  options?: { models?: string[]; timeoutMs?: number },
+  options?: { models?: string[]; timeoutMs?: number; budgetMs?: number },
 ): Promise<{ data: T; modelUsed: string }> {
   const timeoutMs = options?.timeoutMs ?? 18_000;
-  const candidateModels = Array.from(
+  // The whole chain must answer before the browser gives up (30-35 s)
+  const deadline = Date.now() + (options?.budgetMs ?? 26_000);
+  const preferred =
+    options?.models && options.models.length > 0 ? options.models : [GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL];
+  const discovered = await discoverGeminiModels(apiKey);
+  const chain = Array.from(
     new Set(
-      (options?.models && options.models.length > 0
-        ? options.models
-        : [GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL]
-      ).filter(Boolean),
+      [lastGoodModel, ...preferred, ...discovered, ...GEMINI_STABLE_FALLBACKS].filter(
+        (m): m is string => Boolean(m),
+      ),
     ),
   );
+  // Benched models go last rather than nowhere: if every model is benched, still try them
+  const candidateModels = [...chain.filter((m) => !isBenched(m)), ...chain.filter((m) => isBenched(m))];
 
-  const callModel = async (model: string): Promise<{ data: T; modelUsed: string }> => {
+  const callModel = async (model: string, callTimeout: number): Promise<{ data: T; modelUsed: string }> => {
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(callTimeout),
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
@@ -196,7 +281,7 @@ async function generateGeminiStructuredJson<T>(
     if (!response.ok) {
       const errStatus = String(payload?.error?.status || response.status);
       const errMsg = String(payload?.error?.message || `HTTP ${response.status}`);
-      throw new Error(`${response.status} ${errStatus}: ${errMsg}`);
+      throw new GeminiCallError(`${response.status} ${errStatus}: ${errMsg}`, response.status, retryDelayMs(payload));
     }
 
     const candidateParts = payload?.candidates?.[0]?.content?.parts;
@@ -209,51 +294,46 @@ async function generateGeminiStructuredJson<T>(
     return { data: JSON.parse(text) as T, modelUsed: model };
   };
 
-  let lastError: Error | null = null;
-  for (let i = 0; i < candidateModels.length; i++) {
-    const model = candidateModels[i];
-    try {
-      return await callModel(model);
-    } catch (err: unknown) {
-      lastError = err instanceof Error ? err : new Error(String(err));
-      const message = lastError.message;
-      const lower = message.toLowerCase();
-      const isTimeout =
-        lastError.name === "TimeoutError" ||
-        lastError.name === "AbortError" ||
-        lower.includes("timed out") ||
-        lower.includes("aborted");
-      const shouldFallback =
-        isTimeout ||
-        message.includes("400") ||
-        message.includes("403") ||
-        message.includes("404") ||
-        message.includes("429") ||
-        message.includes("500") ||
-        message.includes("502") ||
-        message.includes("503") ||
-        message.includes("504") ||
-        lower.includes("not found") ||
-        lower.includes("not supported") ||
-        lower.includes("unavailable") ||
-        lower.includes("high demand") ||
-        lower.includes("overloaded") ||
-        lower.includes("invalid") ||
-        lower.includes("permission") ||
-        lower.includes("fetch") ||
-        lower.includes("network");
-
-      if (shouldFallback && i < candidateModels.length - 1) {
-        console.warn(
-          `[IGNO API] Model "${model}" failed (${message}); retrying with "${candidateModels[i + 1]}".`,
-        );
-        continue;
+  // A failure on one model never ends the chain: the next model is tried.
+  //  - 429 (quota used up): benched until Google's retry time, next model at once.
+  //  - 404 / 403 (not available to this key): benched for hours, next model at once.
+  //  - 503 / 500 / timeout (busy): one short second try, then benched briefly.
+  const failures: string[] = [];
+  for (const model of candidateModels) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 1_500) break;
+      try {
+        const result = await callModel(model, Math.min(timeoutMs, remaining));
+        lastGoodModel = model;
+        benchedUntil.delete(model);
+        return result;
+      } catch (err: unknown) {
+        const e = err instanceof Error ? err : new Error(String(err));
+        const timedOut = e.name === "TimeoutError" || e.name === "AbortError";
+        const status = e instanceof GeminiCallError ? e.status : 0;
+        failures.push(`${model}: ${(timedOut ? "timed out" : e.message).slice(0, 160)}`);
+        if (status === 429) {
+          bench(model, (e as GeminiCallError).retryAfterMs ?? BENCH_QUOTA_MS);
+          break;
+        }
+        if (status === 404 || status === 403 || (status === 400 && /not (found|supported)/i.test(e.message))) {
+          bench(model, BENCH_MISSING_MS);
+          break;
+        }
+        const busy = timedOut || status === 503 || status === 500 || /high demand|overloaded/i.test(e.message);
+        if (busy && attempt === 0 && deadline - Date.now() > 4_000) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          continue;
+        }
+        if (busy) bench(model, BENCH_BUSY_MS);
+        break;
       }
-      throw lastError;
     }
+    if (deadline - Date.now() < 1_500) break;
   }
-
-  throw lastError ?? new Error("AI 팀장 응답을 가져오지 못했습니다.");
+  console.warn(`[IGNO API] Every Gemini model failed:\n${failures.join("\n")}`);
+  throw new Error(failures.length ? failures.join(" | ") : "AI 팀장 응답을 가져오지 못했습니다.");
 }
 
 async function generateClaudeStructuredJson<T>(
@@ -940,8 +1020,9 @@ Deno.serve(async (req: Request) => {
               systemInstruction,
               chatGeminiSchema,
               {
-                models: [GEMINI_FAST_MODEL, "gemini-2.5-flash", GEMINI_PRIMARY_MODEL],
+                models: [GEMINI_FAST_MODEL, GEMINI_PRIMARY_MODEL],
                 timeoutMs: 12_000,
+                budgetMs: 24_000,
               },
             );
 

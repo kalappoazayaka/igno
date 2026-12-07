@@ -652,6 +652,58 @@ export async function requestTaskReview(params: {
   }
 }
 
+/**
+ * The lead's answer when the AI cannot reply (model overloaded, network down, no key):
+ * built from the task's own brief, so the question still gets a useful, grounded answer.
+ * The constraints closest to the question (shared two-character chunks) come first.
+ */
+export function offlineLeadReply(params: {
+  candidateName: string
+  trackCategory?: TrackCategory
+  task: TaskScenario
+  question: string
+}): { reply: string; taggedHint: string; modelUsed: string } {
+  const { candidateName, trackCategory = 'design', task, question } = params
+  const chunks = (text: string) => {
+    const t = text.replace(/\s+/g, '')
+    const set = new Set<string>()
+    for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2))
+    return set
+  }
+  const asked = chunks(question)
+  const ranked = (task.constraints || [])
+    .map((c, i) => {
+      let score = 0
+      chunks(c).forEach((k) => {
+        if (asked.has(k)) score++
+      })
+      return { c, i, score }
+    })
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, 2)
+    .map((r) => r.c)
+
+  const focus = ranked.length
+    ? `이번 과제에서 먼저 지켜야 할 건 ${ranked.map((c) => `"${c}"`).join(', ')}예요.`
+    : `브리프의 요약(${task.summary})을 기준으로 판단해 주세요.`
+  const close =
+    trackCategory === 'sales'
+      ? '결정한 이유는 마진·ROI 같은 숫자로 보여 주면 리뷰 때 바로 확인할게요.'
+      : '왜 그렇게 정했는지 타깃과 제약 조건으로 설명해 주면 리뷰 때 바로 확인할게요.'
+
+  return {
+    reply: `${candidateName} 님, 지금 회의 중이라 짧게 남길게요. ${focus} ${close}`,
+    taggedHint: ranked[0] ?? task.subject,
+    modelUsed: 'offline-brief',
+  }
+}
+
+/** Failures the user cannot fix by rephrasing: the lead answers from the brief instead. */
+function isAiUnavailable(err: unknown): boolean {
+  if (!(err instanceof ApiClientError)) return true
+  return !['INVALID_QUESTION', 'INVALID_JSON', 'INVALID_PAYLOAD', 'ORIGIN_NOT_ALLOWED'].includes(err.code)
+}
+
 export async function requestLeadChat(params: {
   candidateName: string
   trackTitle: string
@@ -662,6 +714,20 @@ export async function requestLeadChat(params: {
   question: string
   history: ChatMessage[]
 }): Promise<{ reply: string; taggedHint: string; modelUsed: string }> {
+  try {
+    return await requestLeadChatFromAi(params)
+  } catch (err) {
+    if (!isAiUnavailable(err)) throw err
+    console.warn('[IGNO] AI lead unavailable; answering from the brief.', err)
+    return offlineLeadReply(params)
+  }
+}
+
+async function requestLeadChatFromAi(params: Parameters<typeof requestLeadChat>[0]): Promise<{
+  reply: string
+  taggedHint: string
+  modelUsed: string
+}> {
   if (detectedMode === 'server') {
     return postJson('/api/lead-chat', params, undefined, undefined, 30_000)
   }
