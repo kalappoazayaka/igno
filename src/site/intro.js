@@ -89,6 +89,27 @@ export function initIntro() {
 
   if (hero) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-ready')))
 
+  // Pinned hero: scroll progress 0 to 1 while the pin holds, for the CSS (--hero-p).
+  // heroScene.ts measures the same progress for the planet.
+  if (hero && !reduceMotion) {
+    let heroQueued = false
+    const updateHeroProgress = () => {
+      heroQueued = false
+      const r = hero.getBoundingClientRect()
+      const travel = Math.max(1, r.height - window.innerHeight)
+      const p = Math.min(1, Math.max(0, -r.top / travel))
+      hero.style.setProperty('--hero-p', p.toFixed(4))
+    }
+    const queueHeroProgress = () => {
+      if (heroQueued) return
+      heroQueued = true
+      requestAnimationFrame(updateHeroProgress)
+    }
+    window.addEventListener('scroll', queueHeroProgress, { passive: true })
+    window.addEventListener('resize', queueHeroProgress)
+    updateHeroProgress()
+  }
+
   const heroStage = document.getElementById('heroStage')
   if (hero && heroStage) {
     requestAnimationFrame(() => {

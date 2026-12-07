@@ -28,6 +28,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  * rings (Cassini & Encke gaps), real planetary oblateness and tilt, and
  * full depth occlusion so the back half of the ring disappears behind the globe.
  * Theme-aware textures ensure crisp editorial contrast in both light and dark modes.
+ * The hero is pinned while it scrolls by; over that stretch the planet leads the
+ * motion: it grows, turns its rings open, spins and rises (see `render`).
  */
 
 const INNER_R = 1.28
@@ -207,6 +209,15 @@ function radialTexture(stops: [number, string][]) {
   const tex = new CanvasTexture(canvas)
   tex.colorSpace = SRGBColorSpace
   return tex
+}
+
+/** 0 to 1 as `p` runs from `a` to `b`, clamped. */
+function segment(p: number, a: number, b: number) {
+  return Math.min(1, Math.max(0, (p - a) / (b - a)))
+}
+
+function easeInOutCubic(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
 function easeOutCubic(t: number) {
@@ -391,9 +402,11 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   const onPointerDown = () => {
     if (hovered) pulse = 1
   }
+  // Progress through the pinned hero (same measure as --hero-p in intro.js)
   const onScroll = () => {
     const r = hero.getBoundingClientRect()
-    scrollP = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)))
+    const travel = Math.max(1, r.height - window.innerHeight)
+    scrollP = Math.min(1, Math.max(0, -r.top / travel))
   }
   const finePointer = window.matchMedia('(hover: hover)').matches
   if (finePointer && !reduceMotion) {
@@ -401,7 +414,10 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
     hero.addEventListener('pointerleave', onPointerLeave)
     hero.addEventListener('pointerdown', onPointerDown)
   }
-  if (!reduceMotion) window.addEventListener('scroll', onScroll, { passive: true })
+  if (!reduceMotion) {
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+  }
 
   /* ---------- Animation loop (paused offscreen) ---------- */
   const clock = new Clock()
@@ -410,6 +426,8 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   let visible = true
   let hoverScale = 1
   let isDarkTheme = false
+  let spin = 0
+  let scrollEased = 0
 
   function render() {
     raf = 0
@@ -417,28 +435,36 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
     const dt = Math.min(0.05, clock.getDelta())
     const k = (rate: number) => Math.min(1, dt * rate)
 
+    // Scroll choreography, smoothed so wheel steps glide
+    scrollEased += (scrollP - scrollEased) * k(9)
+    const sp = scrollEased
+    const lead = easeInOutCubic(segment(sp, 0, 0.62)) // grow, open the rings, rise
+    const settle = easeInOutCubic(segment(sp, 0.62, 1)) // ease back a little as the line lands
+
     const grow = reduceMotion ? 1 : easeOutCubic((t - 0.08) / 1.05)
     hoverScale += ((hovered ? 1.03 : 1) + pulse * 0.025 - hoverScale) * k(3.5)
-    body.scale.setScalar(Math.max(0.001, grow * hoverScale))
+    const zoom = 1 + lead * (small ? 0.4 : 0.55) - settle * 0.08
+    body.scale.setScalar(Math.max(0.001, grow * hoverScale * zoom))
 
     pointer.lerp(target, k(3))
     pulse = Math.max(0, pulse - dt * 1.4)
 
     // Smooth axial rotation & serene pointer lean (keeps the ring plane open and crisp)
     if (!reduceMotion) {
-      planet.rotation.y += dt * 0.09
+      spin += dt * 0.09
     }
-    body.position.y = Math.sin(t * 0.65) * 0.045
+    planet.rotation.y = spin + sp * 3.2
+    tiltGroup.rotation.x = 0.38 + lead * 0.42
+    tiltGroup.rotation.z = -0.34 + lead * 0.22
+    body.position.y = Math.sin(t * 0.65) * 0.045 + lead * 0.42
     body.rotation.y = pointer.x * 0.14
     body.rotation.x = -pointer.y * 0.11
 
     // Sunlight tracks pointer subtly while maintaining crisp crescent shading
     sun.position.set(5 + pointer.x * 2.2, 3.5 + pointer.y * 1.5, 6.5)
 
-    // Scroll drift
-    camera.position.y = -scrollP * 1.2
     const baseExposure = isDarkTheme ? 1.08 : 1.02
-    renderer.toneMappingExposure = baseExposure * (1 - scrollP * 0.25) + 0.08
+    renderer.toneMappingExposure = baseExposure + 0.08 + lead * 0.06
 
     renderer.render(scene, camera)
     if (visible && !reduceMotion) raf = requestAnimationFrame(render)

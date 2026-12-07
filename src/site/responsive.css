@@ -212,8 +212,16 @@ html {
 
   /* ---- Hero ---- */
   .hero {
-    min-height: 100svh;
+    height: 180svh;
+  }
+
+  .hero-pin {
     padding: calc(72px + env(safe-area-inset-top)) var(--gutter) 96px;
+  }
+
+  /* The floating dock spans the bottom centre on phones */
+  .hero-scroll-cue {
+    display: none;
   }
 
   .hero-orb-slot {
@@ -393,8 +401,23 @@ html {
 }
 
 @media (max-width: 639px) {
+  .floating-dock {
+    gap: 8px;
+  }
+
+  .floating-theme-pill,
+  .floating-cta {
+    height: 44px;
+  }
+
   .floating-theme-pill {
-    padding: 0 10px;
+    padding: 0 11px;
+  }
+
+  .floating-cta {
+    gap: 8px;
+    padding: 0 18px 0 20px;
+    font-size: 13px;
   }
 
   .floating-theme-pill .igno-theme-toggle {
@@ -509,9 +532,24 @@ html {
 
 @media (max-height: 520px) and (orientation: landscape) {
   .hero {
-    min-height: auto;
+    height: auto;
+  }
+
+  .hero-pin {
+    position: relative;
+    height: auto;
     padding-top: 72px;
     padding-bottom: 72px;
+  }
+
+  .hero-scroll-copy,
+  .hero-scroll-cue {
+    display: none;
+  }
+
+  .hero-logo-wrap {
+    opacity: 1;
+    transform: none;
   }
 }
 

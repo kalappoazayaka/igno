@@ -478,11 +478,12 @@ ol {
   gap: 10px;
 }
 
+/* Both pills share one height; the CTA's padding suits its "모의근무 시작" label */
 .floating-theme-pill {
   display: inline-flex;
   align-items: center;
-  height: 44px;
-  padding: 0 10px 0 14px;
+  height: 46px;
+  padding: 0 14px 0 16px;
   border-radius: var(--radius-pill);
   background: var(--ivory);
   border: 1px solid var(--border);
@@ -491,14 +492,14 @@ ol {
 .floating-cta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 20px;
+  gap: 10px;
+  height: 46px;
+  padding: 0 22px 0 24px;
   border-radius: var(--radius-pill);
   background: var(--charcoal);
   color: var(--ivory);
   border: 1px solid rgba(253, 251, 247, 0.2);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -690,15 +691,26 @@ ol {
    Section 0: Centerpiece Motion Orb + IGNO Logo (#top)
    ========================================================================== */
 
+/* The hero is taller than the screen; its pin stays put while it scrolls by.
+   intro.js writes the scroll progress (0 to 1) to --hero-p, and heroScene.ts
+   drives the planet from the same progress. */
 .hero {
+  --hero-p: 0;
   position: relative;
-  min-height: 100svh;
+  height: 220svh;
+  background: var(--ivory);
+}
+
+.hero-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 48px var(--gutter);
-  background: var(--ivory);
   overflow: hidden;
+  isolation: isolate;
 }
 
 .hero-center {
@@ -739,6 +751,83 @@ ol {
 .hero.is-ready .hero-logo {
   opacity: 1;
   transform: none;
+}
+
+/* Scroll: the logo leaves first, then the line rises in under the planet */
+.hero-logo-wrap {
+  opacity: clamp(0, 1 - var(--hero-p) * 6, 1);
+  transform: translateY(calc(var(--hero-p) * -120px));
+}
+
+.hero-scroll-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(56px, 11vh, 120px);
+  z-index: 5;
+  margin: 0;
+  padding: 0 var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.4vw, 46px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--charcoal);
+  word-break: keep-all;
+  pointer-events: none;
+}
+
+.hero-scroll-copy em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.hero-scroll-line {
+  --a: clamp(0, (var(--hero-p) - 0.24) * 6, 1);
+  display: block;
+  opacity: var(--a);
+  transform: translateY(calc((1 - var(--a)) * 28px));
+}
+
+.hero-scroll-line + .hero-scroll-line {
+  --a: clamp(0, (var(--hero-p) - 0.34) * 6, 1);
+}
+
+.hero-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, calc(16px + env(safe-area-inset-bottom)));
+  z-index: 5;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: clamp(0, 1 - var(--hero-p) * 10, 1);
+  pointer-events: none;
+}
+
+.hero-scroll-cue::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 28px;
+  margin: 8px auto 0;
+  background: currentColor;
+  transform-origin: top;
+  animation: hero-cue 1.8s var(--ease-editorial) infinite;
+}
+
+@keyframes hero-cue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
 }
 
 .hero-lockup {
@@ -2223,6 +2312,27 @@ ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* No pinned scroll: a plain one-screen hero */
+  .hero {
+    height: auto;
+  }
+
+  .hero-pin {
+    position: relative;
+    min-height: 100svh;
+    height: auto;
+  }
+
+  .hero-scroll-copy,
+  .hero-scroll-cue {
+    display: none;
+  }
+
+  .hero-logo-wrap {
+    opacity: 1;
+    transform: none;
+  }
+
   .hero-logo,
   [data-stagger] > * {
     opacity: 1 !important;
@@ -2321,7 +2431,7 @@ ol {
 }
 
 /* Hero: morning light falls from the upper right */
-.hero::before {
+.hero-pin::before {
   content: "";
   position: absolute;
   inset: 0;

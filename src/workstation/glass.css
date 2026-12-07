@@ -39,6 +39,7 @@
 
 /* ---------- Glass surfaces ---------- */
 .ws-topbar-menu,
+.ws-topbar-reset,
 .ws-floating-theme-pill {
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
@@ -222,6 +223,7 @@
   .ws-pass,
   .ws-sheet,
   .ws-topbar-menu,
+  .ws-topbar-reset,
   .ws-floating-theme-pill,
   .ws-actionbar {
     background-color: var(--ivory);
@@ -234,6 +236,7 @@
   .ws-pass,
   .ws-sheet,
   .ws-topbar-menu,
+  .ws-topbar-reset,
   .ws-floating-theme-pill,
   .ws-actionbar,
   .ws-filter {
