@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- IGNO tab icon: the symbol without the wordmark, ivory on an ink tile (as in the logo's mark cell).
+       Lines are drawn heavier than in src/components/brand.tsx so the stairs hold at 16px. -->
+  <defs>
+    <clipPath id="s"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
+    <mask id="p" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
+      <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
+      <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="8" stroke-miterlimit="10" />
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#141414" />
+  <g transform="translate(35 37) scale(1.69)" color="#FDFBF7">
+    <g transform="translate(0 12)">
+      <g mask="url(#p)">
+        <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="7" />
+        <circle cx="178" cy="84.3" r="55" fill="currentColor" />
+      </g>
+      <g clip-path="url(#s)">
+        <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
+        <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
+        <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
+        <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="10" />
+        <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="miter" stroke-miterlimit="10" />
+      </g>
+    </g>
+  </g>
+</svg>
