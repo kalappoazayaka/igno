@@ -206,47 +206,32 @@
         </div>
       </div>
 
-      <!-- Product preview: the first work email of the UI/UX track -->
-      <figure class="hero-preview">
-        <div class="hp-window" data-lit data-tilt role="img" aria-label="UI/UX 트랙 첫 업무 메일. 가입 2단계 이탈률 38.4%, 목표 18.0% 이하">
-          <div class="hp-bar" aria-hidden="true">
-            <span>받은편지함</span>
-            <span class="hp-time">09:00</span>
-          </div>
-          <div class="hp-body" aria-hidden="true">
-            <ol class="hp-list">
-              <li class="is-active"><span class="hp-time">09:00</span><span>오전 화면 문제 찾기</span></li>
-              <li><span class="hp-time">11:00</span><span>핵심 화면 설계 제출</span></li>
-              <li><span class="hp-time">??:??</span><span>돌발 상황 대응</span></li>
-              <li><span class="hp-time">16:00</span><span>개발팀 전달 문서 완성</span></li>
-            </ol>
-            <div class="hp-mail">
-              <p class="hp-from"><strong>윤서연 리드</strong> · SOLV Mobility Pay</p>
-              <p class="hp-subject">[오전 과제] 간편결제 가입 중 38.4%가 나가는 이유 찾기</p>
-              <p class="hp-text">
-                지난주 업데이트한 가입 과정 2단계(본인인증 + 약관 동의)에서 38.4%의 사용자가 중간에 나가고 있습니다.
-                오전 팀 회의 전까지 무엇부터 고칠지 정리해 주세요.
-              </p>
-              <div class="hp-metric">
-                <div class="hp-metric-head">
-                  <span>2단계 이탈률 · 최근 7일</span>
-                  <strong>38.4%</strong>
-                </div>
-                <div class="hp-meter">
-                  <span class="hp-meter-fill"></span>
-                  <span class="hp-meter-goal"></span>
-                </div>
-                <span class="hp-meter-note">목표 18.0% 이하</span>
-              </div>
-              <dl class="hp-facts">
-                <div><dt>안내 글자 대비</dt><dd>3.1 : 1 <span>기준 4.5 : 1</span></dd></div>
-                <div><dt>가입 완료 평균</dt><dd>112초 <span>이전 58초</span></dd></div>
-              </dl>
-            </div>
-          </div>
-        </div>
-        <figcaption>UI/UX 트랙에 출근하면 받는 첫 업무 메일</figcaption>
-      </figure>
+      <!-- Floating notes: what the first workday hands you, drifting around the light orb -->
+      <div class="hero-float" id="heroFloat">
+        <ul class="hf-list" aria-label="UI/UX 트랙 첫 출근 날 받는 일">
+          <li class="hf-note" style="--x: 2%; --y: 4%; --depth: 0.5; --i: 0">
+            <span class="hf-chip"><span class="hf-time">09:00</span>첫 업무 메일이 도착했어요</span>
+          </li>
+          <li class="hf-note" style="--x: 60%; --y: 12%; --depth: 0.9; --i: 1">
+            <span class="hf-chip"><strong>윤서연 리드</strong> · SOLV Mobility Pay</span>
+          </li>
+          <li class="hf-note hf-note--lead" style="--x: 0%; --y: 60%; --depth: 1.2; --i: 2">
+            <span class="hf-chip">
+              <span class="hf-kicker">오전 과제</span>
+              <span>간편결제 가입 중 <em>38.4%</em>가 나가는 이유 찾기</span>
+            </span>
+          </li>
+          <li class="hf-note" style="--x: 64%; --y: 52%; --depth: 0.7; --i: 3">
+            <span class="hf-chip">목표 이탈률 <strong>18.0%</strong> 이하</span>
+          </li>
+          <li class="hf-note hf-note--quiet" style="--x: 56%; --y: 84%; --depth: 0.4; --i: 4">
+            <span class="hf-chip"><span class="hf-time">11:00</span>핵심 화면 설계 제출</span>
+          </li>
+          <li class="hf-note hf-note--quiet" style="--x: 10%; --y: 92%; --depth: 0.3; --i: 5">
+            <span class="hf-chip"><span class="hf-time">16:00</span>개발팀 전달 문서 완성</span>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <!-- ====================================================================
@@ -272,27 +257,73 @@
         </button>
       </div>
 
-      <h2 class="manifesto-title reveal">
-        우리는 <em>경력 없는 신입</em>에게
-        진짜 <em>첫 출근</em>을 건넵니다.
-      </h2>
+      <div class="manifesto-head">
+        <h2 class="manifesto-title reveal">
+          우리는 <em>경력 없는 신입</em>에게
+          진짜 <em>첫 출근</em>을 건넵니다.
+        </h2>
 
-      <div class="manifesto-note glass reveal" data-lit>
-        <p class="manifesto-pull">
-          “경력 같은 신입을 뽑는다는데, 그 첫 경력은 대체 어디서 쌓으라는 걸까요?”
-        </p>
-        <div class="manifesto-prose">
-          <p>
-            대학교 4학년 가을, 채용 공고를 열면 비슷한 문장이 계속 나옵니다. ‘신입 모집, 단 유관 실무 경험자 우대.’
-            인턴 자리는 한 학기에 손에 꼽을 만큼 좁고, 서류를 겨우 넘겨 면접장에 가면 면접관이 묻습니다.
-            “실제 현장에서 부딪혀 본 문제를 어떻게 풀어내셨나요?” 여기서 대답이 막히는 취준생이 많습니다.
+        <dl class="manifesto-facts" data-stagger>
+          <div class="mf-fact glass" data-lit>
+            <dt>가상 회사에서 보내는 근무 한 번</dt>
+            <dd><span data-count="60">60</span><small>분</small></dd>
+          </div>
+          <div class="mf-fact glass" data-lit>
+            <dt>지금 출근할 수 있는 직무</dt>
+            <dd><span data-count="4">4</span><small>개 트랙</small></dd>
+          </div>
+          <div class="mf-fact glass" data-lit>
+            <dt>직무 고르기부터 퇴근 보고까지</dt>
+            <dd><span data-count="4">4</span><small>단계</small></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="manifesto-lower">
+        <ol class="manifesto-scenes" data-stagger aria-label="네 장면으로 보는 IGNO">
+          <li>
+            <button type="button" class="mf-scene glass" data-lit data-scene="0">
+              <span class="mf-scene-no">01</span>
+              <span>새벽 두 시, 빈 자소서 커서 앞에서 멈춘 밤</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="mf-scene glass" data-lit data-scene="1">
+              <span class="mf-scene-no">02</span>
+              <span>첫 과제는 오전 9시 2분의 메일로 옵니다</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="mf-scene glass" data-lit data-scene="2">
+              <span class="mf-scene-no">03</span>
+              <span>결과물보다 판단 순서를 기록합니다</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="mf-scene glass" data-lit data-scene="3">
+              <span class="mf-scene-no">04</span>
+              <span>학생은 무료로, 대학이 출발선을 엽니다</span>
+            </button>
+          </li>
+        </ol>
+
+        <div class="manifesto-note glass reveal" data-lit>
+          <p class="manifesto-pull">
+            “경력 같은 신입을 뽑는다는데, 그 첫 경력은 대체 어디서 쌓으라는 걸까요?”
           </p>
-          <p>
-            팀 IGNITE는 이 문제 때문에 IGNO(Ignite × Innovation)를 만들었습니다.
-            이력서 빈칸은 보통 자격증과 수료증으로 채웁니다. IGNO에서는 학생이 가상 회사에 출근해
-            60분 동안 깨진 센서 데이터를 고치고, 중간에 들어오는 팀장 지시도 받아 처리합니다.
-            입사하고 나서야 겪던 첫 출근을 입사 전에 미리 해 보자는 생각입니다.
-          </p>
+          <div class="manifesto-prose">
+            <p>
+              대학교 4학년 가을, 채용 공고를 열면 비슷한 문장이 계속 나옵니다. ‘신입 모집, 단 유관 실무 경험자 우대.’
+              인턴 자리는 한 학기에 손에 꼽을 만큼 좁고, 서류를 겨우 넘겨 면접장에 가면 면접관이 묻습니다.
+              “실제 현장에서 부딪혀 본 문제를 어떻게 풀어내셨나요?” 여기서 대답이 막히는 취준생이 많습니다.
+            </p>
+            <p>
+              팀 IGNITE는 이 문제 때문에 IGNO(Ignite × Innovation)를 만들었습니다.
+              이력서 빈칸은 보통 자격증과 수료증으로 채웁니다. IGNO에서는 학생이 가상 회사에 출근해
+              60분 동안 깨진 센서 데이터를 고치고, 중간에 들어오는 팀장 지시도 받아 처리합니다.
+              입사하고 나서야 겪던 첫 출근을 입사 전에 미리 해 보자는 생각입니다.
+            </p>
+          </div>
         </div>
       </div>
     </section>

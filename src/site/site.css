@@ -54,11 +54,13 @@
 .gb-overlay-newtab {
   color: #fdfbf7b8;
   text-decoration: none;
-  transition: color 180ms ease;
 }
 
-.gb-overlay-newtab:hover {
-  color: var(--ivory);
+/* Inverts like the close button next to it: ivory pill, charcoal text */
+.gb-overlay-newtab:hover,
+.gb-overlay-newtab:focus-visible {
+  background: var(--ivory);
+  color: var(--charcoal);
 }
 
 .gb-overlay-close {

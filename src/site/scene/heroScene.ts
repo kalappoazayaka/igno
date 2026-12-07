@@ -44,10 +44,12 @@ type SceneHandle = { destroy: () => void }
 export interface SceneLayout {
   /** Element inside `hero` the object stands behind. null places it at `at`. */
   anchor?: string | null
-  /** Object width in px (ring included). Default: 32% of the canvas, at most 460. */
+  /** Object width in px (ring included). Default: 29% of the canvas, at most 420. */
   width?: number
   /** Object centre as fractions of the canvas when there is no anchor (default 0.7, 0.4). */
   at?: [number, number]
+  /** Object centre as fractions of the anchor's box. Without it the object sits up and to the right of the anchor. */
+  anchorAt?: [number, number]
 }
 
 /* Ashima 3D simplex noise (MIT), used to move the glass surface */
@@ -120,7 +122,7 @@ function easeOutCubic(t: number) {
  * @param hero   section that drives pointer and scroll
  */
 export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: SceneLayout = {}): SceneHandle | null {
-  const { anchor: anchorSelector = '.hero-preview', width: fixedWidth, at = [0.7, 0.4] } = layout
+  const { anchor: anchorSelector = null, width: fixedWidth, at = [0.7, 0.4], anchorAt } = layout
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const small = window.matchMedia('(max-width: 800px)').matches
 
@@ -318,11 +320,18 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
     const hr = host.getBoundingClientRect()
     const ar = anchorEl?.getBoundingClientRect()
     const wide = w > 1080
-    const targetPxW = fixedWidth ?? (wide ? Math.min(460, w * 0.32) : Math.min(320, w * 0.78))
+    const targetPxW = fixedWidth ?? (wide ? Math.min(420, w * 0.29) : Math.min(270, w * 0.64))
     const objHpx = targetPxW * (OBJ_H / OBJ_W)
     // wide: up and to the right of the card; narrow: in the gap above the card
-    const ax = ar ? (wide ? ar.left - hr.left + ar.width * 0.74 : w * 0.5) : w * at[0]
-    const ay = ar ? ar.top - hr.top - objHpx * 0.16 : h * at[1]
+    let ax = w * at[0]
+    let ay = h * at[1]
+    if (ar && anchorAt) {
+      ax = ar.left - hr.left + ar.width * anchorAt[0]
+      ay = ar.top - hr.top + ar.height * anchorAt[1]
+    } else if (ar) {
+      ax = wide ? ar.left - hr.left + ar.width * 0.74 : w * 0.5
+      ay = ar.top - hr.top - objHpx * 0.16
+    }
 
     const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
     const worldPerPx = (halfH * 2) / h

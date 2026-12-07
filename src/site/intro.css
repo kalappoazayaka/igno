@@ -2638,7 +2638,6 @@ ol {
   transition: opacity 0.7s var(--ease-reveal), transform 0.8s var(--ease-reveal), border-color 200ms ease;
 }
 
-
 .cap-cell {
   transition: opacity 0.7s var(--ease-reveal), transform 0.8s var(--ease-reveal), background-color 200ms ease;
 }
@@ -2654,9 +2653,6 @@ ol {
 
 .btn-primary.hero-cta:hover:not(:disabled) {
   gap: 10px;
-}
-
-@media (hover: none) {
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2684,206 +2680,8 @@ ol {
 }
 
 /* ==========================================================================
-   Hero: text on the left, the first work email on the right
+   Hero: text on the left, the light orb and its floating notes on the right
    ========================================================================== */
-
-.hero-preview {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  margin: 0;
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.9s var(--ease-reveal) 0.6s, transform 1s var(--ease-reveal) 0.6s;
-}
-
-.hero.is-ready .hero-preview {
-  opacity: 1;
-  transform: none;
-}
-
-.hp-window {
-  overflow: hidden;
-  background: var(--ivory);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  text-align: left;
-}
-
-.hp-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--sand);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.hp-time {
-  font-variant-numeric: tabular-nums;
-  color: var(--stone);
-}
-
-.hp-body {
-  display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
-}
-
-.hp-list {
-  margin: 0;
-  padding: 8px 0;
-  list-style: none;
-  border-right: 1px solid var(--border);
-}
-
-.hp-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 16px;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--stone);
-  word-break: keep-all;
-}
-
-.hp-list li.is-active {
-  background: var(--sand);
-  color: var(--charcoal);
-  box-shadow: inset 2px 0 0 var(--charcoal);
-}
-
-.hp-mail {
-  padding: 24px;
-}
-
-.hp-from {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.hp-from strong {
-  font-weight: 600;
-  color: var(--charcoal);
-}
-
-.hp-subject {
-  margin-top: 8px;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--charcoal);
-  word-break: keep-all;
-  text-wrap: balance;
-}
-
-.hp-text {
-  margin-top: 12px;
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: var(--muted);
-  word-break: keep-all;
-}
-
-.hp-metric {
-  margin-top: 20px;
-  padding: 16px;
-  background: var(--sand);
-  border-radius: 12px;
-}
-
-.hp-metric-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.hp-metric-head strong {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--revise);
-}
-
-.hp-meter {
-  position: relative;
-  margin-top: 16px;
-  height: 8px;
-  border-radius: 4px;
-  background: #14141414;
-}
-
-.hp-meter-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 4px;
-  background: var(--revise);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  transition: transform 1.2s var(--ease-editorial) 1.2s;
-}
-
-.hero.is-ready .hp-meter-fill {
-  transform: scaleX(0.384);
-}
-
-.hp-meter-goal {
-  position: absolute;
-  left: 18%;
-  top: -4px;
-  width: 2px;
-  height: 16px;
-  background: var(--charcoal);
-}
-
-.hp-meter-note {
-  display: block;
-  margin-top: 8px;
-  margin-left: calc(18% - 4px);
-  font-size: 12px;
-  color: var(--graphite);
-}
-
-.hp-facts {
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.hp-facts dt {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.hp-facts dd {
-  margin-top: 4px;
-  font-size: 15px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--charcoal);
-}
-
-.hp-facts dd span {
-  margin-left: 4px;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--stone);
-}
-
-.hero-preview figcaption {
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--stone);
-  text-align: left;
-}
 
 @media (min-width: 1081px) {
   .hero {
@@ -2932,41 +2730,6 @@ ol {
   .hero {
     flex-direction: column;
     gap: 48px;
-  }
-
-  .hero-preview {
-    max-width: 640px;
-  }
-}
-
-@media (max-width: 640px) {
-  .hp-body {
-    grid-template-columns: 1fr;
-  }
-
-  .hp-list {
-    display: none;
-  }
-
-  .hp-mail {
-    padding: 20px;
-  }
-
-  .hp-text {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-preview {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-
-  .hp-meter-fill {
-    transform: scaleX(0.384) !important;
-    transition: none !important;
   }
 }
 
@@ -3065,59 +2828,8 @@ ol {
     radial-gradient(50% 60% at 8% 100%, var(--light-cool) 0%, rgba(227, 232, 238, 0) 70%);
 }
 
-.hero-copy,
-.hero-preview {
+.hero-copy {
   z-index: 5;
-}
-
-/* The email card becomes a glass pane in front of the light orb */
-.hp-window {
-  background: var(--glass-fill);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  backdrop-filter: blur(22px) saturate(1.4);
-}
-
-.hp-bar {
-  background: rgba(253, 251, 247, 0.5);
-  border-bottom-color: rgba(20, 20, 20, 0.07);
-}
-
-.hp-body {
-  grid-template-columns: 1fr;
-}
-
-.hp-list {
-  display: none;
-}
-
-.hp-metric {
-  background: rgba(253, 251, 247, 0.62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(20, 20, 20, 0.04);
-}
-
-.hp-meter {
-  background: rgba(20, 20, 20, 0.08);
-}
-
-.hp-meter-fill {
-  box-shadow: 0 0 12px rgba(155, 59, 46, 0.35);
-}
-
-@media (min-width: 1081px) {
-  .hero-preview {
-    justify-self: start;
-    align-self: end;
-    max-width: 460px;
-    margin-top: 300px;
-  }
-}
-
-@media (max-width: 1080px) {
-  .hero-preview {
-    margin-top: 140px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
