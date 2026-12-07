@@ -72,6 +72,10 @@
     </div>
   </div>
 
+  <!-- The planet's stage: fixed over the page so it can travel from the hero to the footer.
+       It lands on each .orbit-slot (src/site/scene/heroScene.ts). -->
+  <div class="planet-stage" id="heroStage" aria-hidden="true"></div>
+
   <main>
     <!-- ====================================================================
          SECTION 0: INTERACTIVE MOTION ORB + IGNO LOGO ONLY (#top)
@@ -79,7 +83,6 @@
     <section class="hero" id="top">
       <!-- Pinned while the hero scrolls by: the planet leads, then the line below rises in -->
       <div class="hero-pin">
-      <div class="hero-stage" id="heroStage" aria-hidden="true"></div>
       <div class="hero-center">
         <div class="hero-orb-slot" aria-hidden="true"></div>
         <div class="hero-logo-wrap">
@@ -131,6 +134,7 @@
           <span class="idx">01</span>
           <span>우리가 만든 이유</span>
         </span>
+        <div class="orbit-slot" aria-hidden="true"></div>
         <span>Manifesto</span>
       </div>
 
@@ -177,6 +181,7 @@
           <span class="idx">02</span>
           <span>문제와 근거</span>
         </span>
+        <div class="orbit-slot" aria-hidden="true"></div>
         <span>학생 · 대학 · 기업</span>
       </div>
 
@@ -222,6 +227,7 @@
           <span class="idx">03</span>
           <span>첫 출근 하루</span>
         </span>
+        <div class="orbit-slot" aria-hidden="true"></div>
         <span>Workday</span>
       </div>
 
@@ -330,6 +336,7 @@
           <span class="idx">04</span>
           <span>평가 방식</span>
         </span>
+        <div class="orbit-slot" aria-hidden="true"></div>
         <span>Process over output</span>
       </div>
 
@@ -465,6 +472,7 @@
           <span class="idx">05</span>
           <span>도입 안내</span>
         </span>
+        <div class="orbit-slot" aria-hidden="true"></div>
         <span>개인 · 대학 · 기업</span>
       </div>
 
@@ -534,6 +542,7 @@
          SECTION 06: EDITORIAL CONTACT & FOOTER (#contact — Dark #141414)
          ==================================================================== -->
     <footer class="contact-footer is-dark" id="contact" data-spot>
+      <div class="orbit-slot orbit-slot--footer" aria-hidden="true"></div>
       <h2 class="footer-headline reveal">
         첫 출근을 앞둔 학생에게, <br class="br-desktop" /><em>미리 걸어볼 계단을.</em>
       </h2>

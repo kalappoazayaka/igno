@@ -28,8 +28,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  * rings (Cassini & Encke gaps), real planetary oblateness and tilt, and
  * full depth occlusion so the back half of the ring disappears behind the globe.
  * Theme-aware textures ensure crisp editorial contrast in both light and dark modes.
- * The hero is pinned while it scrolls by; over that stretch the planet leads the
- * motion: it grows, turns its rings open, spins and rises (see `render`).
+ * With `journey` (the intro page) the scene runs on a fixed full-screen stage: while the
+ * pinned hero scrolls by, the planet grows, turns its rings open, spins and rises; after
+ * it, the planet travels down the whole page, landing on each section's slot and tucking
+ * toward the right edge between them (see `render`).
  */
 
 const INNER_R = 1.28
@@ -48,6 +50,12 @@ export interface SceneLayout {
   at?: [number, number]
   /** Object centre as fractions of the anchor's box. Without it the object sits up and to the right of the anchor. */
   anchorAt?: [number, number]
+  /**
+   * Intro page only: selector of the landing slots, in page order. Turns on the pinned-hero
+   * choreography and the travel through the page; `host` must then be a fixed full-screen stage
+   * and `anchor` the hero's slot.
+   */
+  journey?: string
 }
 
 function createSaturnSurfaceTexture(dark: boolean): CanvasTexture {
@@ -220,6 +228,14 @@ function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
+function smoothstep(t: number) {
+  return t * t * (3 - 2 * t)
+}
+
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t
+}
+
 function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3)
 }
@@ -229,7 +245,7 @@ function easeOutCubic(t: number) {
  * @param hero   section that drives pointer and scroll
  */
 export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: SceneLayout = {}): SceneHandle | null {
-  const { anchor: anchorSelector = null, width: fixedWidth, fitAnchor = false, at = [0.7, 0.4], anchorAt } = layout
+  const { anchor: anchorSelector = null, width: fixedWidth, fitAnchor = false, at = [0.7, 0.4], anchorAt, journey } = layout
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const small = window.matchMedia('(max-width: 800px)').matches
 
@@ -347,6 +363,17 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   const OBJ_W = OUTER_R * 2 + 0.16
   const OBJ_H = 2.65
   const anchorEl = anchorSelector ? hero.querySelector<HTMLElement>(anchorSelector) : null
+  const story = Boolean(journey && anchorEl)
+  const slots = story ? Array.from(document.querySelectorAll<HTMLElement>(journey!)) : []
+  let worldPerPx = 0.01
+
+  /** Puts the object's centre at (x, y) px in the stage, `pxW` px wide. */
+  function place(x: number, y: number, pxW: number) {
+    const w = host.clientWidth || 1
+    const h = host.clientHeight || 1
+    world.scale.setScalar((pxW * worldPerPx) / OBJ_W)
+    world.position.set((x - w / 2) * worldPerPx, -(y - h / 2) * worldPerPx, 0)
+  }
 
   function frame() {
     const w = host.clientWidth || 1
@@ -354,6 +381,9 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
+    worldPerPx = (halfH * 2) / h
+    if (story) return // placed every frame in render()
 
     const hr = host.getBoundingClientRect()
     const ar = anchorEl?.getBoundingClientRect()
@@ -373,13 +403,16 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
       ax = wide ? ar.left - hr.left + ar.width * 0.74 : w * 0.5
       ay = ar.top - hr.top - objHpx * 0.16
     }
-
-    const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
-    const worldPerPx = (halfH * 2) / h
-    world.scale.setScalar((targetPxW * worldPerPx) / OBJ_W)
-    world.position.set((ax - w / 2) * worldPerPx, -(ay - h / 2) * worldPerPx, 0)
+    place(ax, ay, targetPxW)
   }
   frame()
+
+  /** Centre and width of an element, in stage px. */
+  function box(el: HTMLElement) {
+    const hr = host.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    return { x: r.left - hr.left + r.width / 2, y: r.top - hr.top + r.height / 2, w: r.width }
+  }
 
   /* ---------- Interaction ---------- */
   const pointer = new Vector2(0, 0)
@@ -402,11 +435,14 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   const onPointerDown = () => {
     if (hovered) pulse = 1
   }
-  // Progress through the pinned hero (same measure as --hero-p in intro.js)
+  // Without a journey (guidebook cover, track picker): a gentle drift as the host scrolls away
   const onScroll = () => {
+    if (story) {
+      if (reduceMotion) wake() // the planet still has to follow the hero out of view
+      return
+    }
     const r = hero.getBoundingClientRect()
-    const travel = Math.max(1, r.height - window.innerHeight)
-    scrollP = Math.min(1, Math.max(0, -r.top / travel))
+    scrollP = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)))
   }
   const finePointer = window.matchMedia('(hover: hover)').matches
   if (finePointer && !reduceMotion) {
@@ -414,10 +450,7 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
     hero.addEventListener('pointerleave', onPointerLeave)
     hero.addEventListener('pointerdown', onPointerDown)
   }
-  if (!reduceMotion) {
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-  }
+  if (!reduceMotion || story) window.addEventListener('scroll', onScroll, { passive: true })
 
   /* ---------- Animation loop (paused offscreen) ---------- */
   const clock = new Clock()
@@ -427,7 +460,67 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   let hoverScale = 1
   let isDarkTheme = false
   let spin = 0
-  let scrollEased = 0
+  let scrollEased = window.scrollY
+
+  /**
+   * The intro's scroll story. Returns where the object goes and how it is posed.
+   * In the hero (pinned): `lead` grows it, opens the rings and lifts it; `settle` eases back.
+   * After the hero: slot to slot, by scroll. Slot i is "reached" when its centre crosses the
+   * focus line (45% down the screen); in between, the object glides from one to the next,
+   * shrinking and tucking toward the right edge so it crosses as little content as it can.
+   */
+  function storyPose(sy: number) {
+    const vw = host.clientWidth || 1
+    const vh = host.clientHeight || 1
+    const heroR = hero.getBoundingClientRect()
+    const heroTop = heroR.top + window.scrollY
+    const travel = Math.max(1, heroR.height - vh)
+    const hp = reduceMotion ? 0 : Math.min(1, Math.max(0, (sy - heroTop) / travel))
+    const zoomMax = small ? 0.4 : 0.55
+    let lead = easeInOutCubic(segment(hp, 0, 0.62))
+    const settle = easeInOutCubic(segment(hp, 0.62, 1))
+    const heroBox = box(anchorEl!)
+    const pose = { x: heroBox.x, y: heroBox.y, w: heroBox.w, zoom: 1 + lead * zoomMax - settle * 0.08, lift: lead * 0.42, lead, sway: 0 }
+
+    const pinEnd = heroTop + heroR.height - vh
+    if (reduceMotion || !slots.length || sy <= pinEnd) return pose
+
+    // Past the hero: travel. Box 0 is the hero slot at its final size.
+    const focus = vh * 0.45
+    const maxScroll = Math.max(pinEnd + 1, document.documentElement.scrollHeight - vh)
+    const boxes = [{ ...heroBox, w: heroBox.w * (1 + zoomMax - 0.08) }]
+    const reach = [pinEnd]
+    for (const el of slots) {
+      const b = box(el)
+      boxes.push(b)
+      const at = Math.min(maxScroll, b.y + window.scrollY - focus)
+      reach.push(Math.max(reach[reach.length - 1] + 1, at))
+    }
+    let i = 0
+    while (i < reach.length - 1 && sy >= reach[i + 1]) i++
+    lead = 1
+    if (i === reach.length - 1) {
+      return { x: boxes[i].x, y: boxes[i].y, w: boxes[i].w, zoom: 1, lift: 0, lead, sway: 0 }
+    }
+    const tt = (sy - reach[i]) / (reach[i + 1] - reach[i])
+    const e = smoothstep(tt)
+    // Leaving the hero, it shrinks and heads right early, clear of the hero's closing line
+    const eSide = i === 0 ? easeOutCubic(tt) : e
+    const bump = i > 0 ? Math.sin(Math.PI * tt) : 0
+    let w = lerp(boxes[i].w, boxes[i + 1].w, eSide) * (1 - 0.5 * bump)
+    let x = lerp(boxes[i].x, boxes[i + 1].x, eSide)
+    x = lerp(x, vw - w * 0.15, bump * 0.9) // tuck into the right edge between sections
+    w = Math.max(1, w)
+    return {
+      x,
+      y: lerp(boxes[i].y, boxes[i + 1].y, e),
+      w,
+      zoom: 1,
+      lift: i === 0 ? lerp(0.42, 0, e) : 0,
+      lead,
+      sway: Math.sin(Math.PI * tt),
+    }
+  }
 
   function render() {
     raf = 0
@@ -435,36 +528,37 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
     const dt = Math.min(0.05, clock.getDelta())
     const k = (rate: number) => Math.min(1, dt * rate)
 
-    // Scroll choreography, smoothed so wheel steps glide
-    scrollEased += (scrollP - scrollEased) * k(9)
-    const sp = scrollEased
-    const lead = easeInOutCubic(segment(sp, 0, 0.62)) // grow, open the rings, rise
-    const settle = easeInOutCubic(segment(sp, 0.62, 1)) // ease back a little as the line lands
-
     const grow = reduceMotion ? 1 : easeOutCubic((t - 0.08) / 1.05)
     hoverScale += ((hovered ? 1.03 : 1) + pulse * 0.025 - hoverScale) * k(3.5)
-    const zoom = 1 + lead * (small ? 0.4 : 0.55) - settle * 0.08
-    body.scale.setScalar(Math.max(0.001, grow * hoverScale * zoom))
-
     pointer.lerp(target, k(3))
     pulse = Math.max(0, pulse - dt * 1.4)
+    if (!reduceMotion) spin += dt * 0.09
+    const baseExposure = isDarkTheme ? 1.08 : 1.02
 
-    // Smooth axial rotation & serene pointer lean (keeps the ring plane open and crisp)
-    if (!reduceMotion) {
-      spin += dt * 0.09
+    if (story) {
+      // Smoothed scroll so wheel steps glide; positions come from the live layout
+      scrollEased = reduceMotion ? window.scrollY : scrollEased + (window.scrollY - scrollEased) * k(9)
+      const pose = storyPose(scrollEased)
+      place(pose.x, pose.y, pose.w)
+      body.scale.setScalar(Math.max(0.001, grow * hoverScale * pose.zoom))
+      planet.rotation.y = spin + scrollEased * 0.003
+      tiltGroup.rotation.x = 0.38 + pose.lead * 0.42 - pose.sway * 0.1
+      tiltGroup.rotation.z = -0.34 + pose.lead * 0.22 + pose.sway * 0.18
+      body.position.y = Math.sin(t * 0.65) * 0.045 + pose.lift
+      renderer.toneMappingExposure = baseExposure + 0.08 + pose.lead * 0.06
+    } else {
+      body.scale.setScalar(Math.max(0.001, grow * hoverScale))
+      planet.rotation.y = spin
+      body.position.y = Math.sin(t * 0.65) * 0.045
+      // Scroll drift
+      camera.position.y = -scrollP * 1.2
+      renderer.toneMappingExposure = baseExposure * (1 - scrollP * 0.25) + 0.08
     }
-    planet.rotation.y = spin + sp * 3.2
-    tiltGroup.rotation.x = 0.38 + lead * 0.42
-    tiltGroup.rotation.z = -0.34 + lead * 0.22
-    body.position.y = Math.sin(t * 0.65) * 0.045 + lead * 0.42
     body.rotation.y = pointer.x * 0.14
     body.rotation.x = -pointer.y * 0.11
 
     // Sunlight tracks pointer subtly while maintaining crisp crescent shading
     sun.position.set(5 + pointer.x * 2.2, 3.5 + pointer.y * 1.5, 6.5)
-
-    const baseExposure = isDarkTheme ? 1.08 : 1.02
-    renderer.toneMappingExposure = baseExposure + 0.08 + lead * 0.06
 
     renderer.render(scene, camera)
     if (visible && !reduceMotion) raf = requestAnimationFrame(render)

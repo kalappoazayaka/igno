@@ -115,8 +115,11 @@ export function initIntro() {
     requestAnimationFrame(() => {
       import('./scene/heroScene')
         .then(({ mountHeroScene }) => {
-          const layout = { anchor: '.hero-orb-slot', anchorAt: [0.5, 0.5], fitAnchor: true }
-          if (mountHeroScene(heroStage, hero, layout)) hero.classList.add('has-stage')
+          const layout = { anchor: '.hero-orb-slot', anchorAt: [0.5, 0.5], fitAnchor: true, journey: '.orbit-slot' }
+          if (mountHeroScene(heroStage, hero, layout)) {
+            hero.classList.add('has-stage')
+            heroStage.classList.add('is-on')
+          }
         })
         .catch(() => {})
     })
