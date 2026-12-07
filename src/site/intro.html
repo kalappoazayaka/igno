@@ -1,50 +1,21 @@
-  <!-- Sticky top bar -->
+  <!-- Minimal Top Bar: Menu Button Only -->
   <header class="topbar" id="topbar">
-    <span class="topbar-progress" id="topbarProgress" aria-hidden="true"></span>
-    <a href="#top" class="topbar-brand" aria-label="IGNO 맨 위로">
-      <span class="lockup lockup--sm">
-        <span class="lockup-mark">
-          <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <g transform="translate(0 12)">
-        <defs>
-          <clipPath id="igno-stair-nav"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
-          <mask id="igno-portal-nav" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
-            <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
-            <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
-          </mask>
-        </defs>
-        <g mask="url(#igno-portal-nav)">
-          <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
-          <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
-        </g>
-        <g clip-path="url(#igno-stair-nav)">
-          <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
-          <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
-          <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
-          <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
-          <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
-        </g>
-      </g>
-    </svg>
-        </span>
-        <span class="lockup-word">IGNO</span>
-      </span>
-    </a>
-    <nav class="topbar-nav" aria-label="주요 섹션">
-      <a href="#problem">왜 필요한가</a>
-      <a href="#demo">하루 흐름</a>
-      <a href="#principles">평가 방식</a>
-      <a href="#adoption">도입 요금</a>
-    </nav>
-    <div class="topbar-actions">
-      <span class="theme-slot" id="themeSlot"></span>
-      <a href="#workstation" class="btn btn-primary btn-sm topbar-cta">출근해 보기</a>
-      <button type="button" class="topbar-menu" id="menuOpenBtn" aria-label="전체 목차 열기" aria-expanded="false">
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-      </button>
-    </div>
+    <button type="button" class="topbar-menu" id="menuOpenBtn" aria-label="전체 목차 열기" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
   </header>
+
+  <!-- Bottom-Right Floating Dock: Dark Mode Toggle & Clock-in CTA -->
+  <div class="floating-dock" aria-label="빠른 도구">
+    <div class="floating-theme-pill">
+      <span class="theme-slot" id="themeSlot"></span>
+    </div>
+    <a href="#workstation" class="floating-cta" id="floatingClockInBtn">
+      <span>출근하기</span>
+      <span class="floating-cta-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
 
   <!-- Full-Screen Slide-Down Menu Overlay -->
   <div class="menu-overlay is-dark" id="menuOverlay" aria-hidden="true">
@@ -78,7 +49,7 @@
       </a>
       <a href="#demo" class="menu-link">
         <span class="menu-link-main"><span class="menu-link-num">03</span><span class="menu-link-title">A Day at IGNO</span></span>
-        <span class="menu-link-sub">하루 흐름과 직무 트랙 4개</span>
+        <span class="menu-link-sub">하루 흐름과 직무 트랙 5개</span>
       </a>
       <a href="#principles" class="menu-link">
         <span class="menu-link-main"><span class="menu-link-num">04</span><span class="menu-link-title">Process over Output</span></span>
@@ -134,104 +105,41 @@
 
   <main>
     <!-- ====================================================================
-         SECTION 0: 3D PARALLAX EDITORIAL HERO (#top)
+         SECTION 0: INTERACTIVE MOTION ORB + IGNO LOGO ONLY (#top)
          ==================================================================== -->
     <section class="hero" id="top">
-      <!-- 3D stage: frosted glass light orb and portal ring, drawn with WebGL (src/site/scene/heroScene.ts) -->
       <div class="hero-stage" id="heroStage" aria-hidden="true"></div>
-      <!-- Center Editorial Spotlight: IGNO Logo Centerpiece + Flagship Slogan Typography -->
-      <div class="hero-copy">
-        <span class="hero-eyebrow">AI 모의근무 · Team IGNITE</span>
-
-        <h1 class="hero-slogan-lockup" aria-label="IGNO — 첫 커리어에 불을 붙이다.">
-          <span class="hero-slogan-line hero-slogan-top">첫 커리어에</span>
-
-          <span class="hero-logo-axis">
-            <span class="hero-axis-rule" aria-hidden="true">
-              <span class="hero-axis-label">Ignite</span>
-              <i></i>
-            </span>
-
-            <span class="lockup hero-lockup" aria-label="IGNO">
-              <span class="lockup-mark">
-                <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <g transform="translate(0 12)">
-                    <defs>
-                      <clipPath id="igno-stair-hero"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
-                      <mask id="igno-portal-hero" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
-                        <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
-                        <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
-                      </mask>
-                    </defs>
-                    <g mask="url(#igno-portal-hero)">
-                      <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
-                      <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
-                    </g>
-                    <g clip-path="url(#igno-stair-hero)">
-                      <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
-                      <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
-                      <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
-                      <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
-                      <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
-                    </g>
+      <div class="hero-center">
+        <div class="hero-orb-slot" aria-hidden="true"></div>
+        <h1 class="hero-logo" aria-label="IGNO">
+          <span class="lockup hero-lockup">
+            <span class="lockup-mark">
+              <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g transform="translate(0 12)">
+                  <defs>
+                    <clipPath id="igno-stair-hero"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
+                    <mask id="igno-portal-hero" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
+                      <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
+                      <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
+                    </mask>
+                  </defs>
+                  <g mask="url(#igno-portal-hero)">
+                    <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+                    <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
                   </g>
-                </svg>
-              </span>
-              <span class="lockup-word">IGNO</span>
+                  <g clip-path="url(#igno-stair-hero)">
+                    <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
+                    <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
+                    <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
+                    <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
+                    <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
+                  </g>
+                </g>
+              </svg>
             </span>
-
-            <span class="hero-axis-rule hero-axis-rule--right" aria-hidden="true">
-              <i></i>
-              <span class="hero-axis-label">Innovation</span>
-            </span>
+            <span class="lockup-word">IGNO</span>
           </span>
-
-          <span class="hero-slogan-line hero-slogan-bottom">불을 붙이다.</span>
         </h1>
-
-        <p class="hero-sub-slogan">
-          <span class="hero-en-tagline">Enter, prepared.</span>
-          <span class="hero-sub-divider" aria-hidden="true">·</span>
-          <span>입사 전 첫 출근, 한 계단씩 일의 세계로</span>
-        </p>
-
-        <p class="hero-lead">
-          자소서 첫 줄을 못 채우고 커서만 보고 있던 취준생도,
-          수백 명 학생에게 실습처를 구해주지 못해 고민하던 대학 취업지원처 담당자도
-          IGNO에서는 실제 현장의 60분을 먼저 열어볼 수 있습니다.
-        </p>
-
-        <div class="hero-actions">
-          <a href="#workstation" class="btn btn-primary hero-cta" id="enterHeroBtn">가입 없이 출근해 보기</a>
-          <a href="#adoption" class="hero-cta-link">대학 담당자라면 도입 요금 보기</a>
-        </div>
-      </div>
-
-      <!-- Floating notes: feature-introduction phrases drifting around the light orb -->
-      <div class="hero-float" id="heroFloat">
-        <ul class="hf-list" aria-label="IGNO 주요 기능 소개">
-          <li class="hf-note" style="--x: 2%; --y: 5%; --depth: 0.55; --i: 0; --dx: 10px; --dy: -12px">
-            <span class="hf-chip"><strong>가볍게 직군 체험</strong> · 용어 없이 맛보기</span>
-          </li>
-          <li class="hf-note" style="--x: 54%; --y: 11%; --depth: 0.9; --i: 1; --dx: -12px; --dy: -10px">
-            <span class="hf-chip"><strong>AI 팀장 리뷰</strong> · 방향과 근거 피드백</span>
-          </li>
-          <li class="hf-note hf-note--lead" style="--x: 0%; --y: 56%; --depth: 1.2; --i: 2; --dx: 8px; --dy: -14px">
-            <span class="hf-chip">
-              <span class="hf-kicker">IGNO 워크스테이션</span>
-              <span class="hf-rotating" id="heroFeatureLine" aria-live="polite">입사 전, 실제 직무의 하루를 먼저 경험해요</span>
-            </span>
-          </li>
-          <li class="hf-note" style="--x: 58%; --y: 44%; --depth: 0.75; --i: 3; --dx: -10px; --dy: 12px">
-            <span class="hf-chip"><strong>실시간 질문</strong> · 헷갈릴 때 바로 묻기</span>
-          </li>
-          <li class="hf-note hf-note--quiet" style="--x: 50%; --y: 80%; --depth: 0.45; --i: 4; --dx: 12px; --dy: -9px">
-            <span class="hf-chip"><strong>돌발 변수 대응</strong> · 현장 같은 긴급 상황</span>
-          </li>
-          <li class="hf-note hf-note--quiet" style="--x: 6%; --y: 88%; --depth: 0.35; --i: 5; --dx: -9px; --dy: -11px">
-            <span class="hf-chip"><strong>과정 기반 인증서</strong> · 판단의 흐름 기록</span>
-          </li>
-        </ul>
       </div>
     </section>
 
@@ -258,73 +166,40 @@
         </button>
       </div>
 
-      <div class="manifesto-head">
-        <h2 class="manifesto-title reveal">
-          우리는 <em>경력 없는 신입</em>에게
-          진짜 <em>첫 출근</em>을 건넵니다.
-        </h2>
+      <h2 class="manifesto-title reveal">
+        우리는 <em>경력 없는 신입</em>에게
+        진짜 <em>첫 출근</em>을 건넵니다.
+      </h2>
 
-        <dl class="manifesto-facts" data-stagger>
-          <div class="mf-fact glass" data-lit>
-            <dt>가상 회사에서 보내는 근무 한 번</dt>
-            <dd><span data-count="60">60</span><small>분</small></dd>
-          </div>
-          <div class="mf-fact glass" data-lit>
-            <dt>지금 출근할 수 있는 직무</dt>
-            <dd><span data-count="4">4</span><small>개 트랙</small></dd>
-          </div>
-          <div class="mf-fact glass" data-lit>
-            <dt>직무 고르기부터 퇴근 보고까지</dt>
-            <dd><span data-count="4">4</span><small>단계</small></dd>
-          </div>
-        </dl>
-      </div>
+      <dl class="manifesto-facts" data-stagger>
+        <div class="mf-fact">
+          <dt>가상 회사에서 보내는 근무 한 번</dt>
+          <dd><span data-count="60">60</span><small>분</small></dd>
+        </div>
+        <div class="mf-fact">
+          <dt>지금 출근할 수 있는 직무</dt>
+          <dd><span data-count="5">5</span><small>개 트랙</small></dd>
+        </div>
+        <div class="mf-fact">
+          <dt>직무 고르기부터 퇴근 보고까지</dt>
+          <dd><span data-count="4">4</span><small>단계</small></dd>
+        </div>
+      </dl>
 
-      <div class="manifesto-lower">
-        <ol class="manifesto-scenes" data-stagger aria-label="네 장면으로 보는 IGNO">
-          <li>
-            <button type="button" class="mf-scene glass" data-lit data-scene="0">
-              <span class="mf-scene-no">01</span>
-              <span>새벽 두 시, 빈 자소서 커서 앞에서 멈춘 밤</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="mf-scene glass" data-lit data-scene="1">
-              <span class="mf-scene-no">02</span>
-              <span>첫 과제는 오전 9시 2분의 메일로 옵니다</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="mf-scene glass" data-lit data-scene="2">
-              <span class="mf-scene-no">03</span>
-              <span>결과물보다 판단 순서를 기록합니다</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="mf-scene glass" data-lit data-scene="3">
-              <span class="mf-scene-no">04</span>
-              <span>학생은 무료로, 대학이 출발선을 엽니다</span>
-            </button>
-          </li>
-        </ol>
-
-        <div class="manifesto-note glass reveal" data-lit>
-          <p class="manifesto-pull">
-            “경력 같은 신입을 뽑는다는데, 그 첫 경력은 대체 어디서 쌓으라는 걸까요?”
+      <div class="manifesto-note glass reveal" data-lit>
+        <p class="manifesto-pull">
+          “경력 같은 신입을 뽑는다는데, 그 첫 경력은 대체 어디서 쌓으라는 걸까요?”
+        </p>
+        <div class="manifesto-prose">
+          <p>
+            채용 공고마다 ‘유관 실무 경험자 우대’가 붙고, 인턴 자리는 손에 꼽을 만큼 좁습니다.
+            면접장에서 “실제 현장에서 부딪혀 본 문제를 어떻게 풀어내셨나요?”라는 질문 앞에 대답이 막히는 취준생이 많습니다.
           </p>
-          <div class="manifesto-prose">
-            <p>
-              대학교 4학년 가을, 채용 공고를 열면 비슷한 문장이 계속 나옵니다. ‘신입 모집, 단 유관 실무 경험자 우대.’
-              인턴 자리는 한 학기에 손에 꼽을 만큼 좁고, 서류를 겨우 넘겨 면접장에 가면 면접관이 묻습니다.
-              “실제 현장에서 부딪혀 본 문제를 어떻게 풀어내셨나요?” 여기서 대답이 막히는 취준생이 많습니다.
-            </p>
-            <p>
-              팀 IGNITE는 이 문제 때문에 IGNO(Ignite × Innovation)를 만들었습니다.
-              이력서 빈칸은 보통 자격증과 수료증으로 채웁니다. IGNO에서는 학생이 가상 회사에 출근해
-              60분 동안 깨진 센서 데이터를 고치고, 중간에 들어오는 팀장 지시도 받아 처리합니다.
-              입사하고 나서야 겪던 첫 출근을 입사 전에 미리 해 보자는 생각입니다.
-            </p>
-          </div>
+          <p>
+            IGNO(Ignite × Innovation)에서는 학생이 가상 회사에 출근해 60분 동안
+            불완전한 요청서를 되묻고, 시안과 데이터를 다듬으며, 중간에 들어오는 팀장 지시와 돌발 변수까지 처리합니다.
+            입사하고 나서야 겪던 첫 출근을 입사 전에 미리 해 보자는 생각입니다.
+          </p>
         </div>
       </div>
     </section>
@@ -351,32 +226,30 @@
       </div>
 
       <div class="capabilities" data-stagger>
-        <article class="cap-cell glass" data-lit data-tilt="4">
+        <article class="cap-cell glass" data-lit>
           <span class="cap-kicker">01 / 20대 취업준비생</span>
           <h3 class="cap-heading">자소서 첫 줄 앞에서 멈추는 손</h3>
           <p class="cap-body">
-            학점과 어학 점수는 성실하게 쌓았는데, 정작 자기소개서 직무 역량 칸을 열면 쓸 말이 없습니다.
-            인턴 기회는 소수에게 몰려 있고, 전공 수업에서 다룬 매끈한 예제 파일은 현업의 어지러운 데이터와 거리가 멉니다.
-            결국 취준생은 내가 이 직무와 맞는지 확인해 보지도 못한 채 수십 곳에 지원서를 냅니다.
+            학점과 자격증은 쌓았지만, 인턴 자리가 좁아 실제 현업의 어지러운 요청서나 데이터를 다뤄 본 적이 없습니다.
+            결국 내가 이 직무와 맞는지 확인해 보지도 못한 채 지원서를 냅니다.
           </p>
         </article>
 
-        <article class="cap-cell glass" data-lit data-tilt="4">
+        <article class="cap-cell glass" data-lit>
           <span class="cap-kicker">02 / 대학 취업지원처</span>
           <h3 class="cap-heading">특강만으로는 채워지지 않는 실무 감각</h3>
           <p class="cap-body">
-            취업 성과는 곧 대학과 학과의 평가 지표로 돌아옵니다.
-            하지만 취업지원처 담당자가 매 학기 수백 명 분량의 현장 실습처를 일일이 섭외하기는 어렵습니다.
-            이력서 첨삭과 특강 횟수를 아무리 늘려도, 학생이 직접 일해 본 경험이 없으면 면접에서 내놓을 근거가 부족합니다.
+            취업 성과는 대학 지표로 돌아오지만 매 학기 수백 명 분량의 현장 실습처를 섭외하기는 어렵습니다.
+            학생이 직접 일해 본 과정이 없으면 면접에서 내놓을 근거도 부족합니다.
           </p>
         </article>
 
-        <article class="cap-cell glass" data-lit data-tilt="4">
+        <article class="cap-cell glass" data-lit>
           <span class="cap-kicker">03 / 채용 현장 실무자</span>
           <h3 class="cap-heading">‘뽑아봐야 안다’는 비싼 시행착오</h3>
           <p class="cap-body">
-            잘 다듬은 자기소개서와 30분짜리 면접만으로 지원자가 실제 업무를 어떻게 풀어낼지 가늠하기는 쉽지 않습니다.
-            입사 후 실무 적응이 늦어지면 재교육 비용이 들고, 조기 퇴사로 이어지면 채용을 처음부터 다시 해야 합니다.
+            자기소개서와 짧은 면접만으로 지원자가 실제 업무를 어떻게 풀어낼지 가늠하기 어렵습니다.
+            입사 후 적응이 늦어지거나 조기 퇴사로 이어지면 재교육과 재채용 비용이 반복됩니다.
           </p>
         </article>
       </div>
@@ -384,14 +257,13 @@
       <!-- Interactive Schmidt & Hunter Validity Strip -->
       <div class="evidence-band reveal">
         <div class="evidence-copy">
-          <span class="overline" style="color: var(--muted);">연구 근거 · 항목을 눌러 비교</span>
-          <h3 style="font-family: var(--serif); font-size: clamp(24px, 2.6vw, 34px); line-height: 1.25; font-weight: 700; word-break: keep-all;">
+          <span class="overline evidence-overline">연구 근거 · 항목을 눌러 비교</span>
+          <h3 class="evidence-heading">
             가장 정확한 평가는, <br class="br-desktop" />일을 직접 시켜보는 것입니다.
           </h3>
-          <p style="font-size: 14px; line-height: 1.82; color: var(--graphite); word-break: keep-all;">
-            Schmidt와 Hunter가 85년 치 인사선발 연구를 종합한 메타분석(1998, <em lang="en">Psychological Bulletin</em>)은
-            다음과 같은 결과를 냈습니다. 실제 업무 과제를 수행하게 하는 작업 샘플 평가는
-            직무 성과 예측 타당도 0.54를 기록해, 학력 지표(0.10)보다 5.4배 높은 예측력을 보였습니다.
+          <p class="evidence-body">
+            Schmidt와 Hunter가 85년 치 인사선발 연구를 종합한 메타분석(1998, <em lang="en">Psychological Bulletin</em>)에서
+            실제 업무 과제를 수행하게 하는 작업 샘플 평가는 직무 성과 예측 타당도 0.54를 기록해 학력 지표(0.10)보다 5.4배 높은 예측력을 보였습니다.
           </p>
           <div class="evidence-callout glass" id="evidenceCallout">
             <strong>작업 샘플 평가 (r = 0.54)</strong>: 실제 업무와 같은 데이터와 제약 조건을 주고 처리 과정을 보는 방식으로,
@@ -438,27 +310,26 @@
 
       <div class="carousel-head reveal">
         <h2 class="carousel-title">A day as a <em lang="en">new hire.</em></h2>
-        <a href="#workstation" class="btn btn-invert btn-sm">출근해 보기</a>
       </div>
 
       <!-- How the first day runs -->
       <ol class="day-flow" data-stagger aria-label="모의근무 하루 흐름">
-        <li class="glass glass--dark" data-lit data-tilt="6">
+        <li class="glass glass--dark" data-lit>
           <span class="day-flow-num">01</span>
           <strong>직무 고르기</strong>
           <p>직무 트랙을 고르고 사원증에 들어갈 이름을 적습니다.</p>
         </li>
-        <li class="glass glass--dark" data-lit data-tilt="6">
+        <li class="glass glass--dark" data-lit>
           <span class="day-flow-num">02</span>
           <strong>입사시험</strong>
           <p>짧은 입사시험을 통과하면 아침 9시에 첫 업무 메일이 도착합니다.</p>
         </li>
-        <li class="glass glass--dark" data-lit data-tilt="6">
+        <li class="glass glass--dark" data-lit>
           <span class="day-flow-num">03</span>
           <strong>실무 과제</strong>
-          <p>결측치와 이상값이 섞인 데이터를 다룹니다. 일하는 중간에 AI 팀장이 기준을 바꾸기도 합니다.</p>
+          <p>불완전한 요청서와 원본 데이터를 다룹니다. 일하는 중간에 AI 팀장이 기준을 바꾸기도 합니다.</p>
         </li>
-        <li class="glass glass--dark" data-lit data-tilt="6">
+        <li class="glass glass--dark" data-lit>
           <span class="day-flow-num">04</span>
           <strong>퇴근 보고</strong>
           <p>결과와 일한 순서를 정리해 보고하면 과정 기록이 담긴 IGNIUM 인증서를 받습니다.</p>
@@ -468,49 +339,68 @@
       <!-- Available Tracks Launchpad -->
       <div class="track-launch-band" aria-label="지원 직무 트랙 바로가기">
         <div class="track-launch-head">
-          <span class="track-launch-eyebrow">직무 트랙 4개</span>
+          <span class="track-launch-eyebrow">직무 트랙 5개</span>
           <p class="track-launch-note">카드를 고르면 그 직무의 첫날로 바로 출근합니다.</p>
         </div>
-        <div class="track-launch-grid" data-stagger>
-          <a href="#workstation?track=uiux" class="track-launch-card glass glass--dark" data-lit data-tilt="5" data-track-launch="uiux">
-            <div class="track-launch-meta">
-              <span class="track-launch-code">디자인 01</span>
-              <span class="track-launch-tag">UI/UX</span>
-            </div>
-            <strong class="track-launch-title">UI/UX 프로덕트 디자인</strong>
-            <span class="track-launch-desc">SOLV Pay UX 감사 · 접근성 개선 · 개발 핸드오프</span>
-            <span class="track-launch-cta">이 직무로 출근 →</span>
-          </a>
 
-          <a href="#workstation?track=brand" class="track-launch-card glass glass--dark" data-lit data-tilt="5" data-track-launch="brand">
-            <div class="track-launch-meta">
-              <span class="track-launch-code">디자인 02</span>
-              <span class="track-launch-tag">브랜드</span>
-            </div>
-            <strong class="track-launch-title">브랜드 아이덴티티</strong>
-            <span class="track-launch-desc">Atelier NORE 워드마크 · 컬러 시스템 · 가이드라인</span>
-            <span class="track-launch-cta">이 직무로 출근 →</span>
-          </a>
+        <div class="track-launch-group">
+          <div class="track-launch-group-label">디자인 · 3개 세부 직군</div>
+          <div class="track-launch-grid track-launch-grid--3" data-stagger>
+            <a href="#workstation?track=uiux" class="track-launch-card glass glass--dark" data-lit data-track-launch="uiux">
+              <div class="track-launch-meta">
+                <span class="track-launch-code">디자인 01</span>
+                <span class="track-launch-tag">UX·UI</span>
+              </div>
+              <strong class="track-launch-title">UX·UI 프로덕트 디자인</strong>
+              <span class="track-launch-desc">SOLV Pay 온보딩 개선 · A/B 시안 · Dev Mode QA</span>
+              <span class="track-launch-cta">이 직무로 출근 →</span>
+            </a>
 
-          <a href="#workstation?track=sales-b2b" class="track-launch-card track-launch-card--sales glass glass--dark" data-lit data-tilt="5" data-track-launch="sales-b2b">
-            <div class="track-launch-meta">
-              <span class="track-launch-code">영업 03</span>
-              <span class="track-launch-tag">B2B</span>
-            </div>
-            <strong class="track-launch-title">영업 · B2B 솔루션</strong>
-            <span class="track-launch-desc">CRM 더티 리드(BANT) 정제 · 25% 마진율 방어 협상</span>
-            <span class="track-launch-cta">이 직무로 출근 →</span>
-          </a>
+            <a href="#workstation?track=brand" class="track-launch-card glass glass--dark" data-lit data-track-launch="brand">
+              <div class="track-launch-meta">
+                <span class="track-launch-code">디자인 02</span>
+                <span class="track-launch-tag">BX·브랜드</span>
+              </div>
+              <strong class="track-launch-title">BX·브랜드 / 그래픽 디자인</strong>
+              <span class="track-launch-desc">Atelier NORE 키비주얼 · 인쇄 제약 조율 · PDF/X-4 감리</span>
+              <span class="track-launch-cta">이 직무로 출근 →</span>
+            </a>
 
-          <a href="#workstation?track=sales-retail" class="track-launch-card track-launch-card--sales glass glass--dark" data-lit data-tilt="5" data-track-launch="sales-retail">
-            <div class="track-launch-meta">
-              <span class="track-launch-code">영업 04</span>
-              <span class="track-launch-tag">유통</span>
-            </div>
-            <strong class="track-launch-title">영업관리 · 유통/리테일</strong>
-            <span class="track-launch-desc">거래처 더티 로그 정제 · 판촉 ROI 검증 · 납기 클레임 방어</span>
-            <span class="track-launch-cta">이 직무로 출근 →</span>
-          </a>
+            <a href="#workstation?track=content" class="track-launch-card glass glass--dark" data-lit data-track-launch="content">
+              <div class="track-launch-meta">
+                <span class="track-launch-code">디자인 03</span>
+                <span class="track-launch-tag">콘텐츠·커머스</span>
+              </div>
+              <strong class="track-launch-title">콘텐츠 / 커머스 디자인</strong>
+              <span class="track-launch-desc">LUMEN Market 프로모션(WIN26) · 피드백 조율 · 5종 매체 납품</span>
+              <span class="track-launch-cta">이 직무로 출근 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="track-launch-group">
+          <div class="track-launch-group-label">영업 · 영업관리 · 2개 세부 직군</div>
+          <div class="track-launch-grid track-launch-grid--2" data-stagger>
+            <a href="#workstation?track=sales-b2b" class="track-launch-card track-launch-card--sales glass glass--dark" data-lit data-track-launch="sales-b2b">
+              <div class="track-launch-meta">
+                <span class="track-launch-code">영업 01</span>
+                <span class="track-launch-tag">B2B</span>
+              </div>
+              <strong class="track-launch-title">영업 · B2B 솔루션</strong>
+              <span class="track-launch-desc">CRM 더티 리드(BANT) 정제 · 25% 마진율 방어 협상</span>
+              <span class="track-launch-cta">이 직무로 출근 →</span>
+            </a>
+
+            <a href="#workstation?track=sales-retail" class="track-launch-card track-launch-card--sales glass glass--dark" data-lit data-track-launch="sales-retail">
+              <div class="track-launch-meta">
+                <span class="track-launch-code">영업 02</span>
+                <span class="track-launch-tag">유통</span>
+              </div>
+              <strong class="track-launch-title">영업관리 · 유통/리테일</strong>
+              <span class="track-launch-desc">거래처 더티 로그 정제 · 판촉 ROI 검증 · 납기 클레임 방어</span>
+              <span class="track-launch-cta">이 직무로 출근 →</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -569,8 +459,8 @@
           <div class="value-extra">
             <div class="value-extra-inner">
               회사에서는 아침에 받은 요구사항이 저녁까지 그대로 가는 날이 드뭅니다.
-              학생이 95% 수율 기준을 막 맞췄을 때 AI 팀장이 기준을 97%로 올리고 추가 확인을 요청합니다.
-              그래서 답안을 외워서는 풀 수 없습니다. 바뀐 기준에 맞춰 기존 분석을 어떻게 고치는지는
+              학생이 첫 시안을 막 정리했을 때 AI 팀장이 긴급 스펙 변경이나 추상적 수정 요청을 던집니다.
+              그래서 답안을 외워서는 풀 수 없습니다. 바뀐 기준에 맞춰 기존 안을 어떻게 고치고 조율하는지는
               면접관도 알고 싶어 하는 부분입니다.
             </div>
           </div>
@@ -586,7 +476,7 @@
           </button>
           <div class="value-extra">
             <div class="value-extra-inner">
-              IGNO는 작업을 어떻게 정리했는지, 오류를 어떤 순서로 찾았는지, 돌발 상황에서 복구하는 데 얼마나 걸렸는지를 로그로 남깁니다.
+              IGNO는 작업을 어떻게 정리했는지, 누락된 조건을 어떤 순서로 확인했는지, 돌발 상황에서 조율하는 데 어떻게 대응했는지를 로그로 남깁니다.
               업무를 마친 학생은 정량 지표와 과정 요약이 담긴 역량 인증서(IGNIUM)를 받습니다.
               학생은 이 인증서를 자기소개서나 면접에서 근거로 쓸 수 있고,
               기업은 지원자가 실제로 어떻게 일하는지 채용 전에 확인할 수 있습니다.
@@ -605,7 +495,7 @@
           <div class="value-extra">
             <div class="value-extra-inner">
               직무 강의는 이론을 설명하고, 코딩테스트는 개발 직군의 정답만 채점합니다.
-              IGNO는 품질·공정·경영지원·마케팅처럼 정답이 하나로 정해지지 않는 직무를 다루고,
+              IGNO는 디자인·영업·경영지원처럼 정답이 하나로 정해지지 않는 직무를 다루고,
               학생은 비용 부담 없이 실제 업무를 끝까지 해 봅니다.
               <table class="mini-compare">
                 <thead>
@@ -627,7 +517,7 @@
                     <td>대상 직무</td>
                     <td>과정마다 상이</td>
                     <td>개발 직군 중심</td>
-                    <td class="is-igno">비개발·공정·경영까지 확장</td>
+                    <td class="is-igno">디자인·영업·경영까지 확장</td>
                   </tr>
                   <tr>
                     <td>평가 근거</td>
@@ -687,10 +577,9 @@
       </div>
 
       <div class="plan-grid" data-stagger>
-        <article class="plan-card glass" data-lit data-tilt="5">
+        <article class="plan-card glass" data-lit>
           <div class="plan-card-top">
             <span class="plan-card-name">학과형</span>
-            
           </div>
           <p class="plan-card-who">학과 · 단과대 · 사업단</p>
           <p class="plan-card-price">연 300만 원</p>
@@ -714,7 +603,7 @@
             </div>
           </dl>
         </article>
-        <article class="plan-card is-featured glass glass--dark" data-lit data-tilt="5">
+        <article class="plan-card is-featured glass glass--dark" data-lit>
           <div class="plan-card-top">
             <span class="plan-card-name">취업지원처형</span>
             <span class="plan-card-chip">주력</span>
@@ -741,10 +630,9 @@
             </div>
           </dl>
         </article>
-        <article class="plan-card glass" data-lit data-tilt="5">
+        <article class="plan-card glass" data-lit>
           <div class="plan-card-top">
             <span class="plan-card-name">대학 맞춤형</span>
-            
           </div>
           <p class="plan-card-who">연합 대학 · 대형 산학협력단</p>
           <p class="plan-card-price">연 2,000만 원~</p>

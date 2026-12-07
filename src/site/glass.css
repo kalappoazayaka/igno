@@ -6,21 +6,31 @@
    Tokens (--glass-*, --light-*) live in :root in intro.css.
    ========================================================================== */
 
-/* ---------- Top bar: a glass strip over whatever scrolls beneath ---------- */
+/* ---------- Floating controls: frosted glass pills over whatever scrolls beneath ---------- */
 .topbar {
-  background: rgba(253, 251, 247, 0.62);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.topbar-menu {
+  background: rgba(253, 251, 247, 0.82);
+  border-color: rgba(20, 20, 20, 0.12);
+  box-shadow: 0 10px 28px -12px rgba(20, 20, 20, 0.22);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 }
 
-.topbar.is-scrolled {
-  border-bottom-color: rgba(20, 20, 20, 0.08);
-  box-shadow: 0 8px 24px -16px rgba(72, 52, 28, 0.25);
+.floating-theme-pill {
+  background: rgba(253, 251, 247, 0.86);
+  border-color: rgba(20, 20, 20, 0.12);
+  box-shadow: 0 10px 28px -12px rgba(20, 20, 20, 0.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 
-.topbar-menu {
-  background: rgba(253, 251, 247, 0.6);
-  border-color: rgba(20, 20, 20, 0.12);
+.floating-cta {
+  box-shadow: 0 12px 28px -10px rgba(20, 20, 20, 0.35);
 }
 
 /* ---------- Section light: a warm key from the upper right, a cool fill below ---------- */
@@ -86,159 +96,29 @@
   transition: background-position 0.3s ease;
 }
 
-/* ---------- Manifesto: title with three facts, the four scenes beside the story ---------- */
-.manifesto-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
-  align-items: end;
-  gap: 48px;
-}
-
-.manifesto-facts {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-}
-
-.mf-fact {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-}
-
-.mf-fact dt {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-.mf-fact dd {
-  margin: 0;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.mf-fact dd span {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 40px;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--charcoal);
-}
-
-.mf-fact dd small {
-  font-size: 12.5px;
-  color: var(--graphite);
-}
-
-.manifesto-lower {
-  display: grid;
-  grid-template-columns: minmax(0, 0.36fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
-  margin-top: 72px;
-}
-
-.manifesto-scenes {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mf-scene {
-  display: grid;
-  grid-template-columns: 32px 1fr;
-  align-items: baseline;
-  width: 100%;
-  padding: 16px 18px;
-  border-radius: var(--radius-md);
-  text-align: left;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--charcoal);
-  cursor: pointer;
-  transition: background-color 200ms ease;
-}
-
-.mf-scene:hover,
-.mf-scene:focus-visible {
-  background: var(--glass-fill-strong);
-}
-
-.mf-scene-no {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 16px;
-  color: var(--stone);
-}
-
-.mf-scene:hover .mf-scene-no {
-  color: var(--charcoal);
-}
-
+/* ---------- Manifesto: ruled 3-fact strip and full-width editorial note ---------- */
 .manifesto-note.glass {
-  margin: 0;
+  margin: 56px 0 0;
   padding: 32px;
   border-radius: var(--radius-md);
   border-top: 1px solid var(--glass-edge);
 }
 
-@media (max-width: 1080px) {
-  .manifesto-head,
-  .manifesto-lower {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+@media (max-width: 760px) {
   .manifesto-facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .mf-fact {
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-  }
-
-  .manifesto-lower {
-    margin-top: 48px;
-  }
-
-  .manifesto-scenes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .manifesto-head {
-    gap: 28px;
-  }
-
-  .manifesto-facts {
-    gap: 8px;
-  }
-
-  .mf-fact {
-    padding: 14px;
-    gap: 6px;
-  }
-
-  .mf-fact dd span {
-    font-size: 30px;
-  }
-
-  .mf-fact dt {
-    font-size: 11.5px;
-  }
-
-  .manifesto-scenes {
     grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+
+  .mf-fact,
+  .mf-fact:first-child,
+  .mf-fact:last-child {
+    padding: 18px 0;
+  }
+
+  .mf-fact + .mf-fact {
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 }
 
@@ -297,10 +177,10 @@
   border-left: 2px solid var(--charcoal);
 }
 
-/* ---------- Day flow: four glass steps that climb like the staircase ---------- */
+/* ---------- Day flow: four level-aligned glass steps ---------- */
 .day-flow {
   gap: 16px;
-  align-items: end;
+  align-items: stretch;
 }
 
 .day-flow li.glass {
@@ -311,20 +191,6 @@
 
 .day-flow li::before {
   display: none;
-}
-
-@media (min-width: 961px) {
-  .day-flow li:nth-child(1) {
-    margin-top: 96px;
-  }
-
-  .day-flow li:nth-child(2) {
-    margin-top: 64px;
-  }
-
-  .day-flow li:nth-child(3) {
-    margin-top: 32px;
-  }
 }
 
 .day-flow li:hover .day-flow-num {
@@ -409,199 +275,12 @@
   transition-delay: 0s;
 }
 
-/* ---------- Hero: notes from the first workday float around the light orb ---------- */
-.hero-float {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  height: clamp(440px, 62vh, 600px);
-  pointer-events: none;
-}
-
-.hf-list {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hf-note {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  transform: translate3d(calc(var(--px, 0) * var(--depth) * 18px), calc(var(--py, 0) * var(--depth) * 12px), 0);
-  transition: transform 0.9s var(--ease-reveal);
-}
-
-.hf-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-pill);
-  background: var(--glass-fill);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  color: var(--charcoal);
-  font-size: 13px;
-  line-height: 1.4;
-  white-space: nowrap;
-  opacity: 0;
-  translate: 0 14px;
-  transition:
-    opacity 0.9s var(--ease-reveal),
-    translate 1s var(--ease-reveal);
-  transition-delay: calc(0.5s + var(--i) * 0.14s);
-  animation: hf-drift calc(7s + var(--i) * 0.9s) ease-in-out calc(var(--i) * -1.3s) infinite;
-}
-
-.hero.is-ready .hf-chip {
-  opacity: 1;
-  translate: 0 0;
-}
-
-.hf-chip strong {
-  font-weight: 600;
-}
-
-.hf-time {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 15px;
-  color: var(--graphite);
-}
-
-.hf-note--lead .hf-chip {
-  display: grid;
-  gap: 6px;
-  max-width: 276px;
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-  background: var(--glass-fill-strong);
-  font-family: var(--serif);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-  white-space: normal;
-}
-
-.hf-rotating {
-  display: block;
-  min-height: 2.7em;
-  transition:
-    opacity 0.28s var(--ease-reveal),
-    transform 0.28s var(--ease-reveal);
-}
-
-.hf-rotating.is-swapping {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.hf-note--lead em {
-  font-style: normal;
-  color: var(--revise);
-}
-
-.hf-kicker {
-  font-family: var(--sans);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--muted);
-}
-
-.hf-note--quiet .hf-chip {
-  background: rgba(253, 251, 247, 0.38);
-  color: var(--graphite);
-}
-
-@keyframes hf-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  25% {
-    transform: translate3d(calc(var(--dx, 10px) * 0.65), calc(var(--dy, -10px) * 0.85), 0);
-  }
-  50% {
-    transform: translate3d(var(--dx, 10px), calc(var(--dy, -10px) * 0.25), 0);
-  }
-  75% {
-    transform: translate3d(calc(var(--dx, 10px) * 0.3), var(--dy, -10px), 0);
-  }
-}
-
-@media (max-width: 1080px) {
-  .hero-float {
-    height: 400px;
-    max-width: 560px;
-    margin-inline: auto;
-  }
-
-  .hf-chip {
-    font-size: 12px;
-    padding: 8px 13px;
-  }
-
-  .hf-note--lead .hf-chip {
-    font-size: 16px;
-    max-width: 232px;
-    padding: 13px 16px;
-  }
-}
-
-@media (max-width: 640px) {
-  .hero-float {
-    height: 360px;
-  }
-
-  .hf-note--quiet {
-    display: none;
-  }
-
-  .hf-note:nth-child(2) {
-    left: auto !important;
-    right: 0;
-    top: 21% !important;
-  }
-
-  .hf-note:nth-child(4) {
-    left: auto !important;
-    right: 0;
-    top: 39% !important;
-  }
-
-  .hf-note--lead {
-    top: 58% !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hf-chip {
-    animation: none;
-    opacity: 1;
-    translate: none;
-    transition: none;
-  }
-
-  .hf-rotating {
-    transition: none;
-  }
-
-  .hf-note {
-    transform: none;
-  }
-}
-
 /* ---------- Glass needs real blur; where it is missing, fall back to solid surfaces ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
-  .value-item.active {
+  .value-item.active,
+  .topbar-menu,
+  .floating-theme-pill {
     background: var(--ivory);
   }
 
@@ -612,7 +291,8 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .glass,
-  .topbar {
+  .topbar-menu,
+  .floating-theme-pill {
     background: var(--ivory);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

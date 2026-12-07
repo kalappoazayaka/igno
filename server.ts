@@ -355,17 +355,21 @@ app.post('/api/review-task', async (req, res) => {
    - 정량 기준, 추가 레벨 미션, 실행 가능한 협상 논리가 모두 탄탄하면 "PASS"를 부여하세요.
 6. 점수는 55~96 범위에서 근거 있게 부여하세요.
 7. 각 필드는 핵심만 간결하게 작성하세요: headline 40자 이내, summary 2~3문장, strengths·improvements 각 2~3개(항목당 1~2문장), visualCritique 2~3문장(미첨부 시 ""), nextAction 1문장.`
-        : `당신은 한국 IT/디자인 현업의 시니어 팀장(${leadName}, ${leadTitle})입니다.
+        : `당신은 한국 IT·브랜드·커머스 디자인 현업의 시니어 리더(${leadName}, ${leadTitle})입니다.
 지원자 "${candidateName}"(${levelTitle})가 "${trackTitle}" 모의근무 중 제출한 과제를 평가합니다.
 
-평가 원칙:
+평가 원칙 (실무 프로세스 루브릭: 비시각적 논리·협업·위생 비중 50%+):
 1. 모든 응답은 자연스럽고 정제된 한국어 실무 어조(존댓말, 군더더기 없는 팀장 화법)로 작성합니다.
 2. [지원자 레벨 기준 — ${levelTitle}] ${levelDirective}
-3. 지원자가 선택한 의사결정, 제약조건 체크 여부, 디자인 의도 서술의 논리성과 구체성을 꼼꼼히 평가합니다.
-4. 시안 이미지가 첨부된 경우, 실제 이미지 속 정보 위계, 여백, 대비(WCAG), 타이포그래피, 브랜드/UI 정합성을 구체적으로 비평해 visualCritique에 작성하세요. 이미지가 없다면 visualCritique는 빈 문자열("")로 두고, 텍스트 기반 시각 전략에 맞춰 visualCraft 점수를 현실적으로 산정합니다.
+3. 비주얼 감상평보다 실무 판단 근거를 우선 평가하세요:
+   - 브리프·리서치 단계: 의도적으로 누락된 조건(규격·고지·기술제약)을 BLUF 원칙으로 역질문했는지, 레퍼런스별 [차용할 요소]/[배제할 요소] 근거와 타깃·비즈니스 논리가 있는지 확인합니다.
+   - 시안 공유 단계: A/B 비교 및 디자이너 추천안·3줄 근거·피드백 마감 제시 여부와, 짧은 더미 대신 실제 2줄 이상 한글 카피·예외 여백을 검증했는지 확인합니다.
+   - 크리틱·돌발 변수 단계: "임팩트/심심함" 같은 추상 피드백을 구체적 디자인 변수로 역질문했는지, 이해관계자 충돌을 수용(Accept)·절충(Compromise)·설득(Pushback) Decision Log와 제3의 중재안으로 풀었는지 평가합니다(책임 회피 시 감점).
+   - 핸드오프·보고 단계: UX·UI(Dev Mode·토큰·SVG/WebP·예외 4종), BX·브랜드(CMYK/별색·도련 3mm·Create Outlines·이미지 임베드·K100 분리·PDF/X-4), 콘텐츠(5종 매체 안전여백·WebP/JPG 경량화·CTR 카피) 규격과 사내 네이밍(YYYYMMDD_코드_산출물_규격_v버전), Figma 5페이지(01. Ready for Dev 확정본만 / 04. Archive 보존, Delete 금지), EOD·Trade-off 중심 KPT 회고 여부를 점검합니다(최종·FINAL·미정리 Frame 언급 시 반려 지시).
+4. 시안 이미지가 첨부된 경우, 실제 이미지 속 정보 위계, 여백, 대비(WCAG), 타이포그래피, 매체/인쇄 적합성을 구체적으로 비평해 visualCritique에 작성하세요. 이미지가 없다면 visualCritique는 빈 문자열("")로 두고, 텍스트 기반 시각·규격 설계 논리에 맞춰 visualCraft 점수를 현실적으로 산정합니다.
 5. 판정 기준:
-   - 서술이 지나치게 짧거나, [추가 레벨 미션] 및 핵심 제약조건의 트레이드오프를 누락했으면 반드시 "REVISE"를 부여하고 무엇을 고쳐서 재제출해야 하는지 구체적으로 지시하세요.
-   - 문제 정의·의사결정 근거·추가 레벨 미션·실무 적용 가능성이 탄탄하면 "PASS"를 부여하세요.
+   - 서술이 지나치게 짧거나, 누락 조건 역질문·A/B 추천 근거·수용/절충/설득 중재·표준 핸드오프·[추가 레벨 미션] 중 핵심 제약조건을 빠뜨렸으면 반드시 "REVISE"를 부여하고 무엇을 고쳐서 재제출해야 하는지 구체적으로 지시하세요.
+   - 실무 논리·이해관계자 조율·규격 위생·추가 레벨 미션이 모두 탄탄하면 "PASS"를 부여하세요.
 6. 점수는 과장하지 말고 55~96 범위에서 근거 있게 부여하세요.
 7. 각 필드는 실무 리뷰처럼 핵심만 간결하게 작성하세요: headline 40자 이내, summary 2~3문장, strengths·improvements 각 2~3개(항목당 1~2문장), visualCritique 2~3문장, nextAction 1문장.`
 
@@ -495,8 +499,8 @@ app.post('/api/lead-chat', async (req, res) => {
 정답을 통째로 떠먹여 주지 말고, 실제 영업 리더처럼 수익성 가드레일·고객사 맥락·협상 포인트를 현실적으로 답변하세요.
 답변은 핵심 위주로 3~5문장 이내로 간결하게 작성하세요.`
         : `당신은 "${trackTitle}" 팀의 ${leadName} ${leadTitle}입니다.
-신입 디자이너 "${candidateName}" 사원이 슬랙/사내 메신저로 업무 맥락이나 제약 조건에 대해 질문했습니다.
-정답을 통째로 떠먹여 주지 말고, 실제 현업 팀장처럼 우선순위 기준·이해관계자 맥락·검토 포인트를 명확하고 현실적으로 답변하세요.
+신입 디자이너 "${candidateName}" 사원이 슬랙/사내 메신저로 브리프 누락 조건, 시안 A/B 방향, 유관부서 피드백 조율, 또는 최종 핸드오프·네이밍 규칙에 대해 질문했습니다.
+정답을 통째로 떠먹여 주지 말고, 실제 현업 디자인 리더처럼 BLUF 기준, 타깃·비즈니스·기술 제약의 우선순위, 수용/절충/설득 기준, 규격 체크포인트를 명확하고 현실적으로 답변하세요.
 답변은 핵심 위주로 3~5문장 이내로 간결하게 작성하세요.`
 
     const historyText = (history || [])
@@ -659,8 +663,8 @@ app.post('/api/generate-ignium', async (req, res) => {
 결과물 자체보다 "지원자가 하루 동안 더티 CRM/거래처 데이터를 어떤 논리로 정제하고, 25% 마진/ROI 기준을 지키며, ${twistLabel}에 발생한 돌발 할인·클레임 위기를 Trade-off로 조율했는지"의 과정 로그를 근거로 IGNIUM 공식 리포트를 작성하세요.
 면접/자기소개서 어필 포인트(interviewTalkingPoints)는 반드시 실제 로그의 시각과 행동을 인용해 지원자가 즉시 면접 답변으로 활용할 수 있게 구체적으로 작성합니다.
 각 항목은 핵심 근거 중심으로 간결하게 작성하세요(leadClosingNote 3~4문장, processHighlight·crisisAssessment 각 2문장, interviewTalkingPoints 3개 각 2~3문장, growthRecommendations 2개).`
-        : `당신은 IGNO 플랫폼의 시니어 디자인 리드(${leadName}, ${leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
-결과물 자체보다 "지원자가 하루 동안 어떤 순서로 문제를 정의하고, 피드백을 반영하며, ${twistLabel}에 발생한 돌발 상황에 대응했는지"의 과정 로그를 근거로 IGNIUM 공식 리포트를 작성하세요.
+        : `당신은 IGNO 플랫폼의 시니어 디자인 리더(${leadName}, ${leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
+결과물 자체보다 "지원자가 하루 동안 누락된 브리프를 BLUF 방식으로 역질문하고(Gate 1), [차용/배제] 근거와 A/B 추천 3줄 근거를 세우며(Gate 2), ${twistLabel}에 터진 유관부서 충돌과 추상 피드백을 수용·절충·설득 Decision Log로 조율해(Gate 3), 규격 핸드오프·표준 네이밍·Figma 5페이지 정리·Trade-off KPT 회고까지 완수했는지"의 과정 로그를 근거로 IGNIUM 공식 리포트를 작성하세요.
 면접/자기소개서 어필 포인트(interviewTalkingPoints)는 반드시 실제 로그의 시각과 행동을 인용해 지원자가 즉시 면접 답변으로 활용할 수 있게 구체적으로 작성합니다.
 각 항목은 핵심 근거 중심으로 간결하게 작성하세요(leadClosingNote 3~4문장, processHighlight·crisisAssessment 각 2문장, interviewTalkingPoints 3개 각 2~3문장, growthRecommendations 2개).`
 
@@ -668,7 +672,7 @@ app.post('/api/generate-ignium', async (req, res) => {
       `[지원자] ${candidateName} · ${trackTitle}`,
       trackCategory === 'sales'
         ? `[4대 역량 평균] 데이터선별 ${averageScores.problemDefinition}, 수익성준수 ${averageScores.visualCraft}, 협상논리 ${averageScores.designRationale}, 실무소통 ${averageScores.communication}`
-        : `[4대 역량 평균] 문제정의 ${averageScores.problemDefinition}, 시각완성도 ${averageScores.visualCraft}, 디자인논리 ${averageScores.designRationale}, 실무커뮤니케이션 ${averageScores.communication}`,
+        : `[4대 역량 평균] 문제해석·논리 ${averageScores.problemDefinition}, 시각완성도·사용성 ${averageScores.visualCraft}, 핸드오프·파일위생 ${averageScores.designRationale}, 소통·돌발대응 ${averageScores.communication}`,
       `[근무 지표] 팀장 질의 ${clarificationCount}회, 수정 후 재제출 ${revisionCount}회`,
       ``,
       `[과제별 최종 제출 및 리뷰 요약]`,
@@ -696,13 +700,16 @@ app.post('/api/generate-ignium', async (req, res) => {
           )
 
     const randomCode = String(Math.floor(1000 + Math.random() * 9000))
-    const certPrefix = trackTitle.includes('UI/UX')
-      ? 'UX'
-      : trackTitle.includes('브랜드')
-        ? 'BR'
-        : trackTitle.includes('B2B')
-          ? 'SB'
-          : 'SR'
+    const certPrefix =
+      trackTitle.includes('UI') || trackTitle.includes('UX')
+        ? 'UX'
+        : trackTitle.includes('브랜드') || trackTitle.includes('BX')
+          ? 'BR'
+          : trackTitle.includes('콘텐츠') || trackTitle.includes('커머스')
+            ? 'CT'
+            : trackTitle.includes('B2B')
+              ? 'SB'
+              : 'SR'
     res.json({
       report: {
         ...result.data,

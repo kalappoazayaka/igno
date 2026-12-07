@@ -16,7 +16,7 @@ const initializedRoots = new WeakSet<Element>()
 /**
  * The IGNO intro page is the original static markup and script. React only mounts it once
  * and never re-renders it, so the script can own its DOM. The theme switch is portalled into
- * the `#themeSlot` span in the top bar.
+ * the `#themeSlot` span inside the bottom-right floating dock.
  */
 const IntroPage = memo(function IntroPage({ onReady }: { onReady: (themeSlot: HTMLElement | null) => void }) {
   const rootRef = useRef<HTMLDivElement>(null)

@@ -3,7 +3,7 @@ import type { SyntheticEvent } from 'react'
 
 const WORKSTATION_HASH = '#workstation'
 const GUIDE_HASH = '#design-system'
-const VALID_TRACKS = new Set(['uiux', 'brand', 'sales-b2b', 'sales-retail'])
+const VALID_TRACKS = new Set(['uiux', 'brand', 'content', 'sales-b2b', 'sales-retail'])
 
 const extractTrackFromHash = (hash: string = window.location.hash): string | null => {
   if (!hash.startsWith(WORKSTATION_HASH)) return null
