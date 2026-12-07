@@ -59,11 +59,10 @@ export function ProcessLogView({
       </div>
 
       <section className="mt-7 md:mt-8">
-        <span className="igno-overline">결과보다 과정</span>
+        <span className="igno-overline">과정 기록</span>
         <h1 className="ws-display mt-4">오늘 한 일</h1>
         <p className="ws-prose mt-4 max-w-2xl">
-          결과만큼 과정도 봅니다. {session.candidateName} 님이 {track.company}에서 고르고, 묻고, 고쳐 낸 순간이
-          시간 순서대로 남아 있어요. 이 기록은 퇴근 보고서에 그대로 들어갑니다.
+          {session.candidateName} 님이 {track.company}에서 확인하고 조율한 순서를 시간대로 기록했습니다.
         </p>
 
         {/* Summary Metric Strip */}

@@ -1,7 +1,8 @@
-import { ArrowRight, ArrowUpRight, LogOut, RotateCcw } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { LogoMark } from '@/components/brand'
 import ThemeToggle from '@/components/ThemeToggle'
-import { IgnoLockup } from '@/workstation/components/IgnoBrand'
-import type { AiProvider, ApiMode } from '@/workstation/services/api'
+import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
+import type { ApiMode, AiProvider } from '@/workstation/services/api'
 import type { AuthSession } from '@/workstation/services/auth'
 import type { AppView, SimulationSession } from '@/workstation/types/simulation'
 
@@ -17,29 +18,25 @@ interface HeaderProps {
   onOpenIgnium: () => void
   onExitToIntro: () => void
   onOpenApiKeyModal: () => void
-  /** Inline preview on the intro page: the intro button opens the full-screen view instead */
   embedded?: boolean
   account?: AuthSession | null
   onRequestSignOut?: () => void
 }
 
-/**
- * Header: brand on the left, the day's four stages in the middle (so the
- * candidate always knows where they are), and one action on the right.
- */
-const JOURNEY = [
-  { no: '01', label: '직무 고르기' },
-  { no: '02', label: '입사시험' },
-  { no: '03', label: '실무 과제' },
-  { no: '04', label: '퇴근 보고' },
-] as const
-
-function getJourneyIndex(view: AppView, hasSession: boolean): number {
-  if (view === 'exam') return 1
-  if (view === 'ignium') return 3
-  if (hasSession && (view === 'workspace' || view === 'logs')) return 2
-  return 0
+interface JourneyItem {
+  num: string
+  label: string
+  sub: string
+  target: AppView | 'ignium'
+  activeViews: AppView[]
 }
+
+const JOURNEY: JourneyItem[] = [
+  { num: '01', label: '지원 · 직무 선택', sub: '트랙 고르기 및 체험', target: 'onboarding', activeViews: ['onboarding', 'experience'] },
+  { num: '02', label: '입사 테스트', sub: '기초 역량 5문항', target: 'exam', activeViews: ['exam'] },
+  { num: '03', label: '모의 출근실', sub: '실무 과제 4단계', target: 'workspace', activeViews: ['workspace', 'logs'] },
+  { num: '04', label: 'IGNIUM 인증', sub: '수료 인증서 발급', target: 'ignium', activeViews: ['ignium'] },
+]
 
 export function Header({
   view,
@@ -54,134 +51,232 @@ export function Header({
   onExitToIntro,
   onOpenApiKeyModal,
   embedded = false,
-  account = null,
+  account,
   onRequestSignOut,
 }: HeaderProps) {
-  const isExperience = view === 'experience'
-  const current = getJourneyIndex(view, Boolean(session))
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuBtnRef = useRef<HTMLButtonElement>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const prevOpenRef = useRef(false)
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false)
+  }, [])
+
+  useEffect(() => {
+    if (menuOpen) {
+      const prevOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      closeBtnRef.current?.focus({ preventScroll: true })
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          event.stopPropagation()
+          setMenuOpen(false)
+        }
+      }
+      document.addEventListener('keydown', onKeyDown)
+      prevOpenRef.current = true
+      return () => {
+        document.body.style.overflow = prevOverflow
+        document.removeEventListener('keydown', onKeyDown)
+      }
+    }
+
+    if (prevOpenRef.current) {
+      prevOpenRef.current = false
+      menuBtnRef.current?.focus({ preventScroll: true })
+    }
+  }, [menuOpen])
+
+  const floatingCta = (() => {
+    if (!session) {
+      return { label: '메인으로 →', onClick: onExitToIntro }
+    }
+    if (allTasksPassed && view !== 'ignium') {
+      return { label: 'IGNIUM 인증 →', onClick: onOpenIgnium }
+    }
+    if (view === 'logs' || view === 'ignium' || view === 'exam') {
+      return { label: '출근실 →', onClick: () => onNavigate('workspace') }
+    }
+    return { label: '기록 보기 →', onClick: () => onNavigate('logs') }
+  })()
+
+  const aiLabel =
+    apiMode === 'static-byok'
+      ? hasBrowserKey
+        ? `AI 키 · ${aiProvider === 'claude' ? 'Claude' : 'Gemini'} 연결됨`
+        : 'AI 키 연결'
+      : 'AI 설정'
+
+  const newTabHref =
+    typeof window !== 'undefined'
+      ? `${window.location.pathname}?workstation${session?.trackId ? `&track=${encodeURIComponent(session.trackId)}` : ''}`
+      : '?workstation'
 
   return (
-    <header className="ws-header no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--ivory)]/92 backdrop-blur-md">
-      <div className="ws-shell flex h-16 items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <button
-            type="button"
-            onClick={() => onNavigate(session ? 'workspace' : 'onboarding')}
-            className="flex shrink-0 items-center focus-visible:outline-offset-4"
-            aria-label={session ? '진행 중인 업무로 돌아가기' : '직무 선택으로 돌아가기'}
-          >
-            <IgnoLockup size="sm" />
-          </button>
-          {session && (
-            <span className="hidden min-w-0 truncate border-l border-[var(--border)] pl-4 text-[12.5px] text-[var(--muted)] xl:inline">
-              {session.candidateName} 사원
-            </span>
-          )}
-        </div>
+    <>
+      <header className="ws-topbar no-print">
+        <button
+          ref={menuBtnRef}
+          type="button"
+          className="ws-topbar-menu"
+          aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
+          aria-expanded={menuOpen}
+          aria-controls="ws-menu-overlay"
+          onClick={() => setMenuOpen(true)}
+        >
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
+      </header>
 
-        {isExperience ? (
-          <span className="ws-caption hidden md:inline">
-            <span className="ws-italic text-[15px] text-[var(--charcoal)]">Preview</span> · 이름 없이 둘러보는 2분 체험
-          </span>
-        ) : (
-          <nav aria-label="오늘의 진행 단계" className="hidden md:block">
-            <ol className="ws-journey">
-              {JOURNEY.map((step, idx) => (
-                <li key={step.no} className="flex items-center gap-1.5">
-                  {idx > 0 && <span className="ws-journey-sep" data-done={idx <= current} aria-hidden="true" />}
-                  <span
-                    className="ws-journey-step"
-                    data-state={idx < current ? 'done' : idx === current ? 'current' : 'todo'}
-                    aria-current={idx === current ? 'step' : undefined}
-                  >
-                    <span className="ws-num">{step.no}</span>
-                    <span className={idx === current ? '' : 'hidden lg:inline'}>{step.label}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
-
-        <div className="flex shrink-0 items-center gap-3">
-          {account && onRequestSignOut && (
-            <button
-              type="button"
-              onClick={onRequestSignOut}
-              className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
-              title={`${account.user.email} 로그아웃`}
-              aria-label={`${account.user.email} 계정 로그아웃`}
-            >
-              <span className="hidden lg:inline">로그아웃</span>
-              <LogOut className="h-3.5 w-3.5" />
-            </button>
-          )}
-          {apiMode === 'static-byok' && (
-            <button
-              type="button"
-              onClick={onOpenApiKeyModal}
-              className="inline-flex items-center gap-2 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
-              title="AI 팀장 피드백에 쓰는 Gemini / Claude API 키"
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${hasBrowserKey ? 'bg-[var(--pass)]' : 'bg-[var(--pending)]'}`}
-                aria-hidden="true"
-              />
-              <span className="hidden sm:inline">
-                {hasBrowserKey ? `${aiProvider === 'claude' ? 'Claude' : 'Gemini'} 연결됨` : 'AI 키 연결'}
-              </span>
-              <span className="sm:hidden">AI 키</span>
-            </button>
-          )}
-
+      <div className="ws-floating-dock no-print" role="region" aria-label="화면 설정 및 빠른 이동">
+        <div className="ws-floating-theme-pill">
           <ThemeToggle label="다크" compact />
-
-          {session && view !== 'onboarding' && view !== 'exam' && view !== 'experience' ? (
-            allTasksPassed ? (
-              <button
-                type="button"
-                onClick={onOpenIgnium}
-                className="igno-btn igno-btn--primary igno-btn--sm whitespace-nowrap"
-              >
-                <span>퇴근 보고서</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onReset}
-                className="igno-btn igno-btn--secondary igno-btn--sm whitespace-nowrap"
-                title="지금 세션을 지우고 직무 선택부터 다시 시작합니다"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">처음부터</span>
-              </button>
-            )
-          ) : (
-            <button
-              type="button"
-              onClick={onExitToIntro}
-              className="igno-btn igno-btn--secondary igno-btn--sm whitespace-nowrap"
-            >
-              <span>{embedded ? '크게 보기' : 'IGNO 소개'}</span>
-              {embedded ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
-            </button>
-          )}
         </div>
+        <button type="button" className="ws-floating-cta" onClick={floatingCta.onClick}>
+          {floatingCta.label}
+        </button>
       </div>
 
-      {/* Mobile: one-line position readout */}
-      {!isExperience && (
-        <div className="ws-shell flex items-center justify-between border-t border-[var(--border)] py-2 text-[12px] md:hidden">
-          <span className="inline-flex items-baseline gap-2 text-[var(--charcoal)]">
-            <span className="ws-num text-[15px]">{JOURNEY[current].no}</span>
-            <span className="font-medium">{JOURNEY[current].label}</span>
-          </span>
-          <span className="tabular-nums text-[var(--stone)]">
-            {current + 1} / {JOURNEY.length}
-          </span>
+      <div
+        id="ws-menu-overlay"
+        className={menuOpen ? 'ws-menu-overlay is-dark open no-print' : 'ws-menu-overlay is-dark no-print'}
+        role="dialog"
+        aria-modal="true"
+        aria-label="IGNO 워크스테이션 메뉴"
+        aria-hidden={!menuOpen}
+      >
+        <div className="ws-menu-top">
+          <div className="ws-menu-brand">
+            <LogoMark className="ws-menu-mark" />
+            <span>IGNO Workstation</span>
+          </div>
+          <button ref={closeBtnRef} type="button" className="ws-menu-close" onClick={closeMenu}>
+            닫기
+          </button>
         </div>
-      )}
-    </header>
+
+        <nav className="ws-menu-links" aria-label="근무 단계 이동">
+          {JOURNEY.map((step) => {
+            const enabled =
+              step.target === 'onboarding' ||
+              (step.target === 'ignium' ? Boolean(session && allTasksPassed) : Boolean(session))
+            const isActive = step.activeViews.includes(view)
+
+            return (
+              <button
+                key={step.num}
+                type="button"
+                disabled={!enabled}
+                className={isActive ? 'ws-menu-link is-active' : 'ws-menu-link'}
+                onClick={() => {
+                  closeMenu()
+                  if (step.target === 'ignium') {
+                    onOpenIgnium()
+                  } else {
+                    onNavigate(step.target)
+                  }
+                }}
+              >
+                <span className="ws-menu-link-num">{step.num}</span>
+                <span className="ws-menu-link-title">{step.label}</span>
+                <span className="ws-menu-link-sub">{step.sub}</span>
+              </button>
+            )
+          })}
+
+          {session && (
+            <button
+              type="button"
+              className={view === 'logs' ? 'ws-menu-link is-active' : 'ws-menu-link'}
+              onClick={() => {
+                closeMenu()
+                onNavigate('logs')
+              }}
+            >
+              <span className="ws-menu-link-num">LOG</span>
+              <span className="ws-menu-link-title">과정 기록</span>
+              <span className="ws-menu-link-sub">제출·피드백 이력</span>
+            </button>
+          )}
+        </nav>
+
+        <div className="ws-menu-bottom">
+          <div className="ws-menu-meta">
+            {session ? (
+              <span>
+                {session.candidateName} · {DESIGNER_TRACKS[session.trackId]?.title ?? session.trackId}
+              </span>
+            ) : (
+              <span>IGNO Real-World Simulation</span>
+            )}
+            {account?.user.email && <span>{account.user.email}</span>}
+          </div>
+
+          <div className="ws-menu-actions">
+            <button
+              type="button"
+              className="ws-menu-action"
+              onClick={() => {
+                closeMenu()
+                onOpenApiKeyModal()
+              }}
+            >
+              {aiLabel}
+            </button>
+
+            {account && onRequestSignOut && (
+              <button
+                type="button"
+                className="ws-menu-action"
+                onClick={() => {
+                  closeMenu()
+                  onRequestSignOut()
+                }}
+              >
+                로그아웃
+              </button>
+            )}
+
+            {session && (
+              <button
+                type="button"
+                className="ws-menu-action"
+                onClick={() => {
+                  closeMenu()
+                  onReset()
+                }}
+              >
+                처음부터 다시
+              </button>
+            )}
+
+            {embedded && (
+              <a
+                href={newTabHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ws-menu-action"
+                onClick={closeMenu}
+              >
+                새 탭 ↗
+              </a>
+            )}
+
+            <button
+              type="button"
+              className="ws-menu-action ws-menu-action--primary"
+              onClick={() => {
+                closeMenu()
+                onExitToIntro()
+              }}
+            >
+              메인으로 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
   )
 }

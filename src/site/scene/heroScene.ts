@@ -1,43 +1,37 @@
 import {
   ACESFilmicToneMapping,
-  AdditiveBlending,
   AmbientLight,
   CanvasTexture,
   Clock,
   Color,
   DirectionalLight,
+  DoubleSide,
   Group,
   HemisphereLight,
   Mesh,
-  MeshBasicMaterial,
-  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   PerspectiveCamera,
   PMREMGenerator,
-  Raycaster,
+  RingGeometry,
   Scene,
   SphereGeometry,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
-  TorusGeometry,
   Vector2,
-  Vector3,
   WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 /**
- * Hero scene: a frosted glass orb with a warm light inside, circled by the thin
- * portal ring of the logo and a small charcoal moon travelling along it.
- *
- * It reacts like something soft: the surface breathes slowly, swells toward the
- * pointer, ripples while hovered and pulses when pressed. The ring tilts with
- * the pointer and the key light follows it. No cast shadows.
+ * Hero scene: a smooth Saturn-inspired planet with flat multi-band concentric
+ * rings (Cassini & Encke gaps), real planetary oblateness and tilt, and
+ * full depth occlusion so the back half of the ring disappears behind the globe.
+ * Theme-aware textures ensure crisp editorial contrast in both light and dark modes.
  */
 
-const WARM = new Color('#ffd9a3')
-const CHARCOAL = new Color('#141414')
-const RING_R = 1.5
+const INNER_R = 1.28
+const OUTER_R = 2.38
 
 type SceneHandle = { destroy: () => void }
 
@@ -54,52 +48,152 @@ export interface SceneLayout {
   anchorAt?: [number, number]
 }
 
-/* Ashima 3D simplex noise (MIT), used to move the glass surface */
-const NOISE = /* glsl */ `
-vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
-vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
-vec4 permute(vec4 x){return mod289(((x*34.0)+10.0)*x);}
-vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
-float snoise(vec3 v){
-  const vec2 C=vec2(1.0/6.0,1.0/3.0);
-  const vec4 D=vec4(0.0,0.5,1.0,2.0);
-  vec3 i=floor(v+dot(v,C.yyy));
-  vec3 x0=v-i+dot(i,C.xxx);
-  vec3 g=step(x0.yzx,x0.xyz);
-  vec3 l=1.0-g;
-  vec3 i1=min(g.xyz,l.zxy);
-  vec3 i2=max(g.xyz,l.zxy);
-  vec3 x1=x0-i1+C.xxx;
-  vec3 x2=x0-i2+C.yyy;
-  vec3 x3=x0-D.yyy;
-  i=mod289(i);
-  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
-  float n_=0.142857142857;
-  vec3 ns=n_*D.wyz-D.xzx;
-  vec4 j=p-49.0*floor(p*ns.z*ns.z);
-  vec4 x_=floor(j*ns.z);
-  vec4 y_=floor(j-7.0*x_);
-  vec4 x=x_*ns.x+ns.yyyy;
-  vec4 y=y_*ns.x+ns.yyyy;
-  vec4 h=1.0-abs(x)-abs(y);
-  vec4 b0=vec4(x.xy,y.xy);
-  vec4 b1=vec4(x.zw,y.zw);
-  vec4 s0=floor(b0)*2.0+1.0;
-  vec4 s1=floor(b1)*2.0+1.0;
-  vec4 sh=-step(h,vec4(0.0));
-  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;
-  vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-  vec3 p0=vec3(a0.xy,h.x);
-  vec3 p1=vec3(a0.zw,h.y);
-  vec3 p2=vec3(a1.xy,h.z);
-  vec3 p3=vec3(a1.zw,h.w);
-  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
-  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
-  vec4 m=max(0.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);
-  m=m*m;
-  return 105.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+function createSaturnSurfaceTexture(dark: boolean): CanvasTexture {
+  const w = 1024
+  const h = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')!
+
+  const grad = ctx.createLinearGradient(0, 0, 0, h)
+  const stops: Array<[number, string]> = dark
+    ? [
+        [0.0, '#625447'],
+        [0.12, '#86725c'],
+        [0.24, '#b39670'],
+        [0.36, '#d3b88c'],
+        [0.45, '#e8d2ab'],
+        [0.5, '#f2e1c2'],
+        [0.56, '#e3cb9f'],
+        [0.68, '#be9f74'],
+        [0.8, '#937b5f'],
+        [0.91, '#756352'],
+        [1.0, '#5a4d41'],
+      ]
+    : [
+        [0.0, '#4f4338'],
+        [0.11, '#685849'],
+        [0.23, '#8d7255'],
+        [0.35, '#ad8d66'],
+        [0.45, '#c6a57a'],
+        [0.5, '#d8bc90'],
+        [0.56, '#c7a77c'],
+        [0.67, '#9f815d'],
+        [0.79, '#836a50'],
+        [0.9, '#625344'],
+        [1.0, '#4b4036'],
+      ]
+
+  for (const [offset, color] of stops) {
+    grad.addColorStop(offset, color)
+  }
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, w, h)
+
+  // Subtle laminar atmospheric bands (smooth horizontal belts, zero lumpy noise)
+  const belts: Array<[number, number, string, number]> = [
+    [0.17, 0.018, dark ? '#f5ebd8' : '#2e251d', 0.08],
+    [0.28, 0.012, dark ? '#4b3f33' : '#f2dfc2', 0.07],
+    [0.39, 0.02, dark ? '#fff6e4' : '#3d3126', 0.07],
+    [0.49, 0.028, '#fff7e8', dark ? 0.14 : 0.11],
+    [0.61, 0.016, dark ? '#564739' : '#3a2f25', 0.08],
+    [0.72, 0.014, dark ? '#e8d3ae' : '#e8d0aa', 0.06],
+    [0.83, 0.02, dark ? '#4b3e32' : '#2b221a', 0.08],
+  ]
+  for (const [cy, bandH, col, alpha] of belts) {
+    const y0 = (cy - bandH) * h
+    const y1 = (cy + bandH) * h
+    const bandGrad = ctx.createLinearGradient(0, y0, 0, y1)
+    const c = new Color(col)
+    const rgb = `${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}`
+    bandGrad.addColorStop(0, `rgba(${rgb}, 0)`)
+    bandGrad.addColorStop(0.5, `rgba(${rgb}, ${alpha})`)
+    bandGrad.addColorStop(1, `rgba(${rgb}, 0)`)
+    ctx.fillStyle = bandGrad
+    ctx.fillRect(0, y0, w, y1 - y0)
+  }
+
+  const tex = new CanvasTexture(canvas)
+  tex.colorSpace = SRGBColorSpace
+  tex.needsUpdate = true
+  return tex
 }
-`
+
+function createSaturnRingTexture(dark: boolean): CanvasTexture {
+  const w = 512
+  const h = 8
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')!
+  const img = ctx.createImageData(w, h)
+  const data = img.data
+
+  const c1 = new Color(dark ? '#9c8669' : '#574839')
+  const c2 = new Color(dark ? '#edd9b8' : '#9c8162')
+  const c3 = new Color(dark ? '#f7ecd6' : '#c0a27a')
+  const c4 = new Color(dark ? '#d9be94' : '#7a644e')
+  const tmp = new Color()
+
+  for (let x = 0; x < w; x++) {
+    const u = x / (w - 1)
+    let alpha = 0
+
+    // Concentric ringlets mimic real Cassini Saturn ring optical depth
+    const fineRipple = 0.5 + 0.5 * Math.sin(u * 190) * Math.cos(u * 73)
+
+    if (u >= 0.02 && u < 0.18) {
+      // Faint inner C-ring
+      const t = (u - 0.02) / 0.16
+      alpha = (0.14 + 0.18 * Math.sin(t * Math.PI * 0.85)) * (0.88 + 0.12 * fineRipple)
+      tmp.lerpColors(c1, c4, t * 0.6)
+    } else if (u >= 0.18 && u < 0.585) {
+      // Dense luminous B-ring
+      const t = (u - 0.18) / 0.405
+      const groove = 0.9 + 0.1 * Math.sin(t * 28)
+      alpha = (0.76 + 0.18 * Math.sin(t * Math.PI)) * groove * (0.94 + 0.06 * fineRipple)
+      tmp.lerpColors(c2, c3, 0.35 + 0.65 * Math.sin(t * Math.PI))
+    } else if (u >= 0.585 && u < 0.66) {
+      // Cassini Division gap
+      const t = (u - 0.585) / 0.075
+      const edgeFade = t < 0.15 ? 1 - t / 0.15 : t > 0.85 ? (t - 0.85) / 0.15 : 0
+      alpha = 0.03 + 0.18 * edgeFade
+      tmp.copy(c1)
+    } else if (u >= 0.66 && u < 0.925) {
+      // Medium A-ring with narrow Encke gap around u = 0.845
+      const t = (u - 0.66) / 0.265
+      const enckeDist = Math.abs(u - 0.848)
+      const encke = enckeDist < 0.011 ? enckeDist / 0.011 : 1
+      alpha = (0.54 + 0.18 * Math.sin(t * Math.PI)) * encke * (0.92 + 0.08 * fineRipple)
+      tmp.lerpColors(c4, c2, 0.4 + 0.4 * Math.sin(t * Math.PI))
+    } else if (u >= 0.955 && u <= 0.985) {
+      // Outer F-ring hair-line
+      const t = (u - 0.955) / 0.03
+      alpha = 0.34 * Math.sin(t * Math.PI)
+      tmp.copy(c3)
+    }
+
+    const rByte = Math.round(tmp.r * 255)
+    const gByte = Math.round(tmp.g * 255)
+    const bByte = Math.round(tmp.b * 255)
+    const aByte = Math.max(0, Math.min(255, Math.round(alpha * 255)))
+
+    for (let y = 0; y < h; y++) {
+      const idx = (y * w + x) * 4
+      data[idx] = rByte
+      data[idx + 1] = gByte
+      data[idx + 2] = bByte
+      data[idx + 3] = aByte
+    }
+  }
+
+  ctx.putImageData(img, 0, 0)
+  const tex = new CanvasTexture(canvas)
+  tex.colorSpace = SRGBColorSpace
+  tex.needsUpdate = true
+  return tex
+}
 
 function radialTexture(stops: [number, string][]) {
   const size = 256
@@ -138,7 +232,7 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75))
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.05
+  renderer.toneMappingExposure = 1.04
   renderer.domElement.setAttribute('aria-hidden', 'true')
   host.appendChild(renderer.domElement)
 
@@ -148,168 +242,99 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   scene.environment = envMap
 
   const camera = new PerspectiveCamera(30, 1, 0.1, 100)
-  camera.position.set(0, 0, 10)
+  camera.position.set(0, 0, 11.5)
 
-  /* ---------- light: warm key from the upper right, cool sky fill ---------- */
-  scene.add(new AmbientLight(0xffffff, 0.3))
-  scene.add(new HemisphereLight(0xf4f1ec, 0xd8cfc2, 0.7))
-  const sun = new DirectionalLight(WARM, 2.2)
-  sun.position.set(4, 5, 6)
+  /* ---------- Lighting: sculpted Saturn key + warm rim fill ---------- */
+  const ambient = new AmbientLight(0xffffff, 0.36)
+  scene.add(ambient)
+  const hemi = new HemisphereLight(0xf6efe4, 0x4e4237, 0.65)
+  scene.add(hemi)
+  const sun = new DirectionalLight('#fff4e2', 2.3)
+  sun.position.set(5, 3.5, 6.5)
   scene.add(sun)
+  const rimLight = new DirectionalLight('#ffe4bd', 0.5)
+  rimLight.position.set(-5, -2, -4)
+  scene.add(rimLight)
 
   const world = new Group() // placed and scaled by frame()
   scene.add(world)
-  const body = new Group() // floats and turns
+  const body = new Group() // gentle float & pointer tilt
   world.add(body)
+  const tiltGroup = new Group() // authentic planetary axial tilt shared by globe & equatorial ring
+  tiltGroup.rotation.set(0.38, 0, -0.34)
+  body.add(tiltGroup)
 
-  /* ---------- halo behind the orb, so it sits in the page light ---------- */
-  const halo = new Sprite(
-    new SpriteMaterial({
-      map: radialTexture([
-        [0, 'rgba(255, 214, 160, 0.55)'],
-        [0.5, 'rgba(255, 226, 190, 0.16)'],
-        [1, 'rgba(255, 236, 214, 0)'],
-      ]),
-      depthWrite: false,
-      transparent: true,
-    }),
-  )
-  halo.scale.setScalar(5.2)
-  halo.position.z = -1.6
+  /* ---------- Subtle dark-mode backdrop glow (kept minimal in light mode) ---------- */
+  const haloTex = radialTexture([
+    [0, 'rgba(255, 218, 168, 0.36)'],
+    [0.5, 'rgba(255, 224, 185, 0.10)'],
+    [1, 'rgba(255, 236, 214, 0)'],
+  ])
+  const haloMat = new SpriteMaterial({
+    map: haloTex,
+    depthWrite: false,
+    transparent: true,
+    opacity: 0.12,
+  })
+  const halo = new Sprite(haloMat)
+  halo.scale.setScalar(6.0)
+  halo.position.z = -2.2
   world.add(halo)
 
-  /* ---------- warm core: the light inside the glass ---------- */
-  const core = new Sprite(
-    new SpriteMaterial({
-      map: radialTexture([
-        [0, 'rgba(255, 240, 218, 0.8)'],
-        [0.4, 'rgba(255, 212, 158, 0.4)'],
-        [1, 'rgba(255, 205, 145, 0)'],
-      ]),
-      blending: AdditiveBlending,
-      depthWrite: false,
-      transparent: true,
-    }),
-  )
-  core.scale.setScalar(0.9)
-  body.add(core)
-  const glow = new Sprite(
-    new SpriteMaterial({
-      map: radialTexture([
-        [0, 'rgba(255, 226, 186, 0.7)'],
-        [0.3, 'rgba(255, 205, 140, 0.4)'],
-        [0.65, 'rgba(255, 190, 120, 0.1)'],
-        [1, 'rgba(255, 190, 120, 0)'],
-      ]),
-      blending: AdditiveBlending,
-      depthWrite: false,
-      transparent: true,
-    }),
-  )
-  glow.scale.setScalar(2.4)
-  body.add(glow)
-
-  /* ---------- the glass shell, displaced on the GPU ---------- */
-  const uniforms = {
-    uTime: { value: 0 },
-    uAmp: { value: 0.035 },
-    uPull: { value: 0 },
-    uPointer: { value: new Vector3(0, 0, 1) },
-  }
-  const shellMat = new MeshPhysicalMaterial({
-    color: new Color('#f3ece2'),
-    roughness: 0.2,
-    metalness: 0,
-    clearcoat: 1,
-    clearcoatRoughness: 0.06,
-    iridescence: 0.35,
-    iridescenceIOR: 1.25,
-    sheen: 0.4,
-    sheenColor: new Color('#fff1dc'),
-    envMapIntensity: 1.5,
-    transparent: true,
-    opacity: 1,
+  /* ---------- Smooth opaque Saturn globe (occludes back of ring via depthWrite) ---------- */
+  const lightSurfaceTex = createSaturnSurfaceTexture(false)
+  const darkSurfaceTex = createSaturnSurfaceTexture(true)
+  const planetGeo = new SphereGeometry(1, small ? 64 : 96, small ? 48 : 72)
+  const planetMat = new MeshStandardMaterial({
+    map: lightSurfaceTex,
+    roughness: 0.84,
+    metalness: 0.02,
+    envMapIntensity: 0.25,
+    transparent: false,
+    depthWrite: true,
+    depthTest: true,
   })
-  shellMat.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms)
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      /* glsl */ `float orbFacing = abs(dot(normalize(normal), normalize(vViewPosition)));
-float orbRim = pow(1.0 - orbFacing, 2.2);
-diffuseColor.a = mix(0.16, 0.92, orbRim);
-outgoingLight += vec3(1.0, 0.93, 0.84) * orbRim * 0.25;
-#include <opaque_fragment>`,
-    )
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        /* glsl */ `#include <common>
-uniform float uTime;
-uniform float uAmp;
-uniform float uPull;
-uniform vec3 uPointer;
-${NOISE}
-float orbDisp(vec3 n) {
-  float d = snoise(n * 1.1 + vec3(uTime * 0.18, uTime * 0.14, uTime * 0.11)) * uAmp;
-  d += snoise(n * 2.2 - uTime * 0.24) * uAmp * 0.18;
-  float facing = max(dot(n, uPointer), 0.0);
-  d += uPull * facing * facing * facing;
-  return d;
-}
-vec3 orbPos(vec3 n) { return n * (1.0 + orbDisp(n)); }`,
-      )
-      .replace(
-        '#include <beginnormal_vertex>',
-        /* glsl */ `vec3 orbN = normalize(position);
-vec3 orbT = normalize(cross(orbN, abs(orbN.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
-vec3 orbB = cross(orbN, orbT);
-vec3 orbP = orbPos(orbN);
-vec3 orbP1 = orbPos(normalize(orbN + orbT * 0.01));
-vec3 orbP2 = orbPos(normalize(orbN + orbB * 0.01));
-vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
-#ifdef USE_TANGENT
-  vec3 objectTangent = vec3(tangent.xyz);
-#endif`,
-      )
-      .replace(
-        '#include <begin_vertex>',
-        /* glsl */ `vec3 transformed = orbP;
-#ifdef USE_ALPHAHASH
-  vPosition = vec3(position);
-#endif`,
-      )
+  const planet = new Mesh(planetGeo, planetMat)
+  planet.scale.set(1, 0.915, 1) // authentic Saturn polar flattening
+  planet.renderOrder = 1
+  tiltGroup.add(planet)
+
+  /* ---------- Flat concentric Saturn ring system with radial UV & Cassini division ---------- */
+  const lightRingTex = createSaturnRingTexture(false)
+  const darkRingTex = createSaturnRingTexture(true)
+  const ringGeo = new RingGeometry(INNER_R, OUTER_R, small ? 96 : 160, 1)
+  const posAttr = ringGeo.attributes.position
+  const uvAttr = ringGeo.attributes.uv
+  for (let i = 0; i < posAttr.count; i++) {
+    const r = Math.hypot(posAttr.getX(i), posAttr.getY(i))
+    const u = Math.min(1, Math.max(0, (r - INNER_R) / (OUTER_R - INNER_R)))
+    uvAttr.setXY(i, u, 0.5)
   }
-  const shell = new Mesh(new SphereGeometry(1, small ? 112 : 160, small ? 84 : 120), shellMat)
-  shell.renderOrder = 2
-  body.add(shell)
+  uvAttr.needsUpdate = true
 
-  /* ---------- portal ring and its small charcoal moon ---------- */
-  const ringGroup = new Group()
-  ringGroup.rotation.set(1.22, -0.32, 0.18)
-  body.add(ringGroup)
-  const ringMat = new MeshPhysicalMaterial({
-    color: new Color('#f6efe4'),
-    emissive: WARM,
-    emissiveIntensity: 0.6,
-    roughness: 0.25,
-    metalness: 0.2,
+  const ringMat = new MeshStandardMaterial({
+    map: lightRingTex,
+    emissiveMap: lightRingTex,
+    emissive: new Color('#ffffff'),
+    emissiveIntensity: 0.24,
     transparent: true,
+    opacity: 0.96,
+    roughness: 0.88,
+    metalness: 0.0,
+    envMapIntensity: 0.2,
+    side: DoubleSide,
+    depthTest: true,
+    depthWrite: false,
+    alphaTest: 0.01,
   })
-  const ring = new Mesh(new TorusGeometry(RING_R, 0.014, 16, 220), ringMat)
-  ringGroup.add(ring)
-  const moon = new Mesh(
-    new SphereGeometry(0.11, 32, 24),
-    new MeshPhysicalMaterial({ color: CHARCOAL, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }),
-  )
-  ringGroup.add(moon)
+  const ring = new Mesh(ringGeo, ringMat)
+  ring.rotation.x = Math.PI / 2
+  ring.renderOrder = 2
+  tiltGroup.add(ring)
 
-  // hover target: the undisplaced sphere
-  const hitTarget = new Mesh(new SphereGeometry(1.05, 24, 16), new MeshBasicMaterial({ visible: false }))
-  body.add(hitTarget)
-
-  /* ---------- framing ---------- */
-  const OBJ_W = RING_R * 2 + 0.2
-  const OBJ_H = 2.7
+  /* ---------- Framing ---------- */
+  const OBJ_W = OUTER_R * 2 + 0.16
+  const OBJ_H = 2.65
   const anchorEl = anchorSelector ? hero.querySelector<HTMLElement>(anchorSelector) : null
 
   function frame() {
@@ -325,9 +350,9 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
     const targetPxW =
       ar && fitAnchor
         ? ar.width
-        : fixedWidth ?? (wide ? Math.min(420, w * 0.29) : Math.min(270, w * 0.64))
+        : fixedWidth ?? (wide ? Math.min(440, w * 0.3) : Math.min(280, w * 0.68))
     const objHpx = targetPxW * (OBJ_H / OBJ_W)
-    // wide: up and to the right of the card; narrow: in the gap above the card
+
     let ax = w * at[0]
     let ay = h * at[1]
     if (ar && anchorAt) {
@@ -345,29 +370,22 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
   }
   frame()
 
-  /* ---------- interaction ---------- */
+  /* ---------- Interaction ---------- */
   const pointer = new Vector2(0, 0)
   const target = new Vector2(0, 0)
-  const raycaster = new Raycaster()
-  let inside = false
   let hovered = false
   let pulse = 0
   let scrollP = 0
 
   const onPointerMove = (e: PointerEvent) => {
     const r = host.getBoundingClientRect()
-    const ndc = new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1))
-    inside = true
-    raycaster.setFromCamera(ndc, camera)
-    hovered = raycaster.intersectObject(hitTarget, false).length > 0
-    // pointer relative to the orb, so the glass leans toward the hand wherever the orb sits
-    const c = new Vector3()
-    world.getWorldPosition(c).project(camera)
-    target.set(Math.max(-1, Math.min(1, (ndc.x - c.x) * 1.4)), Math.max(-1, Math.min(1, (ndc.y - c.y) * 1.4)))
+    const nx = ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1
+    const ny = -(((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1)
+    hovered = Math.hypot(nx, ny) < 0.75
+    target.set(Math.max(-1, Math.min(1, nx)), Math.max(-1, Math.min(1, ny)))
   }
   const onPointerLeave = () => {
     target.set(0, 0)
-    inside = false
     hovered = false
   }
   const onPointerDown = () => {
@@ -385,15 +403,13 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
   }
   if (!reduceMotion) window.addEventListener('scroll', onScroll, { passive: true })
 
-  /* ---------- loop: runs while on screen (the glass breathes), paused off screen ---------- */
+  /* ---------- Animation loop (paused offscreen) ---------- */
   const clock = new Clock()
   const startAt = performance.now()
-  const pointerDir = new Vector3()
   let raf = 0
   let visible = true
-  let amp = 0.035
-  let pull = 0
-  let glowScale = 1
+  let hoverScale = 1
+  let isDarkTheme = false
 
   function render() {
     raf = 0
@@ -401,46 +417,28 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
     const dt = Math.min(0.05, clock.getDelta())
     const k = (rate: number) => Math.min(1, dt * rate)
 
-    // entrance: the orb swells in, then the ring opens around it
-    const grow = reduceMotion ? 1 : easeOutCubic((t - 0.1) / 1.1)
-    const ringIn = reduceMotion ? 1 : easeOutCubic((t - 0.55) / 1.2)
-    body.scale.setScalar(Math.max(0.001, grow))
-    ringGroup.scale.setScalar(0.6 + 0.4 * ringIn)
-    ringMat.opacity = ringIn
+    const grow = reduceMotion ? 1 : easeOutCubic((t - 0.08) / 1.05)
+    hoverScale += ((hovered ? 1.03 : 1) + pulse * 0.025 - hoverScale) * k(3.5)
+    body.scale.setScalar(Math.max(0.001, grow * hoverScale))
 
     pointer.lerp(target, k(3))
     pulse = Math.max(0, pulse - dt * 1.4)
 
-    // surface: calm breathing, ripples while hovered, a swell toward the pointer, a pulse on press
-    amp += ((hovered ? 0.06 : 0.035) + pulse * 0.08 - amp) * k(2.5)
-    pull += ((inside ? (hovered ? 0.12 : 0.06) : 0) - pull) * k(2.5)
-    uniforms.uTime.value = t
-    uniforms.uAmp.value = amp
-    uniforms.uPull.value = pull
-    pointerDir.set(pointer.x * 1.4, pointer.y * 1.2, 0.9).normalize()
-    uniforms.uPointer.value.copy(pointerDir)
+    // Smooth axial rotation & serene pointer lean (keeps the ring plane open and crisp)
+    if (!reduceMotion) {
+      planet.rotation.y += dt * 0.09
+    }
+    body.position.y = Math.sin(t * 0.65) * 0.045
+    body.rotation.y = pointer.x * 0.14
+    body.rotation.x = -pointer.y * 0.11
 
-    // float, and turn a little toward the pointer
-    body.position.y = Math.sin(t * 0.7) * 0.06
-    body.rotation.y = pointer.x * 0.25
-    body.rotation.x = -pointer.y * 0.18
-    ringGroup.rotation.x = 1.22 + pointer.y * 0.22
-    ringGroup.rotation.y = -0.32 + pointer.x * 0.28
-    const a = t * 0.32
-    moon.position.set(Math.cos(a) * RING_R, Math.sin(a) * RING_R, 0)
+    // Sunlight tracks pointer subtly while maintaining crisp crescent shading
+    sun.position.set(5 + pointer.x * 2.2, 3.5 + pointer.y * 1.5, 6.5)
 
-    // the light inside brightens when the pointer comes close
-    glowScale += ((hovered ? 1.25 : 1) + pulse * 0.35 - glowScale) * k(4)
-    glow.scale.setScalar(2.4 * glowScale)
-    core.scale.setScalar(0.9 * (0.95 + 0.05 * Math.sin(t * 1.4) + pulse * 0.2))
-    ringMat.emissiveIntensity = (0.5 + (hovered ? 0.35 : 0) + pulse * 0.6) * ringIn
-
-    // key light follows the pointer
-    sun.position.set(world.position.x + 4 + pointer.x * 3, world.position.y + 5 + pointer.y * 2, 6)
-
-    // scroll: the orb drifts up and dims as the section leaves
+    // Scroll drift
     camera.position.y = -scrollP * 1.2
-    renderer.toneMappingExposure = 1.05 * (1 - scrollP * 0.3) + 0.15
+    const baseExposure = isDarkTheme ? 1.08 : 1.02
+    renderer.toneMappingExposure = baseExposure * (1 - scrollP * 0.25) + 0.08
 
     renderer.render(scene, camera)
     if (visible && !reduceMotion) raf = requestAnimationFrame(render)
@@ -469,12 +467,23 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
   })
   io.observe(host)
 
-  /* ---------- theme: on the dark page the charcoal moon turns pale so it still reads ---------- */
-  const moonMat = moon.material as MeshPhysicalMaterial
+  /* ---------- Theme sync: clear contrast on both Ivory light mode and Dark paper ---------- */
   function applyTheme() {
-    const dark = document.documentElement.getAttribute('data-theme') === 'dark'
-    moonMat.color.set(dark ? '#e4dacb' : CHARCOAL)
-    ringMat.emissiveIntensity = dark ? 0.8 : 0.6
+    isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark'
+    planetMat.map = isDarkTheme ? darkSurfaceTex : lightSurfaceTex
+    planetMat.needsUpdate = true
+
+    const activeRingTex = isDarkTheme ? darkRingTex : lightRingTex
+    ringMat.map = activeRingTex
+    ringMat.emissiveMap = activeRingTex
+    ringMat.emissiveIntensity = isDarkTheme ? 0.36 : 0.22
+    ringMat.needsUpdate = true
+
+    ambient.intensity = isDarkTheme ? 0.34 : 0.42
+    hemi.intensity = isDarkTheme ? 0.62 : 0.72
+    sun.intensity = isDarkTheme ? 2.45 : 2.25
+    rimLight.intensity = isDarkTheme ? 0.6 : 0.4
+    haloMat.opacity = isDarkTheme ? 0.42 : 0.06
     wake()
   }
   const themeObserver = new MutationObserver(applyTheme)
@@ -491,10 +500,16 @@ vec3 objectNormal = normalize(cross(orbP1 - orbP, orbP2 - orbP));
       hero.removeEventListener('pointerleave', onPointerLeave)
       hero.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('scroll', onScroll)
-      scene.traverse((obj) => {
-        const mesh = obj as Mesh
-        mesh.geometry?.dispose()
-      })
+      planetGeo.dispose()
+      ringGeo.dispose()
+      planetMat.dispose()
+      ringMat.dispose()
+      haloMat.dispose()
+      lightSurfaceTex.dispose()
+      darkSurfaceTex.dispose()
+      lightRingTex.dispose()
+      darkRingTex.dispose()
+      haloTex.dispose()
       envMap.dispose()
       pmrem.dispose()
       renderer.dispose()

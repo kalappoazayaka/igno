@@ -180,8 +180,7 @@ export function EntranceExamView({
           <section className="mt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">직급은 이렇게 올라갑니다</h2>
-              <span className="ws-caption">과제를 통과하고 질문할 때마다 XP가 쌓여요</span>
-            </div>
+              </div>
             <div className="ws-stairs mt-6 grid-cols-2 md:grid-cols-4">
               {LEVEL_LIST.map((lvl, idx) => {
                 const isMine = lvl.level === result.assignedLevel
@@ -331,9 +330,6 @@ export function EntranceExamView({
           <h1 className="font-serif-editorial mt-3 text-[22px] font-bold leading-[1.45] tracking-[-0.02em] text-[var(--charcoal)] sm:text-[26px]">
             {currentQuestion.prompt}
           </h1>
-          <p className="ws-caption mt-3">
-            {hasAnsweredCurrent ? '정답과 해설을 확인하고 다음으로 넘어가세요.' : '한 번 고르면 바꿀 수 없어요. 천천히 읽어 보세요.'}
-          </p>
 
           <div className="mt-8 space-y-2.5">
             {currentQuestion.choices.map((choice, cIdx) => {
