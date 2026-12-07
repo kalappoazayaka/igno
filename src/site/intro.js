@@ -82,23 +82,26 @@ export function initIntro() {
   })
 
   /* --------------------------------------------------------------------------
-     Motion: hero load-in, 3D orb stage, staggered groups, count-up numbers
+     Motion: hero load-in and logo story, split type, staggered groups, count-up numbers
      -------------------------------------------------------------------------- */
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const hero = document.getElementById('top')
 
   if (hero) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-ready')))
 
-  // Pinned hero: scroll progress 0 to 1 while the pin holds, for the CSS (--hero-p).
-  // heroScene.ts measures the same progress for the planet.
+  // Pinned hero: scroll progress 0 to 1 while the pin holds (--hero-p), and the eased
+  // climb into the logo's portal (--z) that the CSS scales the mark and the ink by.
   if (hero && !reduceMotion) {
     let heroQueued = false
+    const seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)))
+    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
     const updateHeroProgress = () => {
       heroQueued = false
       const r = hero.getBoundingClientRect()
       const travel = Math.max(1, r.height - window.innerHeight)
       const p = Math.min(1, Math.max(0, -r.top / travel))
       hero.style.setProperty('--hero-p', p.toFixed(4))
+      hero.style.setProperty('--z', easeInOut(seg(p, 0.16, 0.6)).toFixed(4))
     }
     const queueHeroProgress = () => {
       if (heroQueued) return
@@ -110,19 +113,64 @@ export function initIntro() {
     updateHeroProgress()
   }
 
-  const heroStage = document.getElementById('heroStage')
-  if (hero && heroStage) {
-    requestAnimationFrame(() => {
-      import('./scene/heroScene')
-        .then(({ mountHeroScene }) => {
-          const layout = { anchor: '.hero-orb-slot', anchorAt: [0.5, 0.5], fitAnchor: true, journey: '.orbit-slot' }
-          if (mountHeroScene(heroStage, hero, layout)) {
-            hero.classList.add('has-stage')
-            heroStage.classList.add('is-on')
+  /* Typography: [data-split] text is broken into words (.w) and characters (.ch, with
+     their index in --ci). Headings rise in character by character when they reach the
+     screen; the hero line (data-split="scroll") is driven by --hero-p instead. */
+  const splitEls = [...document.querySelectorAll('[data-split]')]
+  splitEls.forEach((el) => {
+    let ci = 0
+    const walk = (node) => {
+      ;[...node.childNodes].forEach((child) => {
+        if (child.nodeType === Node.ELEMENT_NODE) {
+          walk(child)
+          return
+        }
+        if (child.nodeType !== Node.TEXT_NODE || !child.textContent.trim()) return
+        const frag = document.createDocumentFragment()
+        child.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return
+          if (/^\s+$/.test(part)) {
+            frag.append(document.createTextNode(' '))
+            return
           }
+          const word = document.createElement('span')
+          word.className = 'w'
+          ;[...part].forEach((c) => {
+            const ch = document.createElement('span')
+            ch.className = 'ch'
+            ch.style.setProperty('--ci', String(ci++))
+            ch.textContent = c
+            word.append(ch)
+          })
+          frag.append(word)
         })
-        .catch(() => {})
-    })
+        child.replaceWith(frag)
+      })
+    }
+    // Headings keep one readable name; the hero line stays plain text for screen readers
+    const label = el.dataset.split === 'scroll' ? '' : el.textContent.replace(/\s+/g, ' ').trim()
+    walk(el)
+    if (label) {
+      el.setAttribute('aria-label', label)
+      ;[...el.children].forEach((c) => c.setAttribute('aria-hidden', 'true'))
+    }
+    el.classList.add('is-split')
+  })
+  const headingSplits = splitEls.filter((el) => el.dataset.split !== 'scroll')
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const splitObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-in')
+          splitObserver.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.35, rootMargin: '0px 0px -40px 0px' },
+    )
+    headingSplits.forEach((el) => splitObserver.observe(el))
+  } else {
+    headingSplits.forEach((el) => el.classList.add('is-in'))
   }
 
   function countUp(el) {

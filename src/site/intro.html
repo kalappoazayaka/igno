@@ -72,52 +72,47 @@
     </div>
   </div>
 
-  <!-- The planet's stage: fixed over the page so it can travel from the hero to the footer.
-       It lands on each .orbit-slot (src/site/scene/heroScene.ts). -->
-  <div class="planet-stage" id="heroStage" aria-hidden="true"></div>
-
   <main>
     <!-- ====================================================================
          SECTION 0: INTERACTIVE MOTION ORB + IGNO LOGO ONLY (#top)
          ==================================================================== -->
     <section class="hero" id="top">
-      <!-- Pinned while the hero scrolls by: the planet leads, then the line below rises in -->
+      <!-- Pinned while it scrolls by; the story is the logo's own (intro.js drives --hero-p and --z):
+           the wordmark lets go, you climb into the portal until its ink fills the screen,
+           and the line types in on it. -->
       <div class="hero-pin">
       <div class="hero-center">
-        <div class="hero-orb-slot" aria-hidden="true"></div>
-        <div class="hero-logo-wrap">
         <h1 class="hero-logo" aria-label="IGNO">
-          <span class="lockup hero-lockup">
-            <span class="lockup-mark">
-              <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <g transform="translate(0 12)">
-                  <defs>
-                    <clipPath id="igno-stair-hero"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
-                    <mask id="igno-portal-hero" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
-                      <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
-                      <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
-                    </mask>
-                  </defs>
-                  <g mask="url(#igno-portal-hero)">
-                    <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
-                    <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
-                  </g>
-                  <g clip-path="url(#igno-stair-hero)">
-                    <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
-                    <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
-                    <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
-                    <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
-                    <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
-                  </g>
+          <span class="hero-mark-wrap">
+            <svg class="hero-mark" viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <g transform="translate(0 12)">
+                <defs>
+                  <clipPath id="igno-stair-hero"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
+                  <mask id="igno-portal-hero" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
+                    <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
+                    <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
+                  </mask>
+                </defs>
+                <g mask="url(#igno-portal-hero)">
+                  <circle class="hm-ring" pathLength="1" cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+                  <circle class="hm-disc" cx="178" cy="84.3" r="57.8" fill="currentColor" />
                 </g>
-              </svg>
-            </span>
-            <span class="lockup-word">IGNO</span>
+                <g clip-path="url(#igno-stair-hero)">
+                  <polygon class="hm-riser" style="--i: 0" points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
+                  <polygon class="hm-riser" style="--i: 1" points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
+                  <polygon class="hm-riser" style="--i: 2" points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
+                  <path class="hm-edges" pathLength="1" d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
+                  <path class="hm-outline" pathLength="1" d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
+                </g>
+              </g>
+            </svg>
+        <span class="hero-portal" aria-hidden="true"></span>
           </span>
+          <span class="hero-word" aria-hidden="true"><span style="--i: 0">I</span><span style="--i: 1">G</span><span style="--i: 2">N</span><span style="--i: 3">O</span></span>
         </h1>
-        </div>
       </div>
-      <p class="hero-scroll-copy">
+      <!-- The portal's ink, opening from the logo's disc to the whole screen -->
+          <p class="hero-scroll-copy" data-split="scroll">
         <span class="hero-scroll-line">입사 전,</span>
         <span class="hero-scroll-line"><em>미리 겪어 보는 첫 출근.</em></span>
       </p>
@@ -134,12 +129,11 @@
           <span class="idx">01</span>
           <span>우리가 만든 이유</span>
         </span>
-        <div class="orbit-slot" aria-hidden="true"></div>
         <span>Manifesto</span>
       </div>
 
       <div class="manifesto-top reveal">
-        <h2 class="manifesto-title">
+        <h2 class="manifesto-title" data-split>
           우리는 <em>경력 없는 신입</em>에게
           진짜 <em>첫 출근</em>을 건넵니다.
         </h2>
@@ -181,12 +175,11 @@
           <span class="idx">02</span>
           <span>문제와 근거</span>
         </span>
-        <div class="orbit-slot" aria-hidden="true"></div>
         <span>학생 · 대학 · 기업</span>
       </div>
 
       <div class="about-intro reveal">
-        <h2 class="about-title" style="grid-column: 1 / -1;">
+        <h2 class="about-title" data-split style="grid-column: 1 / -1;">
           일을 시켜보지 않고 뽑는 구조가 <br class="br-desktop" /><em>모두에게 비용을 남깁니다.</em>
         </h2>
       </div>
@@ -227,12 +220,11 @@
           <span class="idx">03</span>
           <span>첫 출근 하루</span>
         </span>
-        <div class="orbit-slot" aria-hidden="true"></div>
         <span>Workday</span>
       </div>
 
       <div class="carousel-head reveal">
-        <h2 class="carousel-title">A day as a <em lang="en">new hire.</em></h2>
+        <h2 class="carousel-title" data-split>A day as a <em lang="en">new hire.</em></h2>
       </div>
 
       <!-- How the first day runs -->
@@ -336,12 +328,11 @@
           <span class="idx">04</span>
           <span>평가 방식</span>
         </span>
-        <div class="orbit-slot" aria-hidden="true"></div>
         <span>Process over output</span>
       </div>
 
       <div class="values-heading reveal">
-        <h2 class="values-title">
+        <h2 class="values-title" data-split>
           결과물보다<br />
           <em>일하는 과정을</em> 봅니다.
         </h2>
@@ -472,12 +463,11 @@
           <span class="idx">05</span>
           <span>도입 안내</span>
         </span>
-        <div class="orbit-slot" aria-hidden="true"></div>
         <span>개인 · 대학 · 기업</span>
       </div>
 
       <div class="adoption-head reveal">
-        <h2 class="carousel-title">누구든, <em>첫 출근을 미리.</em></h2>
+        <h2 class="carousel-title" data-split>누구든, <em>첫 출근을 미리.</em></h2>
       </div>
 
       <div class="plan-grid" data-stagger>
@@ -542,8 +532,7 @@
          SECTION 06: EDITORIAL CONTACT & FOOTER (#contact — Dark #141414)
          ==================================================================== -->
     <footer class="contact-footer is-dark" id="contact" data-spot>
-      <div class="orbit-slot orbit-slot--footer" aria-hidden="true"></div>
-      <h2 class="footer-headline reveal">
+      <h2 class="footer-headline reveal" data-split>
         첫 출근을 앞둔 학생에게, <br class="br-desktop" /><em>미리 걸어볼 계단을.</em>
       </h2>
 
