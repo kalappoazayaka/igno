@@ -251,7 +251,7 @@ const sceneSpecs = [
   { dt: 'Steps', dd: '둥근 상자 5단 · 서리 유리 불투명도 55% · clearcoat 1' },
   { dt: 'Edges', dd: '흰 외곽선 + 안쪽 회색 선 · 로고의 1px 선을 입체로 옮겼습니다' },
   { dt: 'Portal', dd: '차콜 구체 + #FFD9A3 발광 링 · 계단이 다 자란 뒤 0.85초에 도착' },
-  { dt: 'Light', dd: '오른쪽 위 태양광 · 블라인드 9장을 지나 벽과 바닥에 줄무늬 그림자' },
+  { dt: 'Light', dd: '오른쪽 위 따뜻한 태양광 + 바닥의 빛 웅덩이 · 장면에는 드리운 그림자를 두지 않습니다' },
   { dt: 'Pointer', dd: '좌우 ±0.22 rad 회전 · 계단 한 칸에 올리면 0.14 들어 올림' },
   { dt: 'Budget', dd: '움직임이 멈추면 렌더 정지 · 화면 밖이면 일시 정지' },
   { dt: 'Fallback', dd: 'WebGL이 없으면 장면 없이 정적 빛 배경만 남깁니다' },
@@ -393,7 +393,7 @@ function useCoverScene() {
     const start = () =>
       import('./site/scene/heroScene').then(({ mountHeroScene }) => {
         if (cancelled) return
-        handle = mountHeroScene(stage, cover, null)
+        handle = mountHeroScene(stage, cover, { anchor: null })
         if (handle) cover.classList.add('has-stage')
       })
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200))
@@ -1137,7 +1137,7 @@ export default function App() {
             label="7.2 3D stage"
             title="첫 화면의 계단"
             note="표지에 떠 있는 계단이 바로 이 장면입니다."
-            intro="로고의 3단 계단과 포털을 서리 유리로 세웠습니다. 실제 3D 장면은 소개 페이지 첫 화면과 이 가이드북 표지에만 둡니다."
+            intro="로고의 3단 계단과 포털을 서리 유리로 세웠습니다. 실제 3D 장면은 소개 페이지 첫 화면, 워크스테이션의 직무 고르기 화면, 이 가이드북 표지에만 둡니다. 업무 화면에서는 빛과 유리만 쓰고 기울기도 끕니다."
           >
             <dl className="spec-list glass">
               {sceneSpecs.map((item) => (

@@ -19,10 +19,7 @@ import {
   getLevelProfile,
   getTaskLevelChallenge,
 } from '@/workstation/data/entranceExam'
-import {
-  calculateMarginPct,
-  gradeTargetSelection,
-} from '@/workstation/data/salesData'
+import { calculateMarginPct, gradeTargetSelection } from '@/workstation/data/salesData'
 import {
   ApiClientError,
   checkServerHealth,
@@ -55,6 +52,7 @@ import type {
   TrackId,
 } from '@/workstation/types/simulation'
 import { formatVirtualTime } from '@/workstation/utils/image'
+import { attachLightField } from '@/lightField'
 
 const STORAGE_KEY = 'igno_designer_simulation_v1'
 
@@ -159,9 +157,7 @@ export default function App() {
   const [initialTrackId, setInitialTrackId] = useState<TrackId | undefined>(() => getInitialTrackFromUrl())
   const [session, setSession] = useState<SimulationSession | null>(() => loadSavedSession())
   const [pendingCandidate, setPendingCandidate] = useState<{ candidateName: string; trackId: TrackId } | null>(null)
-  const [experienceRole, setExperienceRole] = useState<TrackCategory>(
-    () => getInitialExperienceFromUrl().role,
-  )
+  const [experienceRole, setExperienceRole] = useState<TrackCategory>(() => getInitialExperienceFromUrl().role)
   const [view, setView] = useState<AppView>(() => {
     if (loadSavedSession()) return 'workspace'
     return getInitialExperienceFromUrl().isExperience ? 'experience' : 'onboarding'
@@ -187,6 +183,19 @@ export default function App() {
   const [accountNotice, setAccountNotice] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
 
   // Links from account emails come back with the session in the URL fragment.
+  // Glass panels catch a highlight under the pointer; track cards also tilt toward it.
+  // Live mode follows the views React swaps in and out.
+  useEffect(
+    () =>
+      attachLightField(document, {
+        live: true,
+        lit: '.ws-track, .ws-pass, .ws-card, .ws-choice, .ws-sheet',
+        tilt: '.ws-track',
+        tiltStrength: 4,
+      }),
+    [],
+  )
+
   useEffect(() => {
     void consumeAuthRedirect().then((result) => {
       if (!result) return
@@ -195,7 +204,10 @@ export default function App() {
       } else if (result.type === 'recovery') {
         setRecoverySession(result.session)
       } else {
-        setAccountNotice({ tone: 'info', text: `메일 인증이 끝났어요. ${result.session.user.name} 님으로 로그인됐습니다.` })
+        setAccountNotice({
+          tone: 'info',
+          text: `메일 인증이 끝났어요. ${result.session.user.name} 님으로 로그인됐습니다.`,
+        })
       }
     })
   }, [])
@@ -260,14 +272,9 @@ export default function App() {
       // Fallback: strip base64 blobs so session progress & logs never fail to persist
       const lightSession: SimulationSession = {
         ...session,
-        drafts: Object.fromEntries(
-          Object.entries(session.drafts).map(([k, d]) => [k, { ...d, attachedImage: null }]),
-        ),
+        drafts: Object.fromEntries(Object.entries(session.drafts).map(([k, d]) => [k, { ...d, attachedImage: null }])),
         submissions: Object.fromEntries(
-          Object.entries(session.submissions).map(([k, list]) => [
-            k,
-            list.map((s) => ({ ...s, attachedImage: null })),
-          ]),
+          Object.entries(session.submissions).map(([k, list]) => [k, list.map((s) => ({ ...s, attachedImage: null }))]),
         ),
       }
       try {
@@ -305,16 +312,16 @@ export default function App() {
     const hydratedTwist = {
       ...baseTwist,
       timeSlot: session.twistUnlocked ? twistTimeLabel : '??:??',
-      referenceTitle: session.twistUnlocked ? `${twistTimeLabel} ${baseTwist.referenceTitle}` : baseTwist.referenceTitle,
+      referenceTitle: session.twistUnlocked
+        ? `${twistTimeLabel} ${baseTwist.referenceTitle}`
+        : baseTwist.referenceTitle,
       twistBannerTitle: `${twistTimeLabel} ${baseTwist.twistBannerTitle}`,
     }
 
     const insertIdx = Math.min(Math.max(1, session.twistTriggerAfterStep), regularTasks.length)
-    const orderedTasks = [
-      ...regularTasks.slice(0, insertIdx),
-      hydratedTwist,
-      ...regularTasks.slice(insertIdx),
-    ].map((t, idx) => ({ ...t, order: idx + 1 }))
+    const orderedTasks = [...regularTasks.slice(0, insertIdx), hydratedTwist, ...regularTasks.slice(insertIdx)].map(
+      (t, idx) => ({ ...t, order: idx + 1 }),
+    )
 
     return {
       ...baseTrack,
@@ -400,11 +407,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleStartWorkday = (
-    candidateName: string,
-    trackId: TrackId,
-    examResult?: EntranceExamResult,
-  ) => {
+  const handleStartWorkday = (candidateName: string, trackId: TrackId, examResult?: EntranceExamResult) => {
     const track = DESIGNER_TRACKS[trackId]
     const nowIso = new Date().toISOString()
     const firstTask = track.tasks[0]
@@ -559,8 +562,7 @@ export default function App() {
       const cost = cfg.defaultCost ?? 52_000_000
       const targetMargin = Math.max(cfg.targetMarginPct ?? 25, difficulty.b2bTargetMarginPct)
       const price = draft.proposedPrice ?? cfg.defaultQuotePrice ?? 76_000_000
-      const discount =
-        draft.discountRate ?? Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
+      const discount = draft.discountRate ?? Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
       const marginPct = Number(calculateMarginPct(price, cost).toFixed(1))
       const marginPassed = marginPct >= targetMargin
       salesEval = {
@@ -671,9 +673,7 @@ export default function App() {
           })
         }
 
-        const wasAlreadyPassed = (prev.submissions[taskId] ?? []).some(
-          (s) => s.review.verdict === 'PASS',
-        )
+        const wasAlreadyPassed = (prev.submissions[taskId] ?? []).some((s) => s.review.verdict === 'PASS')
         const curGam: GamificationState = prev.gamification ?? {
           startingLevel: 1,
           currentLevel: 1,
@@ -726,9 +726,7 @@ export default function App() {
             pushBadge('profit-guardian', '수익성 수호자', '목표 마진율/순 판촉 ROI 정량 기준 통과')
           }
           const allNowPassed = activeTrack.tasks.every(
-            (t) =>
-              t.id === taskId ||
-              (prev.submissions[t.id] ?? []).some((s) => s.review.verdict === 'PASS'),
+            (t) => t.id === taskId || (prev.submissions[t.id] ?? []).some((s) => s.review.verdict === 'PASS'),
           )
           if (allNowPassed) {
             pushBadge('first-day-complete', '완벽한 첫 출근', '하루 4단계 실무 과제 전체 승인 완료')
@@ -1136,7 +1134,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--ivory)] text-[var(--charcoal)]">
+    <div className="ws-app min-h-screen text-[var(--charcoal)]">
       <Header
         view={view}
         session={session}
@@ -1159,7 +1157,10 @@ export default function App() {
 
       {accountNotice && (
         <div className="no-print ws-shell pt-4">
-          <div className={`ws-note ${accountNotice.tone === 'error' ? 'ws-note--pending' : ''} justify-between`} role="status">
+          <div
+            className={`ws-note ${accountNotice.tone === 'error' ? 'ws-note--pending' : ''} justify-between`}
+            role="status"
+          >
             <span>{accountNotice.text}</span>
             <button
               type="button"
@@ -1206,9 +1207,7 @@ export default function App() {
             geminiConfigured={aiConfigured}
             initialTrackId={initialTrackId}
             onStartExam={handleStartExam}
-            onSkipExamStart={(name, tId) =>
-              handleStartWorkday(name, tId, createSkippedExamResult(tId))
-            }
+            onSkipExamStart={(name, tId) => handleStartWorkday(name, tId, createSkippedExamResult(tId))}
             onStartExperience={handleStartExperience}
             onOpenApiKeyModal={openApiKeyModal}
             onRequestSignOut={() => setSignOutOpen(true)}
@@ -1272,7 +1271,8 @@ export default function App() {
           session={recoverySession}
           onDone={(changed) => {
             setRecoverySession(null)
-            if (changed) setAccountNotice({ tone: 'info', text: '비밀번호를 바꿨어요. 다음부터 새 비밀번호로 로그인하세요.' })
+            if (changed)
+              setAccountNotice({ tone: 'info', text: '비밀번호를 바꿨어요. 다음부터 새 비밀번호로 로그인하세요.' })
           }}
         />
       )}
@@ -1285,10 +1285,7 @@ export default function App() {
           aria-modal="true"
           aria-label="AI API 키 설정"
         >
-          <form
-            onSubmit={handleSaveBrowserKey}
-            className="ws-sheet w-full max-w-md p-6 sm:p-7"
-          >
+          <form onSubmit={handleSaveBrowserKey} className="ws-sheet w-full max-w-md p-6 sm:p-7">
             <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
               <div>
                 <span className="igno-overline">팀장 피드백 연결</span>
@@ -1328,7 +1325,8 @@ export default function App() {
 
             <p className="mt-4 text-[13px] leading-relaxed text-[var(--graphite)]">
               키를 넣으면 팀장 채점, 질문 답변, 퇴근 보고서 총평이 실제 AI로 동작해요. 키는 이 브라우저의{' '}
-              <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장되고, 선택한 AI 회사 말고는 어디에도 보내지 않습니다.
+              <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장되고, 선택한 AI
+              회사 말고는 어디에도 보내지 않습니다.
             </p>
 
             <div className="mt-4">

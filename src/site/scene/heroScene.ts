@@ -15,14 +15,12 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
-  PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
   PointLight,
   Raycaster,
   Scene,
-  ShadowMaterial,
   SphereGeometry,
   SRGBColorSpace,
   TorusGeometry,
@@ -70,16 +68,21 @@ function lightPoolTexture() {
   return tex
 }
 
+export interface SceneLayout {
+  /** Element inside `hero` the object stands behind. null places it at `at`. */
+  anchor?: string | null
+  /** Object width in px on wide screens (default: 36% of the canvas, at most 520). */
+  width?: number
+  /** Object centre as fractions of the canvas when there is no anchor (default 0.7, 0.4). */
+  at?: [number, number]
+}
+
 /**
  * @param host   element the canvas fills
  * @param hero   section that drives pointer and scroll
- * @param anchorSelector element inside `hero` the object stands behind; null centres it on the right
  */
-export function mountHeroScene(
-  host: HTMLElement,
-  hero: HTMLElement,
-  anchorSelector: string | null = '.hero-preview',
-): SceneHandle | null {
+export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: SceneLayout = {}): SceneHandle | null {
+  const { anchor: anchorSelector = '.hero-preview', width: fixedWidth, at = [0.7, 0.4] } = layout
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const small = window.matchMedia('(max-width: 800px)').matches
 
@@ -93,8 +96,6 @@ export function mountHeroScene(
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = PCFSoftShadowMap
   renderer.domElement.setAttribute('aria-hidden', 'true')
   host.appendChild(renderer.domElement)
 
@@ -111,14 +112,6 @@ export function mountHeroScene(
 
   const sun = new DirectionalLight(WARM, 2.6)
   sun.position.set(5, 9, 6)
-  sun.castShadow = true
-  sun.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024)
-  sun.shadow.camera.left = -8
-  sun.shadow.camera.right = 8
-  sun.shadow.camera.top = 8
-  sun.shadow.camera.bottom = -8
-  sun.shadow.radius = 6
-  sun.shadow.bias = -0.0008
   scene.add(sun)
   scene.add(sun.target)
 
@@ -152,8 +145,6 @@ export function mountHeroScene(
     const height = rise * (i + 1)
     const geo = new RoundedBoxGeometry(stepW, height, stepD, 4, 0.06)
     const mesh = new Mesh(geo, glass)
-    mesh.castShadow = true
-    mesh.receiveShadow = true
     mesh.position.set(i * (stepW + 0.05), height / 2, 0)
     // crisp outline: a white lit edge and a faint grey one just inside it
     const edges = new EdgesGeometry(new BoxGeometry(stepW, height, stepD))
@@ -184,7 +175,6 @@ export function mountHeroScene(
       envMapIntensity: 0.9,
     }),
   )
-  sphere.castShadow = true
   portal.add(sphere)
 
   const ringMat = new MeshPhysicalMaterial({
@@ -201,29 +191,7 @@ export function mountHeroScene(
   glow.position.set(-0.4, -0.2, 0.9)
   portal.add(glow)
 
-  /* ---------- floor: soft shadow catcher and a pool of warm light ---------- */
-  const shadowMat = new ShadowMaterial({ opacity: 0.14 })
-  const floor = new Mesh(new PlaneGeometry(40, 40), shadowMat)
-  floor.rotation.x = -Math.PI / 2
-  floor.receiveShadow = true
-  world.add(floor)
-
-  const wall = new Mesh(new PlaneGeometry(40, 20), new ShadowMaterial({ opacity: 0.05 }))
-  wall.position.set(0, 10, -2.2)
-  wall.receiveShadow = true
-  world.add(wall)
-
-  // Window blinds between the sun and the stairs: never drawn, only their striped shadow lands
-  const blinds = new Group()
-  const slatMat = new MeshBasicMaterial({ colorWrite: false, depthWrite: false })
-  for (let k = 0; k < 9; k += 1) {
-    const slat = new Mesh(new BoxGeometry(14, 0.16, 0.02), slatMat)
-    slat.position.y = k * 0.42
-    slat.castShadow = true
-    blinds.add(slat)
-  }
-  scene.add(blinds)
-
+  /* ---------- floor: a pool of warm light under the stairs (no cast shadows) ---------- */
   const pool = new Mesh(
     new PlaneGeometry(9, 6),
     new MeshBasicMaterial({ map: lightPoolTexture(), transparent: true, depthWrite: false }),
@@ -257,11 +225,11 @@ export function mountHeroScene(
     const ar = anchorEl?.getBoundingClientRect()
     const wide = w > 1080
     // screen point the object should be centred on
-    const targetPxW = wide ? Math.min(520, w * 0.36) : Math.min(360, w * 0.84)
+    const targetPxW = fixedWidth ?? (wide ? Math.min(520, w * 0.36) : Math.min(360, w * 0.84))
     const objHpx = targetPxW * (objectSize.y / objectSize.x)
     // wide: up and to the right of the card; narrow: in the gap above the card, overlapping its top
-    const ax = ar ? (wide ? ar.left - hr.left + ar.width * 0.78 : w * 0.5) : w * 0.7
-    const ay = ar ? ar.top - hr.top - objHpx * (wide ? 0.3 : 0.3) : h * 0.4
+    const ax = ar ? (wide ? ar.left - hr.left + ar.width * 0.78 : w * 0.5) : w * at[0]
+    const ay = ar ? ar.top - hr.top - objHpx * 0.3 : h * at[1]
     const ndc = new Vector3((ax / w) * 2 - 1, -((ay / h) * 2 - 1), 0.5).unproject(camera)
     const dir = ndc.sub(camera.position).normalize()
     const hit = camera.position.clone().add(dir.multiplyScalar(-camera.position.z / dir.z))
@@ -349,9 +317,6 @@ export function mountHeroScene(
     sun.position.set(world.position.x + 5 + pointer.x * 4, world.position.y + 9 + pointer.y * 2, world.position.z + 6)
     sun.target.position.copy(world.position)
     sun.target.updateMatrixWorld()
-    blinds.position.copy(sun.position).lerp(world.position, 0.42)
-    blinds.position.y -= 1.6
-    blinds.lookAt(sun.position)
     ring.rotation.z = pointer.x * 0.25
 
     // scroll: the scene settles down and back as the hero leaves

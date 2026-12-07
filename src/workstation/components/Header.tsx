@@ -60,7 +60,7 @@ export function Header({
   const current = getJourneyIndex(view, Boolean(session))
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--ivory)]/92 backdrop-blur-md">
+    <header className="ws-header no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--ivory)]/92 backdrop-blur-md">
       <div className="ws-shell flex h-16 items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           <button

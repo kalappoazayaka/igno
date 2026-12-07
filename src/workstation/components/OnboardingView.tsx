@@ -50,6 +50,29 @@ export function OnboardingView({
   const [candidateName, setCandidateName] = useState('')
   const [nameError, setNameError] = useState('')
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const openingRef = useRef<HTMLElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  // 3D scene only where the opening has room for it (desktop layout); loaded after first paint.
+  useEffect(() => {
+    const opening = openingRef.current
+    const stage = stageRef.current
+    if (!opening || !stage || !window.matchMedia('(min-width: 1024px)').matches) return
+    let handle: { destroy(): void } | null = null
+    let cancelled = false
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200))
+    idle(() => {
+      void import('@/site/scene/heroScene').then(({ mountHeroScene }) => {
+        if (cancelled) return
+        handle = mountHeroScene(stage, opening, { anchor: null, width: 280, at: [0.52, 0.48] })
+        if (handle) opening.classList.add('has-stage')
+      })
+    })
+    return () => {
+      cancelled = true
+      handle?.destroy()
+    }
+  }, [])
 
   useEffect(() => {
     if (initialTrackId && DESIGNER_TRACKS[initialTrackId]) {
@@ -133,8 +156,12 @@ export function OnboardingView({
         </p>
       )}
 
-      {/* Opening */}
-      <section className="grid gap-8 border-b border-[var(--border)] pb-12 lg:grid-cols-12 lg:items-end">
+      {/* Opening: the glass staircase from the intro page stands between the title and the note */}
+      <section
+        ref={openingRef}
+        className="ws-opening grid gap-8 border-b border-[var(--border)] pb-12 lg:grid-cols-12 lg:items-end"
+      >
+        <div ref={stageRef} className="ws-stage" aria-hidden="true" />
         <div className="lg:col-span-8">
           <span className="igno-overline">첫 출근</span>
           <h1 className="ws-display mt-4">
@@ -294,9 +321,7 @@ export function OnboardingView({
             <div className="ws-pass">
               <div className="ws-pass-head">
                 <IgnoLockup size="sm" reverse />
-                <span className="text-[12px] font-medium tracking-normal text-[var(--ivory)]/60">
-                  Temporary pass
-                </span>
+                <span className="text-[12px] font-medium tracking-normal text-[var(--ivory)]/60">Temporary pass</span>
               </div>
 
               <div className="p-5 sm:p-6">

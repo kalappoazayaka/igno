@@ -1,0 +1,249 @@
+/* ==========================================================================
+   Workstation glass layer
+   Same light and glass system as the intro page and the guidebook:
+   a warm key light from the upper right, a cool fill from the lower left,
+   frosted glass panels with a pointer highlight (src/lightField.ts).
+   Work surfaces stay calm: only the track cards on the first screen tilt.
+   ========================================================================== */
+
+:root {
+  --light-warm: #ffd9a3;
+  --light-warm-soft: #fff1dc;
+  --light-cool: #e3e8ee;
+  --glass-fill: rgba(253, 251, 247, 0.56);
+  --glass-fill-strong: rgba(253, 251, 247, 0.74);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: 20px;
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(20, 20, 20, 0.05), 0 24px 48px -24px rgba(72, 52, 28, 0.28);
+}
+
+/* ---------- Room light behind every view ---------- */
+.ws-app {
+  background-color: var(--ivory);
+  isolation: isolate;
+  position: relative;
+}
+
+.ws-app::before {
+  background:
+    radial-gradient(52% 46% at 92% 0%, var(--light-warm-soft), transparent 72%),
+    radial-gradient(30% 30% at 100% 0%, rgba(255, 217, 163, 0.35), transparent 70%),
+    radial-gradient(44% 44% at 0% 100%, var(--light-cool), transparent 72%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+/* ---------- Glass surfaces ---------- */
+.ws-header {
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  background: rgba(253, 251, 247, 0.62);
+  border-bottom-color: rgba(20, 20, 20, 0.08);
+}
+
+.ws-card,
+.ws-track,
+.ws-pass,
+.ws-sheet {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  background-color: var(--glass-fill-strong);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+
+.ws-card--ink,
+.ws-pass {
+  border-color: rgba(20, 20, 20, 0.5);
+}
+
+.ws-card--tint,
+.ws-note {
+  background-color: rgba(243, 239, 231, 0.62);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.ws-track:hover {
+  border-color: rgba(58, 57, 54, 0.5);
+}
+
+.ws-track[aria-pressed='true'] {
+  border-color: var(--charcoal);
+  box-shadow:
+    inset 0 0 0 1px var(--charcoal),
+    0 30px 50px -28px rgba(72, 52, 28, 0.45);
+}
+
+.ws-choice {
+  background-color: rgba(253, 251, 247, 0.6);
+  border-color: rgba(20, 20, 20, 0.1);
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.ws-choice[aria-pressed='true'] {
+  background-color: rgba(253, 251, 247, 0.9);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 12px 24px -16px rgba(72, 52, 28, 0.4);
+}
+
+.ws-filter {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  background-color: rgba(253, 251, 247, 0.6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 16px -12px rgba(72, 52, 28, 0.35);
+}
+
+.ws-actionbar {
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  background-color: rgba(253, 251, 247, 0.94);
+  border-top-color: rgba(20, 20, 20, 0.08);
+  box-shadow: 0 -12px 32px -24px rgba(72, 52, 28, 0.3);
+}
+
+.ws-toast {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  background-color: rgba(20, 20, 20, 0.86);
+  box-shadow: 0 20px 40px -20px rgba(20, 20, 20, 0.55);
+}
+
+.igno-input,
+.igno-textarea {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Progress stairs: glass steps; the current step catches the light */
+.igno-stair-todo {
+  background-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(20, 20, 20, 0.12);
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.igno-stair-done {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.igno-stair-current {
+  box-shadow: 0 0 18px rgba(255, 217, 163, 0.55);
+}
+
+/* ---------- Pointer highlight and tilt ---------- */
+[data-lit] {
+  isolation: isolate;
+}
+
+/* sticky cards keep their own positioning; everything else needs one for the highlight */
+[data-lit]:not([class*='sticky']) {
+  position: relative;
+}
+
+[data-lit]::after {
+  background: radial-gradient(
+    420px circle at var(--lx, 50%) var(--ly, -20%),
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 246, 230, 0.1) 38%,
+    transparent 62%
+  );
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  opacity: var(--lit, 0);
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.4s ease;
+  z-index: 2;
+}
+
+[data-tilt] {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition:
+    transform 0.5s var(--ease-reveal),
+    border-color 220ms ease;
+}
+
+/* ---------- 3D staircase on the first screen ---------- */
+.ws-opening {
+  isolation: isolate;
+  position: relative;
+}
+
+.ws-opening > :not(.ws-stage) {
+  position: relative;
+  z-index: 1;
+}
+
+.ws-stage {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .ws-stage {
+    display: block;
+    inset: -64px 0 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: opacity 1.2s ease;
+    z-index: 0;
+  }
+
+  .ws-opening.has-stage .ws-stage {
+    opacity: 1;
+  }
+
+  .ws-stage canvas {
+    display: block;
+    height: 100%;
+    width: 100%;
+  }
+}
+
+/* ---------- Fallbacks ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ws-card,
+  .ws-track,
+  .ws-pass,
+  .ws-sheet,
+  .ws-header,
+  .ws-actionbar {
+    background-color: var(--ivory);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ws-card,
+  .ws-track,
+  .ws-pass,
+  .ws-sheet,
+  .ws-header,
+  .ws-actionbar,
+  .ws-filter {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--ivory);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt] {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .ws-app::before,
+  .ws-stage,
+  [data-lit]::after {
+    display: none;
+  }
+}
