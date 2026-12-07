@@ -15,6 +15,8 @@ This is the canonical project structure. Start with task-relevant files below. O
 
 - `src/main.tsx` - React entrypoint; renders the IGNO intro page by default, or the design system guidebook when the URL has `?guide`. Each view is lazy-loaded so only its own global CSS enters the document.
 - `src/site/Site.tsx` - Intro page: mounts the original static markup (`src/site/intro.html`, styles `src/site/intro.css`, behaviour `src/site/intro.js`) plus the guidebook overlay
+- `src/site/scene/heroScene.ts` - Three.js glass staircase and portal for the intro hero and the guidebook cover (lazy-loaded, desktop/tablet). `src/site/glass.css` is the intro's glass and light layer, imported last in `Site.tsx`
+- `src/lightField.ts` - Pointer light for the guidebook: `[data-lit]` highlight, `[data-tilt]` 3D tilt, `[data-spot]` spotlight (the intro runs the same logic in `intro.js`)
 - `src/site/GuidebookOverlay.tsx` - Full-screen layer that opens the guidebook in an iframe (`?guide`) whenever the URL hash is `#design-system`; overlay styles live in `src/site/site.css`
 - `src/guidebook.tsx` - Guidebook entry; loads `src/App.tsx` and `src/index.css`
 - `src/App.tsx` - Design system guidebook component

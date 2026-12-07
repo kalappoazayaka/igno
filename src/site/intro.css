@@ -45,6 +45,22 @@
   --radius-sm: 6px;
   --radius-md: 16px;
   --radius-pill: 999px;
+
+  /* Light: a warm morning key and a cool fill */
+  --light-warm: #ffd9a3;
+  --light-warm-soft: #fff1dc;
+  --light-cool: #e3e8ee;
+
+  /* Glass: frosted ivory over light, smoked charcoal over dark */
+  --glass-fill: rgba(253, 251, 247, 0.56);
+  --glass-fill-strong: rgba(253, 251, 247, 0.74);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: 20px;
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(20, 20, 20, 0.05), 0 24px 48px -24px rgba(72, 52, 28, 0.28);
+  --glass-dark-fill: rgba(32, 31, 29, 0.56);
+  --glass-dark-edge: rgba(253, 251, 247, 0.14);
+  --glass-dark-shadow: inset 0 1px 0 rgba(253, 251, 247, 0.12), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
 }
 
 /* Reset */
@@ -2622,11 +2638,6 @@ ol {
   transition: opacity 0.7s var(--ease-reveal), transform 0.8s var(--ease-reveal), border-color 200ms ease;
 }
 
-.plan-grid.is-visible .plan-card:hover {
-  transform: translateY(-4px);
-  transition-delay: 0s;
-  border-color: var(--charcoal);
-}
 
 .cap-cell {
   transition: opacity 0.7s var(--ease-reveal), transform 0.8s var(--ease-reveal), background-color 200ms ease;
@@ -2646,9 +2657,6 @@ ol {
 }
 
 @media (hover: none) {
-  .plan-grid.is-visible .plan-card:hover {
-    transform: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2959,5 +2967,161 @@ ol {
   .hp-meter-fill {
     transform: scaleX(0.384) !important;
     transition: none !important;
+  }
+}
+
+/* 3D stage behind the hero */
+.hero-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-reveal);
+}
+
+.hero.has-stage .hero-stage {
+  opacity: 1;
+}
+
+.hero-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   Glass and light system
+   .glass        frosted ivory panel over a lit surface
+   .glass--dark  smoked panel for dark sections
+   [data-lit]    a specular highlight follows the pointer across the panel
+   [data-tilt]   the panel turns a few degrees toward the pointer (3D)
+   ========================================================================== */
+
+.glass {
+  position: relative;
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+}
+
+.glass--dark {
+  background: var(--glass-dark-fill);
+  border-color: var(--glass-dark-edge);
+  box-shadow: var(--glass-dark-shadow);
+}
+
+[data-lit] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-lit]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--lx, 50%) var(--ly, -20%),
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 246, 230, 0.12) 38%,
+    transparent 62%
+  );
+  mix-blend-mode: soft-light;
+  opacity: var(--lit, 0);
+  transition: opacity 0.4s ease;
+}
+
+.glass--dark[data-lit]::after,
+.is-dark [data-lit]::after {
+  background: radial-gradient(
+    380px circle at var(--lx, 50%) var(--ly, -20%),
+    rgba(255, 228, 190, 0.22),
+    rgba(255, 228, 190, 0.05) 40%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+}
+
+[data-tilt] {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.5s var(--ease-reveal);
+  will-change: transform;
+}
+
+/* Hero: morning light falls from the upper right */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 82% 8%, var(--light-warm-soft) 0%, rgba(255, 241, 220, 0) 70%),
+    radial-gradient(50% 60% at 8% 100%, var(--light-cool) 0%, rgba(227, 232, 238, 0) 70%);
+}
+
+.hero-copy,
+.hero-preview {
+  z-index: 5;
+}
+
+/* The email card becomes a glass pane in front of the staircase */
+.hp-window {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+
+.hp-bar {
+  background: rgba(253, 251, 247, 0.5);
+  border-bottom-color: rgba(20, 20, 20, 0.07);
+}
+
+.hp-body {
+  grid-template-columns: 1fr;
+}
+
+.hp-list {
+  display: none;
+}
+
+.hp-metric {
+  background: rgba(253, 251, 247, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(20, 20, 20, 0.04);
+}
+
+.hp-meter {
+  background: rgba(20, 20, 20, 0.08);
+}
+
+.hp-meter-fill {
+  box-shadow: 0 0 12px rgba(155, 59, 46, 0.35);
+}
+
+@media (min-width: 1081px) {
+  .hero-preview {
+    justify-self: start;
+    align-self: end;
+    max-width: 460px;
+    margin-top: 300px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .hero-preview {
+    margin-top: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt] {
+    transform: none !important;
   }
 }

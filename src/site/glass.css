@@ -1,0 +1,307 @@
+/* ==========================================================================
+   IGNO glass layer
+   Loaded after intro.css, site.css and responsive.css. It turns the editorial
+   page into lit glass: every section gets its own light, panels are frosted
+   glass that catch a highlight under the pointer and tilt toward it.
+   Tokens (--glass-*, --light-*) live in :root in intro.css.
+   ========================================================================== */
+
+/* ---------- Top bar: a glass strip over whatever scrolls beneath ---------- */
+.topbar {
+  background: rgba(253, 251, 247, 0.62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.topbar.is-scrolled {
+  border-bottom-color: rgba(20, 20, 20, 0.08);
+  box-shadow: 0 8px 24px -16px rgba(72, 52, 28, 0.25);
+}
+
+.topbar-menu {
+  background: rgba(253, 251, 247, 0.6);
+  border-color: rgba(20, 20, 20, 0.12);
+}
+
+/* ---------- Section light: a warm key from the upper right, a cool fill below ---------- */
+.manifesto,
+.paradox,
+.principles,
+.adoption {
+  position: relative;
+  isolation: isolate;
+}
+
+.manifesto::before,
+.paradox::before,
+.principles::before,
+.adoption::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.manifesto::before {
+  background:
+    radial-gradient(48% 60% at 88% 18%, var(--light-warm-soft), transparent 70%),
+    radial-gradient(40% 50% at 10% 92%, var(--light-cool), transparent 70%);
+}
+
+.paradox::before {
+  background:
+    radial-gradient(55% 55% at 12% 10%, rgba(255, 233, 204, 0.9), transparent 70%),
+    radial-gradient(45% 50% at 92% 70%, rgba(255, 255, 255, 0.7), transparent 70%);
+}
+
+.principles::before {
+  background:
+    radial-gradient(50% 60% at 90% 12%, var(--light-warm-soft), transparent 70%),
+    radial-gradient(40% 50% at 4% 80%, var(--light-cool), transparent 70%);
+}
+
+.adoption::before {
+  background:
+    radial-gradient(50% 50% at 50% 0%, rgba(255, 244, 228, 0.95), transparent 70%),
+    radial-gradient(40% 50% at 96% 90%, rgba(255, 255, 255, 0.6), transparent 70%);
+}
+
+/* Dark sections: a spotlight follows the pointer */
+[data-spot] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+[data-spot]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px circle at var(--sx, 78%) var(--sy, 12%), rgba(255, 217, 163, 0.16), transparent 62%),
+    radial-gradient(60% 50% at 0% 100%, rgba(120, 140, 170, 0.1), transparent 70%);
+  transition: background-position 0.3s ease;
+}
+
+/* ---------- Manifesto: the quote and the story sit on one glass sheet ---------- */
+.manifesto-note.glass {
+  padding: 32px;
+  border-radius: var(--radius-md);
+  border-top: 1px solid var(--glass-edge);
+}
+
+/* ---------- Paradox: three glass cards instead of a ruled table ---------- */
+.capabilities {
+  gap: 16px;
+  border: 0;
+}
+
+.capabilities .cap-cell,
+.capabilities .cap-cell:first-child,
+.capabilities .cap-cell:last-child {
+  padding: 28px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+}
+
+.validity-bars.glass {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  gap: 8px;
+}
+
+.v-row {
+  border-radius: 12px;
+}
+
+.v-row:hover,
+.v-row.is-selected {
+  background: rgba(253, 251, 247, 0.85);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(20, 20, 20, 0.06),
+    0 10px 24px -14px rgba(72, 52, 28, 0.35);
+}
+
+.v-track {
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.07);
+  box-shadow: inset 0 1px 2px rgba(20, 20, 20, 0.08);
+}
+
+.v-fill {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #a8a49c, var(--stone));
+}
+
+.v-row.is-selected .v-fill {
+  background: linear-gradient(180deg, #4a4844, var(--charcoal));
+  box-shadow: 0 0 14px rgba(255, 217, 163, 0.45);
+}
+
+.evidence-callout.glass {
+  border-radius: 12px;
+  border-left: 2px solid var(--charcoal);
+}
+
+/* ---------- Day flow: four glass steps that climb like the staircase ---------- */
+.day-flow {
+  gap: 16px;
+  align-items: end;
+}
+
+.day-flow li.glass {
+  padding: 24px;
+  border-radius: var(--radius-md);
+  border-top: 1px solid var(--glass-dark-edge);
+}
+
+.day-flow li::before {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  .day-flow li:nth-child(1) {
+    margin-top: 96px;
+  }
+
+  .day-flow li:nth-child(2) {
+    margin-top: 64px;
+  }
+
+  .day-flow li:nth-child(3) {
+    margin-top: 32px;
+  }
+}
+
+.day-flow li:hover .day-flow-num {
+  color: var(--light-warm);
+}
+
+/* ---------- Tracks: separate glass tiles ---------- */
+.track-launch-grid {
+  gap: 12px;
+  background: none;
+  border: 0;
+}
+
+.track-launch-card.glass,
+.track-launch-card--sales.glass {
+  border-radius: var(--radius-md);
+  background: var(--glass-dark-fill);
+}
+
+.track-launch-card.glass:hover {
+  background: rgba(48, 46, 42, 0.62);
+}
+
+/* ---------- Principles: the open item lifts onto glass ---------- */
+.value-item {
+  border-radius: var(--radius-md);
+  transition:
+    background-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.value-item.active {
+  background: var(--glass-fill-strong);
+  box-shadow: var(--glass-shadow);
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/* ---------- Plans and roadmap ---------- */
+.plan-card.glass {
+  border-color: var(--glass-edge);
+}
+
+.plan-card.is-featured.glass {
+  background: rgba(24, 23, 21, 0.86);
+  border-color: rgba(253, 251, 247, 0.16);
+  box-shadow:
+    var(--glass-dark-shadow),
+    0 0 0 1px rgba(255, 217, 163, 0.08);
+}
+
+.roadmap-targets.glass {
+  border-color: var(--glass-edge);
+}
+
+.roadmap-targets.glass div + div {
+  border-left-color: rgba(20, 20, 20, 0.07);
+}
+
+/* ---------- Menu: smoked glass over the page ---------- */
+.menu-overlay {
+  background: rgba(20, 20, 20, 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+}
+
+/* ---------- Tilt inside staggered groups: entrance first, then free tilt ---------- */
+[data-stagger]:not(.is-visible) > [data-tilt] {
+  transform: perspective(1100px) translateY(22px);
+}
+
+[data-stagger].is-visible > [data-tilt] {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    opacity 0.7s var(--ease-reveal),
+    transform 0.5s var(--ease-reveal),
+    background-color 200ms ease;
+}
+
+[data-stagger].is-settled > [data-tilt] {
+  transition-delay: 0s;
+}
+
+/* ---------- Glass needs real blur; where it is missing, fall back to solid surfaces ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .hp-window,
+  .value-item.active {
+    background: var(--ivory);
+  }
+
+  .glass--dark {
+    background: #1f1e1c;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .hp-window,
+  .topbar {
+    background: var(--ivory);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass--dark,
+  .plan-card.is-featured.glass {
+    background: #1f1e1c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-stagger] > [data-tilt] {
+    transform: none !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .manifesto-note.glass {
+    padding: 24px;
+  }
+
+  .capabilities .cap-cell,
+  .capabilities .cap-cell:first-child,
+  .capabilities .cap-cell:last-child {
+    padding: 24px;
+  }
+}

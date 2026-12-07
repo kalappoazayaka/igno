@@ -16,6 +16,22 @@
   --nav-w: 248px;
   --pad: 56px;
 
+  /* Light and glass: same values as the intro page (src/site/intro.css). */
+  --light-warm: #ffd9a3;
+  --light-warm-soft: #fff1dc;
+  --light-cool: #e3e8ee;
+  --glass-fill: rgba(253, 251, 247, 0.56);
+  --glass-fill-strong: rgba(253, 251, 247, 0.74);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: 20px;
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(20, 20, 20, 0.05), 0 24px 48px -24px rgba(72, 52, 28, 0.28);
+  --glass-dark-fill: rgba(32, 31, 29, 0.56);
+  --glass-dark-edge: rgba(253, 251, 247, 0.14);
+  --glass-dark-shadow: inset 0 1px 0 rgba(253, 251, 247, 0.12), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  --radius-md: 16px;
+  --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
+
   /* Role tokens: sections flip these to invert their background. */
   --paper: var(--ivory);
   --ink: var(--charcoal);
@@ -1851,5 +1867,579 @@
     gap: 10px 16px;
     min-height: 0;
     padding: 16px 0;
+  }
+}
+
+
+/* ==========================================================================
+   Glass & light layer
+   Same system as the intro page: one warm key light from the upper right,
+   a cool fill from the lower left, frosted glass panels that catch a
+   highlight under the pointer and tilt toward it (src/lightField.ts).
+   ========================================================================== */
+
+/* ---------- Light on every chapter ---------- */
+.chapter {
+  isolation: isolate;
+  position: relative;
+}
+
+.chapter:not(.chapter--dark) {
+  background-image:
+    radial-gradient(46% 38% at 94% 4%, var(--light-warm-soft), transparent 72%),
+    radial-gradient(38% 30% at 2% 98%, var(--light-cool), transparent 72%);
+}
+
+[data-spot] {
+  isolation: isolate;
+  position: relative;
+}
+
+[data-spot]::before {
+  background:
+    radial-gradient(720px circle at var(--sx, 82%) var(--sy, 8%), rgba(255, 217, 163, 0.13), transparent 62%),
+    radial-gradient(50% 40% at 0% 100%, rgba(120, 140, 170, 0.1), transparent 70%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+/* ---------- Glass ---------- */
+.glass {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  position: relative;
+}
+
+.glass--dark,
+.chapter--dark .glass {
+  background: var(--glass-dark-fill);
+  border-color: var(--glass-dark-edge);
+  box-shadow: var(--glass-dark-shadow);
+}
+
+.chapter .glass {
+  padding: 28px;
+}
+
+/* Cards that sat on whitespace now sit close together as glass. */
+.panel-grid:has(> .glass) {
+  gap: 20px;
+}
+
+[data-lit] {
+  isolation: isolate;
+  position: relative;
+}
+
+[data-lit]::after {
+  background: radial-gradient(
+    420px circle at var(--lx, 50%) var(--ly, -20%),
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 246, 230, 0.12) 38%,
+    transparent 62%
+  );
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  opacity: var(--lit, 0);
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.4s ease;
+  z-index: 2;
+}
+
+.chapter--dark [data-lit]::after,
+.glass--dark[data-lit]::after,
+.book-footer [data-lit]::after,
+.bcard--front[data-lit]::after {
+  background: radial-gradient(
+    380px circle at var(--lx, 50%) var(--ly, -20%),
+    rgba(255, 228, 190, 0.22),
+    rgba(255, 228, 190, 0.05) 40%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+}
+
+[data-tilt] {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.5s var(--ease-reveal);
+}
+
+/* ---------- Shell ---------- */
+.book-nav {
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  background: rgba(253, 251, 247, 0.62);
+  border-right-color: rgba(20, 20, 20, 0.08);
+  z-index: 10;
+}
+
+.nav-list a {
+  border-radius: 8px;
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.nav-list a.is-active {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(20, 20, 20, 0.06), 0 6px 16px -10px rgba(72, 52, 28, 0.4);
+}
+
+/* ---------- Cover: the 3D staircase stands in the morning light ---------- */
+.cover {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+
+.cover::before {
+  background:
+    radial-gradient(60% 60% at 82% 18%, rgba(255, 233, 204, 0.95), transparent 70%),
+    radial-gradient(40% 40% at 0% 100%, var(--light-cool), transparent 70%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -2;
+}
+
+.cover-stage {
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 1.2s ease;
+  z-index: -1;
+}
+
+.cover.has-stage .cover-stage {
+  opacity: 1;
+}
+
+.cover-stage canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.cover-index {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  padding: 12px 24px;
+}
+
+.cover-index a {
+  border-bottom-color: rgba(20, 20, 20, 0.08);
+}
+
+/* ---------- Existing parts on glass ---------- */
+.essence-facts.glass {
+  padding: 4px 28px;
+}
+
+.essence-facts.glass > div:first-child {
+  border-top: 0;
+}
+
+.voice-grid {
+  gap: 12px;
+}
+
+.voice-row.glass {
+  padding: 4px 28px;
+}
+
+.spec-list.glass,
+.contrast-table.glass,
+.min-sizes.glass {
+  padding: 8px 28px;
+}
+
+.spec-list.glass > div:first-child {
+  padding-top: 20px;
+}
+
+.spec-list.glass > div:last-child,
+.contrast-table.glass > div:last-child,
+.min-sizes.glass > div:last-child,
+.type-scale.glass > div:last-child {
+  border-bottom: 0;
+}
+
+.type-scale.glass {
+  padding: 0 32px;
+}
+
+.panel-grid > .variation--dark.glass {
+  background: rgba(20, 20, 20, 0.92);
+  border-color: rgba(253, 251, 247, 0.12);
+}
+
+.panel-grid > .swatch-card.glass {
+  padding: 10px 10px 22px;
+}
+
+.swatch-card.glass .swatch-chip,
+.swatch-card.glass .light-chip {
+  border-radius: 10px;
+}
+
+.swatch-card.glass .swatch-info {
+  padding: 18px 10px 0;
+}
+
+.swatch-primary {
+  border-radius: var(--radius-md);
+}
+
+.radius-card.glass .radius-sample {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.chapter--dark .radius-card.glass .radius-sample {
+  background: rgba(253, 251, 247, 0.04);
+}
+
+.icon-master {
+  filter: drop-shadow(0 28px 24px rgba(72, 52, 28, 0.22));
+}
+
+.bcard {
+  border-radius: 6px;
+  box-shadow: 0 30px 50px -30px rgba(72, 52, 28, 0.55);
+}
+
+.toast {
+  box-shadow: 0 20px 40px -20px rgba(20, 20, 20, 0.55);
+}
+
+/* ---------- 06 Glass & light ---------- */
+.glass-bench {
+  background:
+    radial-gradient(50% 70% at 88% 0%, var(--light-warm), transparent 70%),
+    radial-gradient(40% 60% at 0% 100%, var(--light-cool), transparent 70%),
+    var(--mist);
+  border-radius: 24px;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 64px 40px;
+  position: relative;
+}
+
+.bench-stairs {
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  left: 8%;
+  position: absolute;
+  z-index: -1;
+}
+
+.bench-stairs i {
+  background: linear-gradient(180deg, var(--graphite), var(--charcoal));
+  display: block;
+  width: 96px;
+}
+
+.bench-stairs i:nth-child(1) { height: 72px; }
+.bench-stairs i:nth-child(2) { height: 144px; }
+.bench-stairs i:nth-child(3) { height: 216px; }
+
+.bench-portal {
+  background: radial-gradient(circle at 35% 30%, #4a4844, var(--charcoal) 70%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px rgba(255, 217, 163, 0.65), 0 0 60px 20px rgba(255, 217, 163, 0.6);
+  height: 180px;
+  position: absolute;
+  right: 10%;
+  top: 24px;
+  width: 180px;
+  z-index: -1;
+}
+
+.glass-demo {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  color: var(--charcoal);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 280px;
+  padding: 28px;
+}
+
+.glass-demo--strong {
+  background: var(--glass-fill-strong);
+}
+
+.glass-demo--dark {
+  background: rgba(32, 31, 29, 0.56);
+  border-color: rgba(253, 251, 247, 0.14);
+  box-shadow: var(--glass-dark-shadow);
+  color: var(--ivory);
+}
+
+.glass-demo--dark[data-lit]::after {
+  background: radial-gradient(
+    380px circle at var(--lx, 50%) var(--ly, -20%),
+    rgba(255, 228, 190, 0.22),
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+}
+
+.glass-demo strong {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-top: auto;
+}
+
+.glass-demo-value {
+  font-family: var(--sans);
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+.glass-demo p {
+  font-size: 14px;
+  line-height: 1.7;
+  opacity: 0.86;
+}
+
+.light-chip {
+  display: block;
+  height: 150px;
+}
+
+.light-chip--key {
+  background: radial-gradient(90% 90% at 88% 6%, #ffd9a3, #fff1dc 55%, var(--ivory));
+}
+
+.light-chip--soft {
+  background: radial-gradient(90% 70% at 50% 100%, #fff1dc, var(--ivory) 80%);
+}
+
+.light-chip--fill {
+  background: radial-gradient(90% 90% at 8% 96%, #e3e8ee, var(--ivory) 70%);
+}
+
+.token-list dt {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.token-list dd {
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+/* ---------- 07 Depth & motion ---------- */
+.depth-demo {
+  align-items: center;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.depth-stage {
+  display: grid;
+  height: 460px;
+  padding-top: 120px;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+
+.depth-stack {
+  height: 180px;
+  position: relative;
+  transform: rotateX(56deg) rotateZ(-36deg);
+  transform-style: preserve-3d;
+  width: 260px;
+}
+
+.depth-layer {
+  border: 1px solid rgba(253, 251, 247, 0.16);
+  border-radius: var(--radius-md);
+  color: var(--ivory);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  inset: 0;
+  justify-content: flex-end;
+  padding: 16px 18px;
+  position: absolute;
+  transform: translateZ(calc(var(--z) * 30px));
+  transition: transform 0.6s var(--ease-reveal);
+}
+
+.depth-stage:hover .depth-layer {
+  transform: translateZ(calc(var(--z) * 64px));
+}
+
+.depth-layer strong {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.depth-layer--0 {
+  background: #22211f;
+  box-shadow: 0 30px 40px -20px rgba(0, 0, 0, 0.7);
+}
+
+.depth-layer--1 {
+  background: rgba(253, 251, 247, 0.1);
+  box-shadow: inset 0 1px 0 rgba(253, 251, 247, 0.2);
+}
+
+.depth-layer--2 {
+  background: rgba(253, 251, 247, 0.16);
+  border-color: rgba(253, 251, 247, 0.3);
+}
+
+.depth-layer--3 {
+  background: rgba(255, 217, 163, 0.18);
+  border-color: rgba(255, 217, 163, 0.55);
+  box-shadow: 0 0 40px rgba(255, 217, 163, 0.25);
+}
+
+.depth-list dd {
+  font-size: 15px;
+  max-width: 22em;
+}
+
+.motion-row {
+  align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  font-size: 14px;
+  gap: 24px;
+  grid-template-columns: 160px 1fr 1.4fr;
+  padding: 16px 0;
+}
+
+.motion-row strong {
+  font-family: var(--sans);
+  font-weight: 500;
+}
+
+/* ---------- Fallbacks ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-demo,
+  .cover-index {
+    background: var(--ivory);
+  }
+
+  .chapter--dark .glass,
+  .glass-demo--dark {
+    background: #1f1e1c;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-demo,
+  .cover-index,
+  .book-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--ivory);
+  }
+
+  .chapter--dark .glass,
+  .glass-demo--dark {
+    background: #1f1e1c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt],
+  .depth-layer {
+    transition: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .book-nav {
+    background: rgba(253, 251, 247, 0.7);
+  }
+
+  .nav-list a {
+    margin: 0;
+  }
+
+  .depth-demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .chapter .glass {
+    padding: 22px;
+  }
+
+  .voice-row.glass,
+  .essence-facts.glass,
+  .spec-list.glass,
+  .contrast-table.glass,
+  .min-sizes.glass {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .type-scale.glass {
+    padding: 0 20px;
+  }
+
+  .glass-bench {
+    padding: 32px 16px;
+  }
+
+  .bench-stairs i {
+    width: 70px;
+  }
+
+  .bench-portal {
+    height: 110px;
+    width: 110px;
+  }
+
+  .depth-stage {
+    height: 360px;
+    padding-top: 80px;
+  }
+
+  .cover-stage {
+    display: none;
+  }
+
+  .motion-row {
+    gap: 4px 16px;
+    grid-template-columns: 1fr;
   }
 }

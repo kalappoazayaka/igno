@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { AppIcon, ConstructionMark, Lockup, LogoMark } from './components/brand'
+import { attachLightField } from './lightField'
 
 const chapters = [
   { id: 'brand', no: '01', title: 'Brand' },
@@ -8,9 +9,11 @@ const chapters = [
   { id: 'color', no: '03', title: 'Color' },
   { id: 'type', no: '04', title: 'Typography' },
   { id: 'layout', no: '05', title: 'Grid & Space' },
-  { id: 'components', no: '06', title: 'Components' },
-  { id: 'app-icon', no: '07', title: 'App Icon' },
-  { id: 'applications', no: '08', title: 'Applications' },
+  { id: 'material', no: '06', title: 'Glass & Light' },
+  { id: 'depth', no: '07', title: 'Depth & Motion' },
+  { id: 'components', no: '08', title: 'Components' },
+  { id: 'app-icon', no: '09', title: 'App Icon' },
+  { id: 'applications', no: '10', title: 'Applications' },
 ]
 
 const principles = [
@@ -51,25 +54,76 @@ const functional = [
 ]
 
 const contrast = [
-  { fg: '#141414', bg: '#FDFBF7', pair: 'Charcoal on Ivory', ratio: '17.8 : 1', grade: 'AAA', use: '모든 글자에 쓸 수 있습니다' },
-  { fg: '#FDFBF7', bg: '#141414', pair: 'Ivory on Charcoal', ratio: '17.8 : 1', grade: 'AAA', use: '반전 면과 기본 버튼' },
+  {
+    fg: '#141414',
+    bg: '#FDFBF7',
+    pair: 'Charcoal on Ivory',
+    ratio: '17.8 : 1',
+    grade: 'AAA',
+    use: '모든 글자에 쓸 수 있습니다',
+  },
+  {
+    fg: '#FDFBF7',
+    bg: '#141414',
+    pair: 'Ivory on Charcoal',
+    ratio: '17.8 : 1',
+    grade: 'AAA',
+    use: '반전 면과 기본 버튼',
+  },
   { fg: '#3A3936', bg: '#FDFBF7', pair: 'Graphite on Ivory', ratio: '11.1 : 1', grade: 'AAA', use: '보조 문단과 캡션' },
-  { fg: '#8D8A84', bg: '#FDFBF7', pair: 'Stone on Ivory', ratio: '3.3 : 1', grade: 'AA Large', use: '24px 이상 큰 글자만' },
+  {
+    fg: '#8D8A84',
+    bg: '#FDFBF7',
+    pair: 'Stone on Ivory',
+    ratio: '3.3 : 1',
+    grade: 'AA Large',
+    use: '24px 이상 큰 글자만',
+  },
 ]
 
 const typeScale = [
-  { token: 'display-xl', className: 't-display-xl', sample: 'Enter prepared.', spec: 'Bodoni Moda Italic · 96 / 90% · −6%' },
-  { token: 'display-l', className: 't-display-l', sample: 'Your first workday', spec: 'Bodoni Moda Italic · 64 / 100% · −4%' },
-  { token: 'heading', className: 't-heading', sample: '주간 성과 보고서', spec: 'Bodoni Moda · Noto Serif KR Bold · 40 / 110% · −3%' },
-  { token: 'title', className: 't-title', sample: 'Marketing Analyst · Day 3', spec: 'DM Sans Medium · 24 / 130% · −1%' },
+  {
+    token: 'display-xl',
+    className: 't-display-xl',
+    sample: 'Enter prepared.',
+    spec: 'Bodoni Moda Italic · 96 / 90% · −6%',
+  },
+  {
+    token: 'display-l',
+    className: 't-display-l',
+    sample: 'Your first workday',
+    spec: 'Bodoni Moda Italic · 64 / 100% · −4%',
+  },
+  {
+    token: 'heading',
+    className: 't-heading',
+    sample: '주간 성과 보고서',
+    spec: 'Bodoni Moda · Noto Serif KR Bold · 40 / 110% · −3%',
+  },
+  {
+    token: 'title',
+    className: 't-title',
+    sample: 'Marketing Analyst · Day 3',
+    spec: 'DM Sans Medium · 24 / 130% · −1%',
+  },
   {
     token: 'body',
     className: 't-body',
     sample: '업무 지시서를 확인하고 오늘 17시까지 첫 번째 초안을 제출하세요.',
     spec: 'Noto Serif KR Light · Bodoni Moda · 16 / 175% · 0',
   },
-  { token: 'caption', className: 't-caption', sample: '마지막 저장 09:42 · 멘토 김하늘', spec: 'Noto Serif KR · 12 / 150% · +2%' },
-  { token: 'overline', className: 'overline', sample: 'Mission 03 — Analysis', spec: 'DM Sans Medium · 10 / 120% · +20% · Caps' },
+  {
+    token: 'caption',
+    className: 't-caption',
+    sample: '마지막 저장 09:42 · 멘토 김하늘',
+    spec: 'Noto Serif KR · 12 / 150% · +2%',
+  },
+  {
+    token: 'overline',
+    className: 'overline',
+    sample: 'Mission 03 — Analysis',
+    spec: 'DM Sans Medium · 10 / 120% · +20% · Caps',
+  },
 ]
 
 const grids = [
@@ -83,7 +137,7 @@ const spacing = [4, 8, 12, 16, 24, 32, 48, 64, 96]
 const radii = [
   { name: 'none', value: '0', note: '로고와 브랜드 면, 섹션은 직각으로 둡니다.' },
   { name: 'sm', value: '6px', note: '버튼과 입력 필드처럼 손이 닿는 요소' },
-  { name: 'md', value: '16px', note: '카드, 시트, 모달처럼 내용을 담는 그릇' },
+  { name: 'md', value: '16px', note: '카드, 시트, 모달, 유리 패널처럼 내용을 담는 그릇' },
   { name: 'pill', value: '999px', note: '태그와 상태 칩에만 씁니다.' },
 ]
 
@@ -106,6 +160,111 @@ const iconSizes = [
 ]
 
 const steps = ['Onboarding', 'Brief', 'Draft', 'Review', 'Report']
+
+const surfaces = [
+  {
+    name: 'Glass',
+    className: 'glass-demo',
+    token: '--glass-fill',
+    value: 'Ivory 56% · blur 20 · saturate 135%',
+    role: '기본 패널. 밝은 섹션의 카드, 인용, 표를 담습니다.',
+  },
+  {
+    name: 'Glass strong',
+    className: 'glass-demo glass-demo--strong',
+    token: '--glass-fill-strong',
+    value: 'Ivory 74% · blur 20',
+    role: '긴 본문이 올라가거나 지금 선택된 항목에 씁니다.',
+  },
+  {
+    name: 'Smoked glass',
+    className: 'glass-demo glass-demo--dark',
+    token: '--glass-dark-fill',
+    value: 'Charcoal 56% · blur 20',
+    role: '어두운 섹션의 카드. 작은 글자가 많으면 86%까지 올립니다.',
+  },
+]
+
+const lights = [
+  {
+    name: 'Key · Warm',
+    hex: '#FFD9A3',
+    token: '--light-warm',
+    className: 'light-chip light-chip--key',
+    role: '오른쪽 위 창가에서 들어오는 아침 햇빛. 한 화면에 한 방향만 둡니다.',
+  },
+  {
+    name: 'Bounce · Warm soft',
+    hex: '#FFF1DC',
+    token: '--light-warm-soft',
+    className: 'light-chip light-chip--soft',
+    role: '키 라이트가 바닥에 닿아 번진 빛. 섹션 배경의 넓은 웅덩이로 씁니다.',
+  },
+  {
+    name: 'Fill · Cool',
+    hex: '#E3E8EE',
+    token: '--light-cool',
+    className: 'light-chip light-chip--fill',
+    role: '반대편 아래에서 그림자를 덜어 주는 보조광. 키 라이트의 절반 세기로 둡니다.',
+  },
+]
+
+const glassTokens = [
+  { token: '--glass-fill', value: 'rgba(253, 251, 247, .56)' },
+  { token: '--glass-fill-strong', value: 'rgba(253, 251, 247, .74)' },
+  { token: '--glass-edge', value: 'rgba(255, 255, 255, .75) · 1px' },
+  { token: '--glass-blur', value: '20px · saturate 1.35' },
+  { token: '--glass-shadow', value: 'inset 0 1 0 #FFF · 0 24 48 −24 warm 28%' },
+  { token: '--glass-dark-fill', value: 'rgba(32, 31, 29, .56)' },
+  { token: '--glass-dark-edge', value: 'rgba(253, 251, 247, .14)' },
+  { token: '--radius-md', value: '16px' },
+]
+
+const glassRules = [
+  {
+    no: 'A',
+    body: '유리는 뒤에 빛이나 형태가 있을 때만 유리처럼 보입니다. 빈 단색 배경 위라면 그냥 Ivory 면을 쓰세요.',
+  },
+  {
+    no: 'B',
+    body: '빛은 한 화면에 한 방향입니다. 키 라이트가 오른쪽 위에 있으면 그림자는 모두 왼쪽 아래로 떨어집니다.',
+  },
+  {
+    no: 'C',
+    body: '로고와 기능색 칩에는 유리를 입히지 않습니다. 정확해야 하는 것은 불투명하게 둡니다.',
+  },
+  {
+    no: 'D',
+    body: 'backdrop-filter가 없거나 사용자가 투명도 줄이기를 켰다면 Ivory와 #1F1E1C 불투명 면으로 바꿉니다.',
+  },
+]
+
+const depthLayers = [
+  { z: '0', name: 'Paper', note: '섹션 배경과 빛 웅덩이' },
+  { z: '1', name: 'Glass panel', note: '카드, 표, 인용 · 기본 유리 그림자' },
+  { z: '2', name: 'Lifted glass', note: '선택된 항목과 메일 미리보기 · 호버하면 4~6° 기울어집니다' },
+  { z: '3', name: '3D stage', note: 'WebGL 계단과 포털 · 첫 화면에만' },
+]
+
+const sceneSpecs = [
+  { dt: 'Engine', dd: 'Three.js · 첫 화면이 그려진 뒤 유휴 시간에 불러옵니다' },
+  { dt: 'Steps', dd: '둥근 상자 5단 · 서리 유리 불투명도 55% · clearcoat 1' },
+  { dt: 'Edges', dd: '흰 외곽선 + 안쪽 회색 선 · 로고의 1px 선을 입체로 옮겼습니다' },
+  { dt: 'Portal', dd: '차콜 구체 + #FFD9A3 발광 링 · 계단이 다 자란 뒤 0.85초에 도착' },
+  { dt: 'Light', dd: '오른쪽 위 태양광 · 블라인드 9장을 지나 벽과 바닥에 줄무늬 그림자' },
+  { dt: 'Pointer', dd: '좌우 ±0.22 rad 회전 · 계단 한 칸에 올리면 0.14 들어 올림' },
+  { dt: 'Budget', dd: '움직임이 멈추면 렌더 정지 · 화면 밖이면 일시 정지' },
+  { dt: 'Fallback', dd: 'WebGL이 없으면 장면 없이 정적 빛 배경만 남깁니다' },
+]
+
+const motionTokens = [
+  { token: 'ease-reveal', value: 'cubic-bezier(.2, .7, .2, 1)', note: '등장과 기울기 모두 같은 곡선' },
+  { token: 'reveal', value: '700 ms · translateY 22px', note: '화면에 들어올 때 한 번' },
+  { token: 'stagger', value: '90 ms', note: '같은 묶음의 카드는 순서대로' },
+  { token: 'tilt', value: '0.5 s · 4–6°', note: '포인터를 따라 돌아보는 속도' },
+  { token: 'specular', value: '160 px', note: '포인터가 이 거리 안에 오면 하이라이트가 켜집니다' },
+  { token: 'reduced motion', value: '0 ms', note: '기울기와 등장 이동을 모두 끕니다' },
+]
 
 function useActiveChapter() {
   const [active, setActive] = useState(chapters[0].id)
@@ -163,7 +322,7 @@ function Chapter({
   children: ReactNode
 }) {
   return (
-    <section className={dark ? 'chapter chapter--dark' : 'chapter'} id={id}>
+    <section className={dark ? 'chapter chapter--dark' : 'chapter'} id={id} data-spot={dark || undefined}>
       <header className="chapter-head">
         <span className="chapter-no">{no}</span>
         <div>
@@ -220,8 +379,39 @@ function StairProgress({ current = 3 }: { current?: number }) {
   )
 }
 
+function useCoverScene() {
+  const coverRef = useRef<HTMLElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const cover = coverRef.current
+    const stage = stageRef.current
+    // On phones the cover text fills the screen; the scene would sit behind it, so skip WebGL there.
+    if (!cover || !stage || window.matchMedia('(max-width: 760px)').matches) return
+    let handle: { destroy(): void } | null = null
+    let cancelled = false
+    const start = () =>
+      import('./site/scene/heroScene').then(({ mountHeroScene }) => {
+        if (cancelled) return
+        handle = mountHeroScene(stage, cover, null)
+        if (handle) cover.classList.add('has-stage')
+      })
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200))
+    idle(() => void start())
+    return () => {
+      cancelled = true
+      handle?.destroy()
+    }
+  }, [])
+
+  return { coverRef, stageRef }
+}
+
 export default function App() {
   const active = useActiveChapter()
+  const { coverRef, stageRef } = useCoverScene()
+
+  useEffect(() => attachLightField(document), [])
 
   return (
     <div className="book">
@@ -248,7 +438,8 @@ export default function App() {
       </aside>
 
       <main className="book-main">
-        <section className="cover" id="top">
+        <section className="cover" id="top" ref={coverRef}>
+          <div className="cover-stage" ref={stageRef} aria-hidden="true" />
           <div className="cover-top overline">
             <span>IGNO Design System</span>
             <span>Guidebook · Vol. 01</span>
@@ -266,8 +457,8 @@ export default function App() {
             <div className="cover-copy">
               <p>
                 신입 지원자가 처음 받은 업무 메일을 여는 장면을 떠올려 보세요. “주간 보고서, 금요일 17시까지.” 단 한
-                줄인데도 어디서부터 손대야 할지 막막합니다. IGNO는 그 막막함을 첫 출근 전에 미리 겪어 보고, 한 단계씩 풀어
-                가게 돕는 모의 업무 시스템입니다.
+                줄인데도 어디서부터 손대야 할지 막막합니다. IGNO는 그 막막함을 첫 출근 전에 미리 겪어 보고, 한 단계씩
+                풀어 가게 돕는 모의 업무 시스템입니다.
               </p>
               <p>
                 이 가이드북은 IGNO의 화면과 문서, 마케팅 소재를 만드는 디자이너, 프런트엔드 개발자, 마케터를 위해
@@ -302,7 +493,7 @@ export default function App() {
               <br />
               to real work.
             </p>
-            <dl className="essence-facts">
+            <dl className="essence-facts glass" data-lit>
               <div>
                 <dt>Mission</dt>
                 <dd>첫 출근 전에 누구나 일을 미리 해 볼 수 있게 합니다.</dd>
@@ -321,7 +512,7 @@ export default function App() {
           <Block label="1.1 Principles" title="디자인 원칙">
             <div className="panel-grid grid-3">
               {principles.map((principle, index) => (
-                <article className="principle" key={principle.en}>
+                <article className="principle glass" data-lit data-tilt="5" key={principle.en}>
                   <span className="principle-no">0{index + 1}</span>
                   <div>
                     <p className="overline muted">{principle.en}</p>
@@ -340,7 +531,7 @@ export default function App() {
           >
             <div className="voice-grid">
               {voice.map((line) => (
-                <div className="voice-row" key={line.do}>
+                <div className="voice-row glass" data-lit key={line.do}>
                   <div className="voice-do">
                     <span className="overline">Do</span>
                     <p>{line.do}</p>
@@ -367,7 +558,7 @@ export default function App() {
               <Lockup size="clamp(56px, 8vw, 132px)" />
             </div>
             <div className="panel-grid grid-3">
-              <figure className="anatomy">
+              <figure className="anatomy glass" data-lit data-tilt="5">
                 <div className="anatomy-stage">
                   <LogoMark className="anatomy-mark" />
                 </div>
@@ -376,7 +567,7 @@ export default function App() {
                   <span>원형 포털로 오르는 3단 등각 계단</span>
                 </figcaption>
               </figure>
-              <figure className="anatomy">
+              <figure className="anatomy glass" data-lit data-tilt="5">
                 <div className="anatomy-stage">
                   <span className="anatomy-word">IGNO</span>
                 </div>
@@ -385,7 +576,7 @@ export default function App() {
                   <span>Bodoni Moda Italic, 자간 −8.5%</span>
                 </figcaption>
               </figure>
-              <figure className="anatomy">
+              <figure className="anatomy glass" data-lit data-tilt="5">
                 <div className="anatomy-stage">
                   <span className="anatomy-ground">
                     <span />
@@ -407,10 +598,10 @@ export default function App() {
             intro="모든 선은 계단 외곽 안쪽에 맞춰 긋고, 포털은 외곽선에 딱 맞춰 잘라 내세요."
           >
             <div className="panel-grid grid-2">
-              <div className="construction-stage">
+              <div className="construction-stage glass" data-lit>
                 <ConstructionMark className="construction-mark" />
               </div>
-              <dl className="spec-list">
+              <dl className="spec-list glass">
                 <div>
                   <dt>Portal ring</dt>
                   <dd>r 70.5 · stroke 2.4</dd>
@@ -449,19 +640,19 @@ export default function App() {
             intro="밝은 배경에는 기본 로고를, 어두운 배경에는 반전 로고를 쓰세요."
           >
             <div className="panel-grid grid-2">
-              <div className="variation">
+              <div className="variation glass" data-lit>
                 <div className="variation-stage">
                   <Lockup size={64} />
                 </div>
                 <span className="overline">Primary · 밝은 배경 위</span>
               </div>
-              <div className="variation variation--dark">
+              <div className="variation variation--dark glass glass--dark" data-lit>
                 <div className="variation-stage">
                   <Lockup size={64} reverse />
                 </div>
                 <span className="overline">Reverse · 어두운 배경 위</span>
               </div>
-              <div className="variation">
+              <div className="variation glass" data-lit>
                 <div className="variation-stage variation-symbols">
                   <LogoMark className="variation-symbol" />
                   <span className="symbol-tile">
@@ -470,7 +661,7 @@ export default function App() {
                 </div>
                 <span className="overline">Symbol only · 가로 80px보다 좁은 자리</span>
               </div>
-              <div className="variation">
+              <div className="variation glass" data-lit>
                 <div className="variation-stage">
                   <span className="anatomy-word">IGNO</span>
                 </div>
@@ -485,7 +676,7 @@ export default function App() {
             intro="로고 둘레에 2X를 비우고, 가로 80px보다 좁은 자리에는 심벌만 놓으세요."
           >
             <div className="panel-grid grid-2">
-              <div className="clearspace-stage">
+              <div className="clearspace-stage glass" data-lit>
                 <div className="clearspace">
                   <Lockup size="1em" />
                   <span className="cs-label cs-label--top">2X</span>
@@ -493,7 +684,7 @@ export default function App() {
                 </div>
                 <p className="t-caption">X는 심벌 면의 안쪽 여백이고, 로고 둘레에는 적어도 2X를 비워 둡니다.</p>
               </div>
-              <div className="min-sizes">
+              <div className="min-sizes glass">
                 <div className="min-row">
                   <Lockup size={30} />
                   <span>권장 · 가로 120px</span>
@@ -521,7 +712,7 @@ export default function App() {
           >
             <div className="panel-grid grid-3">
               {misuse.map((item) => (
-                <div className="misuse" key={item.label}>
+                <div className="misuse glass" data-lit data-tilt="4" key={item.label}>
                   <div className="misuse-stage">
                     <Lockup size={34} className={item.className} />
                   </div>
@@ -545,7 +736,12 @@ export default function App() {
         >
           <Block label="3.1 Core palette" title="기본 색상">
             <div className="panel-grid grid-2">
-              <div className="swatch-primary swatch-primary--light" style={{ background: '#FDFBF7', color: '#141414' }}>
+              <div
+                className="swatch-primary swatch-primary--light"
+                data-lit
+                data-tilt="3"
+                style={{ background: '#FDFBF7', color: '#141414' }}
+              >
                 <div className="swatch-primary-top">
                   <span className="swatch-name">Ivory</span>
                   <span className="swatch-share">70%</span>
@@ -565,7 +761,12 @@ export default function App() {
                   </div>
                 </dl>
               </div>
-              <div className="swatch-primary swatch-primary--dark" style={{ background: '#141414', color: '#FDFBF7' }}>
+              <div
+                className="swatch-primary swatch-primary--dark"
+                data-lit
+                data-tilt="3"
+                style={{ background: '#141414', color: '#FDFBF7' }}
+              >
                 <div className="swatch-primary-top">
                   <span className="swatch-name">Charcoal</span>
                   <span className="swatch-share">20%</span>
@@ -597,7 +798,7 @@ export default function App() {
           <Block label="3.2 Neutrals" title="중성색">
             <div className="panel-grid grid-4">
               {neutrals.map((color) => (
-                <div className="swatch-card" key={color.name}>
+                <div className="swatch-card glass" data-lit data-tilt="5" key={color.name}>
                   <span className="swatch-chip" style={{ background: color.hex }} />
                   <div className="swatch-info">
                     <strong>{color.name}</strong>
@@ -617,7 +818,7 @@ export default function App() {
           >
             <div className="panel-grid grid-3">
               {functional.map((color) => (
-                <div className="swatch-card" key={color.name}>
+                <div className="swatch-card glass" data-lit data-tilt="5" key={color.name}>
                   <span className="swatch-chip" style={{ background: color.hex }} />
                   <div className="swatch-info">
                     <strong>{color.name}</strong>
@@ -635,7 +836,7 @@ export default function App() {
             title="명도 대비"
             intro="읽어야 하는 작은 글자는 대비 4.5 : 1을 넘는 Charcoal이나 Graphite로 쓰세요."
           >
-            <div className="contrast-table">
+            <div className="contrast-table glass">
               {contrast.map((row) => (
                 <div className="contrast-row" key={row.pair}>
                   <span className="contrast-sample" style={{ background: row.bg, color: row.fg }}>
@@ -660,7 +861,7 @@ export default function App() {
         >
           <Block label="4.1 Typefaces" title="서체">
             <div className="panel-grid grid-2">
-              <div className="specimen">
+              <div className="specimen glass" data-lit>
                 <div className="specimen-top">
                   <span className="overline">Display</span>
                   <span className="muted">Bodoni Moda · Noto Serif KR</span>
@@ -672,7 +873,7 @@ export default function App() {
                   abcdefghijklmnopqrstuvwxyz 0123456789
                 </p>
               </div>
-              <div className="specimen">
+              <div className="specimen glass" data-lit>
                 <div className="specimen-top">
                   <span className="overline">Body</span>
                   <span className="muted">Noto Serif KR Light · Bodoni Moda</span>
@@ -692,7 +893,7 @@ export default function App() {
             title="크기 체계"
             intro="새 크기를 만들기 전에 기존 일곱 단계로 해결되는지 먼저 확인하세요."
           >
-            <div className="type-scale">
+            <div className="type-scale glass">
               {typeScale.map((row) => (
                 <div className="type-row" key={row.token}>
                   <span className="overline muted">{row.token}</span>
@@ -705,17 +906,24 @@ export default function App() {
 
           <Block label="4.3 Rules" title="사용 규칙">
             <div className="panel-grid grid-3">
-              <div className="rule">
+              <div className="rule glass" data-lit data-tilt="4">
                 <span className="principle-no">A</span>
-                <p>제목은 Bold, 본문은 같은 세리프의 Light로 씁니다. 버튼과 입력창처럼 작은 인터페이스 글자만 DM Sans로 둡니다.</p>
+                <p>
+                  제목은 Bold, 본문은 같은 세리프의 Light로 씁니다. 버튼과 입력창처럼 작은 인터페이스 글자만 DM Sans로
+                  둡니다.
+                </p>
               </div>
-              <div className="rule">
+              <div className="rule glass" data-lit data-tilt="4">
                 <span className="principle-no">B</span>
-                <p>이탤릭은 영문 강조나 핵심 문장 한 줄에만 씁니다. 한글은 기울이면 획이 뭉개지니 본문에는 쓰지 않습니다.</p>
+                <p>
+                  이탤릭은 영문 강조나 핵심 문장 한 줄에만 씁니다. 한글은 기울이면 획이 뭉개지니 본문에는 쓰지 않습니다.
+                </p>
               </div>
-              <div className="rule">
+              <div className="rule glass" data-lit data-tilt="4">
                 <span className="principle-no">C</span>
-                <p>오버라인은 대문자에 자간 +20%로 고정합니다. 한 화면에 세 번을 넘기면 이정표가 아니라 소음이 됩니다.</p>
+                <p>
+                  오버라인은 대문자에 자간 +20%로 고정합니다. 한 화면에 세 번을 넘기면 이정표가 아니라 소음이 됩니다.
+                </p>
               </div>
             </div>
           </Block>
@@ -727,14 +935,14 @@ export default function App() {
           no="05"
           kicker="Grid & space"
           title="1px 선으로 세운 구조"
-          lede="건축 도면에는 그림자가 없습니다. 선과 치수만으로 공간을 설명하죠. IGNO도 면을 나눌 때 그림자 대신 1px 선을 긋고, 모든 간격을 8의 배수로 맞춥니다."
+          lede="건축 도면은 선과 치수로 공간을 설명합니다. IGNO도 면을 나눌 때 1px 선을 긋고 모든 간격을 8의 배수로 맞춥니다. 그림자는 6장의 유리 패널에만, 빛이 오는 한 방향으로 떨어뜨립니다."
         >
           <Block
             label="5.1 Grid"
             title="반응형 그리드"
             intro="카드와 이미지는 열 경계에서 시작해 열 경계에서 끝나게 놓으세요."
           >
-            <div className="grid-demo">
+            <div className="grid-demo glass">
               {grids.map((grid) => (
                 <div className="grid-row" key={grid.device}>
                   <div className="grid-label">
@@ -780,7 +988,7 @@ export default function App() {
           <Block label="5.3 Radius & line" title="모서리와 선">
             <div className="panel-grid grid-4">
               {radii.map((radius) => (
-                <div className="radius-card" key={radius.name}>
+                <div className="radius-card glass" data-lit data-tilt="5" key={radius.name}>
                   <span className="radius-sample" style={{ borderRadius: radius.value }} />
                   <strong>
                     {radius.name} · {radius.value}
@@ -810,19 +1018,168 @@ export default function App() {
         </Chapter>
 
         <Chapter
-          id="components"
+          id="material"
           no="06"
+          kicker="Glass & light"
+          title="빛을 받는 유리 한 장"
+          lede="IGNO의 화면은 아침 아홉 시의 사무실 책상을 닮았습니다. 오른쪽 위 창으로 햇빛이 들고, 그 빛이 서리 유리 패널을 지나 종이 위에 번집니다. 색은 여전히 아이보리와 차콜 두 가지이고, 유리와 빛은 그 두 색에 깊이만 더합니다."
+        >
+          <Block
+            label="6.1 Surfaces"
+            title="유리 세 장"
+            intro="패널 위에 포인터를 올려 보세요. 하이라이트가 손끝을 따라오고, 패널이 그쪽으로 몇 도 돌아봅니다."
+          >
+            <div className="glass-bench">
+              <span className="bench-stairs" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="bench-portal" aria-hidden="true" />
+              <div className="panel-grid grid-3">
+                {surfaces.map((surface) => (
+                  <div className={surface.className} data-lit data-tilt="6" key={surface.name}>
+                    <span className="overline">{surface.token}</span>
+                    <strong>{surface.name}</strong>
+                    <span className="glass-demo-value">{surface.value}</span>
+                    <p>{surface.role}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Block>
+
+          <Block
+            label="6.2 Light"
+            title="세 개의 빛"
+            intro="빛도 색처럼 정해진 것만 씁니다. 따뜻한 키 라이트 하나, 바닥에 번진 빛, 그림자를 덜어 주는 차가운 보조광."
+          >
+            <div className="panel-grid grid-3">
+              {lights.map((light) => (
+                <div className="swatch-card glass" data-lit data-tilt="5" key={light.name}>
+                  <span className={light.className} />
+                  <div className="swatch-info">
+                    <strong>{light.name}</strong>
+                    <span>{light.hex}</span>
+                    <span>{light.token}</span>
+                    <p>{light.role}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Block>
+
+          <Block label="6.3 Tokens" title="유리 토큰" note="소개 페이지 intro.css의 :root에 같은 이름으로 있습니다.">
+            <dl className="spec-list token-list glass">
+              {glassTokens.map((item) => (
+                <div key={item.token}>
+                  <dt>{item.token}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Block>
+
+          <Block label="6.4 Rules" title="유리를 쓸 때">
+            <div className="panel-grid grid-4">
+              {glassRules.map((item) => (
+                <div className="rule glass" data-lit data-tilt="4" key={item.no}>
+                  <span className="principle-no">{item.no}</span>
+                  <p>{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </Block>
+        </Chapter>
+
+        <Chapter
+          id="depth"
+          dark
+          no="07"
+          kicker="Depth & motion"
+          title="깊이는 손끝을 따라 움직입니다"
+          lede="화면에는 층을 네 개만 둡니다. 종이, 유리, 들어 올린 유리, 그리고 첫 화면의 3D 무대. 층이 높을수록 그림자는 길어지고 움직임은 커집니다. 움직임은 늘 사용자의 손끝이 먼저 시작합니다."
+        >
+          <Block
+            label="7.1 Layers"
+            title="네 개의 층"
+            intro="새 요소를 만들 때는 어느 층에 놓일지부터 정하세요. 포인터를 올리면 층 사이가 벌어집니다."
+          >
+            <div className="depth-demo">
+              <div className="depth-stage" data-tilt="10">
+                <div className="depth-stack">
+                  {depthLayers.map((layer, index) => (
+                    <div
+                      className={`depth-layer depth-layer--${index}`}
+                      style={{ '--z': index } as CSSProperties}
+                      key={layer.name}
+                    >
+                      <span className="overline">z {layer.z}</span>
+                      <strong>{layer.name}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <dl className="spec-list depth-list glass">
+                {depthLayers.map((layer) => (
+                  <div key={layer.name}>
+                    <dt>
+                      z {layer.z} · {layer.name}
+                    </dt>
+                    <dd>{layer.note}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </Block>
+
+          <Block
+            label="7.2 3D stage"
+            title="첫 화면의 계단"
+            note="표지에 떠 있는 계단이 바로 이 장면입니다."
+            intro="로고의 3단 계단과 포털을 서리 유리로 세웠습니다. 실제 3D 장면은 소개 페이지 첫 화면과 이 가이드북 표지에만 둡니다."
+          >
+            <dl className="spec-list glass">
+              {sceneSpecs.map((item) => (
+                <div key={item.dt}>
+                  <dt>{item.dt}</dt>
+                  <dd>{item.dd}</dd>
+                </div>
+              ))}
+            </dl>
+          </Block>
+
+          <Block
+            label="7.3 Motion"
+            title="움직임 토큰"
+            intro="움직임이 정보를 늦춰서는 안 됩니다. 등장은 한 번만, 기울기는 포인터가 있을 때만 씁니다."
+          >
+            <div className="contrast-table motion-table glass">
+              {motionTokens.map((item) => (
+                <div className="motion-row" key={item.token}>
+                  <strong>{item.token}</strong>
+                  <span>{item.value}</span>
+                  <span className="muted">{item.note}</span>
+                </div>
+              ))}
+            </div>
+          </Block>
+        </Chapter>
+
+        <Chapter
+          id="components"
+          no="08"
           kicker="Components"
           title="업무를 위한 인터페이스"
           lede="좋은 업무 도구는 눈에 띄기보다 손에 익습니다. IGNO의 컴포넌트에서 차콜은 행동을, 1px 선은 구조를, 기능색은 상태를 맡습니다. 이 세 가지 역할만 지키면 새로 만드는 컴포넌트도 IGNO답게 보입니다."
         >
           <Block
-            label="6.1 Buttons"
+            label="8.1 Buttons"
             title="버튼"
             intro="버튼 문구는 ‘업무 시작하기’처럼 무슨 일이 일어나는지 알리는 동사로 쓰세요."
           >
             <div className="panel-grid grid-3">
-              <div className="component-cell">
+              <div className="component-cell glass" data-lit>
                 <button className="btn btn-primary" type="button">
                   업무 시작하기 <ArrowIcon />
                 </button>
@@ -831,7 +1188,7 @@ export default function App() {
                 </button>
                 <span className="overline muted">Primary · 한 화면에 하나</span>
               </div>
-              <div className="component-cell">
+              <div className="component-cell glass" data-lit>
                 <button className="btn btn-secondary" type="button">
                   임시 저장
                 </button>
@@ -840,7 +1197,7 @@ export default function App() {
                 </button>
                 <span className="overline muted">Secondary · 보조 행동</span>
               </div>
-              <div className="component-cell">
+              <div className="component-cell glass" data-lit>
                 <button className="btn btn-ghost" type="button">
                   업무 지시서 보기 <ArrowIcon />
                 </button>
@@ -850,12 +1207,12 @@ export default function App() {
           </Block>
 
           <Block
-            label="6.2 Inputs & status"
+            label="8.2 Inputs & status"
             title="입력과 상태"
             intro="오류 문구는 무엇이 틀렸는지보다 어떻게 하면 되는지를 먼저 말하세요."
           >
             <div className="panel-grid grid-2">
-              <div className="component-cell component-cell--stack">
+              <div className="component-cell component-cell--stack glass" data-lit>
                 <label className="field">
                   <span>지원 직무</span>
                   <input className="input" defaultValue="마케팅 애널리스트" />
@@ -867,7 +1224,7 @@ export default function App() {
                   <small>제목을 적으면 바로 제출할 수 있어요.</small>
                 </label>
               </div>
-              <div className="component-cell component-cell--stack">
+              <div className="component-cell component-cell--stack glass" data-lit>
                 <div className="chip-row">
                   <span className="chip chip--pass">승인</span>
                   <span className="chip chip--pending">검토 대기</span>
@@ -888,11 +1245,11 @@ export default function App() {
           </Block>
 
           <Block
-            label="6.3 Signature"
+            label="8.3 Signature"
             title="계단형 진행 표시"
             intro="끝낸 단계는 채우고, 진행 중인 단계엔 빗금을, 남은 단계엔 선만 남기세요."
           >
-            <div className="component-cell component-cell--stack">
+            <div className="component-cell component-cell--stack glass" data-lit>
               <StairProgress />
               <span className="overline muted">완료 · 진행 중 · 남은 단계</span>
             </div>
@@ -902,24 +1259,24 @@ export default function App() {
         <Chapter
           id="app-icon"
           dark
-          no="07"
+          no="09"
           kicker="App icon"
           title="손안의 포털"
           lede="홈 화면에서 IGNO 아이콘은 가로 60px 남짓한 자리에 놓입니다. 그 크기에서는 글자가 읽히지 않으니 워드마크를 빼고 심벌만 담았습니다. 기본은 아이보리 바탕이고, 다크 모드에서는 차콜 바탕으로 바꿉니다."
         >
           <div className="panel-grid grid-2">
-            <div className="icon-stage">
+            <div className="icon-stage glass" data-lit data-tilt="4">
               <AppIcon className="icon-master" />
               <span className="overline">Light · Default</span>
             </div>
-            <div className="icon-stage">
+            <div className="icon-stage glass" data-lit data-tilt="4">
               <AppIcon dark className="icon-master" />
               <span className="overline">Dark · Alternate</span>
             </div>
           </div>
 
           <Block
-            label="7.1 Sizes"
+            label="9.1 Sizes"
             title="크기별 표현"
             intro="아이콘을 고칠 때는 가장 작은 36px에서 계단과 포털이 구분되는지 먼저 보세요."
           >
@@ -938,7 +1295,7 @@ export default function App() {
             </div>
           </Block>
 
-          <Block label="7.2 Specs" title="제작 사양">
+          <Block label="9.2 Specs" title="제작 사양">
             <dl className="panel-grid grid-4 icon-specs">
               <div>
                 <dt>Master</dt>
@@ -962,16 +1319,16 @@ export default function App() {
 
         <Chapter
           id="applications"
-          no="08"
+          no="10"
           kicker="Applications"
           title="시스템이 닿는 곳"
           lede="명함 한 장에도 같은 규칙이 그대로 들어갑니다. 두 가지 색, 1px 선, 8의 배수 간격. 앞에서 읽은 기준이 실제로 어떻게 쓰이는지 여기서 확인해 보세요."
         >
           <div className="cards-stage">
-            <div className="bcard bcard--front">
+            <div className="bcard bcard--front" data-lit data-tilt="10">
               <Lockup size={38} reverse />
             </div>
-            <div className="bcard bcard--back">
+            <div className="bcard bcard--back" data-lit data-tilt="10">
               <div>
                 <span className="bcard-name">김지원</span>
                 <span className="t-caption">Talent Experience Designer</span>
@@ -989,7 +1346,7 @@ export default function App() {
           </div>
         </Chapter>
 
-        <footer className="book-footer">
+        <footer className="book-footer" data-spot>
           <Lockup size="clamp(48px, 7vw, 112px)" reverse />
           <p className="footer-copy">
             완벽한 화면을 한 번에 만들 필요는 없습니다. IGNO의 사용자들이 그렇듯, 우리도 한 계단씩 오르면 됩니다. 다음

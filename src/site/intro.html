@@ -136,6 +136,8 @@
          SECTION 0: 3D PARALLAX EDITORIAL HERO (#top)
          ==================================================================== -->
     <section class="hero" id="top">
+      <!-- 3D stage: glass staircase and lit portal, drawn with WebGL (src/site/scene/heroScene.ts) -->
+      <div class="hero-stage" id="heroStage" aria-hidden="true"></div>
       <!-- Center Editorial Spotlight: IGNO Logo Centerpiece + Flagship Slogan Typography -->
       <div class="hero-copy">
         <span class="hero-eyebrow">AI 모의근무 · Team IGNITE</span>
@@ -206,7 +208,7 @@
 
       <!-- Product preview: the first work email of the UI/UX track -->
       <figure class="hero-preview">
-        <div class="hp-window" role="img" aria-label="UI/UX 트랙 첫 업무 메일. 가입 2단계 이탈률 38.4%, 목표 18.0% 이하">
+        <div class="hp-window" data-lit data-tilt role="img" aria-label="UI/UX 트랙 첫 업무 메일. 가입 2단계 이탈률 38.4%, 목표 18.0% 이하">
           <div class="hp-bar" aria-hidden="true">
             <span>받은편지함</span>
             <span class="hp-time">09:00</span>
@@ -275,7 +277,7 @@
         진짜 <em>첫 출근</em>을 건넵니다.
       </h2>
 
-      <div class="manifesto-note reveal">
+      <div class="manifesto-note glass reveal" data-lit>
         <p class="manifesto-pull">
           “경력 같은 신입을 뽑는다는데, 그 첫 경력은 대체 어디서 쌓으라는 걸까요?”
         </p>
@@ -317,7 +319,7 @@
       </div>
 
       <div class="capabilities" data-stagger>
-        <article class="cap-cell">
+        <article class="cap-cell glass" data-lit data-tilt="4">
           <span class="cap-kicker">01 / 20대 취업준비생</span>
           <h3 class="cap-heading">자소서 첫 줄 앞에서 멈추는 손</h3>
           <p class="cap-body">
@@ -327,7 +329,7 @@
           </p>
         </article>
 
-        <article class="cap-cell">
+        <article class="cap-cell glass" data-lit data-tilt="4">
           <span class="cap-kicker">02 / 대학 취업지원처</span>
           <h3 class="cap-heading">특강만으로는 채워지지 않는 실무 감각</h3>
           <p class="cap-body">
@@ -337,7 +339,7 @@
           </p>
         </article>
 
-        <article class="cap-cell">
+        <article class="cap-cell glass" data-lit data-tilt="4">
           <span class="cap-kicker">03 / 채용 현장 실무자</span>
           <h3 class="cap-heading">‘뽑아봐야 안다’는 비싼 시행착오</h3>
           <p class="cap-body">
@@ -359,13 +361,13 @@
             다음과 같은 결과를 냈습니다. 실제 업무 과제를 수행하게 하는 작업 샘플 평가는
             직무 성과 예측 타당도 0.54를 기록해, 학력 지표(0.10)보다 5.4배 높은 예측력을 보였습니다.
           </p>
-          <div class="evidence-callout" id="evidenceCallout">
+          <div class="evidence-callout glass" id="evidenceCallout">
             <strong>작업 샘플 평가 (r = 0.54)</strong>: 실제 업무와 같은 데이터와 제약 조건을 주고 처리 과정을 보는 방식으로,
             입사 후 직무 성과를 가장 잘 예측합니다. IGNO 모의근무도 이 방식을 따릅니다.
           </div>
         </div>
 
-        <div class="validity-bars" data-animate id="validityBars" role="group" aria-label="선발 도구별 직무 성과 예측 타당도 비교">
+        <div class="validity-bars glass" data-lit data-animate id="validityBars" role="group" aria-label="선발 도구별 직무 성과 예측 타당도 비교">
           <button type="button" class="v-row is-selected" data-v-idx="0">
             <span class="v-name">작업 샘플 평가</span>
             <span class="v-track"><span class="v-fill" style="--w: 94%"></span></span>
@@ -393,7 +395,7 @@
     <!-- ====================================================================
          SECTION 03: A DAY AT IGNO (#demo — Dark #141414)
          ==================================================================== -->
-    <section class="workstation-section is-dark" id="demo">
+    <section class="workstation-section is-dark" id="demo" data-spot>
       <div class="section-label light reveal">
         <span class="section-label-left">
           <span class="idx">03</span>
@@ -409,22 +411,22 @@
 
       <!-- How the first day runs -->
       <ol class="day-flow" data-stagger aria-label="모의근무 하루 흐름">
-        <li>
+        <li class="glass glass--dark" data-lit data-tilt="6">
           <span class="day-flow-num">01</span>
           <strong>직무 고르기</strong>
           <p>직무 트랙을 고르고 사원증에 들어갈 이름을 적습니다.</p>
         </li>
-        <li>
+        <li class="glass glass--dark" data-lit data-tilt="6">
           <span class="day-flow-num">02</span>
           <strong>입사시험</strong>
           <p>짧은 입사시험을 통과하면 아침 9시에 첫 업무 메일이 도착합니다.</p>
         </li>
-        <li>
+        <li class="glass glass--dark" data-lit data-tilt="6">
           <span class="day-flow-num">03</span>
           <strong>실무 과제</strong>
           <p>결측치와 이상값이 섞인 데이터를 다룹니다. 일하는 중간에 AI 팀장이 기준을 바꾸기도 합니다.</p>
         </li>
-        <li>
+        <li class="glass glass--dark" data-lit data-tilt="6">
           <span class="day-flow-num">04</span>
           <strong>퇴근 보고</strong>
           <p>결과와 일한 순서를 정리해 보고하면 과정 기록이 담긴 IGNIUM 인증서를 받습니다.</p>
@@ -438,7 +440,7 @@
           <p class="track-launch-note">카드를 고르면 그 직무의 첫날로 바로 출근합니다.</p>
         </div>
         <div class="track-launch-grid" data-stagger>
-          <a href="#workstation?track=uiux" class="track-launch-card" data-track-launch="uiux">
+          <a href="#workstation?track=uiux" class="track-launch-card glass glass--dark" data-lit data-tilt="5" data-track-launch="uiux">
             <div class="track-launch-meta">
               <span class="track-launch-code">디자인 01</span>
               <span class="track-launch-tag">UI/UX</span>
@@ -448,7 +450,7 @@
             <span class="track-launch-cta">이 직무로 출근 →</span>
           </a>
 
-          <a href="#workstation?track=brand" class="track-launch-card" data-track-launch="brand">
+          <a href="#workstation?track=brand" class="track-launch-card glass glass--dark" data-lit data-tilt="5" data-track-launch="brand">
             <div class="track-launch-meta">
               <span class="track-launch-code">디자인 02</span>
               <span class="track-launch-tag">브랜드</span>
@@ -458,7 +460,7 @@
             <span class="track-launch-cta">이 직무로 출근 →</span>
           </a>
 
-          <a href="#workstation?track=sales-b2b" class="track-launch-card track-launch-card--sales" data-track-launch="sales-b2b">
+          <a href="#workstation?track=sales-b2b" class="track-launch-card track-launch-card--sales glass glass--dark" data-lit data-tilt="5" data-track-launch="sales-b2b">
             <div class="track-launch-meta">
               <span class="track-launch-code">영업 03</span>
               <span class="track-launch-tag">B2B</span>
@@ -468,7 +470,7 @@
             <span class="track-launch-cta">이 직무로 출근 →</span>
           </a>
 
-          <a href="#workstation?track=sales-retail" class="track-launch-card track-launch-card--sales" data-track-launch="sales-retail">
+          <a href="#workstation?track=sales-retail" class="track-launch-card track-launch-card--sales glass glass--dark" data-lit data-tilt="5" data-track-launch="sales-retail">
             <div class="track-launch-meta">
               <span class="track-launch-code">영업 04</span>
               <span class="track-launch-tag">유통</span>
@@ -507,7 +509,7 @@
 
       <div class="value-list reveal" id="principlesAccordion">
         <!-- 01 -->
-        <div class="value-item active">
+        <div class="value-item active" data-lit>
           <button type="button" class="value-row" aria-expanded="true">
             <span class="value-num">01</span>
             <span class="value-name">시나리오 자동 생성</span>
@@ -525,7 +527,7 @@
         </div>
 
         <!-- 02 -->
-        <div class="value-item">
+        <div class="value-item" data-lit>
           <button type="button" class="value-row" aria-expanded="false">
             <span class="value-num">02</span>
             <span class="value-name">AI 팀장의 돌발 개입</span>
@@ -543,7 +545,7 @@
         </div>
 
         <!-- 03 -->
-        <div class="value-item">
+        <div class="value-item" data-lit>
           <button type="button" class="value-row" aria-expanded="false">
             <span class="value-num">03</span>
             <span class="value-name">과정 로그와 IGNIUM 인증서</span>
@@ -561,7 +563,7 @@
         </div>
 
         <!-- 04 -->
-        <div class="value-item">
+        <div class="value-item" data-lit>
           <button type="button" class="value-row" aria-expanded="false">
             <span class="value-num">04</span>
             <span class="value-name">강의 대신 직접 일해 봅니다</span>
@@ -614,7 +616,7 @@
         </div>
 
         <!-- 05 -->
-        <div class="value-item">
+        <div class="value-item" data-lit>
           <button type="button" class="value-row" aria-expanded="false">
             <span class="value-num">05</span>
             <span class="value-name">입사 전의 출발선</span>
@@ -653,7 +655,7 @@
       </div>
 
       <div class="plan-grid" data-stagger>
-        <article class="plan-card">
+        <article class="plan-card glass" data-lit data-tilt="5">
           <div class="plan-card-top">
             <span class="plan-card-name">학과형</span>
             
@@ -680,7 +682,7 @@
             </div>
           </dl>
         </article>
-        <article class="plan-card is-featured">
+        <article class="plan-card is-featured glass glass--dark" data-lit data-tilt="5">
           <div class="plan-card-top">
             <span class="plan-card-name">취업지원처형</span>
             <span class="plan-card-chip">주력</span>
@@ -707,7 +709,7 @@
             </div>
           </dl>
         </article>
-        <article class="plan-card">
+        <article class="plan-card glass" data-lit data-tilt="5">
           <div class="plan-card-top">
             <span class="plan-card-name">대학 맞춤형</span>
             
@@ -763,7 +765,7 @@
             <p>합격자 Pre-boarding과 채용 연계로 넓힙니다.</p>
           </li>
         </ol>
-        <dl class="roadmap-targets" data-stagger>
+        <dl class="roadmap-targets glass" data-lit data-stagger>
           <div><dt>가상 하루 완주율</dt><dd><span data-count="70">70</span>% 이상</dd></div>
           <div><dt>실무 체감 만족도</dt><dd><span data-count="4.0" data-decimals="1">4.0</span> / 5.0</dd></div>
           <div><dt>자소서·면접 활용률</dt><dd><span data-count="50">50</span>% 이상</dd></div>
@@ -775,7 +777,7 @@
     <!-- ====================================================================
          SECTION 06: EDITORIAL CONTACT & FOOTER (#contact — Dark #141414)
          ==================================================================== -->
-    <footer class="contact-footer is-dark" id="contact">
+    <footer class="contact-footer is-dark" id="contact" data-spot>
       <p class="footer-eyebrow reveal">Team IGNITE</p>
 
       <h2 class="footer-headline reveal">
