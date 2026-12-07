@@ -21,6 +21,10 @@
   --graphite: #3a3936;
 
   /* IGNO Functional Colors (<= 2%, always paired with explicit text label) */
+  --active: #c26d1f;
+  --active-ink: #a85a14;
+  --active-border: #9e5514;
+  --active-bg: #c26d1f1f;
   --pass: #2f5d46;
   --pass-bg: #2f5d4618;
   --pass-dark: #86c9a5;
@@ -32,7 +36,7 @@
   --revise-dark: #e6887a;
 
   /* Typography */
-  --serif: "Bodoni Moda", "Noto Serif KR", Georgia, serif;
+  --serif: "Newsreader", "Noto Serif KR", Georgia, serif;
   --sans: "DM Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Motion */
@@ -209,8 +213,8 @@ ol {
   font-style: italic;
   font-weight: 400;
   line-height: 0.75;
-  letter-spacing: -0.085em;
-  padding: 0.2em 0.32em 0.2em 0.24em;
+  letter-spacing: -0.055em;
+  padding: 0.3em 0.32em 0.1em 0.24em;
 }
 
 .lockup--reverse .lockup-mark {

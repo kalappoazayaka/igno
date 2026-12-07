@@ -26,6 +26,11 @@
   --line-light: rgba(253, 251, 247, 0.2);
 
   /* Functional Semantic Colors (Always paired with explicit text label + dot) */
+  --active: #c26d1f;
+  --active-ink: #a85a14;
+  --active-border: #9e5514;
+  --active-bg: rgba(194, 109, 31, 0.12);
+
   --pass: #2f5d46;
   --pass-bg: rgba(47, 93, 70, 0.09);
   --pass-border: rgba(47, 93, 70, 0.42);
@@ -42,7 +47,7 @@
   --revise-dark: #e6887a;
 
   /* Typography */
-  --serif: 'Bodoni Moda', 'Noto Serif KR', Georgia, serif;
+  --serif: 'Newsreader', 'Noto Serif KR', Georgia, serif;
   --sans: 'DM Sans', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Radii */
@@ -176,11 +181,11 @@
   color: var(--charcoal);
   border: 1px solid var(--charcoal);
   border-left: 0;
-  padding: 0.2em 0.34em 0.2em 0.24em;
-  font-family: 'Bodoni Moda', Georgia, serif;
+  padding: 0.3em 0.34em 0.1em 0.24em;
+  font-family: 'Newsreader', Georgia, serif;
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.085em;
+  letter-spacing: -0.055em;
   line-height: 0.75;
 }
 
@@ -389,15 +394,8 @@
 }
 
 .igno-stair-current {
-  background-color: var(--ivory);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--charcoal) 0px,
-    var(--charcoal) 1px,
-    transparent 1px,
-    transparent 6px
-  );
-  border: 1px solid var(--charcoal);
+  background-color: var(--active);
+  border: 1px solid var(--active-border);
 }
 
 .igno-stair-revise {
@@ -478,11 +476,11 @@
   padding-inline: var(--ws-pad);
 }
 
-/* Italic Bodoni numerals — the guidebook's chapter numbers */
+/* Italic Newsreader numerals — legible editorial chapter & metric numbers */
 .ws-num {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
   font-variant-numeric: lining-nums;
   letter-spacing: -0.02em;
 }
@@ -498,7 +496,7 @@
 
 .ws-display em,
 .ws-italic {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-style: italic;
   font-weight: 400;
 }
@@ -513,7 +511,7 @@
 }
 
 .ws-prose {
-  font-family: 'Noto Serif KR', 'Bodoni Moda', Georgia, serif;
+  font-family: 'Noto Serif KR', 'Newsreader', Georgia, serif;
   font-weight: 300;
   font-size: 15.5px;
   line-height: 1.8;
@@ -738,6 +736,12 @@
   color: var(--stone);
 }
 
+.ws-stair[data-state='current'] .ws-stair-label,
+.ws-stair[data-state='current'] .ws-num {
+  color: var(--active-ink);
+  font-weight: 600;
+}
+
 .ws-stair[aria-current='step'] .ws-stair-label {
   font-weight: 500;
 }
@@ -807,6 +811,40 @@
   justify-content: space-between;
   gap: 12px 20px;
   padding-block: 14px;
+}
+
+.ws-actionbar--floating {
+  bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding-inline: 24px;
+  box-shadow: 0 14px 36px -22px rgba(20, 20, 20, 0.28);
+}
+
+.ws-actionbar--floating .ws-actionbar-inner {
+  padding-block: 16px;
+}
+
+.ws-actionbar--floating .igno-btn--ghost {
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+.ws-actionbar--floating .igno-btn--primary {
+  padding-inline: 24px;
+  border-radius: 10px;
+}
+
+@media (max-width: 639px) {
+  .ws-actionbar--floating {
+    bottom: 12px;
+    border-radius: 16px;
+    padding-inline: 18px;
+  }
+
+  .ws-actionbar--floating .ws-actionbar-inner {
+    padding-block: 14px;
+  }
 }
 
 /* Guidebook notification: charcoal sheet with the mark */
@@ -936,9 +974,9 @@
 
 /* Score readout */
 .ws-score {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
   font-size: clamp(56px, 6vw, 84px);
   line-height: 0.9;
   letter-spacing: -0.05em;

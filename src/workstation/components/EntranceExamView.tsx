@@ -126,18 +126,18 @@ export function EntranceExamView({
               <dl className="grid grid-cols-3 gap-6 border-t border-[var(--line-light)] pt-6 md:col-span-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
                 <div>
                   <dt className="text-[11px] text-[var(--ivory)]/55">점수</dt>
-                  <dd className="ws-num mt-1 text-[40px] leading-none">{result.score}</dd>
+                  <dd className="ws-num mt-1 whitespace-nowrap text-[32px] leading-none lg:text-[40px]">{result.score}</dd>
                 </div>
                 <div>
                   <dt className="text-[11px] text-[var(--ivory)]/55">정답</dt>
-                  <dd className="ws-num mt-1 text-[40px] leading-none">
+                  <dd className="ws-num mt-1 whitespace-nowrap text-[32px] leading-none lg:text-[40px]">
                     {result.correctCount}
-                    <span className="text-[20px] text-[var(--ivory)]/45">/{result.totalCount}</span>
+                    <span className="ml-0.5 text-[22px] font-medium text-[var(--ivory)]/75">/{result.totalCount}</span>
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[11px] text-[var(--ivory)]/55">시작 XP</dt>
-                  <dd className="ws-num mt-1 text-[40px] leading-none">{result.earnedXp}</dd>
+                  <dd className="ws-num mt-1 whitespace-nowrap text-[32px] leading-none lg:text-[40px]">{result.earnedXp}</dd>
                 </div>
               </dl>
             </div>
@@ -188,7 +188,7 @@ export function EntranceExamView({
                 const isMine = lvl.level === result.assignedLevel
                 const passed = lvl.level < result.assignedLevel
                 return (
-                  <div key={lvl.level} className="ws-stair" data-state={isMine || passed ? 'done' : 'todo'}>
+                  <div key={lvl.level} className="ws-stair" data-state={isMine ? 'current' : passed ? 'done' : 'todo'}>
                     <span className="flex h-[64px] items-end">
                       <span
                         className={`ws-stair-bar ${passed ? 'igno-stair-done' : isMine ? 'igno-stair-current' : 'igno-stair-todo'}`}
@@ -199,7 +199,7 @@ export function EntranceExamView({
                       <span className="ws-num">{lvl.level}</span>
                       <span className="ws-stair-label">
                         {lvl.title}
-                        {isMine && <span className="text-[var(--muted)]"> · 지금</span>}
+                        {isMine && <span className="text-[var(--active-ink)]"> · 지금</span>}
                       </span>
                     </span>
                     <span className="ws-caption tabular-nums">
@@ -248,7 +248,7 @@ export function EntranceExamView({
             )}
           </section>
 
-          <div className="ws-actionbar">
+          <div className="ws-actionbar ws-actionbar--floating">
             <div className="ws-actionbar-inner">
               <button type="button" onClick={handleRetake} className="igno-btn igno-btn--ghost text-[13px]">
                 <RotateCcw className="h-3.5 w-3.5" />

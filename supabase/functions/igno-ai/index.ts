@@ -10,7 +10,10 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "http://127.0.0.1:4173",
 ];
 
+const VERCEL_ORIGIN_PATTERN = /^https:\/\/igno(?:-[a-z0-9-]+)?\.vercel\.app$/;
+
 const GEMINI_PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-4-hydrogen";
+const GEMINI_FAST_MODEL = Deno.env.get("GEMINI_FAST_MODEL")?.trim() || "gemini-3.5-flash-lite";
 const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 const CLAUDE_MODELS = [
   ...(Deno.env.get("CLAUDE_MODEL")?.trim() ? [Deno.env.get("CLAUDE_MODEL")!.trim()] : []),
@@ -52,11 +55,11 @@ function getAllowedOrigins(): Set<string> {
 
 function isOriginAllowed(origin: string | null, allowlist: Set<string>): boolean {
   if (!origin) return true;
-  return allowlist.has(origin);
+  return allowlist.has(origin) || VERCEL_ORIGIN_PATTERN.test(origin);
 }
 
 function buildCorsHeaders(origin: string | null, allowlist: Set<string>): Record<string, string> {
-  const allowOrigin = origin && allowlist.has(origin) ? origin : "https://kalappoazayaka.github.io";
+  const allowOrigin = origin && isOriginAllowed(origin, allowlist) ? origin : "https://kalappoazayaka.github.io";
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -155,12 +158,24 @@ async function generateGeminiStructuredJson<T>(
   parts: Array<{ text: string } | { inline_data: { mime_type: string; data: string } }>,
   systemInstruction: string,
   responseSchema: Record<string, unknown>,
+  options?: { models?: string[]; timeoutMs?: number },
 ): Promise<{ data: T; modelUsed: string }> {
+  const timeoutMs = options?.timeoutMs ?? 18_000;
+  const candidateModels = Array.from(
+    new Set(
+      (options?.models && options.models.length > 0
+        ? options.models
+        : [GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL]
+      ).filter(Boolean),
+    ),
+  );
+
   const callModel = async (model: string): Promise<{ data: T; modelUsed: string }> => {
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
+        signal: AbortSignal.timeout(timeoutMs),
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
@@ -194,33 +209,51 @@ async function generateGeminiStructuredJson<T>(
     return { data: JSON.parse(text) as T, modelUsed: model };
   };
 
-  try {
-    return await callModel(GEMINI_PRIMARY_MODEL);
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    const lower = message.toLowerCase();
-    const isModelUnavailable =
-      GEMINI_PRIMARY_MODEL !== GEMINI_FALLBACK_MODEL &&
-      (message.includes("400") ||
+  let lastError: Error | null = null;
+  for (let i = 0; i < candidateModels.length; i++) {
+    const model = candidateModels[i];
+    try {
+      return await callModel(model);
+    } catch (err: unknown) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+      const message = lastError.message;
+      const lower = message.toLowerCase();
+      const isTimeout =
+        lastError.name === "TimeoutError" ||
+        lastError.name === "AbortError" ||
+        lower.includes("timed out") ||
+        lower.includes("aborted");
+      const shouldFallback =
+        isTimeout ||
+        message.includes("400") ||
         message.includes("403") ||
         message.includes("404") ||
+        message.includes("429") ||
+        message.includes("500") ||
+        message.includes("502") ||
         message.includes("503") ||
+        message.includes("504") ||
         lower.includes("not found") ||
         lower.includes("not supported") ||
         lower.includes("unavailable") ||
         lower.includes("high demand") ||
         lower.includes("overloaded") ||
         lower.includes("invalid") ||
-        lower.includes("permission"));
+        lower.includes("permission") ||
+        lower.includes("fetch") ||
+        lower.includes("network");
 
-    if (isModelUnavailable) {
-      console.warn(
-        `[IGNO API] Model "${GEMINI_PRIMARY_MODEL}" unavailable on current key; retrying with "${GEMINI_FALLBACK_MODEL}".`,
-      );
-      return await callModel(GEMINI_FALLBACK_MODEL);
+      if (shouldFallback && i < candidateModels.length - 1) {
+        console.warn(
+          `[IGNO API] Model "${model}" failed (${message}); retrying with "${candidateModels[i + 1]}".`,
+        );
+        continue;
+      }
+      throw lastError;
     }
-    throw err;
   }
+
+  throw lastError ?? new Error("AI 팀장 응답을 가져오지 못했습니다.");
 }
 
 async function generateClaudeStructuredJson<T>(
@@ -902,6 +935,10 @@ Deno.serve(async (req: Request) => {
               [{ text: prompt }],
               systemInstruction,
               chatGeminiSchema,
+              {
+                models: [GEMINI_FAST_MODEL, "gemini-2.5-flash", GEMINI_PRIMARY_MODEL],
+                timeoutMs: 12_000,
+              },
             );
 
       return jsonResponse(

@@ -50,6 +50,7 @@ const neutrals = [
 ]
 
 const functional = [
+  { name: 'Active', hex: '#C26D1F', rgb: '194 109 31', role: '현재 진행 중인 단계와 활성 포커스를 차콜과 대비해 강조합니다.' },
   { name: 'Pass', hex: '#2F5D46', rgb: '47 93 70', role: '업무가 승인되거나 끝났음을 알립니다.' },
   { name: 'Pending', hex: '#9A6A1F', rgb: '154 106 31', role: '검토를 기다리거나 마감이 가까울 때 씁니다.' },
   { name: 'Revise', hex: '#9B3B2E', rgb: '155 59 46', role: '수정 요청과 입력 오류를 표시합니다.' },
@@ -74,6 +75,14 @@ const contrast = [
   },
   { fg: '#3A3936', bg: '#FDFBF7', pair: 'Graphite on Ivory', ratio: '11.1 : 1', grade: 'AAA', use: '보조 문단과 캡션' },
   {
+    fg: '#A85A14',
+    bg: '#FDFBF7',
+    pair: 'Active Ink on Ivory',
+    ratio: '4.9 : 1',
+    grade: 'AA',
+    use: '진행 중 단계 라벨과 활성 강조',
+  },
+  {
     fg: '#8D8A84',
     bg: '#FDFBF7',
     pair: 'Stone on Ivory',
@@ -88,19 +97,19 @@ const typeScale = [
     token: 'display-xl',
     className: 't-display-xl',
     sample: 'Enter prepared.',
-    spec: 'Bodoni Moda Italic · 96 / 90% · −6%',
+    spec: 'Newsreader Italic · 96 / 90% · −6%',
   },
   {
     token: 'display-l',
     className: 't-display-l',
     sample: 'Your first workday',
-    spec: 'Bodoni Moda Italic · 64 / 100% · −4%',
+    spec: 'Newsreader Italic · 64 / 100% · −4%',
   },
   {
     token: 'heading',
     className: 't-heading',
     sample: '주간 성과 보고서',
-    spec: 'Bodoni Moda · Noto Serif KR Bold · 40 / 110% · −3%',
+    spec: 'Newsreader · Noto Serif KR Bold · 40 / 110% · −3%',
   },
   {
     token: 'title',
@@ -112,7 +121,7 @@ const typeScale = [
     token: 'body',
     className: 't-body',
     sample: '업무 지시서를 확인하고 오늘 17시까지 첫 번째 초안을 제출하세요.',
-    spec: 'Noto Serif KR Light · Bodoni Moda · 16 / 175% · 0',
+    spec: 'Noto Serif KR Light · Newsreader · 16 / 175% · 0',
   },
   {
     token: 'caption',
@@ -568,7 +577,7 @@ export default function App() {
                 </div>
                 <figcaption>
                   <strong>Wordmark</strong>
-                  <span>Bodoni Moda Italic, 자간 −8.5%</span>
+                  <span>Newsreader Italic, 자간 −5.5%</span>
                 </figcaption>
               </figure>
               <figure className="anatomy glass" data-lit data-tilt="5">
@@ -811,7 +820,7 @@ export default function App() {
             title="기능색"
             intro="기능색은 상태 칩처럼 작게만 쓰고, ‘승인’ 같은 글자를 꼭 함께 붙이세요."
           >
-            <div className="panel-grid grid-3">
+            <div className="panel-grid grid-4">
               {functional.map((color) => (
                 <div className="swatch-card glass" data-lit data-tilt="5" key={color.name}>
                   <span className="swatch-chip" style={{ background: color.hex }} />
@@ -868,7 +877,7 @@ export default function App() {
               <div className="specimen glass" data-lit>
                 <div className="specimen-top">
                   <span className="overline">Display</span>
-                  <span className="muted">Bodoni Moda · Noto Serif KR</span>
+                  <span className="muted">Newsreader · Noto Serif KR</span>
                 </div>
                 <span className="specimen-aa specimen-aa--serif">Aa</span>
                 <p className="specimen-chars specimen-chars--serif">
@@ -880,7 +889,7 @@ export default function App() {
               <div className="specimen glass" data-lit>
                 <div className="specimen-top">
                   <span className="overline">Body</span>
-                  <span className="muted">Noto Serif KR Light · Bodoni Moda</span>
+                  <span className="muted">Noto Serif KR Light · Newsreader</span>
                 </div>
                 <span className="specimen-aa specimen-aa--light">Aa 가</span>
                 <p className="specimen-chars">
@@ -1235,7 +1244,7 @@ export default function App() {
           <Block
             label="8.3 Signature"
             title="계단형 진행 표시"
-            intro="끝낸 단계는 채우고, 진행 중인 단계엔 빗금을, 남은 단계엔 선만 남기세요."
+            intro="끝낸 단계는 차콜로 채우고, 진행 중인 단계는 Active 앰버(#C26D1F)로 강조하며, 남은 단계엔 선만 남기세요."
           >
             <div className="component-cell component-cell--stack glass" data-lit>
               <StairProgress />

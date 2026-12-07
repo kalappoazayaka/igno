@@ -32,7 +32,11 @@ const CLAUDE_MODELS = [
   'claude-haiku-4-5-20251001',
 ]
 
-let detectedMode: ApiMode = 'server'
+const isInitialLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+
+let detectedMode: ApiMode = !isInitialLocalHost && SUPABASE_FUNCTION_URL ? 'supabase' : 'server'
 
 export class ApiClientError extends Error {
   code: string
@@ -116,28 +120,49 @@ async function postJson<T>(
   body: unknown,
   extraHeaders?: Record<string, string>,
   networkErrorMessage = 'API 서버(localhost:3001)에 연결할 수 없습니다. 백엔드 서버가 실행 중인지 확인한 뒤 다시 시도해 주세요.',
+  timeoutMs = 35_000,
 ): Promise<T> {
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
   let response: Response
   try {
     response = await fetch(url, {
       method: 'POST',
+      signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
         ...(extraHeaders ?? {}),
       },
       body: JSON.stringify(body),
     })
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ApiClientError(
+        'AI 팀장 응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.',
+        'REQUEST_TIMEOUT',
+      )
+    }
     throw new ApiClientError(networkErrorMessage, 'NETWORK_ERROR')
+  } finally {
+    window.clearTimeout(timeoutId)
   }
 
-  const payload = await response.json().catch(() => null)
+  const contentType = response.headers.get('content-type') || ''
+  const payload = contentType.includes('application/json')
+    ? await response.json().catch(() => null)
+    : null
   if (!response.ok) {
     const err = payload?.error
     throw new ApiClientError(
       err?.message || `요청 처리 중 오류가 발생했습니다. (HTTP ${response.status})`,
       err?.code || `HTTP_${response.status}`,
       err?.detail,
+    )
+  }
+  if (payload === null) {
+    throw new ApiClientError(
+      'AI 응답 서버 형식이 올바르지 않습니다. 잠시 후 다시 시도해 주세요.',
+      'INVALID_RESPONSE',
     )
   }
 
@@ -450,7 +475,7 @@ export async function requestTaskReview(params: {
   levelChallenge?: string | null
 }): Promise<LeadReview> {
   if (detectedMode === 'server') {
-    const res = await postJson<{ review: LeadReview }>('/api/review-task', params)
+    const res = await postJson<{ review: LeadReview }>('/api/review-task', params, undefined, undefined, 45_000)
     return res.review
   }
 
@@ -460,6 +485,7 @@ export async function requestTaskReview(params: {
       params,
       getSupabaseHeaders(),
       'Supabase AI 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+      45_000,
     )
     return res.review
   }
@@ -633,7 +659,7 @@ export async function requestLeadChat(params: {
   history: ChatMessage[]
 }): Promise<{ reply: string; taggedHint: string; modelUsed: string }> {
   if (detectedMode === 'server') {
-    return postJson('/api/lead-chat', params)
+    return postJson('/api/lead-chat', params, undefined, undefined, 30_000)
   }
 
   if (detectedMode === 'supabase') {
@@ -642,6 +668,7 @@ export async function requestLeadChat(params: {
       params,
       getSupabaseHeaders(),
       'Supabase AI 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+      30_000,
     )
   }
 
@@ -731,7 +758,7 @@ export async function requestIgniumReport(params: {
   twistTimeLabel?: string
 }): Promise<IgniumReport> {
   if (detectedMode === 'server') {
-    const res = await postJson<{ report: IgniumReport }>('/api/generate-ignium', params)
+    const res = await postJson<{ report: IgniumReport }>('/api/generate-ignium', params, undefined, undefined, 45_000)
     return res.report
   }
 
@@ -741,6 +768,7 @@ export async function requestIgniumReport(params: {
       params,
       getSupabaseHeaders(),
       'Supabase AI 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+      45_000,
     )
     return res.report
   }
