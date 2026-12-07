@@ -903,16 +903,13 @@ ol {
 
 /* ---------- Section headings, character by character ----------
    intro.js splits [data-split] into words (.w, kept whole on a line) and characters (.ch).
-   A heading's characters rise in one after another when it reaches the screen. The em
-   underline is passed down so it rides with its characters. */
+   A heading's characters rise in one after another when it reaches the screen. */
 [data-split] .w {
   white-space: nowrap;
-  text-decoration: inherit;
 }
 
 [data-split] .ch {
   display: inline-block;
-  text-decoration: inherit;
 }
 
 [data-split]:not([data-split='scroll']) .ch {
@@ -1967,7 +1964,7 @@ ol {
   word-break: keep-all;
 }
 
-/* Korean editorial emphasis: crisp weight + underline accent instead of faux slant */
+/* Korean editorial emphasis: crisp weight instead of faux slant */
 .manifesto-title em,
 .about-title em,
 .values-title em,
@@ -1975,9 +1972,6 @@ ol {
 .adoption .carousel-title em {
   font-style: normal;
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.14em;
 }
 
 .footer-lead {
