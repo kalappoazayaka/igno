@@ -330,18 +330,9 @@ export function OnboardingView({
                   {activeTrack.title}
                 </div>
 
-                <div
-                  className={`font-serif-editorial mt-5 min-h-[40px] border-b border-[var(--border)] pb-3 text-[30px] leading-none tracking-[-0.03em] transition-colors ${
-                    trimmedName ? 'text-[var(--charcoal)]' : 'text-[var(--border)]'
-                  }`}
-                  aria-hidden="true"
-                >
-                  {trimmedName || '이름'}
-                </div>
-
                 <form onSubmit={handleSubmit} noValidate className="mt-5">
-                  <label htmlFor="candidate-name" className="ws-label block">
-                    이름
+                  <label htmlFor="candidate-name" className="ws-label block text-[11.5px] text-[var(--muted)]">
+                    사원증 이름
                   </label>
                   <input
                     ref={nameInputRef}
@@ -352,19 +343,23 @@ export function OnboardingView({
                       setCandidateName(e.target.value)
                       if (nameError) setNameError('')
                     }}
-                    placeholder="예: 김서아"
+                    placeholder="이름 입력 (예: 김서아)"
                     maxLength={24}
                     autoComplete="name"
                     aria-invalid={Boolean(nameError)}
                     aria-describedby={nameError ? 'candidate-name-error' : 'candidate-name-hint'}
-                    className={`igno-input mt-1.5 ${nameError ? 'igno-input--error' : ''}`}
+                    className={`font-serif-editorial mt-2 w-full rounded-none border-0 border-b-2 bg-transparent px-0 pb-3 pt-1 text-[28px] font-bold leading-none tracking-[-0.03em] text-[var(--charcoal)] placeholder:font-normal placeholder:text-[var(--stone)]/60 transition-colors focus:outline-none sm:text-[30px] ${
+                      nameError
+                        ? 'border-[var(--revise)] focus:border-[var(--revise)]'
+                        : 'border-[var(--border)] hover:border-[var(--graphite)] focus:border-[var(--charcoal)]'
+                    }`}
                   />
                   {nameError ? (
-                    <p id="candidate-name-error" className="mt-1.5 text-[12px] text-[var(--revise)]">
+                    <p id="candidate-name-error" className="mt-2 text-[12px] text-[var(--revise)]">
                       {nameError}
                     </p>
                   ) : (
-                    <p id="candidate-name-hint" className="ws-caption mt-1.5">
+                    <p id="candidate-name-hint" className="ws-caption mt-2">
                       사원증과 퇴근 보고서에 들어갈 이름이에요.
                     </p>
                   )}
