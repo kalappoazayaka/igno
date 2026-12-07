@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;1,6..96,400&family=DM+Sans:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@300;400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500;1,6..72,600;1,6..72,700&family=DM+Sans:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@300;400;700&display=swap');
 @import 'tailwindcss';
 
 :root {
@@ -8,10 +8,14 @@
   --border: #d8d5ce;
   --stone: #8d8a84;
   --graphite: #3a3936;
+  --active: #c26d1f;
+  --active-ink: #a85a14;
+  --active-border: #9e5514;
+  --active-bg: rgba(194, 109, 31, 0.12);
   --pass: #2f5d46;
   --pending: #9a6a1f;
   --revise: #9b3b2e;
-  --serif: 'Bodoni Moda', 'Noto Serif KR', serif;
+  --serif: 'Newsreader', 'Noto Serif KR', Georgia, serif;
   --sans: 'DM Sans', 'Noto Sans KR', sans-serif;
   --nav-w: 248px;
   --pad: 56px;
@@ -117,9 +121,9 @@
   border-left: 0;
   color: var(--charcoal);
   display: flex;
-  font-family: 'Bodoni Moda', serif;
+  font-family: 'Newsreader', serif;
   font-style: italic;
-  letter-spacing: -0.085em;
+  letter-spacing: -0.055em;
   line-height: 0.75;
   padding: 0.2em 0.32em 0.2em 0.24em;
   white-space: nowrap;
@@ -529,10 +533,10 @@
 }
 
 .anatomy-word {
-  font-family: 'Bodoni Moda', serif;
+  font-family: 'Newsreader', serif;
   font-size: 88px;
   font-style: italic;
-  letter-spacing: -0.085em;
+  letter-spacing: -0.055em;
   line-height: 0.8;
   padding-right: 0.1em;
   font-weight: 400;
@@ -854,7 +858,7 @@
 .ratio-bar span:nth-child(1) { background: var(--mist); }
 .ratio-bar span:nth-child(2) { background: var(--charcoal); color: var(--ivory); }
 .ratio-bar span:nth-child(3) { background: var(--border); padding: 0 8px; }
-.ratio-bar span:nth-child(4) { background: var(--pass); padding: 0; }
+.ratio-bar span:nth-child(4) { background: var(--active); padding: 0; }
 
 .panel-grid > .swatch-card {
   display: flex;
@@ -946,9 +950,9 @@
 }
 
 .specimen-aa--serif {
-  font-family: 'Bodoni Moda', serif;
+  font-family: 'Newsreader', serif;
   font-style: italic;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
 }
 
 .specimen-aa--light {
@@ -964,7 +968,7 @@
 }
 
 .specimen-chars--serif {
-  font-family: 'Bodoni Moda', serif;
+  font-family: 'Newsreader', serif;
   font-size: 17px;
   font-style: italic;
 }
@@ -1374,7 +1378,9 @@
 }
 
 .stair--current .stair-block {
-  background: repeating-linear-gradient(-45deg, var(--charcoal) 0 1px, transparent 1px 7px);
+  background: var(--active);
+  border-color: var(--active-border);
+  box-shadow: inset 0 1px 0 rgba(255, 241, 220, 0.35);
 }
 
 .stair--todo .stair-block {
@@ -1400,6 +1406,11 @@
 .stair--todo .stair-index,
 .stair--todo .stair-label {
   color: var(--stone);
+}
+
+.stair--current .stair-index,
+.stair--current .stair-label {
+  color: var(--active-ink);
 }
 
 /* ---------- 07 App icon ---------- */
