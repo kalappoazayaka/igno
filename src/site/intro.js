@@ -285,6 +285,27 @@ export function initIntro() {
     })
   }
 
+  // Smoothly cycle the lead feature sentence around the orb
+  const heroFeatureLine = document.getElementById('heroFeatureLine')
+  if (heroFeatureLine && !reduceMotion) {
+    const featurePhrases = [
+      '입사 전, 실제 직무의 하루를 먼저 경험해요',
+      '어려운 용어 없이 가볍게 직군을 맛볼 수 있어요',
+      'AI 팀장에게 묻고 바로 피드백을 받아보세요',
+      '결과보다 고민하고 판단한 과정을 기록해요',
+    ]
+    let phraseIdx = 0
+    window.setInterval(() => {
+      if (document.hidden) return
+      heroFeatureLine.classList.add('is-swapping')
+      window.setTimeout(() => {
+        phraseIdx = (phraseIdx + 1) % featurePhrases.length
+        heroFeatureLine.textContent = featurePhrases[phraseIdx]
+        heroFeatureLine.classList.remove('is-swapping')
+      }, 260)
+    }, 3600)
+  }
+
   // 3D stage loads after first paint so the copy never waits for WebGL
   const heroStage = document.getElementById('heroStage')
   if (hero && heroStage) {

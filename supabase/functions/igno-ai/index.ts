@@ -10,6 +10,8 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "http://127.0.0.1:4173",
 ];
 
+const VERCEL_ORIGIN_PATTERN = /^https:\/\/igno(?:-[a-z0-9-]+)?\.vercel\.app$/;
+
 const GEMINI_PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-4-hydrogen";
 const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 const CLAUDE_MODELS = [
@@ -52,11 +54,11 @@ function getAllowedOrigins(): Set<string> {
 
 function isOriginAllowed(origin: string | null, allowlist: Set<string>): boolean {
   if (!origin) return true;
-  return allowlist.has(origin);
+  return allowlist.has(origin) || VERCEL_ORIGIN_PATTERN.test(origin);
 }
 
 function buildCorsHeaders(origin: string | null, allowlist: Set<string>): Record<string, string> {
-  const allowOrigin = origin && allowlist.has(origin) ? origin : "https://kalappoazayaka.github.io";
+  const allowOrigin = origin && isOriginAllowed(origin, allowlist) ? origin : "https://kalappoazayaka.github.io";
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
