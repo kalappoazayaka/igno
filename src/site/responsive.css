@@ -45,8 +45,7 @@ html {
 #intro-root .ws-dossier-desc,
 #intro-root .paper-sheet-body,
 #intro-root .manifesto-prose,
-#intro-root .footer-lead,
-#intro-root .evidence-body {
+#intro-root .footer-lead {
   text-wrap: pretty;
 }
 
@@ -79,7 +78,6 @@ html {
 #intro-root .value-num,
 #intro-root .menu-link-num,
 #intro-root .carousel-counter,
-#intro-root .v-score,
 #intro-root .ws-kpi dd,
 #intro-root .cert-metric-row strong,
 #intro-root .specimen-price,
@@ -103,10 +101,6 @@ html {
 
   .values-lead {
     max-width: 620px;
-  }
-
-  .evidence-band {
-    gap: 36px;
   }
 
   .ws-log-list {
@@ -274,44 +268,6 @@ html {
   .cap-body {
     font-size: 15px;
     line-height: 1.85;
-  }
-
-  .evidence-band {
-    margin-top: 48px;
-  }
-
-  .evidence-body {
-    font-size: 15px;
-    line-height: 1.85;
-  }
-
-  .evidence-callout {
-    font-size: 14px;
-  }
-
-  /* Validity bars: label + score on one line, bar underneath */
-  .v-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "name score"
-      "track track";
-    gap: 8px 12px;
-    padding: 14px;
-    border-color: var(--line);
-  }
-
-  .v-name {
-    grid-area: name;
-    font-size: 14px;
-  }
-
-  .v-score {
-    grid-area: score;
-    font-size: 20px;
-  }
-
-  .v-track {
-    grid-area: track;
   }
 
   /* ---- Workstation section ---- */
@@ -589,11 +545,6 @@ html {
   .adoption .circle-nav:active {
     background: var(--charcoal);
     color: var(--ivory);
-  }
-
-  .v-row:hover:not(.is-selected) {
-    background: transparent;
-    border-color: var(--line);
   }
 
   .btn:hover:not(:disabled) {

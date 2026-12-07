@@ -963,117 +963,6 @@ ol {
   word-break: keep-all;
 }
 
-/* Interactive Evidence Band */
-.evidence-band {
-  margin-top: 64px;
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: 56px;
-  align-items: center;
-}
-
-.evidence-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.evidence-overline {
-  color: var(--muted);
-}
-
-.evidence-heading {
-  font-family: var(--serif);
-  font-size: clamp(24px, 2.6vw, 34px);
-  line-height: 1.25;
-  font-weight: 700;
-  word-break: keep-all;
-}
-
-.evidence-body {
-  font-size: 14px;
-  line-height: 1.82;
-  color: var(--graphite);
-  word-break: keep-all;
-}
-
-.evidence-callout {
-  margin-top: 8px;
-  padding: 16px 18px;
-  border-left: 2px solid var(--charcoal);
-  background: var(--ivory);
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: var(--charcoal);
-  word-break: keep-all;
-}
-
-.validity-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.v-row {
-  display: grid;
-  grid-template-columns: 142px minmax(0, 1fr) 56px;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  text-align: left;
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-
-.v-row:hover,
-.v-row.is-selected {
-  background: var(--ivory);
-  border-color: var(--charcoal);
-}
-
-.v-name {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--graphite);
-}
-
-.v-row.is-selected .v-name {
-  color: var(--charcoal);
-}
-
-.v-track {
-  display: block;
-  height: 10px;
-  background: #14141412;
-  overflow: hidden;
-}
-
-.v-fill {
-  display: block;
-  height: 100%;
-  width: var(--w);
-  background: var(--stone);
-  transition: background-color 200ms ease;
-}
-
-.v-row.is-selected .v-fill {
-  background: var(--charcoal);
-}
-
-.v-score {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 22px;
-  text-align: right;
-  color: var(--muted);
-}
-
-.v-row.is-selected .v-score {
-  color: var(--charcoal);
-  font-weight: 700;
-}
-
 /* ==========================================================================
    Section 03: Live Interactive Workstation (#demo — Dark #141414)
    ========================================================================== */
@@ -1693,7 +1582,7 @@ ol {
 }
 
 /* ==========================================================================
-   Section 05: Adoption, Pricing & Roadmap Carousel (#adoption — #EEE8DD)
+   Section 05: Plans for individuals, universities and companies (#adoption — #EEE8DD)
    ========================================================================== */
 
 .adoption {
@@ -2006,7 +1895,6 @@ ol {
   }
 
   .about-intro,
-  .evidence-band,
   .workstation-grid,
   .story-slide {
     grid-template-columns: 1fr;
@@ -2077,10 +1965,6 @@ ol {
     padding: 0 14px 28px;
   }
 
-  .v-row {
-    grid-template-columns: 110px minmax(0, 1fr) 44px;
-    gap: 10px;
-  }
 }
 
 /* Section 03: how the first day runs, four steps on one rule */
@@ -2137,7 +2021,7 @@ ol {
   }
 }
 
-/* Plans side by side, then the roadmap */
+/* Plans side by side: individual, university, company */
 .adoption-head {
   display: flex;
   align-items: flex-end;
@@ -2253,109 +2137,6 @@ ol {
   word-break: keep-all;
 }
 
-.roadmap {
-  margin-top: 72px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
-}
-
-.roadmap-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.roadmap-title {
-  font-family: var(--serif);
-  font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  word-break: keep-all;
-}
-
-.roadmap-title em {
-  font-style: italic;
-  font-weight: 400;
-}
-
-.roadmap-note {
-  font-size: 12px;
-  color: var(--stone);
-}
-
-.roadmap-steps {
-  margin-top: 32px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  list-style: none;
-  padding: 0;
-  counter-reset: step;
-}
-
-.roadmap-steps li {
-  position: relative;
-  padding-top: 18px;
-  border-top: 2px solid var(--charcoal);
-}
-
-.roadmap-steps li:not(:first-child) {
-  border-top-color: var(--border);
-}
-
-.roadmap-when {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--stone);
-}
-
-.roadmap-steps strong {
-  display: block;
-  margin-top: 6px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.roadmap-steps p {
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--muted);
-  word-break: keep-all;
-}
-
-.roadmap-targets {
-  margin-top: 40px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--ivory);
-}
-
-.roadmap-targets div {
-  padding: 20px 22px;
-}
-
-.roadmap-targets div + div {
-  border-left: 1px solid var(--border);
-}
-
-.roadmap-targets dt {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.roadmap-targets dd {
-  margin-top: 6px;
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 700;
-}
-
 @media (max-width: 960px) {
   .adoption-head {
     flex-direction: column;
@@ -2366,27 +2147,6 @@ ol {
     grid-template-columns: 1fr;
   }
 
-  .roadmap-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .roadmap-targets {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .roadmap-targets div:nth-child(3) {
-    border-left: 0;
-  }
-
-  .roadmap-targets div:nth-child(n + 3) {
-    border-top: 1px solid var(--border);
-  }
-}
-
-@media (max-width: 560px) {
-  .roadmap-steps {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ==========================================================================
@@ -2409,20 +2169,6 @@ ol {
 [data-stagger] > :nth-child(2) { transition-delay: 90ms; }
 [data-stagger] > :nth-child(3) { transition-delay: 180ms; }
 [data-stagger] > :nth-child(4) { transition-delay: 270ms; }
-
-/* Validity bars grow when they reach the screen */
-#validityBars .v-fill {
-  width: 0;
-  transition: width 1.2s var(--ease-editorial), background-color 200ms ease;
-}
-
-#validityBars.is-visible .v-fill {
-  width: var(--w);
-}
-
-#validityBars .v-row:nth-child(2) .v-fill { transition-delay: 0.1s, 0s; }
-#validityBars .v-row:nth-child(3) .v-fill { transition-delay: 0.2s, 0s; }
-#validityBars .v-row:nth-child(4) .v-fill { transition-delay: 0.3s, 0s; }
 
 /* Day flow: the rule above each step draws in order */
 .day-flow li {
@@ -2489,10 +2235,6 @@ ol {
     transition: none !important;
   }
 
-  #validityBars .v-fill {
-    width: var(--w);
-    transition: none;
-  }
 }
 
 /* 3D stage behind the hero */

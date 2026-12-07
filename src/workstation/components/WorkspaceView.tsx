@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  FileText,
   Lightbulb,
   Lock,
   Menu,
@@ -122,6 +123,10 @@ export function WorkspaceView({
     getDefaultMaterialTab(activeTask, isSales),
   )
   const [quickDataOpen, setQuickDataOpen] = useState(false)
+  // Open beside the form on desktop; folded on small screens so the form stays near the top
+  const [briefPeekOpen, setBriefPeekOpen] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  )
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [selectedAttemptIdx, setSelectedAttemptIdx] = useState<number | null>(null)
@@ -914,6 +919,65 @@ export function WorkspaceView({
               </span>
             </div>
 
+            {/* The brief, kept at hand while writing: mail on the left, conditions on the right */}
+            <section className="ws-card mt-6 overflow-hidden" aria-label="과제 다시 보기">
+              <button
+                type="button"
+                aria-expanded={briefPeekOpen}
+                aria-controls="ws-brief-peek"
+                onClick={() => setBriefPeekOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left sm:px-5"
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" />
+                  <span className="igno-overline shrink-0">과제 다시 보기</span>
+                  <span className="hidden truncate text-[13px] text-[var(--charcoal)] sm:inline">
+                    {activeTask.subject}
+                  </span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[var(--muted)]">
+                  {briefPeekOpen ? '접기' : '펼치기'}
+                  {briefPeekOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </span>
+              </button>
+              {briefPeekOpen && (
+                <div
+                  id="ws-brief-peek"
+                  className="grid gap-6 border-t border-[var(--border)] px-4 py-4 sm:px-5 lg:grid-cols-12 lg:gap-8"
+                >
+                  <div className="min-w-0 lg:col-span-7">
+                    <div className="ws-caption tabular-nums">
+                      {activeTask.senderName} · 오늘 {activeTask.timeSlot}
+                    </div>
+                    <p className="mt-1 text-[14px] font-medium text-[var(--charcoal)] sm:hidden">
+                      {activeTask.subject}
+                    </p>
+                    <div className="mt-3 max-h-56 space-y-3 overflow-y-auto pr-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+                      {hasInboxEmails ? (
+                        <p>{activeTask.summary}</p>
+                      ) : (
+                        activeTask.briefParagraphs.map((para, i) => <p key={i}>{para}</p>)
+                      )}
+                    </div>
+                  </div>
+                  <div className="min-w-0 lg:col-span-5">
+                    <div className="igno-overline">꼭 지켜야 할 조건</div>
+                    <ol className="mt-2">
+                      {activeTask.constraints.map((c, i) => (
+                        <li
+                          key={c}
+                          className="flex items-baseline gap-3 border-b border-[var(--border)] py-2 text-[13px] leading-relaxed text-[var(--charcoal)] last:border-b-0"
+                        >
+                          <span className="ws-num w-4 shrink-0 text-[14px] text-[var(--muted)]">{i + 1}</span>
+                          <span>{c}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              )}
+            </section>
+
             {/* Mobile / Tablet Quick Material Peek inside Submit tab */}
             {hasQuickTools && (
               <div className="mt-6 overflow-hidden rounded-[12px] border border-[var(--border)] lg:hidden">
@@ -1309,10 +1373,11 @@ export function WorkspaceView({
       )}
       </div>
 
+      {/* Both drawers sit at z 150: above the fixed menu button (z 100) and the floating dock (z 95), below the full menu (z 200) */}
       {/* ================= WIDE FLOATING BURGER MENU OVERLAY ================= */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/45 p-3 backdrop-blur-xs sm:p-5 md:p-6"
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-[#141414]/45 p-3 backdrop-blur-xs sm:p-5 md:p-6"
           onClick={() => setDrawerOpen(false)}
         >
           <div
@@ -1521,7 +1586,7 @@ export function WorkspaceView({
       {/* ================= RIGHT AI TEAM LEAD CHAT DRAWER ================= */}
       {chatOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#141414]/45 backdrop-blur-xs"
+          className="fixed inset-0 z-[150] flex justify-end bg-[#141414]/45 backdrop-blur-xs"
           onClick={() => setChatOpen(false)}
         >
           <div
