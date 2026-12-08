@@ -63,13 +63,7 @@ export async function processUploadedImage(file: File): Promise<AttachedImage> {
   }
 }
 
-export function formatVirtualTime(minutesFromNine: number): string {
-  const clamped = Math.max(0, Math.min(540, Math.floor(minutesFromNine)))
-  const totalMinutes = 9 * 60 + clamped
-  const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0')
-  const mm = String(totalMinutes % 60).padStart(2, '0')
-  return `${hh}:${mm}`
-}
+export { formatVirtualTime } from '@shared/workday.ts'
 
 export function formatClockTimestamp(iso: string): string {
   const date = new Date(iso)

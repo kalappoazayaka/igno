@@ -30,7 +30,7 @@ jobs:
       - name: Build static bundle for GitHub Pages
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_SUPABASE_FUNCTION_URL: https://wvwrxhsgazdqoyztihth.supabase.co/functions/v1/igno-ai
+          VITE_SUPABASE_FUNCTION_URL: https://wvwrxhsgazdqoyztihth.supabase.co/functions/v1/igno-workday
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable__C22kklGuPyCnUcFuPCbVQ_lRopXnoA
         run: npm run build
 

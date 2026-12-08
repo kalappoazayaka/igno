@@ -1056,10 +1056,19 @@
     display: none !important;
   }
 
+  .print-only {
+    display: inline !important;
+  }
+
   .print-break-avoid {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+}
+
+/* Shown only on paper (e.g. the certificate's verify link) */
+.print-only {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -231,6 +231,76 @@ export async function ensureFreshSession(): Promise<AuthSession | null> {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Guest sign-in                                                       */
+/* ------------------------------------------------------------------ */
+/*
+ * People can try a workday without an account. They still get a sign-in of their own:
+ * Supabase anonymous sign-in, so the server records the workday under that user and nobody
+ * else can read or change it. It is kept apart from the account session and never shows in
+ * the account UI. Clearing site data ends it, and the workday with it.
+ */
+
+const GUEST_KEY = 'igno_guest_session_v1'
+
+interface GuestSession {
+  accessToken: string
+  refreshToken: string
+  expiresAt: number
+}
+
+function readGuest(): GuestSession | null {
+  try {
+    const raw = window.localStorage.getItem(GUEST_KEY)
+    const parsed = raw ? (JSON.parse(raw) as GuestSession) : null
+    return parsed?.accessToken && parsed.refreshToken ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function writeGuest(guest: GuestSession | null) {
+  try {
+    if (guest) window.localStorage.setItem(GUEST_KEY, JSON.stringify(guest))
+    else window.localStorage.removeItem(GUEST_KEY)
+  } catch {
+    // Storage blocked: the guest lasts for this page only
+  }
+}
+
+let guestInFlight: Promise<string> | null = null
+
+/** A valid guest access token: the stored one, refreshed when needed, or a new guest sign-in. */
+export function ensureGuestToken(): Promise<string> {
+  guestInFlight ??= (async () => {
+    const stored = readGuest()
+    if (stored && stored.expiresAt - Date.now() > 60_000) return stored.accessToken
+    if (stored) {
+      try {
+        const raw = await call<RawSession>('/token?grant_type=refresh_token', { body: { refresh_token: stored.refreshToken } })
+        const next = toSession(raw)
+        writeGuest({ accessToken: next.accessToken, refreshToken: next.refreshToken, expiresAt: next.expiresAt })
+        return next.accessToken
+      } catch (error) {
+        if (error instanceof AuthError && error.code === 'network') throw error
+        writeGuest(null)
+      }
+    }
+    const raw = await call<RawSession>('/signup', { body: {} })
+    const fresh = toSession(raw)
+    writeGuest({ accessToken: fresh.accessToken, refreshToken: fresh.refreshToken, expiresAt: fresh.expiresAt })
+    return fresh.accessToken
+  })().finally(() => {
+    guestInFlight = null
+  })
+  return guestInFlight
+}
+
+/** Drop the guest sign-in (its workday can no longer be reached). */
+export function forgetGuestSession() {
+  writeGuest(null)
+}
+
 export interface SignUpInput {
   name: string
   email: string

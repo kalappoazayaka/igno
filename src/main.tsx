@@ -5,7 +5,8 @@ import { initTheme } from './theme'
 initTheme()
 
 // `?guide` renders the official IGNO Design System Guidebook;
-// `?workstation` renders the Designer Mock Workday Simulation;
+// `?workstation` renders the Designer Mock Workday Simulation, as does `?verify=CODE`
+// (the public certificate check that certificates link to);
 // everything else renders the IGNO intro site.
 // Each view is loaded on its own so only one set of global styles enters the document.
 const params = new URLSearchParams(window.location.search)
@@ -18,7 +19,7 @@ if (!params.has('workstation') && /(^#|&)(access_token|error_description)=/.test
 }
 const loadView = params.has('guide')
   ? import('./guidebook')
-  : params.has('workstation')
+  : params.has('workstation') || params.has('verify')
     ? import('./workstation/entry')
     : import('./site/Site')
 

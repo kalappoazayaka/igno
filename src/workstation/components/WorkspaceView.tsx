@@ -36,7 +36,6 @@ import {
   SalesMiniCalculator,
   SalesReportInputs,
 } from '@/workstation/components/SalesWidgets'
-import type { AiProvider } from '@/workstation/services/api'
 import type {
   AttachedImage,
   ChatMessage,
@@ -52,7 +51,6 @@ interface WorkspaceViewProps {
   track: DesignerTrack
   session: SimulationSession
   twistTimeLabel: string
-  aiProvider: AiProvider
   taskStatuses: Record<string, TaskStatus>
   allTasksPassed: boolean
   isReviewLoading: boolean
@@ -93,7 +91,6 @@ export function WorkspaceView({
   track,
   session,
   twistTimeLabel,
-  aiProvider,
   taskStatuses,
   allTasksPassed,
   isReviewLoading,
@@ -1609,7 +1606,7 @@ export function WorkspaceView({
                     {track.leadName} · {track.leadTitle}
                   </div>
                   <div className="text-[11px] text-[var(--muted)]">
-                    {track.teamName} · {aiProvider === 'claude' ? 'Claude' : 'Gemini'} 응답
+                    {track.teamName} · 서버에 기록되는 질문
                   </div>
                 </div>
               </div>

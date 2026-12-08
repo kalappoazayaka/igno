@@ -62,7 +62,8 @@ export function ProcessLogView({
         <span className="igno-overline">과정 기록</span>
         <h1 className="ws-display mt-4">오늘 한 일</h1>
         <p className="ws-prose mt-4 max-w-2xl">
-          {session.candidateName} 님이 {track.company}에서 확인하고 조율한 순서를 시간대로 기록했습니다.
+          {session.candidateName} 님이 {track.company}에서 확인하고 조율한 순서를 시간대로 기록했습니다. 기록은 서버가
+          일이 일어난 순간에 남긴 것이라 화면에서 고칠 수 없고, 직접 남긴 메모는 ‘내 메모’로 따로 표시돼요.
         </p>
 
         {/* Summary Metric Strip */}
@@ -92,7 +93,7 @@ export function ProcessLogView({
                   <span>·</span>
                   <span className="tabular-nums">{formatClockTimestamp(log.timestamp)}</span>
                   <span>·</span>
-                  <span>{CATEGORY_LABELS[log.category] ?? log.category}</span>
+                  <span>{log.source === 'candidate' ? '내 메모' : (CATEGORY_LABELS[log.category] ?? log.category)}</span>
                 </div>
                 {log.status && (
                   <StatusChip
@@ -138,7 +139,7 @@ export function ProcessLogView({
                   </td>
                   <td className="py-3.5 pr-4 text-[12.5px] text-[var(--graphite)]">{log.stageLabel}</td>
                   <td className="py-3.5 pr-4 text-[12px] font-medium text-[var(--muted)]">
-                    {CATEGORY_LABELS[log.category] ?? log.category}
+                    {log.source === 'candidate' ? '내 메모' : (CATEGORY_LABELS[log.category] ?? log.category)}
                   </td>
                   <td className="py-3.5 pr-4">
                     <div className="font-medium text-[var(--charcoal)]">{log.title}</div>

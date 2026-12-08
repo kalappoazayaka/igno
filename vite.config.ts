@@ -30,18 +30,14 @@ react(),
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
+        // Code shared with the Supabase Edge Function (tracks, grading, prompts)
+        '@shared': path.resolve(__dirname, './supabase/functions/_shared'),
       },
     },
     server: {
       host: process.env.FIGMA_DEV_SERVER_HOST || '127.0.0.1',
       port: parseInt(process.env.PORT || '5173'),
       strictPort: false,
-      proxy: {
-        '/api': {
-          target: 'http://127.0.0.1:3001',
-          changeOrigin: true,
-        },
-      },
       // Tool files are separate from application source and must not trigger preview updates.
       watch: {
         ignored: ['**/.figma/**'],
