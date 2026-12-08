@@ -16,8 +16,7 @@ import type {
   WorkdayState,
   WorkdaySubmitAnswer,
 } from '@/workstation/types/simulation'
-
-const FUNCTION_URL = (import.meta.env.VITE_SUPABASE_FUNCTION_URL || '').trim().replace(/\/+$/, '')
+import { WORKDAY_FUNCTION_URL as FUNCTION_URL } from '@/workstation/services/supabaseConfig'
 
 export const isWorkdayApiConfigured = Boolean(FUNCTION_URL && isAuthAvailable)
 

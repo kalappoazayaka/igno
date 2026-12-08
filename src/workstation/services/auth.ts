@@ -1,8 +1,7 @@
 /**
  * IGNO account service: a thin client for Supabase Auth (GoTrue REST API).
  *
- * - Uses the same project as the igno-ai Edge Function; the auth base URL is
- *   derived from VITE_SUPABASE_FUNCTION_URL unless VITE_SUPABASE_URL is set.
+ * - Uses the same project as the igno-workday Edge Function (see supabaseConfig.ts).
  * - Only the publishable key is sent as `apikey`; it is safe to ship in the bundle.
  * - Passwords never touch our storage. Supabase stores a bcrypt hash.
  * - The session (access + refresh token) lives in localStorage when the user
@@ -10,18 +9,8 @@
  */
 
 import { AGREEMENT_VERSION } from '@/workstation/data/legal'
+import { SUPABASE_PUBLISHABLE_KEY as PUBLISHABLE_KEY, SUPABASE_URL as AUTH_BASE } from '@/workstation/services/supabaseConfig'
 
-const PUBLISHABLE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim()
-
-function resolveAuthBase(): string {
-  const explicit = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '')
-  if (explicit) return explicit
-  const fn = (import.meta.env.VITE_SUPABASE_FUNCTION_URL || '').trim()
-  const match = fn.match(/^(https:\/\/[^/]+)\/functions\/v1\//)
-  return match ? match[1] : ''
-}
-
-const AUTH_BASE = resolveAuthBase()
 const SESSION_KEY = 'igno_auth_session_v1'
 
 export const isAuthAvailable = Boolean(AUTH_BASE && PUBLISHABLE_KEY)
