@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
-import type { ApiMode } from '@/workstation/services/api'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
 import { AccountDialog } from '@/workstation/components/AccountDialog'
 import { isAuthAvailable } from '@/workstation/services/auth'
@@ -9,13 +8,14 @@ import { useAccount } from '@/workstation/services/useAccount'
 import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
 
 interface OnboardingViewProps {
-  apiMode: ApiMode
-  geminiConfigured: boolean | null
+  /** The workday server's health: null while it is being asked. */
+  serverStatus: { ok: boolean; ai: boolean } | null
+  /** A clock-in request is on its way: the start buttons wait for it. */
+  isStarting: boolean
   initialTrackId?: TrackId
   onStartExam: (candidateName: string, trackId: TrackId) => void
   onSkipExamStart: (candidateName: string, trackId: TrackId) => void
   onStartExperience: (role: TrackCategory) => void
-  onOpenApiKeyModal: () => void
   onRequestSignOut: () => void
 }
 
@@ -28,13 +28,12 @@ const FILTERS: Array<{ id: 'all' | TrackCategory; label: string }> = [
 ]
 
 export function OnboardingView({
-  apiMode,
-  geminiConfigured,
+  serverStatus,
+  isStarting,
   initialTrackId,
   onStartExam,
   onSkipExamStart,
   onStartExperience,
-  onOpenApiKeyModal,
   onRequestSignOut,
 }: OnboardingViewProps) {
   const account = useAccount()
@@ -184,22 +183,15 @@ export function OnboardingView({
 
   return (
     <div className="igno-enter ws-shell pb-24 pt-10 md:pt-16">
-      {/* Developer-facing setup notices stay quiet and out of the main flow */}
-      {geminiConfigured === false && apiMode !== 'static-byok' && (
+      {/* The workday runs on the server: say so when it cannot be reached or the AI lead is off */}
+      {serverStatus && !serverStatus.ok && (
         <p className="ws-note ws-note--pending mb-10">
-          {apiMode === 'supabase' ? (
-            <span>
-              AI 백엔드(igno-ai)에 API 키가 아직 없습니다. 과제는 그대로 진행되지만 팀장 피드백은 Supabase Edge Function
-              Secrets에 <code className="text-[12px]">GEMINI_API_KEY</code> 또는{' '}
-              <code className="text-[12px]">ANTHROPIC_API_KEY</code>를 넣은 뒤부터 받을 수 있어요.
-            </span>
-          ) : (
-            <span>
-              서버에 AI API 키가 아직 없습니다. 과제는 그대로 진행되지만 팀장 피드백은{' '}
-              <code className="text-[12px]">.env</code>에 <code className="text-[12px]">GEMINI_API_KEY</code> 또는{' '}
-              <code className="text-[12px]">ANTHROPIC_API_KEY</code>를 넣은 뒤부터 받을 수 있어요.
-            </span>
-          )}
+          <span>모의근무 서버에 연결하지 못했어요. 잠시 후 새로 고침해 주세요. 근무 기록과 채점은 서버에서만 이루어져요.</span>
+        </p>
+      )}
+      {serverStatus?.ok && !serverStatus.ai && (
+        <p className="ws-note mb-10">
+          <span>AI 팀장 코멘트가 잠시 쉬고 있어요. 채점과 판정은 그대로 진행되고, 피드백은 채점 결과를 바탕으로 한 기본 문구로 나와요.</span>
         </p>
       )}
 
@@ -419,27 +411,16 @@ export function OnboardingView({
                     <button
                       type="button"
                       onClick={handleSkipExam}
+                      disabled={isStarting}
+                      aria-busy={isStarting}
                       className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
                     >
-                      시험 없이 LV.1로 바로 출근
+                      {isStarting ? '출근 기록을 만드는 중…' : '시험 없이 LV.1로 바로 출근'}
                     </button>
                   </div>
                 </>
               </div>
 
-              {apiMode === 'static-byok' && geminiConfigured === false && (
-                <button
-                  type="button"
-                  onClick={onOpenApiKeyModal}
-                  className="flex w-full items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--sand)] px-5 py-3.5 text-left text-[12.5px] text-[var(--graphite)] transition-colors hover:text-[var(--charcoal)] sm:px-6"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pending)]" aria-hidden="true" />
-                    팀장 피드백을 받으려면 AI 키가 필요해요
-                  </span>
-                  <span className="shrink-0 font-medium text-[var(--charcoal)] underline underline-offset-4">연결</span>
-                </button>
-              )}
             </div>
           </div>
         </aside>

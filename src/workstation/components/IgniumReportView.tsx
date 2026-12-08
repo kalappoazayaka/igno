@@ -1,9 +1,11 @@
-import { AlertTriangle, ArrowLeft, Award, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
+import { AlertTriangle, ArrowLeft, Award, Copy, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
 import { IgnoLockup, StatusChip } from '@/workstation/components/IgnoBrand'
 import { getLevelProfile } from '@/workstation/data/entranceExam'
 import { computeSalesCertificateMetrics } from '@/workstation/data/salesData'
 import type { CompetencyScores, DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
 import { formatClockTimestamp } from '@/workstation/utils/image'
+import { certificateVerifyUrl } from '@/workstation/services/api'
 
 interface IgniumReportViewProps {
   track: DesignerTrack
@@ -59,20 +61,16 @@ export function IgniumReportView({
   const startProfile = gamification ? getLevelProfile(gamification.startingLevel) : null
   const finalProfile = gamification ? getLevelProfile(gamification.currentLevel) : null
 
-  const certPrefix =
-    track.id === 'uiux'
-      ? 'UX'
-      : track.id === 'brand'
-        ? 'BR'
-        : track.id === 'content'
-          ? 'CT'
-          : track.id === 'sales-b2b'
-            ? 'SB'
-            : 'SR'
-
-  const fallbackCertId = `IGNIUM-2026-${certPrefix}${String(
-    session.startedAt.replace(/\D/g, '').slice(-4) || '0902',
-  )}`
+  // The code is issued by the server (one per workday) and anyone can check it at this link
+  const verifyUrl = report ? certificateVerifyUrl(report.certificateId) : null
+  const [copied, setCopied] = useState(false)
+  const copyVerifyUrl = () => {
+    if (!verifyUrl) return
+    void navigator.clipboard?.writeText(verifyUrl).then(() => {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
+    })
+  }
 
   return (
     <div className="igno-enter ws-shell pb-24 pt-10 md:pt-14">
@@ -123,8 +121,21 @@ export function IgniumReportView({
           <div className="text-left md:text-right">
             <StatusChip status="PASS" label="결재 승인 · 과정 무결성 검증" dark />
             <div className="tabular-nums mt-3 text-[12px] tracking-[0.12em] text-[var(--ivory)]/75">
-              {report?.certificateId || fallbackCertId}
+              {report?.certificateId ?? '발급 대기 중'}
             </div>
+            {verifyUrl && (
+              <div className="mt-1 text-[11px] text-[var(--ivory)]/55">
+                <span className="print-only">진위 확인 {verifyUrl}</span>
+                <button
+                  type="button"
+                  onClick={copyVerifyUrl}
+                  className="no-print inline-flex items-center gap-1 underline underline-offset-4 hover:text-[var(--ivory)]"
+                >
+                  <Copy className="h-3 w-3" />
+                  <span>{copied ? '확인 링크를 복사했어요' : '진위 확인 링크 복사'}</span>
+                </button>
+              </div>
+            )}
             <div className="tabular-nums mt-1 text-[11.5px] text-[var(--ivory)]/55">
               발급일 {issuedDate} · 09:00—18:00 완주
             </div>
@@ -246,7 +257,7 @@ export function IgniumReportView({
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[var(--pass-dark)]" />
             <span>
-              과정 로그 {session.logs.length}건 · 수정 반영 {revisionCount}회 · 무결성 검증 완료
+              서버 기록 과정 로그 {session.logs.length}건 · 수정 반영 {revisionCount}회 · 판정·점수 규칙 채점
             </span>
           </div>
           <div className="font-serif-editorial italic text-[var(--ivory)]">

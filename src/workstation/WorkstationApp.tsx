@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { KeyRound, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import { Header } from '@/workstation/components/Header'
 import { OnboardingView } from '@/workstation/components/OnboardingView'
 import { ExperienceModeView } from '@/workstation/components/ExperienceModeView'
@@ -7,57 +7,57 @@ import { EntranceExamView } from '@/workstation/components/EntranceExamView'
 import { WorkspaceView } from '@/workstation/components/WorkspaceView'
 import { ProcessLogView } from '@/workstation/components/ProcessLogView'
 import { IgniumReportView } from '@/workstation/components/IgniumReportView'
+import { VerifyCertificateView } from '@/workstation/components/VerifyCertificateView'
 import { NewPasswordSheet, SignOutSheet } from '@/workstation/components/AccountSheets'
 import { consumeAuthRedirect, signOut, type AuthSession } from '@/workstation/services/auth'
 import { useAccount } from '@/workstation/services/useAccount'
 import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
 import {
-  computeLevelFromXp,
-  createInitialGamification,
-  createSkippedExamResult,
-  getLevelDifficultyConfig,
-  getLevelProfile,
-  getTaskLevelChallenge,
-} from '@/workstation/data/entranceExam'
-import { calculateMarginPct, gradeTargetSelection } from '@/workstation/data/salesData'
-import {
   ApiClientError,
+  askLead,
   checkServerHealth,
-  clearBrowserApiKey,
-  detectProviderFromKey,
-  getBrowserAiProvider,
-  getBrowserApiKey,
-  requestIgniumReport,
-  requestLeadChat,
-  requestTaskReview,
-  setBrowserAiProvider,
-  setBrowserApiKey,
-  type AiProvider,
-  type ApiMode,
+  fetchWorkday,
+  issueCertificate,
+  startWorkday,
+  submitTask,
+  workdayAction,
+  type WorkdayOwner,
 } from '@/workstation/services/api'
 import type {
   AppView,
   ChatMessage,
   CompetencyScores,
   EntranceExamResult,
-  GamificationBadge,
-  GamificationState,
-  ProcessLogEntry,
-  SalesQuantitativeEval,
   SimulationSession,
   TaskDraft,
   TaskStatus,
-  TaskSubmission,
   TrackCategory,
   TrackId,
+  WorkdayState,
 } from '@/workstation/types/simulation'
 import { formatVirtualTime } from '@/workstation/utils/image'
 import { attachLightField } from '@/lightField'
 
-const STORAGE_KEY = 'igno_designer_simulation_v1'
+/*
+ * The workstation page. The workday itself lives on the server (igno-workday): the process
+ * log, verdicts, scores, XP and the certificate all come back from it, and the page shows
+ * them as they are. What stays in this browser is only what the candidate is still writing
+ * (drafts) and which task is open, plus a copy of the last state so a reload shows something
+ * at once while the server is asked again.
+ */
+
+const STORAGE_KEY = 'igno_workday_session_v2'
+/** Earlier versions kept the whole workday, and AI keys, in this browser. */
+const LEGACY_KEYS = [
+  'igno_designer_simulation_v1',
+  'igno_browser_ai_provider_v1',
+  'igno_browser_gemini_key_v1',
+  'igno_browser_claude_key_v1',
+]
 
 // `?workstation&embed` is the inline preview on the intro page (section 03).
 const IS_EMBEDDED = new URLSearchParams(window.location.search).has('embed')
+const VERIFY_CODE = new URLSearchParams(window.location.search).get('verify')
 
 const EMPTY_DRAFT: TaskDraft = {
   selectedOptionIds: [],
@@ -71,25 +71,12 @@ function makeId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 }
 
-function rollRandomTwist(): { twistTriggerAfterStep: 1 | 2 | 3; twistTimeMinutes: number } {
-  const steps: Array<1 | 2 | 3> = [1, 2, 3]
-  const twistTriggerAfterStep = steps[Math.floor(Math.random() * steps.length)]
-  const [min, max] =
-    twistTriggerAfterStep === 1
-      ? [70, 112] // 10:10 ~ 10:52
-      : twistTriggerAfterStep === 2
-        ? [252, 348] // 13:12 ~ 14:48
-        : [445, 508] // 16:25 ~ 17:28
-  const twistTimeMinutes = Math.floor(Math.random() * (max - min + 1)) + min
-  return { twistTriggerAfterStep, twistTimeMinutes }
-}
-
-function getScheduledMinute(task: { timeSlot: string; isTwist?: boolean }, twistTimeMinutes: number): number {
-  if (task.isTwist) return twistTimeMinutes
-  if (task.timeSlot === '09:00') return 0
-  if (task.timeSlot === '11:00') return 120
-  if (task.timeSlot === '16:00') return 420
-  return 0
+function clearLegacyStorage() {
+  try {
+    LEGACY_KEYS.forEach((key) => window.localStorage.removeItem(key))
+  } catch {
+    // Storage blocked: nothing to clear
+  }
 }
 
 function loadSavedSession(): SimulationSession | null {
@@ -97,33 +84,48 @@ function loadSavedSession(): SimulationSession | null {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as SimulationSession
-    if (!parsed?.candidateName || !parsed?.trackId || !DESIGNER_TRACKS[parsed.trackId]) {
-      return null
-    }
-    const withGamification: SimulationSession = parsed.gamification
-      ? parsed
-      : {
-          ...parsed,
-          gamification: {
-            startingLevel: 1,
-            currentLevel: 1,
-            xp: 0,
-            badges: [],
-          },
-        }
-    if (!withGamification.twistTriggerAfterStep || typeof withGamification.twistTimeMinutes !== 'number') {
-      const fallback = withGamification.twistUnlocked
-        ? { twistTriggerAfterStep: 2 as const, twistTimeMinutes: 300 }
-        : rollRandomTwist()
-      return {
-        ...withGamification,
-        ...fallback,
-      }
-    }
-    return withGamification
+    if (!parsed?.serverSessionId || !parsed.trackId || !DESIGNER_TRACKS[parsed.trackId]) return null
+    if (parsed.owner !== 'account' && parsed.owner !== 'guest') return null
+    return parsed
   } catch {
     return null
   }
+}
+
+/** The page's session from the server's state, keeping drafts and the open task. */
+function sessionFromState(state: WorkdayState, owner: WorkdayOwner, prev: SimulationSession | null): SimulationSession {
+  const same = prev?.serverSessionId === state.sessionId
+  const firstTaskId = DESIGNER_TRACKS[state.trackId].tasks[0].id
+  return {
+    serverSessionId: state.sessionId,
+    owner,
+    candidateName: state.candidateName,
+    trackId: state.trackId,
+    startedAt: state.startedAt,
+    virtualMinutesFromNine: state.virtualMinute,
+    activeTaskId: same ? prev.activeTaskId : firstTaskId,
+    twistTriggerAfterStep: state.twist.afterStep,
+    twistTimeMinutes: state.twist.minute,
+    twistUnlocked: state.twist.unlocked,
+    twistAcknowledged: state.twist.acknowledged,
+    drafts: same ? prev.drafts : {},
+    submissions: state.submissions,
+    chatByTask: state.chat,
+    logs: state.events,
+    igniumReport: state.certificate,
+    examResult: state.exam,
+    gamification: state.gamification,
+  }
+}
+
+/** Errors after which this browser's copy of the workday cannot be continued. */
+function isLostSession(err: unknown): boolean {
+  return err instanceof ApiClientError && ['SESSION_NOT_FOUND', 'INVALID_SESSION'].includes(err.code)
+}
+
+function errorView(err: unknown, fallback: string): { message: string; detail?: string } {
+  if (err instanceof ApiClientError) return { message: err.message, detail: err.code }
+  return { message: err instanceof Error ? err.message : fallback }
 }
 
 function getInitialTrackFromUrl(): TrackId | undefined {
@@ -162,13 +164,8 @@ export default function App() {
     if (loadSavedSession()) return 'workspace'
     return getInitialExperienceFromUrl().isExperience ? 'experience' : 'onboarding'
   })
-  const [apiMode, setApiMode] = useState<ApiMode>('server')
-  const [aiProvider, setAiProvider] = useState<AiProvider>(() => getBrowserAiProvider())
-  const [aiConfigured, setAiConfigured] = useState<boolean | null>(null)
-  const [hasBrowserKey, setHasBrowserKey] = useState<boolean>(() => Boolean(getBrowserApiKey()))
-  const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false)
-  const [modalProvider, setModalProvider] = useState<AiProvider>(() => getBrowserAiProvider())
-  const [apiKeyDraft, setApiKeyDraft] = useState<string>(() => getBrowserApiKey())
+  const [serverStatus, setServerStatus] = useState<{ ok: boolean; ai: boolean } | null>(null)
+  const [isStarting, setIsStarting] = useState(false)
 
   const [isReviewLoading, setIsReviewLoading] = useState(false)
   const [reviewError, setReviewError] = useState<{ message: string; detail?: string } | null>(null)
@@ -182,7 +179,10 @@ export default function App() {
   const [recoverySession, setRecoverySession] = useState<AuthSession | null>(null)
   const [accountNotice, setAccountNotice] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
 
-  // Links from account emails come back with the session in the URL fragment.
+  // The latest session, for handlers that run after an await
+  const sessionRef = useRef(session)
+  sessionRef.current = session
+
   // Glass panels catch a highlight under the pointer; track cards also tilt toward it.
   // Live mode follows the views React swaps in and out.
   useEffect(
@@ -196,6 +196,7 @@ export default function App() {
     [],
   )
 
+  // Links from account emails come back with the session in the URL fragment.
   useEffect(() => {
     void consumeAuthRedirect().then((result) => {
       if (!result) return
@@ -212,17 +213,34 @@ export default function App() {
     })
   }, [])
 
+  const resetToOnboarding = useCallback(() => {
+    setSession(null)
+    setPendingCandidate(null)
+    setReviewError(null)
+    setChatError(null)
+    setIgniumError(null)
+    setView('onboarding')
+  }, [])
+
+  /** Show the server's state for the workday this page is on. */
+  const applyState = useCallback((state: WorkdayState, owner: WorkdayOwner) => {
+    setSession((prev) => sessionFromState(state, owner, prev))
+  }, [])
+
+  /** A request failed because the server no longer has this workday for this sign-in. */
+  const handleLostSession = useCallback(() => {
+    resetToOnboarding()
+    setAccountNotice({
+      tone: 'error',
+      text: '이 근무 기록을 서버에서 찾을 수 없어요. 로그인 상태가 바뀌었거나 기록이 지워졌을 수 있어요. 새로 출근해 주세요.',
+    })
+  }, [resetToOnboarding])
+
   const handleConfirmSignOut = (clearProgress: boolean) => {
     setSignOutOpen(false)
     void signOut()
-    if (clearProgress) {
-      setSession(null)
-      setPendingCandidate(null)
-      setReviewError(null)
-      setChatError(null)
-      setIgniumError(null)
-      setView('onboarding')
-    }
+    // A workday recorded under the account cannot go on without it
+    if (clearProgress || session?.owner === 'account') resetToOnboarding()
     setAccountNotice({ tone: 'info', text: clearProgress ? '로그아웃하고 진행 기록을 지웠어요.' : '로그아웃했어요.' })
   }
 
@@ -246,21 +264,25 @@ export default function App() {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
-  // Check backend health once on mount (falls back to static-byok when no Express backend is present)
+  // Old copies of the workday and any AI keys from earlier versions are removed; the server
+  // is asked once whether it is up and whether the AI lead is on.
   useEffect(() => {
-    checkServerHealth()
-      .then((res) => {
-        setApiMode(res.mode)
-        setAiProvider(res.provider)
-        setAiConfigured(res.aiConfigured)
-        if (res.mode === 'static-byok') {
-          setHasBrowserKey(Boolean(getBrowserApiKey(res.provider)))
-        }
-      })
-      .catch(() => setAiConfigured(null))
+    clearLegacyStorage()
+    void checkServerHealth().then(setServerStatus)
   }, [])
 
-  // Persist session to localStorage (safely omitting huge base64 data if quota exceeded)
+  // The saved copy is only a preview: the server's record replaces it on load
+  useEffect(() => {
+    const saved = sessionRef.current
+    if (!saved) return
+    fetchWorkday(saved.owner, saved.serverSessionId)
+      .then((state) => applyState(state, saved.owner))
+      .catch((err) => {
+        if (isLostSession(err) || (err instanceof ApiClientError && err.status === 401)) handleLostSession()
+      })
+  }, [applyState, handleLostSession])
+
+  // Keep the drafts and the last state so a reload shows them at once (images dropped if too big)
   useEffect(() => {
     if (!session) {
       window.localStorage.removeItem(STORAGE_KEY)
@@ -269,23 +291,20 @@ export default function App() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
     } catch {
-      // Fallback: strip base64 blobs so session progress & logs never fail to persist
-      const lightSession: SimulationSession = {
+      const light: SimulationSession = {
         ...session,
         drafts: Object.fromEntries(Object.entries(session.drafts).map(([k, d]) => [k, { ...d, attachedImage: null }])),
-        submissions: Object.fromEntries(
-          Object.entries(session.submissions).map(([k, list]) => [k, list.map((s) => ({ ...s, attachedImage: null }))]),
-        ),
       }
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lightSession))
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light))
       } catch {
         // Ignore storage quota errors silently
       }
     }
   }, [session])
 
-  // Gentle virtual workday ticker (+1 virtual minute every 45 real seconds while active)
+  // The clock on screen runs at the server's pace (one virtual minute per 45 seconds); every
+  // response from the server sets it again
   useEffect(() => {
     if (!session || view === 'ignium') return
     const timer = window.setInterval(() => {
@@ -395,6 +414,7 @@ export default function App() {
     }
   }, [session, activeTrack])
 
+
   const handleStartExam = (candidateName: string, trackId: TrackId) => {
     setPendingCandidate({ candidateName, trackId })
     setView('exam')
@@ -407,91 +427,42 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleStartWorkday = (candidateName: string, trackId: TrackId, examResult?: EntranceExamResult) => {
-    const track = DESIGNER_TRACKS[trackId]
-    const nowIso = new Date().toISOString()
-    const firstTask = track.tasks[0]
-    const twistRoll = rollRandomTwist()
-    const effectiveExam = examResult ?? createSkippedExamResult(trackId)
-    const initialGamification = createInitialGamification(effectiveExam)
-    const startProfile = getLevelProfile(initialGamification.startingLevel)
-
-    const initialLogs: ProcessLogEntry[] = [
-      ...(effectiveExam.skipped
-        ? []
-        : [
-            {
-              id: makeId('log'),
-              timestamp: nowIso,
-              virtualTime: '08:45',
-              stageLabel: '입사시험 · 레벨 배정',
-              category: 'CLOCK_IN' as const,
-              title: `${track.title} 입사시험 완료: ${effectiveExam.score}점 (${startProfile.code} ${startProfile.title} 배정)`,
-              detail: `${effectiveExam.correctCount}/${effectiveExam.totalCount}문항 정답 · 시작 ${initialGamification.xp} XP · 뱃지 ${initialGamification.badges.length}개 획득`,
-              status: 'PASS' as const,
-            },
-          ]),
-      {
-        id: makeId('log'),
-        timestamp: nowIso,
-        virtualTime: '09:00',
-        stageLabel: '출근 완료',
-        category: 'CLOCK_IN',
-        title: `${candidateName} ${startProfile.title}(${startProfile.code}) 출근 완료 (${track.title})`,
-        detail: `${track.company} · ${track.teamName} 배정 (${track.leadName} ${track.leadTitle})`,
-        status: 'PASS',
-      },
-      {
-        id: makeId('log'),
-        timestamp: nowIso,
-        virtualTime: '09:02',
-        stageLabel: `${firstTask.timeSlot} ${firstTask.shortLabel}`,
-        category: 'BRIEF',
-        title: `오전 브리프 수신 및 열람`,
-        detail: firstTask.subject,
-        status: 'PENDING',
-      },
-    ]
-
-    setSession({
-      candidateName,
-      trackId,
-      startedAt: nowIso,
-      virtualMinutesFromNine: 2,
-      activeTaskId: firstTask.id,
-      twistTriggerAfterStep: twistRoll.twistTriggerAfterStep,
-      twistTimeMinutes: twistRoll.twistTimeMinutes,
-      twistUnlocked: false,
-      twistAcknowledged: false,
-      drafts: {},
-      submissions: {},
-      chatByTask: {},
-      logs: initialLogs,
-      igniumReport: null,
-      examResult: effectiveExam,
-      gamification: initialGamification,
-    })
-    setPendingCandidate(null)
-    setReviewError(null)
-    setChatError(null)
-    setIgniumError(null)
-    setView('workspace')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+  /** Clock in: the server opens the workday, scores the exam from the answers and rolls the twist. */
+  const handleStartWorkday = async (candidateName: string, trackId: TrackId, examResult: EntranceExamResult | null) => {
+    if (isStarting) return
+    const owner: WorkdayOwner = account ? 'account' : 'guest'
+    setIsStarting(true)
+    setAccountNotice(null)
+    try {
+      const state = await startWorkday({
+        owner,
+        trackId,
+        candidateName,
+        examAnswers: examResult && !examResult.skipped ? examResult.answers.map((a) => a.selectedIndex) : null,
+      })
+      setSession(sessionFromState(state, owner, null))
+      setPendingCandidate(null)
+      setReviewError(null)
+      setChatError(null)
+      setIgniumError(null)
+      setView('workspace')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      setAccountNotice({ tone: 'error', text: `출근 기록을 만들지 못했어요. ${errorView(err, '').message}` })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } finally {
+      setIsStarting(false)
+    }
   }
 
   const handleReset = () => {
     if (
       session &&
-      !window.confirm('현재 진행 중인 모의근무 세션과 과정 로그를 초기화하고 트랙 선택 화면으로 돌아갈까요?')
+      !window.confirm('지금 근무를 그만두고 트랙 선택 화면으로 돌아갈까요? 이 근무의 서버 기록은 이어서 진행할 수 없어요.')
     ) {
       return
     }
-    setSession(null)
-    setPendingCandidate(null)
-    setReviewError(null)
-    setChatError(null)
-    setIgniumError(null)
-    setView('onboarding')
+    resetToOnboarding()
   }
 
   const handleSelectTask = (taskId: string) => {
@@ -518,389 +489,93 @@ export default function App() {
     })
   }
 
+  /** The server grades the submission (verdict and scores by rule) and records it. */
   const handleSubmitTask = async (taskId: string) => {
-    if (!session || !activeTrack) return
-    const taskIndex = activeTrack.tasks.findIndex((t) => t.id === taskId)
-    const task = taskIndex >= 0 ? activeTrack.tasks[taskIndex] : undefined
-    if (!task) return
-
+    if (!session || isReviewLoading) return
     const draft = session.drafts[taskId] ?? EMPTY_DRAFT
-    const existingSubs = session.submissions[taskId] ?? []
-    const attempt = existingSubs.length + 1
-    const previousReview = existingSubs[existingSubs.length - 1]?.review
-    const selectedOptions = task.options.filter((o) => draft.selectedOptionIds.includes(o.id))
-
+    const { owner, serverSessionId } = session
     setIsReviewLoading(true)
     setReviewError(null)
-
-    const scheduledStart = getScheduledMinute(task, session.twistTimeMinutes)
-    const submitVirtualTime = formatVirtualTime(Math.max(session.virtualMinutesFromNine, scheduledStart + 18))
-
-    const activeLevel = session.gamification?.currentLevel ?? 1
-    const levelProfile = getLevelProfile(activeLevel)
-    const difficulty = getLevelDifficultyConfig(activeLevel)
-    const levelChallenge = getTaskLevelChallenge(task.id, activeLevel)
-
-    // Compute deterministic quantitative auto-grading for Sales tracks (scaled by competency level)
-    let salesEval: SalesQuantitativeEval | undefined
-    const cfg = task.salesConfig
-    if (cfg?.inputMode === 'select-targets' && cfg.groundTruthTargetIds) {
-      const selectedIds = draft.selectedTargetIds ?? []
-      const graded = gradeTargetSelection(selectedIds, cfg.groundTruthTargetIds)
-      salesEval = {
-        targetAccuracyPct: graded.accuracyPct,
-        selectedTargetIds: selectedIds,
-        groundTruthTargetIds: cfg.groundTruthTargetIds,
-        targetHits: graded.hits,
-        targetMissed: graded.missed,
-        targetFalsePositives: graded.falsePositives,
-        targetDenominator: graded.denominator,
-        formulaNote: `정답 적중(${graded.hits.length}) ÷ max(선택 ${selectedIds.length}개, 정답 ${cfg.groundTruthTargetIds.length}개) × 100 = ${graded.accuracyPct}%`,
-        summaryLine: `선별 정확도 ${graded.accuracyPct}% (적중 ${graded.hits.length}/${graded.denominator} · 누락 ${graded.missed.length}건 · 오답 선택 ${graded.falsePositives.length}건)`,
-      }
-    } else if (cfg?.inputMode === 'quote-margin') {
-      const cost = cfg.defaultCost ?? 52_000_000
-      const targetMargin = Math.max(cfg.targetMarginPct ?? 25, difficulty.b2bTargetMarginPct)
-      const price = draft.proposedPrice ?? cfg.defaultQuotePrice ?? 76_000_000
-      const discount = draft.discountRate ?? Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
-      const marginPct = Number(calculateMarginPct(price, cost).toFixed(1))
-      const marginPassed = marginPct >= targetMargin
-      salesEval = {
-        calculatedMarginPct: marginPct,
-        marginPassed,
-        proposedPrice: price,
-        discountRate: discount,
-        formulaNote: `(제안가 ${(price / 10_000).toLocaleString()}만 - 원가 ${(cost / 10_000).toLocaleString()}만) ÷ 제안가 × 100 = ${marginPct.toFixed(1)}% (${levelProfile.code} 기준 ≥ ${targetMargin}%)`,
-        summaryLine: `제안가 ${(price / 10_000).toLocaleString()}만 원 (할인 ${discount}%) · 마진율 ${marginPct.toFixed(1)}% [${marginPassed ? `${targetMargin}% 기준 PASS` : `${targetMargin}% 미달 FAIL`}]`,
-      }
-    } else if (cfg?.inputMode === 'promo-roi') {
-      const expected = cfg.expectedNetRoiPct ?? 52.0
-      const tol = Math.min(cfg.roiTolerancePct ?? 2.0, difficulty.retailRoiTolerancePct)
-      const submittedRoi = Number((draft.submittedRoiPct ?? 0).toFixed(1))
-      const roiPassed = Math.abs(submittedRoi - expected) <= tol
-      salesEval = {
-        submittedRoiPct: submittedRoi,
-        expectedRoiPct: expected,
-        roiPassed,
-        formulaNote: `(총 행사 매출 - 총 행사비) ÷ 총 행사비 × 100 · 정답 +${expected.toFixed(1)}% (${levelProfile.code} ±${tol}%p 이내 PASS)`,
-        summaryLine: `제출 순 판촉 ROI ${submittedRoi >= 0 ? `+${submittedRoi.toFixed(1)}` : submittedRoi.toFixed(1)}% (정답 +${expected.toFixed(1)}%, ±${tol}%p 허용) [${roiPassed ? 'PASS' : '오차 초과 FAIL'}]`,
-      }
-    }
-
     try {
-      const review = await requestTaskReview({
-        candidateName: session.candidateName,
-        trackTitle: activeTrack.title,
-        trackCategory: activeTrack.category ?? 'design',
-        leadName: activeTrack.leadName,
-        leadTitle: activeTrack.leadTitle,
-        task,
-        attempt,
-        selectedOptions,
-        checkedConstraints: draft.checkedConstraints,
+      const { state } = await submitTask(owner, serverSessionId, taskId, {
+        selectedOptionIds: draft.selectedOptionIds,
         rationale: draft.rationale,
         deliverableNotes: draft.deliverableNotes,
-        previousReview,
-        attachedImage: draft.attachedImage,
-        salesEvalSummary: salesEval?.summaryLine,
-        competencyLevel: activeLevel,
-        levelTitle: `${levelProfile.code} ${levelProfile.title} (${difficulty.difficultyLabel})`,
-        levelChallenge,
-      })
-
-      const nowIso = new Date().toISOString()
-      const newSubmission: TaskSubmission = {
-        id: makeId('sub'),
-        taskId,
-        attempt,
-        submittedAt: nowIso,
-        virtualTime: submitVirtualTime,
-        selectedOptionIds: [...draft.selectedOptionIds],
-        checkedConstraints: [...draft.checkedConstraints],
-        rationale: draft.rationale,
-        deliverableNotes: draft.deliverableNotes,
-        attachedImage: draft.attachedImage,
-        ...(salesEval ? { salesEval } : {}),
-        review,
-      }
-
-      setSession((prev) => {
-        if (!prev) return prev
-        const nextTask = activeTrack.tasks[taskIndex + 1]
-        const shouldUnlockTwist = Boolean(nextTask?.isTwist) && review.verdict === 'PASS' && !prev.twistUnlocked
-
-        const nextVirtualMin =
-          review.verdict === 'PASS'
-            ? nextTask
-              ? Math.max(prev.virtualMinutesFromNine, getScheduledMinute(nextTask, prev.twistTimeMinutes))
-              : 540
-            : Math.min(535, Math.max(prev.virtualMinutesFromNine + 12, scheduledStart + 30))
-
-        const newLogs: ProcessLogEntry[] = [
-          {
-            id: makeId('log'),
-            timestamp: nowIso,
-            virtualTime: submitVirtualTime,
-            stageLabel: `${task.timeSlot} ${task.shortLabel}`,
-            category: 'SUBMIT',
-            title: `${attempt}차 ${activeTrack.category === 'sales' ? '보고서·의사결정 제출' : '시안·의도 제출'}${draft.attachedImage ? ' (첨부 이미지 포함)' : ''}`,
-            detail: `선택안: ${selectedOptions.map((o) => o.code).join(', ')} · 의도 ${draft.rationale.trim().length}자${salesEval ? ` · ${salesEval.summaryLine}` : ''}`,
-            status: 'PENDING',
-          },
-          {
-            id: makeId('log'),
-            timestamp: nowIso,
-            virtualTime: formatVirtualTime(nextVirtualMin),
-            stageLabel: `${task.timeSlot} ${task.shortLabel}`,
-            category: 'REVIEW',
-            title: `${activeTrack.leadName} ${activeTrack.leadTitle} 판정: ${review.verdict} (${review.headline})`,
-            detail: `역량 점수: 문제정의 ${review.scores.problemDefinition} · 시각 ${review.scores.visualCraft} · 논리 ${review.scores.designRationale} · 소통 ${review.scores.communication}`,
-            status: review.verdict,
-          },
-        ]
-
-        if (shouldUnlockTwist && nextTask) {
-          const twistLabel = formatVirtualTime(prev.twistTimeMinutes)
-          newLogs.push({
-            id: makeId('log'),
-            timestamp: nowIso,
-            virtualTime: twistLabel,
-            stageLabel: `${twistLabel} 돌발 업무`,
-            category: 'TWIST',
-            title: `${twistLabel} 예고 없는 긴급 돌발 업무 도착`,
-            detail: nextTask.twistBannerTitle || nextTask.subject,
-            status: 'REVISE',
-          })
-        }
-
-        const wasAlreadyPassed = (prev.submissions[taskId] ?? []).some((s) => s.review.verdict === 'PASS')
-        const curGam: GamificationState = prev.gamification ?? {
-          startingLevel: 1,
-          currentLevel: 1,
-          xp: 0,
-          badges: [],
-        }
-        let nextGam: GamificationState = curGam
-
-        if (review.verdict === 'PASS' && !wasAlreadyPassed) {
-          const levelProf = getLevelProfile(curGam.currentLevel)
-          let rawXp = 100
-          const reasons: string[] = ['과제 승인 +100']
-          if (attempt === 1) {
-            rawXp += 30
-            reasons.push('1차 원샷 통과 +30')
-          }
-          if (task.isTwist) {
-            rawXp += 50
-            reasons.push('돌발 위기 돌파 +50')
-          }
-          if (salesEval?.targetAccuracyPct === 100) {
-            rawXp += 40
-            reasons.push('정답 100% +40')
-          }
-          if (salesEval?.marginPassed || salesEval?.roiPassed) {
-            rawXp += 30
-            reasons.push('수익성 PASS +30')
-          }
-          const gainedXp = Math.round(rawXp * (1 + levelProf.xpBonusRate))
-          const nextXp = curGam.xp + gainedXp
-          const nextLevel = computeLevelFromXp(nextXp, curGam.startingLevel)
-          const leveledUp = nextLevel > curGam.currentLevel
-
-          const newBadges: GamificationBadge[] = [...curGam.badges]
-          const pushBadge = (id: string, label: string, detail: string) => {
-            if (!newBadges.some((b) => b.id === id)) {
-              newBadges.push({ id, label, detail, unlockedAt: nowIso })
+        sales: {
+          selectedTargetIds: draft.selectedTargetIds ?? [],
+          proposedPrice: draft.proposedPrice ?? null,
+          discountRate: draft.discountRate ?? null,
+          submittedRoiPct: draft.submittedRoiPct ?? null,
+        },
+        image: draft.attachedImage
+          ? {
+              base64: draft.attachedImage.base64,
+              mimeType: draft.attachedImage.mimeType,
+              fileName: draft.attachedImage.fileName,
+              width: draft.attachedImage.width,
+              height: draft.attachedImage.height,
             }
-          }
-          if (attempt === 1) {
-            pushBadge('one-shot', '원샷 통과', '수정 요청 없이 1차 제출 즉시 승인')
-          }
-          if (task.isTwist) {
-            pushBadge('crisis-solver', '돌발 위기 해결사', '예고 없는 긴급 돌발 상황 대응')
-          }
-          if (salesEval?.targetAccuracyPct === 100) {
-            pushBadge('data-sniper', '데이터 저격수', '오류 명단·거래처 타깃 100% 정확 선별')
-          }
-          if (salesEval?.marginPassed || salesEval?.roiPassed) {
-            pushBadge('profit-guardian', '수익성 수호자', '목표 마진율/순 판촉 ROI 정량 기준 통과')
-          }
-          const allNowPassed = activeTrack.tasks.every(
-            (t) => t.id === taskId || (prev.submissions[t.id] ?? []).some((s) => s.review.verdict === 'PASS'),
-          )
-          if (allNowPassed) {
-            pushBadge('first-day-complete', '완벽한 첫 출근', '하루 4단계 실무 과제 전체 승인 완료')
-          }
-
-          if (leveledUp) {
-            const nextProf = getLevelProfile(nextLevel)
-            newLogs.push({
-              id: makeId('log'),
-              timestamp: nowIso,
-              virtualTime: formatVirtualTime(nextVirtualMin),
-              stageLabel: '역량 레벨 승급',
-              category: 'REVIEW',
-              title: `${nextProf.code} ${nextProf.title} 승급 (${nextXp} XP 달성)`,
-              detail: `${levelProf.code} ${levelProf.title}에서 한 단계 성장했습니다.`,
-              status: 'PASS',
-            })
-          }
-
-          nextGam = {
-            ...curGam,
-            currentLevel: nextLevel,
-            xp: nextXp,
-            badges: newBadges,
-            lastXpGain: {
-              amount: gainedXp,
-              reason: reasons.join(' · '),
-              leveledUp,
-              timestamp: nowIso,
-            },
-          }
-        }
-
-        return {
-          ...prev,
-          virtualMinutesFromNine: nextVirtualMin,
-          twistUnlocked: prev.twistUnlocked || shouldUnlockTwist,
-          gamification: nextGam,
-          submissions: {
-            ...prev.submissions,
-            [taskId]: [...(prev.submissions[taskId] ?? []), newSubmission],
-          },
-          logs: [...prev.logs, ...newLogs],
-        }
+          : null,
       })
+      applyState(state, owner)
     } catch (err) {
-      const apiErr = err instanceof ApiClientError ? err : null
-      setReviewError({
-        message: apiErr?.message || (err instanceof Error ? err.message : '팀장 리뷰 요청에 실패했습니다.'),
-        detail: apiErr?.detail,
-      })
+      if (isLostSession(err)) return handleLostSession()
+      setReviewError(errorView(err, '팀장 리뷰 요청에 실패했습니다.'))
     } finally {
       setIsReviewLoading(false)
     }
   }
 
   const handleSendChat = async (taskId: string, question: string) => {
-    if (!session || !activeTrack) return
-    const task = activeTrack.tasks.find((t) => t.id === taskId)
-    if (!task) return
-
-    const nowIso = new Date().toISOString()
-    const vTime = formatVirtualTime(session.virtualMinutesFromNine)
-    const candidateMsg: ChatMessage = {
-      id: makeId('msg'),
+    if (!session || isChatLoading) return
+    const { owner, serverSessionId } = session
+    // Shown at once; the server's record replaces it when the lead answers
+    const pending: ChatMessage = {
+      id: makeId('pending'),
       taskId,
       role: 'candidate',
       content: question,
-      timestamp: nowIso,
-      virtualTime: vTime,
+      timestamp: new Date().toISOString(),
+      virtualTime: formatVirtualTime(session.virtualMinutesFromNine),
     }
-
-    const prevHistory = session.chatByTask[taskId] ?? []
+    const withoutPending = (prev: SimulationSession) => ({
+      ...prev,
+      chatByTask: {
+        ...prev.chatByTask,
+        [taskId]: (prev.chatByTask[taskId] ?? []).filter((m) => m.id !== pending.id),
+      },
+    })
     setChatError(null)
     setIsChatLoading(true)
-
-    setSession((prev) => {
-      if (!prev) return prev
-      const totalQuestionsSoFar = Object.values(prev.chatByTask).reduce(
-        (acc, list) => acc + list.filter((m) => m.role === 'candidate').length,
-        0,
-      )
-      const curGam: GamificationState = prev.gamification ?? {
-        startingLevel: 1,
-        currentLevel: 1,
-        xp: 0,
-        badges: [],
-      }
-      let nextGam = curGam
-      if (totalQuestionsSoFar < 3) {
-        const nextXp = curGam.xp + 15
-        const nextLevel = computeLevelFromXp(nextXp, curGam.startingLevel)
-        const badges = [...curGam.badges]
-        if (!badges.some((b) => b.id === 'curious-asker')) {
-          badges.push({
-            id: 'curious-asker',
-            label: '적극 질문가',
-            detail: 'AI 팀장에게 1:1 질문으로 업무 맥락 확인',
-            unlockedAt: nowIso,
-          })
-        }
-        nextGam = {
-          ...curGam,
-          currentLevel: nextLevel,
-          xp: nextXp,
-          badges,
-          lastXpGain: {
-            amount: 15,
-            reason: 'AI 팀장 실무 질문 +15 XP',
-            leveledUp: nextLevel > curGam.currentLevel,
-            timestamp: nowIso,
-          },
-        }
-      }
-
-      return {
-        ...prev,
-        gamification: nextGam,
-        chatByTask: {
-          ...prev.chatByTask,
-          [taskId]: [...(prev.chatByTask[taskId] ?? []), candidateMsg],
-        },
-        logs: [
-          ...prev.logs,
-          {
-            id: makeId('log'),
-            timestamp: nowIso,
-            virtualTime: vTime,
-            stageLabel: `${task.timeSlot} ${task.shortLabel}`,
-            category: 'QUESTION',
-            title: '팀장에게 실무 제약조건 질의',
-            detail: question,
-          },
-        ],
-      }
-    })
-
+    setSession((prev) =>
+      prev ? { ...prev, chatByTask: { ...prev.chatByTask, [taskId]: [...(prev.chatByTask[taskId] ?? []), pending] } } : prev,
+    )
     try {
-      const res = await requestLeadChat({
-        candidateName: session.candidateName,
-        trackTitle: activeTrack.title,
-        trackCategory: activeTrack.category ?? 'design',
-        leadName: activeTrack.leadName,
-        leadTitle: activeTrack.leadTitle,
-        task,
-        question,
-        history: [...prevHistory, candidateMsg],
-      })
-
-      const replyMsg: ChatMessage = {
-        id: makeId('msg'),
-        taskId,
-        role: 'lead',
-        content: res.reply,
-        taggedHint: res.taggedHint,
-        timestamp: new Date().toISOString(),
-        virtualTime: formatVirtualTime(session.virtualMinutesFromNine + 1),
-      }
-
-      setSession((prev) => {
-        if (!prev) return prev
-        return {
-          ...prev,
-          virtualMinutesFromNine: Math.min(540, prev.virtualMinutesFromNine + 1),
-          chatByTask: {
-            ...prev.chatByTask,
-            [taskId]: [...(prev.chatByTask[taskId] ?? []), replyMsg],
-          },
-        }
-      })
+      const { state } = await askLead(owner, serverSessionId, taskId, question)
+      applyState(state, owner)
     } catch (err) {
-      setChatError(err instanceof Error ? err.message : '팀장 응답을 불러오지 못했습니다.')
+      setSession((prev) => (prev ? withoutPending(prev) : prev))
+      if (isLostSession(err)) return handleLostSession()
+      setChatError(errorView(err, '팀장 응답을 불러오지 못했습니다.').message)
     } finally {
       setIsChatLoading(false)
+    }
+  }
+
+  const runAction = async (
+    action: 'twist-acknowledge' | 'twist-trigger' | 'note',
+    note?: { title: string; detail: string },
+  ): Promise<boolean> => {
+    const current = sessionRef.current
+    if (!current) return false
+    try {
+      const state = await workdayAction(current.owner, current.serverSessionId, action, note)
+      applyState(state, current.owner)
+      return true
+    } catch (err) {
+      if (isLostSession(err)) handleLostSession()
+      else setReviewError(errorView(err, '요청을 처리하지 못했습니다.'))
+      return false
     }
   }
 
@@ -908,169 +583,42 @@ export default function App() {
     if (!session || !activeTrack) return
     const twistTask = activeTrack.tasks.find((t) => t.isTwist)
     if (!twistTask) return
-    const nowIso = new Date().toISOString()
-    const twistLabel = formatVirtualTime(session.twistTimeMinutes)
-    const ackTime = formatVirtualTime(session.twistTimeMinutes + 2)
-
-    setSession((prev) => {
-      if (!prev) return prev
-      return {
-        ...prev,
-        twistAcknowledged: true,
-        activeTaskId: twistTask.id,
-        virtualMinutesFromNine: Math.max(prev.virtualMinutesFromNine, prev.twistTimeMinutes + 2),
-        logs: [
-          ...prev.logs,
-          {
-            id: makeId('log'),
-            timestamp: nowIso,
-            virtualTime: ackTime,
-            stageLabel: `${twistLabel} 돌발 업무`,
-            category: 'TWIST',
-            title: '긴급 돌발 브리프 확인 및 대응 착수',
-            detail: twistTask.subject,
-            status: 'PENDING',
-          },
-        ],
-      }
-    })
     setReviewError(null)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    void runAction('twist-acknowledge').then((ok) => {
+      if (!ok) return
+      setSession((prev) => (prev ? { ...prev, activeTaskId: twistTask.id } : prev))
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    })
   }
 
+  /** A note the candidate keeps in the log (shown and stored as the candidate's own entry). */
   const handleLogCustomAction = (title: string, detail: string) => {
-    setSession((prev) => {
-      if (!prev) return prev
-      const vTime = formatVirtualTime(prev.virtualMinutesFromNine)
-      return {
-        ...prev,
-        logs: [
-          ...prev.logs,
-          {
-            id: makeId('log'),
-            timestamp: new Date().toISOString(),
-            virtualTime: vTime,
-            stageLabel: `${vTime} 데이터 정제`,
-            category: 'BRIEF',
-            title,
-            detail,
-            status: 'PASS',
-          },
-        ],
-      }
-    })
+    void runAction('note', { title, detail })
   }
 
   const handleTriggerTwistNow = () => {
-    if (!session || !activeTrack || session.twistUnlocked) return
-    const twistTask = activeTrack.tasks.find((t) => t.isTwist)
-    if (!twistTask) return
-    const nowIso = new Date().toISOString()
-    const currentMin = Math.max(session.virtualMinutesFromNine, 240)
-    const twistLabel = formatVirtualTime(currentMin)
-
-    setSession((prev) => {
-      if (!prev || prev.twistUnlocked) return prev
-      return {
-        ...prev,
-        twistTimeMinutes: currentMin,
-        twistUnlocked: true,
-        twistAcknowledged: false,
-        logs: [
-          ...prev.logs,
-          {
-            id: makeId('log'),
-            timestamp: nowIso,
-            virtualTime: twistLabel,
-            stageLabel: `${twistLabel} 돌발 업무`,
-            category: 'TWIST',
-            title: `${twistLabel} 긴급 돌발 이슈 발생`,
-            detail: twistTask.twistBannerTitle || twistTask.subject,
-            status: 'REVISE',
-          },
-        ],
-      }
+    if (!session || session.twistUnlocked) return
+    void runAction('twist-trigger').then((ok) => {
+      if (ok) window.scrollTo({ top: 0, behavior: 'smooth' })
     })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  /** Clock out: the server checks every task passed and issues one certificate for the day. */
   const generateIgnium = useCallback(async () => {
-    if (!session || !activeTrack) return
+    const current = sessionRef.current
+    if (!current) return
     setIsIgniumLoading(true)
     setIgniumError(null)
-
-    const submissionsSummary = activeTrack.tasks.map((task) => {
-      const subs = session.submissions[task.id] ?? []
-      const last = subs[subs.length - 1]
-      return {
-        timeSlot: task.timeSlot,
-        taskTitle: task.shortLabel,
-        attempts: subs.length,
-        verdict: last?.review.verdict ?? 'PENDING',
-        selectedDecisions: (last?.selectedOptionIds ?? []).map(
-          (id) => task.options.find((o) => o.id === id)?.title ?? id,
-        ),
-        rationaleExcerpt: (last?.rationale ?? '').slice(0, 220),
-        leadSummary: last?.review.summary ?? '',
-        hasImage: Boolean(last?.attachedImage),
-      }
-    })
-
-    const clarificationCount = Object.values(session.chatByTask).reduce(
-      (acc, arr) => acc + arr.filter((c) => c.role === 'candidate').length,
-      0,
-    )
-    const revisionCount = Object.values(session.submissions).reduce(
-      (acc, arr) => acc + arr.filter((s) => s.review.verdict === 'REVISE').length,
-      0,
-    )
-
     try {
-      const report = await requestIgniumReport({
-        candidateName: session.candidateName,
-        trackTitle: activeTrack.title,
-        trackCategory: activeTrack.category ?? 'design',
-        leadName: activeTrack.leadName,
-        leadTitle: activeTrack.leadTitle,
-        averageScores,
-        submissionsSummary,
-        processLogs: session.logs,
-        clarificationCount,
-        revisionCount,
-        twistTimeLabel,
-      })
-
-      setSession((prev) => {
-        if (!prev) return prev
-        return {
-          ...prev,
-          virtualMinutesFromNine: 540,
-          igniumReport: report,
-          logs: [
-            ...prev.logs,
-            {
-              id: makeId('log'),
-              timestamp: report.issuedAt,
-              virtualTime: '18:00',
-              stageLabel: '18:00 IGNIUM',
-              category: 'IGNIUM',
-              title: `IGNIUM 인증서 발급 완료 (${report.certificateId})`,
-              detail: `종합 등급 ${report.overallGrade} · 과정 로그 무결성 검증 완료`,
-              status: 'PASS',
-            },
-          ],
-        }
-      })
+      const state = await issueCertificate(current.owner, current.serverSessionId)
+      applyState(state, current.owner)
     } catch (err) {
-      const apiErr = err instanceof ApiClientError ? err : null
-      setIgniumError({
-        message: apiErr?.message || (err instanceof Error ? err.message : 'IGNIUM 리포트 생성에 실패했습니다.'),
-        detail: apiErr?.detail,
-      })
+      if (isLostSession(err)) return handleLostSession()
+      setIgniumError(errorView(err, 'IGNIUM 리포트 생성에 실패했습니다.'))
     } finally {
       setIsIgniumLoading(false)
     }
-  }, [session, activeTrack, averageScores, twistTimeLabel])
+  }, [applyState, handleLostSession])
 
   const handleOpenIgnium = () => {
     setView('ignium')
@@ -1089,47 +637,6 @@ export default function App() {
       window.parent.postMessage({ type: 'igno:close-workstation' }, window.location.origin)
     } else {
       window.location.href = import.meta.env.BASE_URL
-    }
-  }
-
-  const openApiKeyModal = () => {
-    const active = getBrowserAiProvider()
-    setModalProvider(active)
-    setApiKeyDraft(getBrowserApiKey(active))
-    setApiKeyModalOpen(true)
-  }
-
-  const handleSwitchModalProvider = (next: AiProvider) => {
-    setModalProvider(next)
-    setApiKeyDraft(getBrowserApiKey(next))
-  }
-
-  const handleSaveBrowserKey = (event: FormEvent) => {
-    event.preventDefault()
-    const detected = detectProviderFromKey(apiKeyDraft)
-    const targetProvider = detected ?? modalProvider
-    setBrowserAiProvider(targetProvider)
-    setBrowserApiKey(targetProvider, apiKeyDraft)
-    const configured = Boolean(apiKeyDraft.trim())
-    setAiProvider(targetProvider)
-    setModalProvider(targetProvider)
-    setHasBrowserKey(configured)
-    if (apiMode === 'static-byok') {
-      setAiConfigured(configured)
-    }
-    setReviewError(null)
-    setChatError(null)
-    setIgniumError(null)
-    setApiKeyModalOpen(false)
-  }
-
-  const handleClearBrowserKey = () => {
-    clearBrowserApiKey(modalProvider)
-    setApiKeyDraft('')
-    const activeHasKey = Boolean(getBrowserApiKey(aiProvider))
-    setHasBrowserKey(activeHasKey)
-    if (apiMode === 'static-byok') {
-      setAiConfigured(activeHasKey)
     }
   }
 
@@ -1170,8 +677,18 @@ export default function App() {
         </div>
       )}
 
+      {isStarting && (
+        <div className="no-print ws-shell pt-4">
+          <div className="ws-note" role="status">
+            <span>출근 기록을 만드는 중이에요…</span>
+          </div>
+        </div>
+      )}
+
       <main>
-        {view === 'experience' ? (
+        {VERIFY_CODE !== null ? (
+          <VerifyCertificateView initialCode={VERIFY_CODE} />
+        ) : view === 'experience' ? (
           <ExperienceModeView
             roleId={experienceRole}
             onSwitchRole={(nextRole) => setExperienceRole(nextRole)}
@@ -1194,18 +711,17 @@ export default function App() {
               setView('onboarding')
             }}
             onCompleteExam={(examResult) =>
-              handleStartWorkday(pendingCandidate.candidateName, pendingCandidate.trackId, examResult)
+              void handleStartWorkday(pendingCandidate.candidateName, pendingCandidate.trackId, examResult)
             }
           />
         ) : !session || !activeTrack || view === 'onboarding' ? (
           <OnboardingView
-            apiMode={apiMode}
-            geminiConfigured={aiConfigured}
+            serverStatus={serverStatus}
+            isStarting={isStarting}
             initialTrackId={initialTrackId}
             onStartExam={handleStartExam}
-            onSkipExamStart={(name, tId) => handleStartWorkday(name, tId, createSkippedExamResult(tId))}
+            onSkipExamStart={(name, tId) => void handleStartWorkday(name, tId, null)}
             onStartExperience={handleStartExperience}
-            onOpenApiKeyModal={openApiKeyModal}
             onRequestSignOut={() => setSignOutOpen(true)}
           />
         ) : view === 'logs' ? (
@@ -1233,7 +749,6 @@ export default function App() {
             track={activeTrack}
             session={session}
             twistTimeLabel={twistTimeLabel}
-            aiProvider={aiProvider}
             taskStatuses={taskStatuses}
             allTasksPassed={allTasksPassed}
             isReviewLoading={isReviewLoading}
@@ -1273,105 +788,6 @@ export default function App() {
         />
       )}
 
-      {/* Static-Hosting Browser BYOK Modal (Gemini & Claude) */}
-      {apiKeyModalOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/65 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-label="AI API 키 설정"
-        >
-          <form onSubmit={handleSaveBrowserKey} className="ws-sheet w-full max-w-md p-6 sm:p-7">
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
-              <div>
-                <span className="igno-overline">팀장 피드백 연결</span>
-                <h2 className="font-serif-editorial mt-2 flex items-center gap-2 text-[22px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
-                  <KeyRound className="h-4 w-4" />
-                  <span>AI 키 연결하기</span>
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setApiKeyModalOpen(false)}
-                className="p-1 text-[var(--muted)] hover:text-[var(--charcoal)]"
-                aria-label="닫기"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="ws-filter mt-5 grid w-full grid-cols-2" role="tablist" aria-label="AI 제공자 선택">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modalProvider === 'gemini'}
-                onClick={() => handleSwitchModalProvider('gemini')}
-              >
-                Gemini (Google)
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modalProvider === 'claude'}
-                onClick={() => handleSwitchModalProvider('claude')}
-              >
-                Claude (Anthropic)
-              </button>
-            </div>
-
-            <p className="mt-4 text-[13px] leading-relaxed text-[var(--graphite)]">
-              키를 입력하면 팀장 채점, 질문, 퇴근 보고서가 실제 AI로 동작합니다. 키는{' '}
-              <code className="bg-[var(--sand)] px-1 py-0.5 text-[11.5px]">localStorage</code>에만 저장됩니다.
-            </p>
-
-            <div className="mt-4">
-              <label htmlFor="browser-ai-key" className="block text-[12.5px] font-medium text-[var(--charcoal)]">
-                {modalProvider === 'claude' ? 'Claude (Anthropic) API Key' : 'Gemini (Google) API Key'}
-              </label>
-              <input
-                id="browser-ai-key"
-                type="password"
-                value={apiKeyDraft}
-                onChange={(e) => {
-                  const val = e.target.value
-                  setApiKeyDraft(val)
-                  const detected = detectProviderFromKey(val)
-                  if (detected) setModalProvider(detected)
-                }}
-                placeholder={modalProvider === 'claude' ? 'sk-ant-api03-...' : 'AIza... 또는 AQ...'}
-                autoComplete="off"
-                className="igno-input mt-1.5"
-              />
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
-              {getBrowserApiKey(modalProvider) ? (
-                <button
-                  type="button"
-                  onClick={handleClearBrowserKey}
-                  className="igno-btn igno-btn--ghost text-[12.5px] text-[var(--revise)]"
-                >
-                  저장된 키 삭제
-                </button>
-              ) : (
-                <span />
-              )}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setApiKeyModalOpen(false)}
-                  className="igno-btn igno-btn--secondary igno-btn--sm"
-                >
-                  취소
-                </button>
-                <button type="submit" className="igno-btn igno-btn--primary igno-btn--sm">
-                  저장하기
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      )}
     </div>
   )
 }

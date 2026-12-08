@@ -1,4 +1,7 @@
-[functions.igno-ai]
+# The workday backend. The gateway's JWT check is off because the page sends the publishable
+# key (not a JWT) on public routes; every POST route verifies the caller's JWT itself with
+# auth.getUser() and takes the user id only from that check.
+[functions.igno-workday]
 verify_jwt = false
 
 # Account sign-up (src/workstation/services/auth.ts).
@@ -12,6 +15,9 @@ additional_redirect_urls = [
   "http://localhost:5173/?workstation",
 ]
 minimum_password_length = 8
+# Guests try a workday without an account through anonymous sign-in, so their records are
+# theirs alone under RLS (src/workstation/services/auth.ts, ensureGuestToken).
+enable_anonymous_sign_ins = true
 
 [auth.email]
 enable_signup = true
