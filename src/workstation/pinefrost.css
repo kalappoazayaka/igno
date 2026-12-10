@@ -1,0 +1,386 @@
+/* ==========================================================================
+   PINEFROST in the workstation: the sales job family's design system.
+   Applies while <html data-ui="pinefrost">, which WorkstationApp sets whenever a sales
+   track is on screen. Loaded last. Fonts stay IGNO's: only colour, material, elevation
+   and shape follow PINEFROST. The ramps and materials (--pf-*) live in src/pinefrost-tokens.css.
+
+   Wide Frost glass; the one thing in progress is Pine; everything else speaks
+   through raised (E2) and pressed (Well) surfaces. Ember only as small dots.
+   ========================================================================== */
+
+html[data-ui='pinefrost'] {
+  --ivory: var(--pf-frost-100);
+  --charcoal: var(--pf-frost-900);
+  --sand: var(--pf-frost-200);
+  --stone-surface: #e3e8e7;
+  --mist: var(--pf-frost-200);
+  --border: var(--pf-frost-300);
+  --stone: var(--pf-frost-500);
+  --muted: var(--pf-frost-700);
+  --graphite: var(--pf-frost-800);
+  --line: rgba(23, 32, 31, 0.14);
+  --line-light: rgba(241, 244, 244, 0.18);
+  --active: var(--pf-pine-700);
+  --active-ink: var(--pf-pine-700);
+  --active-border: var(--pf-pine-800);
+  --active-bg: rgba(27, 79, 75, 0.1);
+  --pass: var(--pf-pine-600);
+  --pass-bg: rgba(42, 100, 96, 0.09);
+  --pass-border: rgba(42, 100, 96, 0.4);
+  --pass-dark: var(--pf-pine-300);
+  --pending: var(--pf-ember-700);
+  --pending-bg: rgba(240, 140, 61, 0.1);
+  --pending-border: rgba(217, 112, 31, 0.4);
+  --pending-dark: #f49d55;
+  --radius-sm: 12px;
+  --radius-md: 22px;
+  --radius-card: 28px;
+  --light-warm: var(--pf-pine-200);
+  --light-warm-soft: #ffffff;
+  --light-cool: var(--pf-pine-100);
+  --glass-fill: var(--pf-glass);
+  --glass-fill-strong: rgba(255, 255, 255, 0.8);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-blur: 26px;
+  --glass-shadow: inset 0 1px 0 #fff, var(--pf-e3);
+  --glass-surface: var(--pf-frost-50);
+}
+
+@media screen {
+  html[data-ui='pinefrost'][data-theme='dark'] {
+    --ivory: var(--pf-basalt-950);
+    --charcoal: #f2f5f4;
+    --sand: #131a1a;
+    --stone-surface: #161d1d;
+    --mist: #1b2222;
+    --border: #2a3333;
+    --stone: var(--pf-frost-500);
+    --muted: #a9b3b2;
+    --graphite: #d9dfde;
+    --line: rgba(242, 245, 244, 0.14);
+    --line-light: rgba(15, 20, 20, 0.2);
+    --active: var(--pf-pine-300);
+    --active-ink: var(--pf-pine-300);
+    --active-border: var(--pf-pine-500);
+    --active-bg: rgba(141, 181, 176, 0.14);
+    --pass: var(--pf-pine-300);
+    --pass-bg: rgba(141, 181, 176, 0.1);
+    --pass-border: rgba(141, 181, 176, 0.4);
+    --pass-dark: var(--pf-pine-700);
+    --pending: #f49d55;
+    --pending-bg: rgba(244, 157, 85, 0.1);
+    --pending-border: rgba(244, 157, 85, 0.4);
+    --pending-dark: var(--pf-ember-700);
+    --light-warm: rgba(62, 122, 117, 0.35);
+    --light-warm-soft: rgba(27, 79, 75, 0.3);
+    --light-cool: #121a1a;
+    --glass-fill: rgba(46, 54, 54, 0.58);
+    --glass-fill-strong: rgba(46, 54, 54, 0.7);
+    --glass-edge: rgba(255, 255, 255, 0.1);
+    --glass-blur: 28px;
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+    --glass-surface: #1b2222;
+  }
+}
+
+/* ---------- Room light: one source, upper left ---------- */
+html[data-ui='pinefrost'] .ws-app::before,
+html[data-ui='pinefrost'][data-theme='dark'] .ws-app::before {
+  background:
+    radial-gradient(50% 46% at 0% 0%, var(--light-warm-soft), transparent 72%),
+    radial-gradient(46% 46% at 100% 100%, var(--light-cool), transparent 72%);
+}
+
+/* ---------- Pine islands: whatever was an ink block is deep Pine in both modes ---------- */
+html[data-ui='pinefrost'] :is(.ws-pass-head, .bg-\[var\(--charcoal\)\]) {
+  --ivory: var(--pf-frost-100);
+  --charcoal: var(--pf-frost-900);
+  --line-light: rgba(241, 244, 244, 0.18);
+  background: var(--pf-pine-deep);
+  color: #fff;
+}
+
+/* ---------- Frost glass cards ---------- */
+html[data-ui='pinefrost'] :is(.ws-card, .ws-track, .ws-pass, .ws-sheet) {
+  background-color: var(--glass-fill-strong);
+  background-image: var(--pf-glass-gloss);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+}
+
+html[data-ui='pinefrost'] .ws-pass {
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 #fff, var(--pf-e4);
+}
+
+html[data-ui='pinefrost'][data-theme='dark'] .ws-pass {
+  box-shadow: var(--glass-shadow);
+}
+
+html[data-ui='pinefrost'] .ws-track-media {
+  border-radius: 22px 22px 0 0;
+  overflow: hidden;
+}
+
+html[data-ui='pinefrost'] .ws-track:hover {
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 #fff, var(--pf-e4);
+}
+
+/* Selected track: a Pine ring, like a focused control */
+html[data-ui='pinefrost'] .ws-track[aria-pressed='true'],
+html[data-ui='pinefrost'][data-theme='dark'] .ws-track[aria-pressed='true'] {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px var(--pf-pine-500),
+    var(--pf-e4);
+}
+
+/* Tinted cards and notes sit in a shallow well */
+html[data-ui='pinefrost'] :is(.ws-card--tint, .ws-note) {
+  background-color: var(--sand);
+  background-image: none;
+  border: 0;
+  box-shadow: var(--pf-well);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-ui='pinefrost'] .ws-note {
+  border-radius: 16px;
+  padding-left: 30px;
+  position: relative;
+}
+
+html[data-ui='pinefrost'] .ws-note::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 1.15em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pf-pine-500);
+}
+
+html[data-ui='pinefrost'] .ws-note--pending::before {
+  background: var(--pf-ember-500);
+  box-shadow: 0 0 10px rgba(240, 140, 61, 0.65);
+}
+
+/* ---------- Buttons: Pine enamel, Frost stone, press into the well ---------- */
+html[data-ui='pinefrost'] .igno-btn {
+  border-radius: 999px;
+  transition:
+    transform 120ms var(--pf-ease-press),
+    box-shadow 120ms var(--pf-ease-press),
+    background 180ms ease,
+    color 180ms ease;
+}
+
+html[data-ui='pinefrost'] .igno-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+html[data-ui='pinefrost'] :is(.igno-btn--primary, .ws-floating-cta, .ws-menu-action--primary),
+html[data-ui='pinefrost'][data-theme='dark'] :is(.igno-btn--primary, .ws-floating-cta, .ws-menu-action--primary) {
+  background: var(--pf-pine-enamel);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--pf-pine-sh);
+}
+
+html[data-ui='pinefrost'] :is(.igno-btn--primary, .ws-floating-cta):hover:not(:disabled) {
+  background: var(--pf-pine-enamel);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+html[data-ui='pinefrost'] :is(.igno-btn--secondary, .igno-btn--reverse, .ws-topbar-menu, .ws-topbar-reset, .ws-floating-theme-pill, .ws-icon-btn) {
+  background: var(--pf-stone-bg);
+  border-color: transparent;
+  color: var(--charcoal);
+  box-shadow: var(--pf-stone-sh);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-ui='pinefrost'] :is(.igno-btn--secondary, .igno-btn--reverse):hover:not(:disabled) {
+  background: var(--pf-stone-bg);
+  color: var(--charcoal);
+  transform: translateY(-2px);
+}
+
+html[data-ui='pinefrost'] .igno-btn--reverse {
+  color: var(--pf-frost-900);
+}
+
+html[data-ui='pinefrost'] .igno-btn:disabled {
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+html[data-ui='pinefrost'] .ws-icon-btn {
+  border-radius: 50%;
+}
+
+/* ---------- Inputs and the progress meter are wells ---------- */
+html[data-ui='pinefrost'] :is(.igno-input, .igno-textarea) {
+  background-color: var(--sand);
+  border-color: transparent;
+  border-radius: 16px;
+  box-shadow: var(--pf-well);
+}
+
+html[data-ui='pinefrost'] :is(.igno-input, .igno-textarea):focus {
+  border-color: transparent;
+  box-shadow: var(--pf-well), 0 0 0 2px var(--pf-focus);
+}
+
+html[data-ui='pinefrost'] .ws-meter {
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--sand);
+  box-shadow: inset 1px 2px 3px rgb(var(--pf-sh) / 0.2);
+  overflow: hidden;
+}
+
+/* ---------- Segmented controls: a well with a Pine thumb ---------- */
+html[data-ui='pinefrost'] .ws-filter {
+  border: 0;
+  background-color: var(--sand);
+  box-shadow: var(--pf-well);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-ui='pinefrost'] .ws-filter button[aria-selected='true'],
+html[data-ui='pinefrost'][data-theme='dark'] .ws-filter button[aria-selected='true'] {
+  background: var(--pf-pine-enamel);
+  color: #fff;
+  box-shadow: var(--pf-pine-sh);
+}
+
+html[data-ui='pinefrost'] .ws-tab::after {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--pf-pine-600);
+}
+
+/* ---------- Choices: stone tiles that turn Pine-ringed when picked ---------- */
+html[data-ui='pinefrost'] .ws-choice {
+  border: 0;
+  border-radius: 22px;
+  background: var(--pf-stone-bg);
+  box-shadow: var(--pf-stone-sh);
+}
+
+html[data-ui='pinefrost'] .ws-choice[aria-pressed='true'],
+html[data-ui='pinefrost'][data-theme='dark'] .ws-choice[aria-pressed='true'] {
+  background: var(--sand);
+  box-shadow: var(--pf-well), 0 0 0 2px var(--pf-pine-500);
+}
+
+/* ---------- Chips: small pills, status shown by a dot ---------- */
+html[data-ui='pinefrost'] .igno-chip {
+  border-color: transparent;
+  background-color: var(--sand);
+  box-shadow: inset 1px 2px 4px rgb(var(--pf-sh) / 0.14);
+}
+
+/* ---------- Progress stairs ---------- */
+html[data-ui='pinefrost'] .igno-stair-todo {
+  background-color: var(--sand);
+  border-color: transparent;
+  box-shadow: inset 1px 2px 4px rgb(var(--pf-sh) / 0.16);
+}
+
+/* Done steps settle into light Pine; the step in progress is the one Pine enamel on screen */
+html[data-ui='pinefrost'] .igno-stair-done,
+html[data-ui='pinefrost'][data-theme='dark'] .igno-stair-done {
+  background: var(--pf-pine-300);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+html[data-ui='pinefrost'] .igno-stair-current,
+html[data-ui='pinefrost'][data-theme='dark'] .igno-stair-current {
+  background: var(--pf-pine-enamel);
+  border-color: transparent;
+  box-shadow: var(--pf-pine-sh);
+}
+
+/* ---------- Chat ---------- */
+html[data-ui='pinefrost'] .ws-bubble {
+  border-radius: 20px;
+}
+
+html[data-ui='pinefrost'] .ws-bubble--me,
+html[data-ui='pinefrost'][data-theme='dark'] .ws-bubble--me {
+  --ivory: var(--pf-frost-100);
+  background: var(--pf-pine-enamel);
+  color: #fff;
+  box-shadow: var(--pf-e1);
+  border-bottom-right-radius: 6px;
+}
+
+html[data-ui='pinefrost'] .ws-bubble--lead {
+  background: var(--pf-glass);
+  background-image: var(--pf-glass-gloss);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--pf-e1);
+  border-bottom-left-radius: 6px;
+}
+
+/* ---------- Bars, sheets, toasts, menu ---------- */
+html[data-ui='pinefrost'] .ws-actionbar {
+  background-color: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7);
+  backdrop-filter: blur(26px) saturate(1.7);
+}
+
+html[data-ui='pinefrost'] .ws-actionbar.ws-actionbar--floating {
+  border-color: var(--glass-edge);
+  border-radius: 28px;
+  box-shadow: inset 0 1px 0 #fff, var(--pf-e3);
+}
+
+html[data-ui='pinefrost'][data-theme='dark'] .ws-actionbar.ws-actionbar--floating {
+  box-shadow: var(--glass-shadow);
+}
+
+html[data-ui='pinefrost'] .ws-toast {
+  background-color: rgba(10, 31, 30, 0.9);
+  border-radius: 22px;
+}
+
+html[data-ui='pinefrost'] .ws-menu-overlay,
+html[data-ui='pinefrost'][data-theme='dark'] .ws-menu-overlay {
+  --ivory: var(--pf-frost-100);
+  --charcoal: var(--pf-frost-900);
+  background: rgba(10, 31, 30, 0.9);
+}
+
+/* ---------- Focus: 2px Pine ring, 4px out ---------- */
+html[data-ui='pinefrost'] :focus-visible {
+  outline: 2px solid var(--pf-focus);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ui='pinefrost'] :is(.ws-card, .ws-track, .ws-pass, .ws-sheet, .ws-actionbar) {
+    background: var(--pf-frost-50);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media print {
+  html[data-ui='pinefrost'] :is(.ws-card, .ws-track, .ws-pass, .ws-sheet) {
+    box-shadow: none;
+    background: #fff;
+  }
+}

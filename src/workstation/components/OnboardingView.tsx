@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
+import { JOB_FAMILIES, ServerNotice, tracksOf } from '@/workstation/components/JobFamilyView'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
 import { AccountDialog } from '@/workstation/components/AccountDialog'
 import { isAuthAvailable } from '@/workstation/services/auth'
@@ -12,6 +13,9 @@ interface OnboardingViewProps {
   serverStatus: { ok: boolean; ai: boolean } | null
   /** A clock-in request is on its way: the start buttons wait for it. */
   isStarting: boolean
+  /** The job family picked on the first step; only its sub-roles are offered here. */
+  family: TrackCategory
+  onChangeFamily: () => void
   initialTrackId?: TrackId
   onStartExam: (candidateName: string, trackId: TrackId) => void
   onSkipExamStart: (candidateName: string, trackId: TrackId) => void
@@ -19,17 +23,13 @@ interface OnboardingViewProps {
   onRequestSignOut: () => void
 }
 
-const NAME_ERROR = '이름을 두 글자 이상 적어 주세요. 사원증과 퇴근 보고서에 그대로 들어갑니다.'
-
-const FILTERS: Array<{ id: 'all' | TrackCategory; label: string }> = [
-  { id: 'all', label: '전체' },
-  { id: 'design', label: '디자인' },
-  { id: 'sales', label: '영업 · 영업관리' },
-]
+const NAME_ERROR = '이름을 두 글자 이상 적어 주세요. 사원증과 퇴근 보고서에 들어가요.'
 
 export function OnboardingView({
   serverStatus,
   isStarting,
+  family,
+  onChangeFamily,
   initialTrackId,
   onStartExam,
   onSkipExamStart,
@@ -39,73 +39,21 @@ export function OnboardingView({
   const account = useAccount()
   const [accountDialog, setAccountDialog] = useState<'login' | 'signup' | null>(null)
   const closeAccountDialog = useCallback(() => setAccountDialog(null), [])
-  const [categoryFilter, setCategoryFilter] = useState<'all' | TrackCategory>(() => {
-    if (initialTrackId && DESIGNER_TRACKS[initialTrackId]?.category === 'sales') return 'sales'
-    return 'all'
-  })
+  const familyTracks = tracksOf(family)
+  const familyLabel = JOB_FAMILIES.find((f) => f.id === family)?.label ?? ''
   const [selectedTrack, setSelectedTrack] = useState<TrackId>(() =>
-    initialTrackId && DESIGNER_TRACKS[initialTrackId] ? initialTrackId : 'uiux',
+    initialTrackId && familyTracks.some((t) => t.id === initialTrackId) ? initialTrackId : familyTracks[0].id,
   )
   const [candidateName, setCandidateName] = useState('')
   const [nameError, setNameError] = useState('')
   const nameInputRef = useRef<HTMLInputElement>(null)
-  const openingRef = useRef<HTMLElement>(null)
-  const stageRef = useRef<HTMLDivElement>(null)
-
-  // 3D scene only where the opening has room for it (desktop layout); loaded after first paint.
-  useEffect(() => {
-    const opening = openingRef.current
-    const stage = stageRef.current
-    if (!opening || !stage || !window.matchMedia('(min-width: 1024px)').matches) return
-    let handle: { destroy(): void } | null = null
-    let cancelled = false
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200))
-    idle(() => {
-      void import('@/site/scene/heroScene').then(({ mountHeroScene }) => {
-        if (cancelled) return
-        handle = mountHeroScene(stage, opening, { anchor: null, width: 240, at: [0.53, 0.5] })
-        if (handle) opening.classList.add('has-stage')
-      })
-    })
-    return () => {
-      cancelled = true
-      handle?.destroy()
-    }
-  }, [])
 
   useEffect(() => {
-    if (initialTrackId && DESIGNER_TRACKS[initialTrackId]) {
-      setSelectedTrack(initialTrackId)
-      const cat = DESIGNER_TRACKS[initialTrackId].category ?? 'design'
-      if (cat === 'sales') setCategoryFilter('sales')
-      else setCategoryFilter((prev) => (prev === 'sales' ? 'all' : prev))
-    }
-  }, [initialTrackId])
+    if (initialTrackId && DESIGNER_TRACKS[initialTrackId]?.category === family) setSelectedTrack(initialTrackId)
+  }, [initialTrackId, family])
 
-  const filteredTracks = TRACK_LIST.filter((track) => {
-    if (categoryFilter === 'all') return true
-    return (track.category ?? 'design') === categoryFilter
-  })
-
-  const designTracks = TRACK_LIST.filter((track) => (track.category ?? 'design') === 'design')
-  const salesTracks = TRACK_LIST.filter((track) => track.category === 'sales')
-
-  const countFor = (id: 'all' | TrackCategory) =>
-    id === 'all' ? TRACK_LIST.length : TRACK_LIST.filter((t) => (t.category ?? 'design') === id).length
-
-  const handleCategoryChange = (nextCategory: 'all' | TrackCategory) => {
-    setCategoryFilter(nextCategory)
-    const nextList = TRACK_LIST.filter((t) =>
-      nextCategory === 'all' ? true : (t.category ?? 'design') === nextCategory,
-    )
-    if (nextList.length > 0 && !nextList.some((t) => t.id === selectedTrack)) {
-      setSelectedTrack(nextList[0].id)
-    }
-  }
-
-  const activeTrack = TRACK_LIST.find((t) => t.id === selectedTrack) ?? TRACK_LIST[0]
+  const activeTrack = familyTracks.find((t) => t.id === selectedTrack) ?? familyTracks[0]
   const trimmedName = candidateName.trim()
-  const activeCategory = activeTrack.category ?? 'design'
 
   const validateName = (): string | null => {
     if (trimmedName.length < 2) {
@@ -140,7 +88,7 @@ export function OnboardingView({
 
   const renderTrackCard = (track: (typeof TRACK_LIST)[number]) => {
     const isSelected = track.id === selectedTrack
-    const order = TRACK_LIST.findIndex((t) => t.id === track.id) + 1
+    const order = familyTracks.findIndex((t) => t.id === track.id) + 1
     return (
       <button
         key={track.id}
@@ -167,9 +115,7 @@ export function OnboardingView({
           <h3 className="font-serif-editorial mt-3 text-[21px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
             {track.title}
           </h3>
-            <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">
-            {track.summary}
-          </p>
+          <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">{track.summary}</p>
           <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-[12px] text-[var(--muted)]">
             <span className="truncate">
               {track.leadName} · {track.leadTitle}
@@ -183,101 +129,46 @@ export function OnboardingView({
 
   return (
     <div className="igno-enter ws-shell pb-24 pt-10 md:pt-16">
-      {/* The workday runs on the server: say so when it cannot be reached or the AI lead is off */}
-      {serverStatus && !serverStatus.ok && (
-        <p className="ws-note ws-note--pending mb-10">
-          <span>모의근무 서버에 연결하지 못했어요. 잠시 후 새로 고침해 주세요. 근무 기록과 채점은 서버에서만 이루어져요.</span>
-        </p>
-      )}
-      {serverStatus?.ok && !serverStatus.ai && (
-        <p className="ws-note mb-10">
-          <span>AI 팀장 코멘트가 잠시 쉬고 있어요. 채점과 판정은 그대로 진행되고, 피드백은 채점 결과를 바탕으로 한 기본 문구로 나와요.</span>
-        </p>
-      )}
+      <ServerNotice serverStatus={serverStatus} />
 
-      {/* Opening: the glass light orb from the intro page stands between the title and the note */}
-      <section
-        ref={openingRef}
-        className="ws-opening grid gap-8 border-b border-[var(--border)] pb-12 lg:grid-cols-12 lg:items-end"
-      >
-        <div ref={stageRef} className="ws-stage" aria-hidden="true" />
+      <section className="grid gap-6 border-b border-[var(--border)] pb-10 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-8">
-          <span className="igno-overline">첫 출근</span>
-          <h1 className="ws-display mt-4">
-            오늘, 어느 회사로
+          <button
+            type="button"
+            onClick={onChangeFamily}
+            className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            직무군 다시 고르기
+          </button>
+          <h1 className="ws-display mt-5">
+            어느 회사로
             <br />
             출근할까요?
           </h1>
         </div>
         <div className="lg:col-span-4">
-          <p className="ws-prose">
-            직무를 고르고 출근하면 아침 9시에 첫 업무 메일이 도착합니다.
-          </p>
-          <p className="mt-4 text-[13px] text-[var(--muted)]">
-            직무가 아직 낯설다면{' '}
-            <button
-              type="button"
-              onClick={() => onStartExperience(activeCategory)}
-              className="igno-btn igno-btn--ghost inline-flex text-[13px]"
-            >
-              이름 없이 2분만 둘러보기
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </p>
+          <p className="ws-prose">출근하면 아침 9시에 첫 업무 메일이 와요.</p>
+          <button
+            type="button"
+            onClick={() => onStartExperience(family)}
+            className="igno-btn igno-btn--ghost mt-3 inline-flex text-[13px]"
+          >
+            이름 없이 2분 둘러보기
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
       </section>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* Track list */}
         <section className="min-w-0 lg:col-span-8" aria-labelledby="track-heading">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <h2 id="track-heading" className="flex items-baseline gap-3">
-              <span className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">어떤 일을 해볼까요</span>
+          <div className="mb-6 flex items-baseline justify-between gap-4">
+            <h2 id="track-heading" className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">
+              {familyLabel}
             </h2>
-
-            <div className="ws-filter" role="tablist" aria-label="직군으로 좁히기">
-              {FILTERS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={categoryFilter === tab.id}
-                  onClick={() => handleCategoryChange(tab.id)}
-                >
-                  {tab.label}
-                  <span className="ml-1.5 tabular-nums opacity-60">{countFor(tab.id)}</span>
-                </button>
-              ))}
-            </div>
+            <span className="text-[12px] tabular-nums text-[var(--stone)]">세부 직무 {familyTracks.length}개</span>
           </div>
-
-          {categoryFilter === 'all' ? (
-            <div>
-              <div>
-                <div className="mb-4 flex items-baseline justify-between gap-2">
-                  <h3 className="igno-overline">디자인</h3>
-                  <span className="text-[12px] tabular-nums text-[var(--stone)]">세부 직군 {designTracks.length}</span>
-                </div>
-                <div className="grid gap-5 md:grid-cols-2">
-                  {designTracks.map(renderTrackCard)}
-                </div>
-              </div>
-
-              <div className="mt-10 border-t border-[var(--border)] pt-8">
-                <div className="mb-4 flex items-baseline justify-between gap-2">
-                  <h3 className="igno-overline">영업 · 영업관리</h3>
-                  <span className="text-[12px] tabular-nums text-[var(--stone)]">세부 직군 {salesTracks.length}</span>
-                </div>
-                <div className="grid gap-5 md:grid-cols-2">
-                  {salesTracks.map(renderTrackCard)}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="grid gap-5 md:grid-cols-2">
-              {filteredTracks.map(renderTrackCard)}
-            </div>
-          )}
+          <div className="grid gap-5 md:grid-cols-2">{familyTracks.map(renderTrackCard)}</div>
         </section>
 
         {/* Account card + temporary employee pass */}
@@ -313,9 +204,7 @@ export function OnboardingView({
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                     <div className="min-w-0">
                       <span className="igno-overline">계정</span>
-                      <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--muted)]">
-                        비회원도 바로 출근 가능
-                      </p>
+                      <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--muted)]">비회원도 바로 출근 가능</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <button
@@ -420,7 +309,6 @@ export function OnboardingView({
                   </div>
                 </>
               </div>
-
             </div>
           </div>
         </aside>

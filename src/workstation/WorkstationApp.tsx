@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Header } from '@/workstation/components/Header'
 import { OnboardingView } from '@/workstation/components/OnboardingView'
+import { JobFamilyView } from '@/workstation/components/JobFamilyView'
 import { ExperienceModeView } from '@/workstation/components/ExperienceModeView'
 import { EntranceExamView } from '@/workstation/components/EntranceExamView'
 import { WorkspaceView } from '@/workstation/components/WorkspaceView'
@@ -157,6 +158,11 @@ function getInitialExperienceFromUrl(): { isExperience: boolean; role: TrackCate
 
 export default function App() {
   const [initialTrackId, setInitialTrackId] = useState<TrackId | undefined>(() => getInitialTrackFromUrl())
+  /** Job family picked on the first onboarding step; a track in the URL implies it. */
+  const [family, setFamily] = useState<TrackCategory | null>(() => {
+    const id = getInitialTrackFromUrl()
+    return id ? (DESIGNER_TRACKS[id]?.category ?? 'design') : null
+  })
   const [session, setSession] = useState<SimulationSession | null>(() => loadSavedSession())
   const [pendingCandidate, setPendingCandidate] = useState<{ candidateName: string; trackId: TrackId } | null>(null)
   const [experienceRole, setExperienceRole] = useState<TrackCategory>(() => getInitialExperienceFromUrl().role)
@@ -219,6 +225,7 @@ export default function App() {
     setReviewError(null)
     setChatError(null)
     setIgniumError(null)
+    setFamily(null)
     setView('onboarding')
   }, [])
 
@@ -252,6 +259,7 @@ export default function App() {
         const nextId = event.data.trackId as TrackId | undefined
         if (nextId && nextId in DESIGNER_TRACKS) {
           setInitialTrackId(nextId)
+          setFamily(DESIGNER_TRACKS[nextId].category ?? 'design')
           setSession((prev) => {
             if (!prev || prev.trackId === nextId) return prev
             return null
@@ -376,6 +384,25 @@ export default function App() {
     })
     return map
   }, [session, activeTrack])
+
+  // Each job family has its own design system: sales runs on PINEFROST (src/workstation/pinefrost.css),
+  // design on IGNO's. The family is the one on screen: the workday's track, the exam's, the
+  // preview's, or the one picked during onboarding.
+  const themeFamily: TrackCategory | null =
+    VERIFY_CODE !== null
+      ? null
+      : view === 'experience'
+        ? experienceRole
+        : view === 'exam' && pendingCandidate
+          ? (DESIGNER_TRACKS[pendingCandidate.trackId]?.category ?? 'design')
+          : session && activeTrack && view !== 'onboarding'
+            ? (activeTrack.category ?? 'design')
+            : family
+  useEffect(() => {
+    const root = document.documentElement
+    if (themeFamily === 'sales') root.dataset.ui = 'pinefrost'
+    else delete root.dataset.ui
+  }, [themeFamily])
 
   const allTasksPassed = useMemo(() => {
     if (!activeTrack) return false
@@ -698,6 +725,7 @@ export default function App() {
             }}
             onProceedToSimulation={(role) => {
               setInitialTrackId(role === 'sales' ? 'sales-b2b' : 'uiux')
+              setFamily(role)
               setView('onboarding')
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }}
@@ -715,15 +743,31 @@ export default function App() {
             }
           />
         ) : !session || !activeTrack || view === 'onboarding' ? (
-          <OnboardingView
-            serverStatus={serverStatus}
-            isStarting={isStarting}
-            initialTrackId={initialTrackId}
-            onStartExam={handleStartExam}
-            onSkipExamStart={(name, tId) => void handleStartWorkday(name, tId, null)}
-            onStartExperience={handleStartExperience}
-            onRequestSignOut={() => setSignOutOpen(true)}
-          />
+          !family ? (
+            <JobFamilyView
+              serverStatus={serverStatus}
+              onPick={(next) => {
+                setFamily(next)
+                window.scrollTo({ top: 0 })
+              }}
+            />
+          ) : (
+            <OnboardingView
+              key={family}
+              serverStatus={serverStatus}
+              isStarting={isStarting}
+              family={family}
+              onChangeFamily={() => {
+                setFamily(null)
+                window.scrollTo({ top: 0 })
+              }}
+              initialTrackId={initialTrackId}
+              onStartExam={handleStartExam}
+              onSkipExamStart={(name, tId) => void handleStartWorkday(name, tId, null)}
+              onStartExperience={handleStartExperience}
+              onRequestSignOut={() => setSignOutOpen(true)}
+            />
+          )
         ) : view === 'logs' ? (
           <ProcessLogView
             track={activeTrack}
