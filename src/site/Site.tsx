@@ -30,7 +30,7 @@ const IntroPage = memo(function IntroPage({ onReady }: { onReady: (themeSlot: HT
     onReady(root.querySelector<HTMLElement>('#themeSlot'))
   }, [onReady])
 
-  return <div id="intro-root" ref={rootRef} dangerouslySetInnerHTML={{ __html: introMarkup }} />
+  return <div id="intro-root" ref={rootRef} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(introMarkup) }} />
 })
 
 export default function Site() {
