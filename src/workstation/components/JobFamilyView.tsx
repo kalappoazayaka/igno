@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { TRACK_LIST } from '@/workstation/data/scenarios'
+import { TimeMark, TierMark } from '@/workstation/components/TrackGuide'
+import { TRACK_GUIDES, formatMinutes, getFamilyGuide } from '@/workstation/data/trackGuide'
 import type { TrackCategory } from '@/workstation/types/simulation'
 
 /** The two job families, in the order they are offered. */
@@ -59,7 +61,10 @@ export function JobFamilyView({ serverStatus, onPick }: JobFamilyViewProps) {
             출근할까요?
           </h1>
         </div>
-        <p className="ws-prose lg:col-span-4">직무군을 고르면 회사와 세부 직무를 고를 수 있어요.</p>
+        <p className="ws-prose lg:col-span-4">
+          직무군을 고르면 회사와 세부 직무를 고를 수 있어요. 직무마다 난이도와 예상 시간이 달라요. 처음이라면
+          입문부터 해 보세요.
+        </p>
       </section>
 
       <ul className="mt-12 grid gap-5 md:grid-cols-2" aria-label="직무군">
@@ -75,13 +80,22 @@ export function JobFamilyView({ serverStatus, onPick }: JobFamilyViewProps) {
                   <h2 className="font-serif-editorial text-[26px] font-bold leading-tight tracking-[-0.02em]">
                     {family.label}
                   </h2>
-                  <ul className="mt-4 space-y-1.5 text-[14px] text-[var(--graphite)]">
-                    {tracks.map((track) => (
-                      <li key={track.id}>{track.title}</li>
-                    ))}
+                  <ul className="mt-4 space-y-2.5 text-[14px] text-[var(--graphite)]">
+                    {tracks.map((track) => {
+                      const guide = TRACK_GUIDES[track.id]
+                      return (
+                        <li key={track.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                          <span>{track.title}</span>
+                          <span className="flex items-center gap-3 text-[12px]">
+                            <TierMark tier={guide.tier} label={guide.tierLabel} />
+                            <TimeMark guide={guide} prefix="" />
+                          </span>
+                        </li>
+                      )
+                    })}
                   </ul>
                   <span className="mt-auto inline-flex items-center gap-2 pt-6 text-[13px] font-medium text-[var(--charcoal)]">
-                    세부 직무 {tracks.length}개
+                    세부 직무 {tracks.length}개 · 과제 {formatMinutes(getFamilyGuide(tracks))}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>

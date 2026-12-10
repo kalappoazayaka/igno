@@ -23,8 +23,10 @@ import {
 } from 'lucide-react'
 import { IgnoSymbol, StatusChip } from '@/workstation/components/IgnoBrand'
 import {
+  getDifficultyMode,
   getLevelDifficultyConfig,
   getLevelProfile,
+  getPassRules,
   getTaskLevelChallenge,
   getTaskLevelHint,
   getXpProgressToNextLevel,
@@ -36,10 +38,14 @@ import {
   SalesMiniCalculator,
   SalesReportInputs,
 } from '@/workstation/components/SalesWidgets'
+import { DifficultyPicker, SkipAdviceCard, SkipOffer } from '@/workstation/components/SkipAndDifficulty'
+import { GlossaryList, GlossaryText } from '@/workstation/components/Glossary'
+import { glossaryTermsIn } from '@/workstation/data/glossary'
 import type {
   AttachedImage,
   ChatMessage,
   DesignerTrack,
+  DifficultyMode,
   SimulationSession,
   TaskDraft,
   TaskScenario,
@@ -52,7 +58,7 @@ interface WorkspaceViewProps {
   session: SimulationSession
   twistTimeLabel: string
   taskStatuses: Record<string, TaskStatus>
-  allTasksPassed: boolean
+  allTasksDone: boolean
   isReviewLoading: boolean
   reviewError: { message: string; detail?: string } | null
   isChatLoading: boolean
@@ -66,6 +72,14 @@ interface WorkspaceViewProps {
   onOpenIgnium: () => void
   onLogCustomAction: (title: string, detail: string) => void
   onTriggerTwistNow: () => void
+  /** A skip request is on its way. */
+  isSkipping: boolean
+  /** Move past a task that was sent back (the server keeps its last grading and returns advice). */
+  onSkipTask: (taskId: string) => void
+  isDifficultySaving: boolean
+  onChangeDifficulty: (mode: DifficultyMode) => void
+  /** Why the last skip or difficulty change failed, shown beside those controls. */
+  actionError: string | null
 }
 
 type WorkStep = 'brief' | 'submit' | 'review'
@@ -92,7 +106,7 @@ export function WorkspaceView({
   session,
   twistTimeLabel,
   taskStatuses,
-  allTasksPassed,
+  allTasksDone,
   isReviewLoading,
   reviewError,
   isChatLoading,
@@ -106,6 +120,11 @@ export function WorkspaceView({
   onOpenIgnium,
   onLogCustomAction,
   onTriggerTwistNow,
+  isSkipping,
+  onSkipTask,
+  isDifficultySaving,
+  onChangeDifficulty,
+  actionError,
 }: WorkspaceViewProps) {
   const isSales = track.category === 'sales'
   const activeTask: TaskScenario =
@@ -175,9 +194,27 @@ export function WorkspaceView({
   }
   const levelProfile = getLevelProfile(gamification.currentLevel)
   const difficulty = getLevelDifficultyConfig(gamification.currentLevel)
+  // The pass line the server grades the next submission against (level and chosen difficulty)
+  const difficultyMode: DifficultyMode = session.difficulty ?? 'normal'
+  const rules = getPassRules(gamification.currentLevel, difficultyMode)
+  const activeSkip = session.skips?.[activeTask.id] ?? null
   const xpProgress = getXpProgressToNextLevel(gamification.xp, gamification.currentLevel)
   const levelHint = getTaskLevelHint(activeTask.id, gamification.currentLevel)
   const levelChallenge = getTaskLevelChallenge(activeTask.id, gamification.currentLevel)
+  // The workplace terms this task's brief, options and prompts use
+  const taskTerms = glossaryTermsIn([
+    activeTask.subject,
+    activeTask.summary,
+    ...activeTask.briefParagraphs,
+    ...activeTask.constraints,
+    activeTask.decisionPrompt,
+    ...activeTask.options.flatMap((o) => [o.title, o.detail, o.tradeoff]),
+    activeTask.rationalePrompt,
+    activeTask.deliverablePrompt,
+    ...(activeTask.salesConfig?.inboxEmails ?? []).flatMap((e) => [e.subject, ...e.bodyParagraphs]),
+    levelHint ?? '',
+    levelChallenge ?? '',
+  ])
 
   const latestSubmission = submissions.length > 0 ? submissions[submissions.length - 1] : null
   const viewedSubmission =
@@ -257,7 +294,7 @@ export function WorkspaceView({
       setValidationError('계산한 순 판촉 ROI(%) 수치를 입력해 주세요.')
       return
     }
-    const minLen = difficulty.minRationaleLength
+    const minLen = rules.minRationaleLength
     if (draft.rationale.trim().length < minLen) {
       setValidationError(
         `${levelProfile.code} ${levelProfile.title} 기준에서는 판단 근거를 ${minLen}자 이상 작성해야 제출할 수 있습니다.`,
@@ -282,10 +319,10 @@ export function WorkspaceView({
   const nextTask = track.tasks.find((t) => t.order === activeTask.order + 1)
   const nextTaskUnlocked = nextTask ? taskStatuses[nextTask.id] !== 'LOCKED' : false
   const twistTask = track.tasks.find((t) => t.isTwist)
-  const passedCount = Object.values(taskStatuses).filter((s) => s === 'PASS').length
+  const passedCount = Object.values(taskStatuses).filter((s) => s === 'PASS' || s === 'SKIPPED').length
   const questionCount = chats.filter((c) => c.role === 'candidate').length
   const rationaleLength = draft.rationale.trim().length
-  const rationalePct = Math.min(100, Math.round((rationaleLength / Math.max(1, difficulty.minRationaleLength)) * 100))
+  const rationalePct = Math.min(100, Math.round((rationaleLength / Math.max(1, rules.minRationaleLength)) * 100))
 
   const viewedAvgScore = viewedSubmission
     ? Math.round(
@@ -314,6 +351,7 @@ export function WorkspaceView({
             <span>{activeTask.senderName}</span>
             {activeStatus === 'PASS' && <StatusChip status="PASS" label="승인" />}
             {activeStatus === 'REVISE' && <StatusChip status="REVISE" label="수정 요청" />}
+            {activeStatus === 'SKIPPED' && <StatusChip status="NEUTRAL" label="건너뜀" />}
           </div>
           <h1 className="ws-title mt-3">{activeTask.shortLabel}</h1>
         </div>
@@ -329,6 +367,8 @@ export function WorkspaceView({
             <span>{levelProfile.title}</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">{gamification.xp} XP</span>
+            <span aria-hidden="true">·</span>
+            <span>난이도 {getDifficultyMode(difficultyMode).label}</span>
           </button>
           <button
             type="button"
@@ -366,11 +406,14 @@ export function WorkspaceView({
           const st = taskStatuses[task.id]
           const isActive = task.id === activeTask.id
           const locked = st === 'LOCKED'
-          const state = st === 'PASS' ? 'done' : st === 'REVISE' ? 'revise' : isActive ? 'current' : 'todo'
+          const state =
+            st === 'PASS' ? 'done' : st === 'SKIPPED' ? 'skipped' : st === 'REVISE' ? 'revise' : isActive ? 'current' : 'todo'
           const barClass =
             state === 'done'
               ? 'igno-stair-done'
-              : state === 'revise'
+              : state === 'skipped'
+                ? 'igno-stair-skipped'
+                : state === 'revise'
                 ? 'igno-stair-revise'
                 : state === 'current'
                   ? 'igno-stair-current'
@@ -395,6 +438,7 @@ export function WorkspaceView({
                 <span className="ws-stair-label">
                   {task.shortLabel}
                   {task.isTwist && <span className="text-[var(--revise)]"> · 돌발</span>}
+                  {st === 'SKIPPED' && <span className="text-[var(--muted)]"> · 건너뜀</span>}
                 </span>
               </span>
             </button>
@@ -434,7 +478,7 @@ export function WorkspaceView({
             <div className="tabular-nums text-[11.5px] text-[var(--revise-dark)]">
               {twistTimeLabel} · 급한 메일이 왔어요
             </div>
-            <p className="font-serif-editorial mt-0.5 text-[16px] font-bold">{twistTask.twistBannerTitle}</p>
+            <p className="font-serif-editorial mt-0.5 text-[16px] font-bold"><GlossaryText text={twistTask.twistBannerTitle ?? ''} /></p>
           </div>
           <button
             type="button"
@@ -451,7 +495,7 @@ export function WorkspaceView({
       )}
 
       {/* All tasks done */}
-      {allTasksPassed && (
+      {allTasksDone && (
         <div className="ws-toast mt-8 flex-col items-start sm:flex-row sm:items-center" role="status">
           <IgnoSymbol className="ws-toast-mark h-6 w-auto" />
           <div className="min-w-0 flex-1">
@@ -516,12 +560,12 @@ export function WorkspaceView({
 
               {hasInboxEmails ? (
                 <p className="ws-prose mt-5">
-                  {activeTask.summary}
+                  <GlossaryText text={activeTask.summary} />
                 </p>
               ) : (
                 <div className="ws-prose mt-5 space-y-4">
                   {activeTask.briefParagraphs.map((para, i) => (
-                    <p key={i}>{para}</p>
+                    <p key={i}><GlossaryText text={para} /></p>
                   ))}
                 </div>
               )}
@@ -536,7 +580,7 @@ export function WorkspaceView({
                       className="flex items-baseline gap-4 border-b border-[var(--border)] py-3 text-[13.5px] leading-relaxed text-[var(--charcoal)]"
                     >
                       <span className="ws-num w-5 shrink-0 text-[16px] text-[var(--muted)]">{i + 1}</span>
-                      <span>{c}</span>
+                      <span><GlossaryText text={c} /></span>
                     </li>
                   ))}
                 </ol>
@@ -559,7 +603,7 @@ export function WorkspaceView({
                   </button>
                   {showLevelHint && (
                     <p className="mt-2 text-[13px] leading-relaxed text-[var(--graphite)]">
-                      {levelHint}
+                      <GlossaryText text={levelHint} />
                     </p>
                   )}
                 </div>
@@ -572,13 +616,17 @@ export function WorkspaceView({
                       <Zap className="h-3.5 w-3.5 text-[var(--revise)]" />
                       <span>{levelProfile.code} 추가 미션 ({difficulty.difficultyLabel})</span>
                     </span>
-                    <span className="text-[11px] text-[var(--muted)]">필수 반영</span>
+                    <span className="text-[11px] text-[var(--muted)]">
+                      {rules.missionRequired ? '필수 반영' : '선택 · 쉬움 난이도'}
+                    </span>
                   </div>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--charcoal)]">
-                    {levelChallenge}
+                    <GlossaryText text={levelChallenge} />
                   </p>
                 </div>
               )}
+
+              <GlossaryList key={activeTask.id} entries={taskTerms} />
             </div>
 
             {/* Integrated Materials Viewer (1 view at a time via clean sub-tabs) */}
@@ -619,7 +667,7 @@ export function WorkspaceView({
                       defaultCost={activeTask.salesConfig.defaultCost}
                       targetMarginPct={Math.max(
                         activeTask.salesConfig.targetMarginPct ?? 25,
-                        difficulty.b2bTargetMarginPct,
+                        rules.b2bTargetMarginPct,
                       )}
                       onApplyMargin={(proposedPrice, discountRate) => {
                         onUpdateDraft(activeTask.id, { proposedPrice, discountRate })
@@ -655,7 +703,7 @@ export function WorkspaceView({
                     <div className="grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)] sm:grid-cols-4">
                       {activeTask.metrics.map((m) => (
                         <div key={m.label} className="bg-[var(--ivory)] px-3 py-2.5">
-                          <div className="text-[11px] text-[var(--muted)]">{m.label}</div>
+                          <div className="text-[11px] text-[var(--muted)]"><GlossaryText text={m.label} /></div>
                           <div
                             className={`tabular-nums mt-0.5 text-[15px] font-semibold ${
                               m.status === 'critical'
@@ -668,7 +716,7 @@ export function WorkspaceView({
                             {m.value}
                           </div>
                           {m.note && (
-                            <div className="mt-0.5 text-[10.5px] text-[var(--stone)]">{m.note}</div>
+                            <div className="mt-0.5 text-[10.5px] text-[var(--stone)]"><GlossaryText text={m.note} /></div>
                           )}
                         </div>
                       ))}
@@ -700,13 +748,31 @@ export function WorkspaceView({
       )}
 
       {/* ================= STEP 2: FOCUSED SUBMISSION FORM ================= */}
-      {workStep === 'submit' && (() => {
+      {workStep === 'submit' && activeSkip && (
+        <div className="max-w-[640px] py-6">
+          <h2 className="font-serif-editorial text-[22px] font-bold tracking-[-0.02em]">건너뛴 과제예요</h2>
+          <p className="ws-prose mt-3">
+            {activeSkip.basedOnAttempt}차 제출 결과로 마무리했어요. 건너뛴 과제는 다시 제출할 수 없고, 팀장의 조언은
+            피드백 탭에서 볼 수 있어요.
+          </p>
+          <button
+            type="button"
+            onClick={() => setWorkStep('review')}
+            className="igno-btn igno-btn--primary mt-8"
+          >
+            <span>팀장 조언 보기</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {workStep === 'submit' && !activeSkip && (() => {
         const strategyChoicesSection = (
           <div>
             <div className="mb-4 flex items-baseline gap-3">
               <span className="ws-num text-[22px] leading-none">1</span>
               <div>
-                <div className="text-[15px] font-medium text-[var(--charcoal)]">{activeTask.decisionPrompt}</div>
+                <div className="text-[15px] font-medium text-[var(--charcoal)]"><GlossaryText text={activeTask.decisionPrompt} /></div>
                 {activeTask.decisionMultiSelect && !activeTask.decisionPrompt.includes('선택') && (
                   <div className="ws-caption mt-0.5">복수 선택 가능</div>
                 )}
@@ -731,14 +797,14 @@ export function WorkspaceView({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-2">
                         <span className="text-[14px] font-medium text-[var(--charcoal)]">
-                          {opt.title}
+                          <GlossaryText text={opt.title} />
                         </span>
                         <span className="tabular-nums text-[10.5px] tracking-[0.12em] text-[var(--stone)]">
                           {opt.code}
                         </span>
                       </div>
                       <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">
-                        {opt.detail}
+                        <GlossaryText text={opt.detail} />
                       </p>
                     </div>
                   </button>
@@ -754,13 +820,13 @@ export function WorkspaceView({
               <div className="mb-4 flex items-baseline gap-3">
                 <span className="ws-num text-[22px] leading-none">2</span>
                 <label htmlFor="rationale-input" className="text-[15px] font-medium text-[var(--charcoal)]">
-                  {activeTask.rationalePrompt}
+                  <GlossaryText text={activeTask.rationalePrompt} />
                 </label>
               </div>
 
               {levelChallenge && (
                 <p className="mb-2 border-l-2 border-[var(--charcoal)] bg-[var(--sand)]/55 px-2.5 py-1.5 text-[12px] text-[var(--charcoal)]">
-                  {levelChallenge}
+                  <GlossaryText text={levelChallenge} />
                 </p>
               )}
 
@@ -774,26 +840,26 @@ export function WorkspaceView({
                 }}
                 placeholder={activeTask.rationalePlaceholder}
                 className={`igno-textarea ${
-                  validationError && draft.rationale.trim().length < difficulty.minRationaleLength
+                  validationError && draft.rationale.trim().length < rules.minRationaleLength
                     ? 'igno-textarea--error'
                     : ''
                 }`}
               />
               <div
                 className="ws-meter mt-2"
-                data-done={rationaleLength >= difficulty.minRationaleLength}
+                data-done={rationaleLength >= rules.minRationaleLength}
                 aria-hidden="true"
               >
                 <span style={{ width: `${rationalePct}%` }} />
               </div>
               <div className="ws-caption mt-1.5 flex justify-between gap-3 tabular-nums">
                 <span>
-                  {rationaleLength >= difficulty.minRationaleLength
+                  {rationaleLength >= rules.minRationaleLength
                     ? '제출할 수 있는 분량이에요'
-                    : `${difficulty.minRationaleLength - rationaleLength}자 더 쓰면 제출할 수 있어요`}
+                    : `${rules.minRationaleLength - rationaleLength}자 더 쓰면 제출할 수 있어요`}
                 </span>
                 <span>
-                  {rationaleLength} / {difficulty.minRationaleLength}자
+                  {rationaleLength} / {rules.minRationaleLength}자
                 </span>
               </div>
             </div>
@@ -820,7 +886,7 @@ export function WorkspaceView({
                       htmlFor="deliverable-input"
                       className="mb-1.5 block text-[12.5px] font-medium text-[var(--charcoal)]"
                     >
-                      {activeTask.deliverablePrompt}
+                      <GlossaryText text={activeTask.deliverablePrompt} />
                     </label>
                     <input
                       id="deliverable-input"
@@ -908,6 +974,7 @@ export function WorkspaceView({
                 {activeStatus === 'REVISE' ? '수정본 작성' : '답안 작성'}
               </h2>
               <span className="ws-caption tabular-nums">
+                난이도 {getDifficultyMode(difficultyMode).label} ·{' '}
                 {submissions.length === 0
                   ? '첫 제출'
                   : activeStatus === 'REVISE'
@@ -951,9 +1018,9 @@ export function WorkspaceView({
                     </p>
                     <div className="mt-3 max-h-56 space-y-3 overflow-y-auto pr-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">
                       {hasInboxEmails ? (
-                        <p>{activeTask.summary}</p>
+                        <p><GlossaryText text={activeTask.summary} /></p>
                       ) : (
-                        activeTask.briefParagraphs.map((para, i) => <p key={i}>{para}</p>)
+                        activeTask.briefParagraphs.map((para, i) => <p key={i}><GlossaryText text={para} /></p>)
                       )}
                     </div>
                   </div>
@@ -966,7 +1033,7 @@ export function WorkspaceView({
                           className="flex items-baseline gap-3 border-b border-[var(--border)] py-2 text-[13px] leading-relaxed text-[var(--charcoal)] last:border-b-0"
                         >
                           <span className="ws-num w-4 shrink-0 text-[14px] text-[var(--muted)]">{i + 1}</span>
-                          <span>{c}</span>
+                          <span><GlossaryText text={c} /></span>
                         </li>
                       ))}
                     </ol>
@@ -1001,7 +1068,7 @@ export function WorkspaceView({
                         defaultCost={activeTask.salesConfig.defaultCost}
                         targetMarginPct={Math.max(
                           activeTask.salesConfig.targetMarginPct ?? 25,
-                          difficulty.b2bTargetMarginPct,
+                          rules.b2bTargetMarginPct,
                         )}
                         onApplyMargin={(proposedPrice, discountRate) =>
                           onUpdateDraft(activeTask.id, { proposedPrice, discountRate })
@@ -1026,8 +1093,8 @@ export function WorkspaceView({
                         task={activeTask}
                         draft={draft}
                         onUpdateDraft={(patch) => onUpdateDraft(activeTask.id, patch)}
-                        overrideTargetMarginPct={difficulty.b2bTargetMarginPct}
-                        overrideRoiTolerancePct={difficulty.retailRoiTolerancePct}
+                        overrideTargetMarginPct={rules.b2bTargetMarginPct}
+                        overrideRoiTolerancePct={rules.retailRoiTolerancePct}
                       />
                     )}
                     {rationaleAndExtrasSection}
@@ -1048,7 +1115,7 @@ export function WorkspaceView({
                         defaultCost={activeTask.salesConfig.defaultCost}
                         targetMarginPct={Math.max(
                           activeTask.salesConfig.targetMarginPct ?? 25,
-                          difficulty.b2bTargetMarginPct,
+                          rules.b2bTargetMarginPct,
                         )}
                         onApplyMargin={(proposedPrice, discountRate) =>
                           onUpdateDraft(activeTask.id, { proposedPrice, discountRate })
@@ -1069,8 +1136,8 @@ export function WorkspaceView({
                         task={activeTask}
                         draft={draft}
                         onUpdateDraft={(patch) => onUpdateDraft(activeTask.id, patch)}
-                        overrideTargetMarginPct={difficulty.b2bTargetMarginPct}
-                        overrideRoiTolerancePct={difficulty.retailRoiTolerancePct}
+                        overrideTargetMarginPct={rules.b2bTargetMarginPct}
+                        overrideRoiTolerancePct={rules.retailRoiTolerancePct}
                       />
                     )}
                   </div>
@@ -1100,8 +1167,8 @@ export function WorkspaceView({
                   선택
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full border text-[var(--ivory)] ${rationaleLength >= difficulty.minRationaleLength ? 'border-[var(--charcoal)] bg-[var(--charcoal)]' : 'border-[var(--border)]'}`}>
-                    {rationaleLength >= difficulty.minRationaleLength && <Check className="h-2.5 w-2.5" />}
+                  <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full border text-[var(--ivory)] ${rationaleLength >= rules.minRationaleLength ? 'border-[var(--charcoal)] bg-[var(--charcoal)]' : 'border-[var(--border)]'}`}>
+                    {rationaleLength >= rules.minRationaleLength && <Check className="h-2.5 w-2.5" />}
                   </span>
                   근거
                 </span>
@@ -1170,6 +1237,14 @@ export function WorkspaceView({
 
           {!isReviewLoading && !reviewError && viewedSubmission && (
             <div className="space-y-5">
+              {activeSkip && (
+                <>
+                  {/* The action bar below moves on to the next task */}
+                  <SkipAdviceCard skip={activeSkip} leadName={track.leadName} leadTitle={track.leadTitle} />
+                  <div className="igno-overline pt-4">건너뛰기 전 받은 피드백</div>
+                </>
+              )}
+
               {viewedSubmission.salesEval && (
                 <SalesEvalSummaryCard salesEval={viewedSubmission.salesEval} />
               )}
@@ -1215,7 +1290,7 @@ export function WorkspaceView({
                       {viewedSubmission.review.headline}
                     </h2>
                     <p className="ws-prose mt-4">
-                      {viewedSubmission.review.summary}
+                      <GlossaryText text={viewedSubmission.review.summary} />
                     </p>
                   </div>
 
@@ -1235,7 +1310,7 @@ export function WorkspaceView({
                         {viewedSubmission.review.strengths.map((item, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--pass)]" />
-                            <span>{item}</span>
+                            <span><GlossaryText text={item} /></span>
                           </li>
                         ))}
                       </ul>
@@ -1248,7 +1323,7 @@ export function WorkspaceView({
                         {viewedSubmission.review.improvements.map((item, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--revise)]" />
-                            <span>{item}</span>
+                            <span><GlossaryText text={item} /></span>
                           </li>
                         ))}
                       </ul>
@@ -1298,6 +1373,24 @@ export function WorkspaceView({
                 </div>
               </div>
 
+              {activeStatus === 'REVISE' && latestSubmission && (
+                <SkipOffer
+                  key={activeTask.id}
+                  attempt={latestSubmission.attempt}
+                  difficulty={difficultyMode}
+                  level={gamification.currentLevel}
+                  isSkipping={isSkipping}
+                  isDifficultySaving={isDifficultySaving}
+                  error={actionError}
+                  onSkip={() => {
+                    setSelectedAttemptIdx(null)
+                    onSkipTask(activeTask.id)
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
+                  onChangeDifficulty={onChangeDifficulty}
+                />
+              )}
+
               {/* Single Primary Next-Step CTA */}
               <div className="ws-actionbar -mx-[var(--ws-pad)] px-[var(--ws-pad)]">
               <div className="ws-actionbar-inner">
@@ -1314,7 +1407,7 @@ export function WorkspaceView({
                     <span>고쳐서 다시 내기</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
-                ) : activeStatus === 'PASS' && nextTask && nextTaskUnlocked ? (
+                ) : (activeStatus === 'PASS' || activeStatus === 'SKIPPED') && nextTask && nextTaskUnlocked ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -1326,7 +1419,7 @@ export function WorkspaceView({
                     <span>다음 과제로</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
-                ) : activeStatus === 'PASS' && !nextTask && allTasksPassed ? (
+                ) : (activeStatus === 'PASS' || activeStatus === 'SKIPPED') && !nextTask && allTasksDone ? (
                   <button
                     type="button"
                     onClick={onOpenIgnium}
@@ -1461,6 +1554,8 @@ export function WorkspaceView({
                             <Lock className="h-4 w-4 opacity-60" />
                           ) : st === 'PASS' ? (
                             <span className={active ? 'text-[var(--pass-dark)]' : 'text-[var(--pass)]'}>완료</span>
+                          ) : st === 'SKIPPED' ? (
+                            <span className={active ? 'text-[var(--ivory)]/75' : 'text-[var(--muted)]'}>건너뜀</span>
                           ) : st === 'REVISE' ? (
                             <span className={active ? 'text-[var(--revise-dark)]' : 'text-[var(--revise)]'}>수정</span>
                           ) : (
@@ -1475,6 +1570,22 @@ export function WorkspaceView({
 
               {/* Right Column: Level/XP/Badges, Tools, How-To */}
               <div className="min-w-0 space-y-6 md:col-span-5">
+                {/* 0. Difficulty: the pass line for the submissions to come */}
+                <section>
+                  <div className="igno-overline mb-3">채점 난이도</div>
+                  <DifficultyPicker
+                    value={difficultyMode}
+                    level={gamification.currentLevel}
+                    saving={isDifficultySaving}
+                    onChange={onChangeDifficulty}
+                  />
+                  {actionError && (
+                    <p className="mt-2 text-[12px] text-[var(--revise)]" role="alert">
+                      {actionError}
+                    </p>
+                  )}
+                </section>
+
                 {/* 1. Level, XP & Badges */}
                 <section>
                   <div className="igno-overline mb-3">내 직급</div>
@@ -1487,7 +1598,9 @@ export function WorkspaceView({
                         {gamification.xp} XP
                       </span>
                     </div>
-                    <div className="mt-1 text-[11.5px] text-[var(--muted)]">{difficulty.difficultyLabel} 적용 중</div>
+                    <div className="mt-1 text-[11.5px] text-[var(--muted)]">
+                      {difficulty.difficultyLabel} · 채점 난이도 {getDifficultyMode(difficultyMode).label} 적용 중
+                    </div>
                     {xpProgress.nextLabel && (
                       <div className="mt-2.5">
                         <div className="h-1.5 w-full overflow-hidden bg-[var(--border)]">
@@ -1557,7 +1670,7 @@ export function WorkspaceView({
                     <span className="tabular-nums text-[var(--muted)]">{session.logs.length}건 →</span>
                   </button>
 
-                  {allTasksPassed && (
+                  {allTasksDone && (
                     <button
                       type="button"
                       onClick={() => {

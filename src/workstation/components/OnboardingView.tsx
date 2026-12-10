@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import { JOB_FAMILIES, ServerNotice, tracksOf } from '@/workstation/components/JobFamilyView'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
+import { TrackBreakdown, TrackFacts } from '@/workstation/components/TrackGuide'
+import { TRACK_GUIDES } from '@/workstation/data/trackGuide'
 import { AccountDialog } from '@/workstation/components/AccountDialog'
 import { isAuthAvailable } from '@/workstation/services/auth'
 import { useAccount } from '@/workstation/services/useAccount'
@@ -116,6 +118,7 @@ export function OnboardingView({
             {track.title}
           </h3>
           <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">{track.summary}</p>
+          <TrackFacts guide={TRACK_GUIDES[track.id]} />
           <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-[12px] text-[var(--muted)]">
             <span className="truncate">
               {track.leadName} · {track.leadTitle}
@@ -271,22 +274,7 @@ export function OnboardingView({
                 </form>
 
                 <>
-                  <ol className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5 text-[13px] text-[var(--graphite)]">
-                    <li className="flex items-baseline gap-3">
-                      <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">i</span>
-                      <span>입사시험 5문항 (2분)</span>
-                    </li>
-                    <li className="flex items-baseline gap-3">
-                      <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">ii</span>
-                      <span>점수별 LV.1–4 배정</span>
-                    </li>
-                    <li className="flex items-baseline gap-3">
-                      <span className="ws-num w-5 shrink-0 text-[15px] text-[var(--charcoal)]">iii</span>
-                      <span>
-                        {activeTrack.leadName} 팀장 과제 {activeTrack.tasks.length}개
-                      </span>
-                    </li>
-                  </ol>
+                  <TrackBreakdown guide={TRACK_GUIDES[activeTrack.id]} leadName={activeTrack.leadName} />
 
                   <button
                     type="button"

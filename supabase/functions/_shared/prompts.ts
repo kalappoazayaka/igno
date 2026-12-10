@@ -5,11 +5,12 @@ import type {
   IgniumReport,
   InterviewPoint,
   LeadReview,
+  SkipAdvice,
   TaskScenario,
   TrackCategory,
 } from './types.ts'
-import { getLevelProfile, getTaskLevelChallenge } from './levels.ts'
-import type { GradingResult, SubmissionAnswer } from './grading.ts'
+import { getLevelProfile, getTaskLevelChallenge, getTaskLevelHint } from './levels.ts'
+import { type GradingResult, type SubmissionAnswer, optionQuality } from './grading.ts'
 
 /*
  * What the AI is asked, and what is kept of its answer.
@@ -89,6 +90,13 @@ export const IGNIUM_SCHEMA = object({
   growthRecommendations: strList('2 specific growth actions.'),
 })
 
+export const SKIP_ADVICE_SCHEMA = object({
+  headline: str('Short encouraging Korean headline, at most 40 characters.'),
+  summary: str('2-3 Korean sentences: why the last attempt fell short and what to take away.'),
+  coachingTips: strList('2-3 concrete tips on how to write this kind of answer next time.'),
+  nextTip: str('One Korean sentence to carry into the next task.'),
+})
+
 export function toGeminiSchema(schema: JsonSchema): JsonSchema {
   const out: JsonSchema = {}
   for (const [key, value] of Object.entries(schema)) {
@@ -149,7 +157,9 @@ export function buildReviewPrompt(input: ReviewPromptInput): { system: string; p
 6. 첨부 이미지가 없으면 visualCritique는 빈 문자열("")로 두세요.
 7. ${DATA_RULE}`
 
-  const checkLines = grading.checks.map((c) => `- ${c.passed ? '통과' : '미통과'} · ${c.message}`)
+  const checkLines = grading.checks.map(
+    (c) => `- ${c.passed ? '통과' : c.optional ? '미통과(선택 항목, 판정과 무관)' : '미통과'} · ${c.message}`,
+  )
   const optionLines = task.options
     .filter((o) => answer.selectedOptionIds.includes(o.id))
     .map((o) => `[${o.code}] ${o.title}`)
@@ -192,7 +202,7 @@ function cleanList(value: unknown, maxItems: number, maxLength: number): string[
 
 /** Feedback written from the checks alone, when the AI does not answer. */
 export function templateReview(task: TaskScenario, grading: GradingResult, hasImage: boolean): ReviewText {
-  const failed = grading.checks.filter((c) => !c.passed)
+  const failed = grading.checks.filter((c) => !c.passed && !c.optional)
   const passed = grading.checks.filter((c) => c.passed)
   if (grading.verdict === 'PASS') {
     return {
@@ -229,7 +239,7 @@ export function finaliseReview(
   const strengths = cleanList(raw.strengths, 3, 240)
   const improvements = cleanList(raw.improvements, 3, 240)
   // The failed checks always reach the candidate, whatever the AI chose to mention
-  const mustFix = grading.checks.filter((c) => !c.passed).map((c) => c.message)
+  const mustFix = grading.checks.filter((c) => !c.passed && !c.optional).map((c) => c.message)
   const mergedImprovements = [...mustFix, ...improvements.filter((i) => !mustFix.includes(i))].slice(0, Math.max(3, mustFix.length))
   return {
     verdict: grading.verdict,
@@ -352,7 +362,17 @@ export interface IgniumPromptInput {
   twistLabel: string
   clarificationCount: number
   revisionCount: number
-  submissions: Array<{ taskId: string; label: string; attempts: number; headline: string; checks: string[] }>
+  /** The pass line the day ended on, as the candidate saw it (쉬움 / 보통 / 어려움). */
+  difficultyLabel?: string
+  /** skipped: moved past without a pass; the attempt named counts for it. */
+  submissions: Array<{
+    taskId: string
+    label: string
+    attempts: number
+    headline: string
+    checks: string[]
+    skipped?: boolean
+  }>
   logs: IgniumLogLine[]
 }
 
@@ -366,6 +386,7 @@ export function buildIgniumPrompt(input: IgniumPromptInput): { system: string; p
   const system = `당신은 IGNO의 시니어 리더(${track.leadName}, ${track.leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
 지원자 "${name}"이 하루 동안 ${story}를 [서버 기록 로그]를 근거로 총평합니다.
 종합 등급은 채점 규칙으로 이미 ${input.overallGrade}로 정해졌습니다. 등급·점수를 새로 매기거나 다르게 말하지 마세요.
+"건너뜀"으로 표시된 과제는 승인받지 못하고 다음 단계로 넘어간 것입니다. 그 과제를 승인받았다고 쓰지 말고, growthRecommendations 중 하나는 그 과제에서 부족했던 점을 보완하는 행동으로 쓰세요.
 interviewTalkingPoints는 반드시 로그에 실제로 있는 시각과 행동만 인용하세요. 로그에 없는 일을 지어내지 마세요.
 leadClosingNote 3~4문장, processHighlight·crisisAssessment 각 2문장, interviewTalkingPoints 3개(각 2~3문장), growthRecommendations 2개.
 ${DATA_RULE}`
@@ -383,11 +404,14 @@ ${DATA_RULE}`
     `[지원자] ${name} · ${track.title}`,
     `[확정 종합 등급] ${input.overallGrade}`,
     `[4대 역량 평균] ${labels[0]} ${s.problemDefinition}, ${labels[1]} ${s.visualCraft}, ${labels[2]} ${s.designRationale}, ${labels[3]} ${s.communication}`,
-    `[근무 지표] 팀장 질의 ${input.clarificationCount}회, 재제출 ${input.revisionCount}회`,
+    `[근무 지표] 팀장 질의 ${input.clarificationCount}회, 재제출 ${input.revisionCount}회${input.difficultyLabel ? `, 채점 난이도 ${input.difficultyLabel}` : ''}`,
     '',
     '[과제별 결과]',
     ...input.submissions.map(
-      (x) => `- ${x.label}: ${x.attempts}차에 승인 · "${cleanText(x.headline, 80)}" · ${x.checks.join(' / ')}`,
+      (x) =>
+        x.skipped
+          ? `- ${x.label}: ${x.attempts}차 제출 후 건너뜀(승인 전, ${x.attempts}차 점수 반영) · "${cleanText(x.headline, 80)}" · ${x.checks.join(' / ')}`
+          : `- ${x.label}: ${x.attempts}차에 승인 · "${cleanText(x.headline, 80)}" · ${x.checks.join(' / ')}`,
     ),
     '',
     '[서버 기록 로그]',
@@ -423,13 +447,22 @@ export function templateIgnium(input: IgniumPromptInput): IgniumText {
       evidenceTimestamp: passes[passes.length - 1].virtualTime,
     },
   ].filter(Boolean) as InterviewPoint[]
+  const skipped = input.submissions.filter((x) => x.skipped)
+  const passedCount = input.submissions.length - skipped.length
+  const outcome = skipped.length
+    ? `하루 ${input.submissions.length}개 과제 중 ${passedCount}개를 승인받았고, ${skipped.map((x) => x.label).join(', ')}은(는) 마지막 제출 결과로 마무리했습니다.`
+    : `하루 동안 ${input.submissions.length}개 과제를 모두 승인받았습니다.`
   return {
-    leadClosingNote: `${name} 님, 하루 동안 ${input.submissions.length}개 과제를 모두 승인받았습니다. 종합 등급은 ${input.overallGrade}입니다. 팀장 질의 ${input.clarificationCount}회, 재제출 ${input.revisionCount}회의 과정이 기록으로 남았습니다.`,
-    processHighlight: `과제마다 제약 조건을 근거로 판단을 설명했습니다. 보완 지시를 받으면 다시 제출해 기준을 맞췄습니다.`,
+    leadClosingNote: `${name} 님, ${outcome} 종합 등급은 ${input.overallGrade}입니다. 팀장 질의 ${input.clarificationCount}회, 재제출 ${input.revisionCount}회의 과정이 기록으로 남았습니다.`,
+    processHighlight: skipped.length
+      ? `과제마다 제약 조건을 근거로 판단을 설명했습니다. 막힌 단계에서는 일정을 지키기 위해 다음 업무로 넘어가는 판단을 했습니다.`
+      : `과제마다 제약 조건을 근거로 판단을 설명했습니다. 보완 지시를 받으면 다시 제출해 기준을 맞췄습니다.`,
     crisisAssessment: `${input.twistLabel}의 돌발 상황에서도 일정을 이어 갔습니다. 대응 과정은 로그에 시각과 함께 남아 있습니다.`,
     interviewTalkingPoints: points,
     growthRecommendations: [
-      '판단 근거에 수치와 마감 시각을 함께 적는 습관을 들이세요.',
+      skipped.length
+        ? `${skipped[0].label} 과제를 다시 풀어 보며, 남았던 보완 사항(${skipped[0].checks[0] ?? '제약 조건 반영'})을 채우는 연습을 하세요.`
+        : '판단 근거에 수치와 마감 시각을 함께 적는 습관을 들이세요.',
       '이해관계자 충돌 상황에서 수용·절충·설득 중 무엇을 골랐는지 한 줄로 남기세요.',
     ],
   }
@@ -461,5 +494,137 @@ export function finaliseIgnium(ai: unknown, input: IgniumPromptInput): IgniumTex
     growthRecommendations: cleanList(raw.growthRecommendations, 3, 300).length
       ? cleanList(raw.growthRecommendations, 3, 300)
       : fallback.growthRecommendations,
+  }
+}
+
+/* ---------- Advice when a task is skipped ----------
+ * The facts (what was missing, which options and constraints would have passed, the model
+ * answer's gist) come from the task and the grading; the AI only writes the coaching words.
+ */
+
+export interface SkipAdvicePromptInput {
+  track: DesignerTrack
+  task: TaskScenario
+  level: CompetencyLevel
+  candidateName: string
+  /** The attempt the task ends on (its grading counts on the certificate). */
+  attempt: number
+  answer: Pick<SubmissionAnswer, 'selectedOptionIds' | 'rationale' | 'deliverableNotes'>
+  grading: GradingResult
+  nextTask?: TaskScenario | null
+}
+
+type SkipAdviceText = Omit<SkipAdvice, 'modelUsed'>
+
+const COACHING_BY_CHECK: Record<string, string> = {
+  'rationale-length':
+    '판단 근거는 "결론 → 이유(수치) → 리스크 대응" 세 줄로 쓰면 자연스럽게 기준 글자 수를 넘겨요. 브리프 문장을 그대로 옮긴 부분은 글자 수에 들어가지 않아요.',
+  decision:
+    '선택지는 각 안의 trade-off(얻는 것과 잃는 것)를 한 줄씩 비교해 고르세요. 추측으로 진행하기, 결정을 떠넘기기, 규격을 어기는 안은 먼저 지우면 돼요.',
+  constraints:
+    '제출 전에 "꼭 지켜야 할 조건"을 하나씩 짚으며, 각 조건을 어떻게 지켰는지 근거에 한 문장씩 대응시켜 보세요.',
+  'level-mission': '레벨 추가 미션은 근거 마지막에 [미션] 항목으로 따로 적으면 빠뜨리지 않아요.',
+  'target-accuracy': '데이터 표는 빈칸과 중복부터 걸러 낸 뒤, 조건을 하나씩 적용해 끝까지 남은 대상만 고르세요.',
+  margin: '견적은 원가 ÷ (1 − 목표 마진율)로 하한선을 먼저 구하고, 그 위에서 할인 폭을 정하세요.',
+  roi: '순 ROI는 (총 행사 매출 − 총 행사비) ÷ 총 행사비 × 100이에요. 정제된 합계로 다시 계산해 보세요.',
+}
+
+/** The parts of the advice that come from the rules, whatever the AI writes. */
+export function skipAdviceFacts(input: SkipAdvicePromptInput): Pick<SkipAdvice, 'missed' | 'modelAnswer'> {
+  const { task, grading, answer, level } = input
+  const missed = grading.checks.filter((c) => !c.passed && !c.optional).map((c) => c.message)
+  const modelAnswer: string[] = []
+  const best = task.options.filter((o) => optionQuality(o.id) === 'best')
+  if (best.length) {
+    modelAnswer.push(`추천 선택: ${best.map((o) => `[${o.code}] ${o.title}`).join(' + ')}`)
+  }
+  for (const o of task.options.filter((x) => answer.selectedOptionIds.includes(x.id) && optionQuality(x.id) === 'avoid')) {
+    modelAnswer.push(`[${o.code}]는 피해야 하는 방식이에요: ${o.tradeoff}`)
+  }
+  for (const c of grading.missedConstraints.slice(0, 3)) modelAnswer.push(`근거에 넣었어야 할 조건: ${c}`)
+  const sales = grading.salesEval
+  if (sales?.targetMissed?.length) modelAnswer.push(`놓친 대상: ${sales.targetMissed.join(', ')}`)
+  if (sales?.targetFalsePositives?.length) modelAnswer.push(`잘못 고른 대상: ${sales.targetFalsePositives.join(', ')}`)
+  if ((sales?.marginPassed === false || sales?.roiPassed === false) && sales.formulaNote) {
+    modelAnswer.push(`계산식: ${sales.formulaNote}`)
+  }
+  // The LV.1/2 tip is the shortest statement of what a passing answer holds
+  const gist = getTaskLevelHint(task.id, 1)
+  if (gist) modelAnswer.push(`모범 답안 요지: ${gist}`)
+  const challenge = getTaskLevelChallenge(task.id, level)
+  if (challenge && grading.checks.some((c) => c.code === 'level-mission' && !c.passed && !c.optional)) {
+    modelAnswer.push(`레벨 미션: ${challenge}`)
+  }
+  return { missed, modelAnswer: modelAnswer.slice(0, 7) }
+}
+
+export function templateSkipAdvice(input: SkipAdvicePromptInput): SkipAdviceText {
+  const { task, grading, attempt, nextTask } = input
+  const facts = skipAdviceFacts(input)
+  const avg = Math.round(
+    (grading.scores.problemDefinition + grading.scores.visualCraft + grading.scores.designRationale + grading.scores.communication) / 4,
+  )
+  const failedCodes = grading.checks.filter((c) => !c.passed && !c.optional).map((c) => c.code)
+  const tips = [...new Set(failedCodes.map((code) => COACHING_BY_CHECK[code]).filter(Boolean))]
+  if (tips.length < 2) tips.push('모호한 조건은 답안을 쓰기 전에 팀장에게 먼저 물어 확인하세요. 첫 제출 통과율이 크게 올라가요.')
+  return {
+    headline: `${task.shortLabel}, 이렇게 하면 통과였어요`,
+    summary: `${attempt}차 제출까지 승인 기준 ${facts.missed.length || 1}가지가 남아 이 단계를 건너뛰었어요. 인증서에는 ${attempt}차 제출 점수(평균 ${avg}점)가 반영돼요. 아래 모범 방향을 읽고 다음 과제에 적용해 보세요.`,
+    ...facts,
+    coachingTips: tips.slice(0, 3),
+    nextTip: nextTask
+      ? `다음 과제 "${nextTask.shortLabel}"에서는 제출 전에 조건 목록과 근거 문장을 하나씩 맞춰 보세요.`
+      : '퇴근 보고서에서 오늘의 기록을 확인하고, 건너뛴 과제는 다음 출근 때 다시 도전해 보세요.',
+  }
+}
+
+export function buildSkipAdvicePrompt(input: SkipAdvicePromptInput): { system: string; prompt: string } {
+  const { track, task, level, attempt, answer, grading, nextTask } = input
+  const name = sanitizeName(input.candidateName)
+  const profile = getLevelProfile(level)
+  const facts = skipAdviceFacts(input)
+  const system = `당신은 "${track.title}" 팀의 시니어 리더(${track.leadName}, ${track.leadTitle})이자 멘토입니다.
+지원자 "${name}"(${profile.code} ${profile.title})는 이 과제를 ${attempt}차까지 제출했지만 승인 기준에 못 미쳐, 과제를 건너뛰고 다음 단계로 넘어가기로 했습니다.
+건너뛴 것을 탓하지 말고, 무엇이 부족했고 어떻게 하면 통과했을지 짧게 코칭하세요.
+
+규칙:
+1. 이 과제는 승인되지 않았습니다. "통과", "승인"이라고 쓰지 마세요. 인증서에는 ${attempt}차 제출의 점수가 그대로 반영됩니다.
+2. [모범 방향]에 적힌 사실만 근거로 쓰고, 없는 수치나 정답을 지어내지 마세요.
+3. 자연스러운 한국어 존댓말 멘토 어조로, headline 40자 이내, summary 2~3문장, coachingTips 2~3개(항목당 1~2문장), nextTip 1문장.
+4. ${nextTask ? `nextTip은 다음 과제 "${nextTask.shortLabel}"에 바로 적용할 행동 하나로 쓰세요.` : 'nextTip은 퇴근 보고서를 앞두고 돌아볼 점 하나로 쓰세요.'}
+5. ${DATA_RULE}`
+  const prompt = [
+    '[과제]',
+    `- ${task.timeSlot} · ${task.shortLabel} · ${task.subject}`,
+    `- 브리프: ${task.summary}`,
+    `- 제약 조건: ${task.constraints.join(' / ')}`,
+    '',
+    `[${attempt}차 채점 결과 — 확정 판정 REVISE]`,
+    ...grading.checks.map((c) => `- ${c.passed ? '통과' : c.optional ? '미통과(선택)' : '미통과'} · ${c.message}`),
+    '',
+    '[모범 방향]',
+    ...facts.modelAnswer.map((line) => `- ${line}`),
+    '',
+    `[선택한 실무 의사결정] ${task.options.filter((o) => answer.selectedOptionIds.includes(o.id)).map((o) => `[${o.code}] ${o.title}`).join(', ') || '미선택'}`,
+    fenced('판단 근거', answer.rationale, 4_000),
+    fenced('산출물 메모', answer.deliverableNotes, 1_500),
+  ].join('\n')
+  return { system, prompt }
+}
+
+/** The advice the candidate sees: the AI's coaching words (or the template) around the rules' facts. */
+export function finaliseSkipAdvice(ai: unknown, input: SkipAdvicePromptInput, modelUsed: string): SkipAdvice {
+  const fallback = templateSkipAdvice(input)
+  const raw = (ai && typeof ai === 'object' ? ai : {}) as Record<string, unknown>
+  const tips = cleanList(raw.coachingTips, 3, 280)
+  const usedAi = Boolean(cleanText(raw.summary, 10))
+  return {
+    headline: cleanText(raw.headline, 60) || fallback.headline,
+    summary: cleanText(raw.summary, 600) || fallback.summary,
+    missed: fallback.missed,
+    modelAnswer: fallback.modelAnswer,
+    coachingTips: tips.length ? tips : fallback.coachingTips,
+    nextTip: cleanText(raw.nextTip, 240) || fallback.nextTip,
+    modelUsed: usedAi ? modelUsed : 'rules-template',
   }
 }

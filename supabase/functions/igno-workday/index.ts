@@ -5,11 +5,15 @@ import type {
   CompetencyLevel,
   CompetencyScores,
   DesignerTrack,
+  DifficultyMode,
   EntranceExamResult,
   IgniumReport,
   LeadReview,
   ProcessLogEntry,
+  SkipAdvice,
   TaskScenario,
+  TaskSkip,
+  TaskStatus,
   TaskSubmission,
   TrackId,
   WorkdayState,
@@ -20,8 +24,10 @@ import {
   ENTRANCE_EXAMS,
   createSkippedExamResult,
   evaluateEntranceExam,
+  getDifficultyMode,
   getLevelProfile,
   getTaskLevelHint,
+  isDifficultyMode,
 } from '../_shared/entranceExam.ts'
 import {
   type GradingResult,
@@ -36,12 +42,16 @@ import {
   IGNIUM_SCHEMA,
   type IgniumPromptInput,
   REVIEW_SCHEMA,
+  SKIP_ADVICE_SCHEMA,
+  type SkipAdvicePromptInput,
   buildChatPrompt,
   buildIgniumPrompt,
   buildReviewPrompt,
+  buildSkipAdvicePrompt,
   finaliseChat,
   finaliseIgnium,
   finaliseReview,
+  finaliseSkipAdvice,
   offlineLeadReply,
   sanitizeName,
 } from '../_shared/prompts.ts'
@@ -83,6 +93,7 @@ const LIMITS = {
   questionsPerSession: 60,
   notesPerSession: 40,
   attemptsPerTask: 20,
+  settingsPerSession: 20,
 }
 
 const MAX_BODY_BYTES = 9_000_000
@@ -221,6 +232,7 @@ interface SessionRow {
   twist_acknowledged: boolean
   virtual_minute: number
   clock_at: string
+  difficulty: DifficultyMode
   status: 'active' | 'completed'
   created_at: string
 }
@@ -269,6 +281,16 @@ interface MessageRow {
   created_at: string
 }
 
+interface SkipRow {
+  id: string
+  task_id: string
+  submission_id: string
+  attempt: number
+  virtual_time: string
+  advice: SkipAdvice
+  created_at: string
+}
+
 interface CertificateRow {
   code: string
   session_id: string
@@ -287,6 +309,7 @@ interface Records {
   events: EventRow[]
   submissions: SubmissionRow[]
   messages: MessageRow[]
+  skips: SkipRow[]
   certificate: CertificateRow | null
 }
 
@@ -307,10 +330,11 @@ async function loadRecords(sessionId: unknown, userId: string): Promise<Records>
     'load session',
   )
   if (!session) throw new HttpError(404, 'SESSION_NOT_FOUND', '이 근무 기록을 찾을 수 없습니다. 새로 출근해 주세요.')
-  const [events, submissions, messages, certificate] = await Promise.all([
+  const [events, submissions, messages, skips, certificate] = await Promise.all([
     db.from('ws_events').select('*').eq('session_id', sessionId).order('id'),
     db.from('ws_submissions').select('*').eq('session_id', sessionId).order('created_at'),
     db.from('ws_messages').select('*').eq('session_id', sessionId).order('id'),
+    db.from('ws_skips').select('*').eq('session_id', sessionId).order('created_at'),
     db.from('ws_certificates').select('*').eq('session_id', sessionId).maybeSingle(),
   ])
   const track = DESIGNER_TRACKS[session.track_id]
@@ -321,6 +345,7 @@ async function loadRecords(sessionId: unknown, userId: string): Promise<Records>
     events: must<EventRow[]>(events, 'load events') ?? [],
     submissions: must<SubmissionRow[]>(submissions, 'load submissions') ?? [],
     messages: must<MessageRow[]>(messages, 'load messages') ?? [],
+    skips: must<SkipRow[]>(skips, 'load skips') ?? [],
     certificate: must<CertificateRow | null>(certificate, 'load certificate'),
   }
 }
@@ -350,6 +375,18 @@ function gamificationOf(r: Pick<Records, 'session' | 'messages' | 'submissions' 
   )
 }
 
+function skipOf(k: SkipRow, submissions: SubmissionRow[]): TaskSkip {
+  const basis = submissions.find((x) => x.id === k.submission_id)
+  return {
+    taskId: k.task_id,
+    skippedAt: k.created_at,
+    virtualTime: k.virtual_time,
+    basedOnAttempt: k.attempt,
+    scores: basis?.grading.scores ?? { problemDefinition: 0, visualCraft: 0, designRationale: 0, communication: 0 },
+    advice: k.advice,
+  }
+}
+
 function toState(r: Records): WorkdayState {
   const submissions: Record<string, TaskSubmission[]> = {}
   for (const s of r.submissions) {
@@ -357,6 +394,7 @@ function toState(r: Records): WorkdayState {
       id: s.id,
       taskId: s.task_id,
       attempt: s.attempt,
+      ...(s.grading.difficulty ? { difficulty: s.grading.difficulty } : {}),
       submittedAt: s.created_at,
       virtualTime: s.virtual_time,
       selectedOptionIds: s.answer.selectedOptionIds,
@@ -394,6 +432,7 @@ function toState(r: Records): WorkdayState {
       acknowledged: r.session.twist_acknowledged,
     },
     virtualMinute: clockMinute(r.session),
+    difficulty: r.session.difficulty ?? 'normal',
     events: r.events.map((e) => ({
       id: `ev-${e.id}`,
       timestamp: e.created_at,
@@ -406,6 +445,7 @@ function toState(r: Records): WorkdayState {
       source: e.source,
     })),
     submissions,
+    skips: Object.fromEntries(r.skips.map((k) => [k.task_id, skipOf(k, r.submissions)])),
     chat,
     gamification: gamificationOf(r),
     certificate: r.certificate?.report ?? null,
@@ -458,17 +498,23 @@ async function updateSession(id: string, patch: Partial<SessionRow> & { complete
   must(await db.from('ws_sessions').update(row).eq('id', id), 'update session')
 }
 
+/** A task is closed once it passed or was skipped: the next one opens either way. */
+function isClosed(status: TaskStatus | undefined): boolean {
+  return status === 'PASS' || status === 'SKIPPED'
+}
+
 /** Mirrors the page's task board: what the candidate may work on now. */
-function taskStatuses(r: Pick<Records, 'tasks' | 'submissions' | 'session'>): Record<string, 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS'> {
-  const map: Record<string, 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS'> = {}
+function taskStatuses(r: Pick<Records, 'tasks' | 'submissions' | 'session' | 'skips'>): Record<string, TaskStatus> {
+  const map: Record<string, TaskStatus> = {}
   r.tasks.forEach((task, idx) => {
     const subs = r.submissions.filter((s) => s.task_id === task.id)
     const latest = subs[subs.length - 1]
     if (subs.some((s) => s.verdict === 'PASS')) map[task.id] = 'PASS'
+    else if (r.skips.some((k) => k.task_id === task.id)) map[task.id] = 'SKIPPED'
     else if (latest) map[task.id] = 'REVISE'
     else if (idx === 0) map[task.id] = 'PENDING'
     else if (task.isTwist && r.session.twist_acknowledged) map[task.id] = 'PENDING'
-    else if (map[r.tasks[idx - 1].id] !== 'PASS') map[task.id] = 'LOCKED'
+    else if (!isClosed(map[r.tasks[idx - 1].id])) map[task.id] = 'LOCKED'
     else if (task.isTwist && !r.session.twist_acknowledged) map[task.id] = 'LOCKED'
     else map[task.id] = 'PENDING'
   })
@@ -511,6 +557,7 @@ async function startSession(userId: string, body: Record<string, unknown>) {
   }
   const start = buildGamification(exam, [], [])
   const twist = rollTwist(secureRandom)
+  const difficulty: DifficultyMode = isDifficultyMode(body.difficulty) ? body.difficulty : 'normal'
 
   const session = must<SessionRow>(
     await db
@@ -524,6 +571,7 @@ async function startSession(userId: string, body: Record<string, unknown>) {
         starting_xp: start.xp,
         twist_after_step: twist.twistTriggerAfterStep,
         twist_minute: twist.twistTimeMinutes,
+        difficulty,
       })
       .select('*')
       .single(),
@@ -609,6 +657,27 @@ async function sessionAction(userId: string, body: Record<string, unknown>) {
         },
       ])
     }
+  } else if (action === 'set-difficulty') {
+    if (s.status !== 'active') throw new HttpError(409, 'SESSION_CLOSED', '이미 퇴근한 근무입니다.')
+    const next = body.difficulty
+    if (!isDifficultyMode(next)) throw new HttpError(400, 'INVALID_DIFFICULTY', '난이도를 다시 골라 주세요.')
+    const current = s.difficulty ?? 'normal'
+    if (next !== current) {
+      if (r.events.filter((e) => e.category === 'SETTING').length >= LIMITS.settingsPerSession) {
+        throw new HttpError(429, 'RATE_LIMITED', '이 근무에서는 난이도를 더 바꿀 수 없어요.')
+      }
+      await updateSession(s.id, { difficulty: next })
+      const vTime = formatVirtualTime(now)
+      await addEvents(s, [
+        {
+          category: 'SETTING',
+          virtual_time: vTime,
+          stage_label: `${vTime} 난이도 변경`,
+          title: `채점 난이도 변경: ${getDifficultyMode(current).label} → ${getDifficultyMode(next).label}`,
+          detail: `${getDifficultyMode(next).summary} 이후 제출부터 적용돼요. 역량 점수 산정 방식은 그대로예요.`,
+        },
+      ])
+    }
   } else if (action === 'note') {
     const title = String(body.title ?? '').trim().slice(0, 120)
     const detail = String(body.detail ?? '').trim().slice(0, 500)
@@ -680,6 +749,7 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
   const status = taskStatuses(r)[task.id]
   if (status === 'LOCKED') throw new HttpError(409, 'TASK_LOCKED', '앞 과제를 먼저 끝내야 이 과제를 낼 수 있어요.')
   if (status === 'PASS') throw new HttpError(409, 'TASK_PASSED', '이미 승인된 과제입니다.')
+  if (status === 'SKIPPED') throw new HttpError(409, 'TASK_SKIPPED', '건너뛴 과제는 다시 제출할 수 없어요.')
 
   const previous = r.submissions.filter((x) => x.task_id === task.id)
   if (previous.length >= LIMITS.attemptsPerTask) {
@@ -707,6 +777,7 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
       questionsOnTask: r.messages.filter((m) => m.task_id === task.id && m.role === 'candidate').length,
       previousImprovements: previous.at(-1)?.review.improvements,
       hint: getTaskLevelHint(task.id, level),
+      mode: s.difficulty ?? 'normal',
     },
   )
 
@@ -735,13 +806,8 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
   const now = clockMinute(s)
   const scheduledStart = getScheduledMinute(task, s.twist_minute)
   const submitMinute = Math.max(now, scheduledStart + 18)
-  const nextTask = r.tasks[taskIndex + 1]
   const nextMinute =
-    grading.verdict === 'PASS'
-      ? nextTask
-        ? Math.max(now, getScheduledMinute(nextTask, s.twist_minute))
-        : 540
-      : Math.min(535, Math.max(now + 12, scheduledStart + 30))
+    grading.verdict === 'PASS' ? closedTaskMinute(r, taskIndex, now) : Math.min(535, Math.max(now + 12, scheduledStart + 30))
 
   const stored: StoredAnswer = {
     selectedOptionIds: answer.selectedOptionIds,
@@ -793,19 +859,9 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
       task_id: task.id,
     },
   ]
-  const unlockTwist = grading.verdict === 'PASS' && Boolean(nextTask?.isTwist) && !s.twist_unlocked
-  if (unlockTwist && nextTask) {
-    const label = formatVirtualTime(s.twist_minute)
-    events.push({
-      category: 'TWIST',
-      virtual_time: label,
-      stage_label: `${label} 돌발 업무`,
-      title: `${label} 예고 없는 긴급 돌발 업무 도착`,
-      detail: nextTask.twistBannerTitle || nextTask.subject,
-      status: 'REVISE',
-      task_id: nextTask.id,
-    })
-  }
+  const twistArrival = grading.verdict === 'PASS' ? twistArrivalEvent(r, taskIndex) : null
+  const unlockTwist = Boolean(twistArrival)
+  if (twistArrival) events.push(twistArrival)
   const after = gamificationOf({ ...r, submissions: [...r.submissions, row] })
   if (after.currentLevel > before.currentLevel) {
     const from = getLevelProfile(before.currentLevel)
@@ -825,6 +881,108 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
     ...(unlockTwist ? { twist_unlocked: true } : {}),
   })
   return { state: toState(await loadRecords(s.id, userId)), review }
+}
+
+/** Where the clock goes once a task is closed (passed or skipped): the next task's slot. */
+function closedTaskMinute(r: Pick<Records, 'tasks' | 'session'>, taskIndex: number, now: number): number {
+  const nextTask = r.tasks[taskIndex + 1]
+  return nextTask ? Math.max(now, getScheduledMinute(nextTask, r.session.twist_minute)) : 540
+}
+
+/** When closing this task opens the twist, the log entry for its arrival. */
+function twistArrivalEvent(r: Pick<Records, 'tasks' | 'session'>, taskIndex: number): NewEvent | null {
+  const nextTask = r.tasks[taskIndex + 1]
+  if (!nextTask?.isTwist || r.session.twist_unlocked) return null
+  const label = formatVirtualTime(r.session.twist_minute)
+  return {
+    category: 'TWIST',
+    virtual_time: label,
+    stage_label: `${label} 돌발 업무`,
+    title: `${label} 예고 없는 긴급 돌발 업무 도착`,
+    detail: nextTask.twistBannerTitle || nextTask.subject,
+    status: 'REVISE',
+    task_id: nextTask.id,
+  }
+}
+
+/**
+ * Move past a task that was sent back. The task closes as it stands: its last submission's
+ * grading counts on the certificate, it earns no XP, and the lead leaves advice on how it
+ * would have passed. The next task opens as if this one had passed.
+ */
+async function skipTask(userId: string, body: Record<string, unknown>, mayUseAi: () => Promise<boolean>) {
+  const r = await loadRecords(body.sessionId, userId)
+  const s = r.session
+  if (s.status !== 'active') throw new HttpError(409, 'SESSION_CLOSED', '이미 퇴근한 근무입니다.')
+  const taskIndex = r.tasks.findIndex((t) => t.id === body.taskId)
+  const task = r.tasks[taskIndex]
+  if (!task) throw new HttpError(400, 'INVALID_TASK', '과제를 찾을 수 없습니다.')
+  const status = taskStatuses(r)[task.id]
+  if (status === 'SKIPPED') return { state: toState(r) }
+  if (status === 'PASS') throw new HttpError(409, 'TASK_PASSED', '이미 승인된 과제입니다.')
+  if (status !== 'REVISE') {
+    throw new HttpError(409, 'NOTHING_TO_SKIP', '한 번 이상 제출해 수정 요청을 받은 과제만 건너뛸 수 있어요.')
+  }
+
+  const basis = r.submissions.filter((x) => x.task_id === task.id).at(-1)!
+  const nextTask = r.tasks[taskIndex + 1] ?? null
+  const adviceInput: SkipAdvicePromptInput = {
+    track: r.track,
+    task,
+    level: basis.level,
+    candidateName: s.candidate_name,
+    attempt: basis.attempt,
+    answer: basis.answer,
+    grading: basis.grading,
+    nextTask,
+  }
+  let ai: { data: unknown; modelUsed: string } | null = null
+  if (await mayUseAi()) {
+    const { system, prompt } = buildSkipAdvicePrompt(adviceInput)
+    ai = await generateJson({ system, prompt, schema: SKIP_ADVICE_SCHEMA, fast: true })
+  }
+  const advice = finaliseSkipAdvice(ai?.data, adviceInput, ai?.modelUsed ?? 'rules-template')
+
+  const now = clockMinute(s)
+  const vTime = formatVirtualTime(now)
+  const inserted = await db.from('ws_skips').insert({
+    session_id: s.id,
+    user_id: s.user_id,
+    task_id: task.id,
+    submission_id: basis.id,
+    attempt: basis.attempt,
+    virtual_time: vTime,
+    advice,
+  })
+  // Skipped by a parallel request a moment ago: hand back what is recorded
+  if (inserted.error?.code === '23505') return { state: toState(await loadRecords(s.id, userId)) }
+  must(inserted, 'insert skip')
+
+  const avg = Math.round(
+    (basis.grading.scores.problemDefinition +
+      basis.grading.scores.visualCraft +
+      basis.grading.scores.designRationale +
+      basis.grading.scores.communication) /
+      4,
+  )
+  const events: NewEvent[] = [
+    {
+      category: 'SKIP',
+      virtual_time: vTime,
+      stage_label: stageOf(task, s.twist_minute),
+      title: `${task.shortLabel} 단계 건너뜀 (${basis.attempt}차 제출 결과로 마무리)`,
+      detail: `승인 전 다음 업무로 이동 · ${basis.attempt}차 역량 점수 평균 ${avg}점 반영 · 남은 보완 ${advice.missed.length}건 · 팀장 조언 수신`,
+      task_id: task.id,
+    },
+  ]
+  const twistArrival = twistArrivalEvent(r, taskIndex)
+  if (twistArrival) events.push(twistArrival)
+  await addEvents(s, events)
+  await updateSession(s.id, {
+    virtual_minute: closedTaskMinute(r, taskIndex, now),
+    ...(twistArrival ? { twist_unlocked: true } : {}),
+  })
+  return { state: toState(await loadRecords(s.id, userId)) }
 }
 
 async function askLead(userId: string, body: Record<string, unknown>, mayUseAi: () => Promise<boolean>) {
@@ -903,11 +1061,18 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
   if (r.certificate) return { state: toState(r) }
   const s = r.session
   const statuses = taskStatuses(r)
-  if (!r.tasks.every((t) => statuses[t.id] === 'PASS')) {
-    throw new HttpError(409, 'NOT_FINISHED', '모든 과제가 승인되어야 인증서를 받을 수 있어요.')
+  if (!r.tasks.every((t) => isClosed(statuses[t.id]))) {
+    throw new HttpError(409, 'NOT_FINISHED', '모든 과제를 승인받거나 건너뛰어야 인증서를 받을 수 있어요.')
   }
 
-  const passReviews = r.tasks.map((t) => r.submissions.filter((x) => x.task_id === t.id && x.verdict === 'PASS').at(-1)!)
+  // Each task counts with its passing submission, or for a skipped task the one it was skipped on
+  const skipOfTask = (taskId: string) => r.skips.find((k) => k.task_id === taskId)
+  const passReviews = r.tasks.map((t) => {
+    const skip = skipOfTask(t.id)
+    return skip && statuses[t.id] === 'SKIPPED'
+      ? r.submissions.find((x) => x.id === skip.submission_id)!
+      : r.submissions.filter((x) => x.task_id === t.id && x.verdict === 'PASS').at(-1)!
+  })
   const avg = averageScores(passReviews.map((x) => x.grading.scores))
   const grade = overallGradeFor(avg)
   const twistLabel = formatVirtualTime(s.twist_minute)
@@ -919,12 +1084,14 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
     twistLabel,
     clarificationCount: r.messages.filter((m) => m.role === 'candidate').length,
     revisionCount: r.submissions.filter((x) => x.verdict === 'REVISE').length,
+    difficultyLabel: getDifficultyMode(s.difficulty).label,
     submissions: r.tasks.map((t, i) => ({
       taskId: t.id,
       label: `${t.isTwist ? twistLabel : t.timeSlot} ${t.shortLabel}`,
-      attempts: r.submissions.filter((x) => x.task_id === t.id).length,
+      attempts: passReviews[i].attempt,
       headline: passReviews[i].review.headline,
-      checks: passReviews[i].grading.checks.map((c) => c.message).slice(0, 4),
+      checks: passReviews[i].grading.checks.filter((c) => !c.passed || statuses[t.id] !== 'SKIPPED').map((c) => c.message).slice(0, 4),
+      ...(statuses[t.id] === 'SKIPPED' ? { skipped: true } : {}),
     })),
     logs: r.events.map((e) => ({
       virtualTime: e.virtual_time,
@@ -952,6 +1119,10 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
       overallGrade: grade,
       ...text,
       twistTimeLabel: twistLabel,
+      difficulty: s.difficulty ?? 'normal',
+      skippedTasks: input.submissions
+        .filter((x) => x.skipped)
+        .map((x) => ({ taskId: x.taskId, label: x.label, basedOnAttempt: x.attempts })),
       modelUsed: ai?.modelUsed ?? 'rules-template',
     }
     const inserted = await db.from('ws_certificates').insert({
@@ -979,7 +1150,7 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
       virtual_time: '18:00',
       stage_label: '18:00 IGNIUM',
       title: `IGNIUM 인증서 발급 완료 (${code})`,
-      detail: `종합 등급 ${grade} · 서버 기록 ${r.events.length}건 기준`,
+      detail: `종합 등급 ${grade} · 서버 기록 ${r.events.length}건 기준${r.skips.length ? ` · 건너뛴 과제 ${r.skips.length}개는 마지막 제출 점수 반영` : ''}`,
       status: 'PASS',
     },
   ])
@@ -998,9 +1169,10 @@ async function lookupCertificate(url: URL): Promise<{ status: number; body: Cert
     'lookup certificate',
   )
   if (!cert) return { status: 404, body: { valid: false } }
-  const [subs, msgs] = await Promise.all([
+  const [subs, msgs, skips] = await Promise.all([
     db.from('ws_submissions').select('task_id, verdict').eq('session_id', cert.session_id),
     db.from('ws_messages').select('id', { count: 'exact', head: true }).eq('session_id', cert.session_id).eq('role', 'candidate'),
+    db.from('ws_skips').select('id', { count: 'exact', head: true }).eq('session_id', cert.session_id),
   ])
   const rows = must<Array<{ task_id: string; verdict: string }>>(subs, 'lookup submissions') ?? []
   const track = DESIGNER_TRACKS[cert.track_id]
@@ -1018,6 +1190,8 @@ async function lookupCertificate(url: URL): Promise<{ status: number; body: Cert
       issuedAt: cert.issued_at,
       leadClosingNote: cert.report.leadClosingNote,
       tasksPassed: new Set(rows.filter((x) => x.verdict === 'PASS').map((x) => x.task_id)).size,
+      tasksSkipped: skips.count ?? 0,
+      difficulty: cert.report.difficulty ?? 'normal',
       revisions: rows.filter((x) => x.verdict === 'REVISE').length,
       questions: msgs.count ?? 0,
     },
@@ -1068,6 +1242,8 @@ Deno.serve(async (req: Request) => {
         return json(await sessionAction(user.id, body), 200, cors)
       case 'task/submit':
         return json(await submitTask(user.id, body, mayUseAi), 200, cors)
+      case 'task/skip':
+        return json(await skipTask(user.id, body, mayUseAi), 200, cors)
       case 'lead/ask':
         return json(await askLead(user.id, body, mayUseAi), 200, cors)
       case 'certificate/issue':

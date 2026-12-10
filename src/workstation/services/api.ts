@@ -11,6 +11,7 @@
 import { ensureFreshSession, ensureGuestToken, forgetGuestSession, isAuthAvailable } from '@/workstation/services/auth'
 import type {
   CertificateLookup,
+  DifficultyMode,
   LeadReview,
   TrackId,
   WorkdayState,
@@ -120,13 +121,23 @@ export async function fetchWorkday(owner: WorkdayOwner, sessionId: string): Prom
   return state
 }
 
-export async function workdayAction(
-  owner: WorkdayOwner,
-  sessionId: string,
-  action: 'twist-acknowledge' | 'twist-trigger' | 'note',
-  note?: { title: string; detail: string },
-): Promise<WorkdayState> {
-  const { state } = await post<{ state: WorkdayState }>('session/action', owner, { sessionId, action, ...note }, 20_000)
+export type WorkdayAction =
+  | { action: 'twist-acknowledge' }
+  | { action: 'twist-trigger' }
+  | { action: 'note'; title: string; detail: string }
+  | { action: 'set-difficulty'; difficulty: DifficultyMode }
+
+export async function workdayAction(owner: WorkdayOwner, sessionId: string, action: WorkdayAction): Promise<WorkdayState> {
+  const { state } = await post<{ state: WorkdayState }>('session/action', owner, { sessionId, ...action }, 20_000)
+  return state
+}
+
+/**
+ * Move past a task that was sent back: it closes with its last submission's grading (which
+ * then counts on the certificate) and the lead's advice comes back in the state's skips.
+ */
+export async function skipTask(owner: WorkdayOwner, sessionId: string, taskId: string): Promise<WorkdayState> {
+  const { state } = await post<{ state: WorkdayState }>('task/skip', owner, { sessionId, taskId }, 45_000)
   return state
 }
 

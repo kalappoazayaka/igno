@@ -2,7 +2,13 @@ export type TrackId = 'uiux' | 'brand' | 'content' | 'sales-b2b' | 'sales-retail
 
 export type TrackCategory = 'design' | 'sales'
 
-export type TaskStatus = 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS'
+export type TaskStatus = 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS' | 'SKIPPED'
+
+/**
+ * How strict the pass line is. Only what counts as a pass changes with it; the four
+ * competency scores are always worked out the same way, so certificates stay comparable.
+ */
+export type DifficultyMode = 'easy' | 'normal' | 'hard'
 
 export type AppView = 'onboarding' | 'experience' | 'exam' | 'workspace' | 'logs' | 'ignium'
 
@@ -210,6 +216,8 @@ export interface TaskSubmission {
   id: string
   taskId: string
   attempt: number
+  /** The pass line this attempt was graded against (absent on older records: 'normal'). */
+  difficulty?: DifficultyMode
   submittedAt: string
   virtualTime: string
   selectedOptionIds: string[]
@@ -236,7 +244,7 @@ export interface ProcessLogEntry {
   timestamp: string
   virtualTime: string
   stageLabel: string
-  category: 'CLOCK_IN' | 'BRIEF' | 'QUESTION' | 'SUBMIT' | 'REVIEW' | 'TWIST' | 'IGNIUM'
+  category: 'CLOCK_IN' | 'BRIEF' | 'QUESTION' | 'SUBMIT' | 'REVIEW' | 'TWIST' | 'IGNIUM' | 'SKIP' | 'SETTING'
   title: string
   detail: string
   status?: 'PASS' | 'PENDING' | 'REVISE'
@@ -260,7 +268,36 @@ export interface IgniumReport {
   interviewTalkingPoints: InterviewPoint[]
   growthRecommendations: string[]
   twistTimeLabel?: string
+  /** The pass line the workday ended on (absent on older certificates: 'normal'). */
+  difficulty?: DifficultyMode
+  /** Tasks the candidate moved past without a pass; each counts with the attempt named. */
+  skippedTasks?: Array<{ taskId: string; label: string; basedOnAttempt: number }>
   modelUsed: string
+}
+
+/** What the lead hands over when the candidate moves past a task without a pass. */
+export interface SkipAdvice {
+  headline: string
+  summary: string
+  /** What the last attempt still lacked (the checks it failed). */
+  missed: string[]
+  /** The moves that would have passed: recommended options, constraints, the model answer's gist. */
+  modelAnswer: string[]
+  /** How to write it next time. */
+  coachingTips: string[]
+  /** One thing to carry into the next task. */
+  nextTip: string
+  modelUsed: string
+}
+
+export interface TaskSkip {
+  taskId: string
+  skippedAt: string
+  virtualTime: string
+  /** The attempt whose grading counts for this task on the certificate. */
+  basedOnAttempt: number
+  scores: CompetencyScores
+  advice: SkipAdvice
 }
 
 export interface TaskDraft {
@@ -294,6 +331,10 @@ export interface SimulationSession {
   twistUnlocked: boolean
   twistAcknowledged: boolean
   drafts: Record<string, TaskDraft>
+  /** The pass line now in force (absent on copies saved by older versions). */
+  difficulty?: DifficultyMode
+  /** Tasks moved past without a pass, by task id. */
+  skips?: Record<string, TaskSkip>
   submissions: Record<string, TaskSubmission[]>
   chatByTask: Record<string, ChatMessage[]>
   logs: ProcessLogEntry[]
@@ -323,8 +364,10 @@ export interface WorkdayState {
   exam: EntranceExamResult
   twist: WorkdayTwist
   virtualMinute: number
+  difficulty: DifficultyMode
   events: ProcessLogEntry[]
   submissions: Record<string, TaskSubmission[]>
+  skips: Record<string, TaskSkip>
   chat: Record<string, ChatMessage[]>
   gamification: GamificationState
   certificate: IgniumReport | null
@@ -356,6 +399,9 @@ export interface CertificateLookup {
   issuedAt: string
   leadClosingNote: string
   tasksPassed: number
+  /** Tasks moved past without a pass (absent from older servers). */
+  tasksSkipped?: number
+  difficulty?: DifficultyMode
   revisions: number
   questions: number
 }

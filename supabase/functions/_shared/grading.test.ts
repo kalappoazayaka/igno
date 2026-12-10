@@ -169,3 +169,87 @@ Deno.test('the review keeps the code verdict and scores whatever the AI says', (
   })
   assert(system.includes('REVISE') && prompt.includes('<<<지원자_작성'))
 })
+
+/* ---------- Difficulty ---------- */
+
+import { getPassRules } from './levels.ts'
+import { finaliseSkipAdvice, templateSkipAdvice } from './prompts.ts'
+
+const MIDDLING =
+  '시안부터 그리지 않고 Gate 1 역질문을 먼저 보냅니다. 최소 기기 폭 360px 기준인지, 법무 필수 약관과 고지 문구가 확정됐는지 ' +
+  'BLUF로 먼저 묻겠습니다. 이탈률 38.4% 원인은 한 화면에 몰린 과업이라 인증과 약관을 두 단계로 분리합니다.'
+
+Deno.test('easy mode lowers the pass line, hard raises it, normal is unchanged', () => {
+  for (const level of [1, 2, 3, 4] as CompetencyLevel[]) {
+    const easy = getPassRules(level, 'easy')
+    const normal = getPassRules(level, 'normal')
+    const hard = getPassRules(level, 'hard')
+    assert(easy.minRationaleLength < normal.minRationaleLength && normal.minRationaleLength < hard.minRationaleLength)
+    assert(easy.constraintShare <= normal.constraintShare && normal.constraintShare <= hard.constraintShare)
+    assert(easy.targetAccuracyPct <= normal.targetAccuracyPct && normal.targetAccuracyPct <= hard.targetAccuracyPct)
+    assert(!easy.missionRequired && normal.missionRequired && hard.missionRequired)
+    // The margin floor is a business rule from the brief: the same in every mode
+    assert(easy.b2bTargetMarginPct === normal.b2bTargetMarginPct && hard.b2bTargetMarginPct === normal.b2bTargetMarginPct)
+  }
+})
+
+Deno.test('the level mission is optional in easy mode only', () => {
+  const { task, category } = taskById('uiux-01')
+  const answer = { selectedOptionIds: ['ux1-a', 'ux1-b'], rationale: MIDDLING, deliverableNotes: '', hasImage: false }
+  const ctx = { task, category, level: 3 as CompetencyLevel, attempt: 1, questionsOnTask: 0 }
+  const normal = gradeSubmission(answer, { ...ctx, mode: 'normal' })
+  const easy = gradeSubmission(answer, { ...ctx, mode: 'easy' })
+  assert(normal.verdict === 'REVISE', 'normal LV.3 passed without the mission')
+  assert(easy.verdict === 'PASS', `easy: ${JSON.stringify(easy.checks.filter((c) => !c.passed))}`)
+  assert(easy.checks.find((c) => c.code === 'level-mission')?.optional === true)
+  assert(easy.difficulty === 'easy' && normal.difficulty === 'normal')
+})
+
+Deno.test('the scores do not depend on the difficulty', () => {
+  const { task, category } = taskById('uiux-01')
+  const answer = { selectedOptionIds: ['ux1-a'], rationale: MIDDLING, deliverableNotes: '', hasImage: false }
+  const ctx = { task, category, level: 2 as CompetencyLevel, attempt: 1, questionsOnTask: 0 }
+  const a = gradeSubmission(answer, { ...ctx, mode: 'easy' })
+  const b = gradeSubmission(answer, { ...ctx, mode: 'normal' })
+  const c = gradeSubmission(answer, { ...ctx, mode: 'hard' })
+  assert(JSON.stringify(a.scores) === JSON.stringify(b.scores) && JSON.stringify(b.scores) === JSON.stringify(c.scores))
+})
+
+Deno.test('hard mode refuses a merely defensible option', () => {
+  const r = grade('uiux-02', 1, { selectedOptionIds: ['ux2-b'], rationale: UX1_GOOD })
+  const { task, category } = taskById('uiux-02')
+  const hard = gradeSubmission(
+    { selectedOptionIds: ['ux2-b'], rationale: UX1_GOOD, deliverableNotes: '', hasImage: false },
+    { task, category, level: 1, attempt: 1, questionsOnTask: 0, mode: 'hard' },
+  )
+  assert(r.checks.find((c) => c.code === 'decision')?.passed === true, 'normal LV.1 should accept an ok option')
+  assert(hard.checks.find((c) => c.code === 'decision')?.passed === false, 'hard accepted an ok option')
+})
+
+/* ---------- Skip advice ---------- */
+
+Deno.test('skip advice names what was missing and how it would have passed', () => {
+  const { task, category } = taskById('uiux-01')
+  const answer = { selectedOptionIds: ['ux1-c'], rationale: '빠르게 시안부터 그리겠습니다.', deliverableNotes: '', hasImage: false }
+  const grading = gradeSubmission(answer, { task, category, level: 1, attempt: 2, questionsOnTask: 0 })
+  const input = {
+    track: DESIGNER_TRACKS.uiux,
+    task,
+    level: 1 as CompetencyLevel,
+    candidateName: 'x',
+    attempt: 2,
+    answer,
+    grading,
+    nextTask: DESIGNER_TRACKS.uiux.tasks[1],
+  }
+  const t = templateSkipAdvice(input)
+  assert(t.missed.length === grading.checks.filter((c) => !c.passed).length)
+  assert(t.modelAnswer.some((l) => l.startsWith('추천 선택')), 'no recommended option')
+  assert(t.modelAnswer.some((l) => l.includes('피해야')), 'the avoided option is not explained')
+  assert(t.summary.includes('2차'), t.summary)
+  // The AI may reword the coaching but not the facts
+  const ai = finaliseSkipAdvice({ summary: '좋은 시도였어요.', missed: ['없음'], modelAnswer: ['아무거나'] }, input, 'test')
+  assert(ai.missed.join() === t.missed.join() && ai.modelAnswer.join() === t.modelAnswer.join())
+  assert(ai.modelUsed === 'test')
+  assert(finaliseSkipAdvice(null, input, 'test').modelUsed === 'rules-template')
+})

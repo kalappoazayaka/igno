@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AlertTriangle, Calculator, Check, Filter, Mail, Search, Sparkles } from 'lucide-react'
+import { GlossaryText } from '@/workstation/components/Glossary'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
 import {
   CRM_LEADS_DIRTY,
@@ -111,7 +112,7 @@ export function SalesInboxSwitcher({ emails }: { emails: InboxEmailItem[] }) {
         <div className="mt-2.5 text-[13.5px] font-semibold text-[var(--charcoal)]">{active.subject}</div>
         <div className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-[var(--graphite)]">
           {active.bodyParagraphs.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i}><GlossaryText text={p} /></p>
           ))}
         </div>
       </div>
