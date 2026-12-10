@@ -153,13 +153,20 @@ function getInitialExperienceFromUrl(): { isExperience: boolean; role: TrackCate
     if (mode === 'experience') {
       return {
         isExperience: true,
-        role: role === 'sales' ? 'sales' : 'design',
+        role: role === 'sales' || role === 'admin' ? role : 'design',
       }
     }
   } catch {
     // Ignore URL parse issues
   }
   return { isExperience: false, role: 'design' }
+}
+
+/** The sub-role offered first when a family's experience leads into the real workday. */
+const FIRST_TRACK_OF: Record<TrackCategory, TrackId> = {
+  design: 'uiux',
+  sales: 'sales-b2b',
+  admin: 'admin-finance',
 }
 
 export default function App() {
@@ -532,6 +539,7 @@ export default function App() {
           proposedPrice: draft.proposedPrice ?? null,
           discountRate: draft.discountRate ?? null,
           submittedRoiPct: draft.submittedRoiPct ?? null,
+          numericValue: draft.numericValue ?? null,
         },
         image: draft.attachedImage
           ? {
@@ -754,7 +762,7 @@ export default function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }}
             onProceedToSimulation={(role) => {
-              setInitialTrackId(role === 'sales' ? 'sales-b2b' : 'uiux')
+              setInitialTrackId(FIRST_TRACK_OF[role])
               setFamily(role)
               setView('onboarding')
               window.scrollTo({ top: 0, behavior: 'smooth' })

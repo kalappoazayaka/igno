@@ -3,6 +3,7 @@ import {
   RETAIL_EXPECTED_NET_ROI,
   RETAIL_GROUND_TRUTH_IDS,
 } from './salesData.ts'
+import { ADMIN_TRACKS } from './adminTracks.ts'
 import type { DesignerTrack, TrackId } from './types.ts'
 
 // Shared with the Edge Function (Deno), where there is no Vite env: image paths only matter in the browser
@@ -1556,6 +1557,8 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
       },
     ],
   },
+
+  ...ADMIN_TRACKS,
 }
 
 export const TRACK_LIST: DesignerTrack[] = [
@@ -1564,4 +1567,8 @@ export const TRACK_LIST: DesignerTrack[] = [
   DESIGNER_TRACKS.content,
   DESIGNER_TRACKS['sales-b2b'],
   DESIGNER_TRACKS['sales-retail'],
+  DESIGNER_TRACKS['admin-finance'],
+  DESIGNER_TRACKS['admin-fpa'],
+  DESIGNER_TRACKS['admin-hr'],
+  DESIGNER_TRACKS['admin-ga'],
 ]

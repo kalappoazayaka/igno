@@ -19,6 +19,7 @@ import {
 } from './levels.ts'
 import { calculateMarginPct, gradeTargetSelection } from './salesData.ts'
 import { createInitialGamification } from './entranceExam.ts'
+import { ADMIN_OPTION_QUALITY } from './adminTracks.ts'
 
 /*
  * Grading: numbers by code, words by AI.
@@ -36,6 +37,8 @@ export interface SalesInput {
   proposedPrice?: number | null
   discountRate?: number | null
   submittedRoiPct?: number | null
+  /** inputMode 'numeric': the figure the candidate worked out. */
+  numericValue?: number | null
 }
 
 export interface SubmissionAnswer {
@@ -101,6 +104,8 @@ export const OPTION_QUALITY: Record<string, OptionQuality> = {
   'sr2-a': 'best', 'sr2-b': 'avoid', 'sr2-c': 'avoid',
   'sr3-a': 'best', 'sr3-b': 'avoid', 'sr3-c': 'avoid',
   'sr4-a': 'best', 'sr4-b': 'avoid',
+  // 경영·사무
+  ...ADMIN_OPTION_QUALITY,
 }
 
 export function optionQuality(optionId: string): OptionQuality {
@@ -279,6 +284,27 @@ export function computeSalesEval(
     }
   }
 
+  if (cfg.inputMode === 'numeric' && cfg.numericInput) {
+    // The figure is a business fact (가산세, 일할계산, 1원 대사): the same line in every mode
+    const { expected, tolerance, unit, formula } = cfg.numericInput
+    const raw = Number(input.numericValue)
+    const value = Number.isFinite(raw) ? raw : null
+    const passed = value !== null && Math.abs(value - expected) <= tolerance + 1e-9
+    const show = (n: number) => `${n.toLocaleString('ko-KR')}${unit}`
+    return {
+      ...(value !== null ? { numericValue: value } : {}),
+      expectedValue: expected,
+      numericUnit: unit,
+      numericPassed: passed,
+      // The right figure is shown only once it is matched: a resubmission has to be worked out again
+      formulaNote: `${formula}${passed ? ` = ${show(expected)}` : ''}${tolerance ? ` (±${tolerance.toLocaleString('ko-KR')}${unit} 허용)` : ' (1원·소수점까지 오차 없이)'}`,
+      summaryLine:
+        value === null
+          ? `${cfg.numericInput.label}: 입력 없음 [FAIL]`
+          : `${cfg.numericInput.label} ${show(value)} [${passed ? '정답 일치 PASS' : '정답과 다름 FAIL · 계산을 다시 확인하세요'}]`,
+    }
+  }
+
   return undefined
 }
 
@@ -422,7 +448,8 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
   }
 
   // 5. Sales figures
-  const salesEval = category === 'sales' ? computeSalesEval(task, level, answer.sales, rules.mode) : undefined
+  // Data tracks (영업, 경영·사무) carry figures the rules check; design tracks do not
+  const salesEval = category !== 'design' ? computeSalesEval(task, level, answer.sales, rules.mode) : undefined
   if (salesEval?.targetAccuracyPct !== undefined) {
     const need = rules.targetAccuracyPct
     const ok = salesEval.targetAccuracyPct >= need
@@ -439,6 +466,9 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
   }
   if (salesEval?.roiPassed !== undefined) {
     checks.push({ code: 'roi', passed: salesEval.roiPassed, message: salesEval.summaryLine })
+  }
+  if (salesEval?.numericPassed !== undefined) {
+    checks.push({ code: 'numeric', passed: salesEval.numericPassed, message: salesEval.summaryLine })
   }
 
   // Scores (0-100, kept to 40-98)
@@ -457,13 +487,14 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
 
   let problemDefinition = 52 + 26 * optionScore + 18 * constraintCov
   let visualCraft = 55 + 15 * (answer.hasImage ? 1 : 0) + 16 * specScore + 10 * notesScore
-  if (category === 'sales') {
+  if (category !== 'design') {
     const acc = salesEval?.targetAccuracyPct
+    const figurePassed = salesEval?.marginPassed ?? salesEval?.roiPassed ?? salesEval?.numericPassed
     if (acc !== undefined) {
       problemDefinition = 50 + 46 * (acc / 100)
       visualCraft = 55 + 30 * (acc / 100) + 11 * optionScore
-    } else if (salesEval?.marginPassed !== undefined || salesEval?.roiPassed !== undefined) {
-      visualCraft = (salesEval.marginPassed ?? salesEval.roiPassed) ? 88 + 8 * optionScore : 58
+    } else if (figurePassed !== undefined) {
+      visualCraft = figurePassed ? 88 + 8 * optionScore : 58
     } else {
       visualCraft = 55 + 25 * optionScore + 16 * constraintCov
     }
@@ -573,6 +604,10 @@ export function computeProgress(startingLevel: CompetencyLevel, startingXp: numb
       raw += 30
       reasons.push('수익성 PASS +30')
     }
+    if (step.salesEval?.numericPassed) {
+      raw += 30
+      reasons.push('수치 정합성 PASS +30')
+    }
     const gained = Math.round(raw * (1 + getLevelProfile(level).xpBonusRate))
     xp += gained
     const next = computeLevelFromXp(xp, startingLevel)
@@ -598,13 +633,14 @@ export function buildGamification(
   add('curious-asker', '적극 질문가', 'AI 팀장에게 1:1 질문으로 업무 맥락 확인', steps.find((s) => s.kind === 'question')?.at)
   add('one-shot', '원샷 통과', '수정 요청 없이 1차 제출 즉시 승인', passes.find((p) => p.attempt === 1)?.at)
   add('crisis-solver', '돌발 위기 해결사', '예고 없는 긴급 돌발 상황 대응', passes.find((p) => p.isTwist)?.at)
-  add('data-sniper', '데이터 저격수', '오류 명단·거래처 타깃 100% 정확 선별', passes.find((p) => p.salesEval?.targetAccuracyPct === 100)?.at)
+  add('data-sniper', '데이터 저격수', '오류 데이터에서 골라낼 대상을 100% 정확히 선별', passes.find((p) => p.salesEval?.targetAccuracyPct === 100)?.at)
   add(
     'profit-guardian',
     '수익성 수호자',
     '목표 마진율/순 판촉 ROI 정량 기준 통과',
     passes.find((p) => p.salesEval?.marginPassed || p.salesEval?.roiPassed)?.at,
   )
+  add('one-won', '1원 정합성', '가산세·일할계산·대사 금액을 오차 없이 계산', passes.find((p) => p.salesEval?.numericPassed)?.at)
   const passedIds = new Set(passes.map((p) => p.taskId))
   if (allTaskIds.length && allTaskIds.every((id) => passedIds.has(id))) {
     const lastPass = passes.filter((p) => allTaskIds.includes(p.taskId)).at(-1)

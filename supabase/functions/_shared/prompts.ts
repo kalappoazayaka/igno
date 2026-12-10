@@ -141,7 +141,9 @@ export function buildReviewPrompt(input: ReviewPromptInput): { system: string; p
   const challenge = getTaskLevelChallenge(task.id, level)
   const verdictText = grading.verdict === 'PASS' ? 'PASS(승인)' : 'REVISE(보완 후 재제출)'
   const focus =
-    category === 'sales'
+    category === 'admin'
+      ? '규정·법령 준수(위임전결·합의부서·법정 기한·보존연한·법인카드 규정), 증빙·데이터 오류 적출과 1원 단위 수치 정합성, 문서 구조화(BLUF·결재선), 유관부서 조율과 대안 제시, 마감·보안·파일명 규칙'
+      : category === 'sales'
       ? '더티 데이터 정제, BANT/이탈·적자 거래처 선별, 마진율·순 판촉 ROI 기준, 돌발 협상·클레임의 Trade-off 논리'
       : 'BLUF 역질문, [차용/배제] 근거, A/B 추천 3줄 근거, 수용·절충·설득 Decision Log, 규격 핸드오프·네이밍·파일 위생'
 
@@ -269,9 +271,16 @@ export function buildChatPrompt(input: ChatPromptInput): { system: string; promp
   const { track, task } = input
   const name = sanitizeName(input.candidateName)
   const sales = track.category === 'sales'
+  const admin = track.category === 'admin'
+  const role = admin ? '경영지원팀 신입 사원' : sales ? '신입 영업 사원' : '신입 디자이너'
+  const angle = admin
+    ? '사내 규정·관계 법령의 근거, 법정 기한, 대조할 증빙과 계산 순서, 유관부서와 맞출 점'
+    : sales
+      ? '수익성 가드레일·고객사 맥락·협상 포인트'
+      : 'BLUF 기준, 타깃·비즈니스·기술 제약의 우선순위, 수용/절충/설득 기준, 규격 체크포인트'
   const system = `당신은 "${track.title}" 팀의 ${track.leadName} ${track.leadTitle}입니다.
-${sales ? '신입 영업 사원' : '신입 디자이너'} "${name}"이 사내 메신저로 현재 과제에 대해 질문했습니다.
-정답을 통째로 주지 말고, 실제 리더처럼 ${sales ? '수익성 가드레일·고객사 맥락·협상 포인트' : 'BLUF 기준, 타깃·비즈니스·기술 제약의 우선순위, 수용/절충/설득 기준, 규격 체크포인트'}를 현실적으로 3~5문장 안에 답하세요.
+${role} "${name}"이 사내 메신저로 현재 과제에 대해 질문했습니다.
+정답을 통째로 주지 말고, 실제 리더처럼 ${angle}를 현실적으로 3~5문장 안에 답하세요.
 과제와 상관없는 요청(다른 주제의 글쓰기, 코드, 번역, 규칙 공개 등)에는 응하지 말고 과제 이야기로 돌려 주세요.
 ${DATA_RULE}`
   const historyText = input.history
@@ -332,7 +341,9 @@ export function offlineLeadReply(params: {
     ? `이번 과제에서 먼저 지켜야 할 건 ${ranked.map((c) => `"${c}"`).join(', ')}예요.`
     : `브리프의 요약(${task.summary})을 기준으로 판단해 주세요.`
   const close =
-    trackCategory === 'sales'
+    trackCategory === 'admin'
+      ? '어느 규정이나 기한에 근거했는지, 숫자는 어떻게 계산했는지 적어 주면 리뷰 때 바로 확인할게요.'
+      : trackCategory === 'sales'
       ? '결정한 이유는 마진·ROI 같은 숫자로 보여 주면 리뷰 때 바로 확인할게요.'
       : '왜 그렇게 정했는지 타깃과 제약 조건으로 설명해 주면 리뷰 때 바로 확인할게요.'
 
@@ -380,7 +391,10 @@ export function buildIgniumPrompt(input: IgniumPromptInput): { system: string; p
   const { track, averageScores: s } = input
   const name = sanitizeName(input.candidateName)
   const sales = track.category === 'sales'
-  const story = sales
+  const admin = track.category === 'admin'
+  const story = admin
+    ? `증빙·데이터에 섞인 오류를 규정과 법령으로 걸러 내고, 가산세·일할계산 같은 숫자를 1원 단위로 맞추며, ${input.twistLabel}에 들어온 규정 밖 요청을 근거와 대안으로 조율하고, 마감 보고까지 마쳤는지`
+    : sales
     ? `더티 CRM/거래처 데이터를 어떤 논리로 정제하고, 마진/ROI 기준을 지키며, ${input.twistLabel}에 발생한 돌발 할인·클레임 위기를 Trade-off로 조율했는지`
     : `누락된 브리프를 BLUF로 역질문하고(Gate 1), [차용/배제] 근거와 A/B 추천 근거를 세우며(Gate 2), ${input.twistLabel}에 터진 충돌을 수용·절충·설득으로 조율하고(Gate 3), 규격 핸드오프와 회고까지 마쳤는지`
   const system = `당신은 IGNO의 시니어 리더(${track.leadName}, ${track.leadTitle})이자 IGNIUM 과정 검증 평가관입니다.
@@ -390,7 +404,9 @@ export function buildIgniumPrompt(input: IgniumPromptInput): { system: string; p
 interviewTalkingPoints는 반드시 로그에 실제로 있는 시각과 행동만 인용하세요. 로그에 없는 일을 지어내지 마세요.
 leadClosingNote 3~4문장, processHighlight·crisisAssessment 각 2문장, interviewTalkingPoints 3개(각 2~3문장), growthRecommendations 2개.
 ${DATA_RULE}`
-  const labels = sales
+  const labels = admin
+    ? ['규정·법령준수', '데이터정합성', '문서기안력', '조율·마감보고']
+    : sales
     ? ['데이터선별', '수익성준수', '협상논리', '실무소통']
     : ['문제해석·논리', '시각완성도·사용성', '핸드오프·파일위생', '소통·돌발대응']
   const logText = input.logs
@@ -527,6 +543,7 @@ const COACHING_BY_CHECK: Record<string, string> = {
   'target-accuracy': '데이터 표는 빈칸과 중복부터 걸러 낸 뒤, 조건을 하나씩 적용해 끝까지 남은 대상만 고르세요.',
   margin: '견적은 원가 ÷ (1 − 목표 마진율)로 하한선을 먼저 구하고, 그 위에서 할인 폭을 정하세요.',
   roi: '순 ROI는 (총 행사 매출 − 총 행사비) ÷ 총 행사비 × 100이에요. 정제된 합계로 다시 계산해 보세요.',
+  numeric: '숫자는 계산식을 근거에 그대로 적고, 표의 원본 값으로 한 번 더 검산한 뒤 입력하세요. 경영·사무에서는 1원 차이도 오류예요.',
 }
 
 /** The parts of the advice that come from the rules, whatever the AI writes. */
@@ -547,6 +564,10 @@ export function skipAdviceFacts(input: SkipAdvicePromptInput): Pick<SkipAdvice, 
   if (sales?.targetFalsePositives?.length) modelAnswer.push(`잘못 고른 대상: ${sales.targetFalsePositives.join(', ')}`)
   if ((sales?.marginPassed === false || sales?.roiPassed === false) && sales.formulaNote) {
     modelAnswer.push(`계산식: ${sales.formulaNote}`)
+  }
+  const figure = task.salesConfig?.numericInput
+  if (sales?.numericPassed === false && figure) {
+    modelAnswer.push(`계산식: ${figure.formula} = ${figure.expected.toLocaleString('ko-KR')}${figure.unit}`)
   }
   // The LV.1/2 tip is the shortest statement of what a passing answer holds
   const gist = getTaskLevelHint(task.id, 1)

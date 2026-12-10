@@ -126,7 +126,9 @@ export function WorkspaceView({
   onChangeDifficulty,
   actionError,
 }: WorkspaceViewProps) {
-  const isSales = track.category === 'sales'
+  // Data tracks (영업, 경영·사무): tables, figures and reports instead of design visuals
+  const isSales = (track.category ?? 'design') !== 'design'
+  const isAdmin = track.category === 'admin'
   const activeTask: TaskScenario =
     track.tasks.find((t) => t.id === session.activeTaskId) ?? track.tasks[0]
   const activeStatus = taskStatuses[activeTask.id] ?? 'PENDING'
@@ -282,7 +284,14 @@ export function WorkspaceView({
     }
     const salesInputMode = activeTask.salesConfig?.inputMode
     if (salesInputMode === 'select-targets' && (draft.selectedTargetIds?.length ?? 0) === 0) {
-      setValidationError('선별할 대상 ID를 최소 1개 이상 선택해 주세요.')
+      setValidationError('고를 대상 ID를 최소 1개 이상 선택해 주세요.')
+      return
+    }
+    if (
+      salesInputMode === 'numeric' &&
+      (draft.numericValue === null || draft.numericValue === undefined || Number.isNaN(draft.numericValue))
+    ) {
+      setValidationError(`${activeTask.salesConfig?.numericInput?.label ?? '계산한 수치'}를 입력해 주세요.`)
       return
     }
     if (
@@ -656,6 +665,7 @@ export function WorkspaceView({
                   {resolvedMaterialTab === 'sandbox' && activeTask.salesConfig?.sandboxType && (
                     <SalesDataSandbox
                       sandboxType={activeTask.salesConfig.sandboxType}
+                      auditTable={activeTask.salesConfig.auditTable}
                       onLogAction={onLogCustomAction}
                     />
                   )}
@@ -945,7 +955,11 @@ export function WorkspaceView({
                       >
                         <Upload className="h-4 w-4 text-[var(--muted)]" />
                         <span className="text-[12.5px] font-medium text-[var(--charcoal)]">
-                          {isSales ? '견적·분석 이미지 첨부 (선택)' : '시안 이미지 첨부 (선택)'}
+                          {isAdmin
+                            ? '검수표·문서 캡처 첨부 (선택)'
+                            : isSales
+                              ? '견적·분석 이미지 첨부 (선택)'
+                              : '시안 이미지 첨부 (선택)'}
                         </span>
                         <input
                           ref={fileInputRef}
@@ -1058,6 +1072,7 @@ export function WorkspaceView({
                     {activeTask.salesConfig?.sandboxType && (
                       <SalesDataSandbox
                         sandboxType={activeTask.salesConfig.sandboxType}
+                        auditTable={activeTask.salesConfig.auditTable}
                         onLogAction={onLogCustomAction}
                       />
                     )}
@@ -1105,6 +1120,7 @@ export function WorkspaceView({
                     {activeTask.salesConfig?.sandboxType && (
                       <SalesDataSandbox
                         sandboxType={activeTask.salesConfig.sandboxType}
+                        auditTable={activeTask.salesConfig.auditTable}
                         onLogAction={onLogCustomAction}
                       />
                     )}
@@ -1202,7 +1218,7 @@ export function WorkspaceView({
                 <RefreshCw className="h-4 w-4 animate-spin" />
                 <span>
                   {track.leadName} {track.leadTitle}가{' '}
-                  {isSales ? '정량 수치와 보고서를' : '시안과 근거를'} 검토 중입니다...
+                  {isAdmin ? '검수 결과와 기안을' : isSales ? '정량 수치와 보고서를' : '시안과 근거를'} 검토 중입니다...
                 </span>
               </div>
               <div className="igno-skeleton h-5 w-2/3" />

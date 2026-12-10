@@ -279,6 +279,131 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
       },
     ],
   },
+  admin: {
+    id: 'admin',
+    label: '경영 · 사무 직군 체험',
+    shortLabel: '경영 · 사무',
+    subtitle: '회사의 돈·사람·문서가 규칙대로 흐르게 지키는 하루',
+    dailyGoal: '어려운 회계 용어 대신, 숫자와 서류를 확인하고 규칙을 지키면서 동료를 돕는 감각을 체험합니다.',
+    fitPoints: [
+      '숫자 하나, 날짜 하나가 틀린 걸 그냥 넘기지 못한다.',
+      '정해진 규칙을 지키면서도 상대가 덜 곤란할 방법을 찾고 싶다.',
+      '눈에 띄지 않아도 일이 제때 깔끔하게 끝나는 데서 보람을 느낀다.',
+    ],
+    scenes: [
+      {
+        id: 'admin-scene-1',
+        timeLabel: '오전 9:30',
+        title: '이상한 영수증 한 장',
+        situation:
+          '지난달 법인카드 영수증을 정리하다가, 일요일 밤 11시 20분에 호프집에서 18만 원을 결제한 건을 발견했습니다. "팀 회식비"라고만 적혀 있고 팀장님 서명이 있습니다.',
+        quoteAuthor: '영수증을 낸 영업팀 과장',
+        quoteText: '팀장님 서명도 받았는데 그냥 처리해 주시면 안 돼요?',
+        image: DESIGNER_TRACKS['admin-ga'].heroImage,
+        question: '이 영수증을 어떻게 처리할까요?',
+        choices: [
+          {
+            id: 'a1-ask',
+            title: '누가 왜 썼는지 적은 사유서와 참석자 명단을 부탁하기',
+            detail: '업무로 쓴 게 맞다면 증빙을 받고, 개인 결제라면 회사로 돌려받는 방법을 안내합니다.',
+            styleTag: '근거 확인형',
+            reaction: '과장님이 참석자 명단과 사유서를 보내왔고, 나중에 감사에서도 문제없이 넘어갔습니다.',
+            roleTakeaway: '서명보다 증빙이 먼저입니다. 경영·사무는 회사 돈이 바르게 쓰였는지 확인하는 일입니다.',
+          },
+          {
+            id: 'a1-pass',
+            title: '팀장님 서명이 있으니 그대로 처리하기',
+            detail: '윗사람이 확인했으니 따로 묻지 않고 회식비로 정산합니다.',
+            styleTag: '서명 신뢰형',
+            reaction: '몇 달 뒤 세무 점검에서 "휴일 심야 술값은 개인 사용으로 본다"는 지적을 받아 다시 정리했습니다.',
+            roleTakeaway: '서명은 확인했다는 표시일 뿐, 쓴 이유를 대신 증명해 주지는 않습니다.',
+          },
+          {
+            id: 'a1-reject',
+            title: '"규정 위반이에요" 한 줄만 적어 반려하기',
+            detail: '어떤 서류가 있으면 되는지는 안내하지 않고 돌려보냅니다.',
+            styleTag: '원칙 통보형',
+            reaction: '과장님이 무엇을 더 내야 하는지 몰라 세 번이나 다시 물어 왔습니다.',
+            roleTakeaway: '반려할 때는 무엇을 내면 되는지까지 알려 줘야 일이 끝납니다.',
+          },
+        ],
+      },
+      {
+        id: 'admin-scene-2',
+        timeLabel: '오후 2:00',
+        title: '급하다는 결재 요청',
+        situation:
+          '다른 팀이 380만 원짜리 외부 업체 계약을 "급하니까 팀장님 선에서 끝내 달라"고 합니다. 회사 규칙상 팀장님은 100만 원 미만까지만 최종 결재할 수 있고, 계약은 법무팀 확인도 받아야 합니다.',
+        quoteAuthor: '마케팅팀 과장',
+        quoteText: '촬영이 다음 주라 오늘 꼭 결재가 나야 해요. 한 번만 봐주세요!',
+        image: DESIGNER_TRACKS['admin-fpa'].heroImage,
+        question: '이 요청에 어떻게 답할까요?',
+        choices: [
+          {
+            id: 'a2-route',
+            title: '규칙에 맞는 결재 순서를 알려 주고, 확인할 팀에 미리 연락해 두기',
+            detail: '본부장님 결재와 법무·재무팀 확인이 필요하다고 설명하고, 오늘 안에 끝나도록 미리 서류를 보냅니다.',
+            styleTag: '규정 안내형',
+            reaction: '결재 단계는 늘었지만 한 번에 승인이 나서 촬영 일정도 지켰습니다.',
+            roleTakeaway: '규칙을 지키면서도 빨리 끝날 길을 같이 찾아 주는 것이 사무 직무의 조율입니다.',
+          },
+          {
+            id: 'a2-skip',
+            title: '급하다니까 팀장님 결재로만 올려 주기',
+            detail: '확인 단계를 건너뛰고 요청대로 처리합니다.',
+            styleTag: '요청 수용형',
+            reaction: '나중에 계약서 조항에 문제가 발견됐는데 법무 확인이 없어 책임 소재가 꼬였습니다.',
+            roleTakeaway: '확인 단계는 회사를 지키는 장치입니다. 급하다고 건너뛰면 더 큰 일이 생깁니다.',
+          },
+          {
+            id: 'a2-split',
+            title: '190만 원씩 두 건으로 나눠 올리자고 제안하기',
+            detail: '금액을 쪼개서 팀장님 선에서 끝낼 수 있게 맞춥니다.',
+            styleTag: '편법 제안형',
+            reaction: '감사에서 "결재 한도를 피하려고 쪼갰다"는 지적을 받아 담당자 모두 경위서를 썼습니다.',
+            roleTakeaway: '규칙을 피해 가는 방법은 결국 기록에 남습니다.',
+          },
+        ],
+      },
+      {
+        id: 'admin-scene-3',
+        timeLabel: '오후 5:00',
+        title: '창고 정리 지시',
+        situation:
+          '팀장님이 창고가 꽉 찼다며 "3년 지난 회계 서류랑 2년 전 퇴사자 계약서 박스는 오늘 다 버려 달라"고 합니다. 그런데 회계 서류는 5년, 근로계약서는 3년 동안 보관하도록 법으로 정해져 있습니다.',
+        quoteAuthor: '총무팀장',
+        quoteText: '어차피 다시 볼 일 없잖아요. 오늘 파쇄 업체 부를게요.',
+        image: DESIGNER_TRACKS['admin-hr'].heroImage,
+        question: '팀장님께 어떻게 말할까요?',
+        choices: [
+          {
+            id: 'a3-propose',
+            title: '보관 기간이 지난 박스만 골라 버리고, 나머지는 근거와 함께 다른 보관 방법을 제안하기',
+            detail: '법으로 정한 보관 기간을 정리해 보여 드리고, 스캔 보관이나 외부 문서 창고를 대안으로 냅니다.',
+            styleTag: '대안 제시형',
+            reaction: '팀장님이 "몰랐네요, 덕분에 큰일 날 뻔했어요" 하며 스캔 보관을 바로 승인했습니다.',
+            roleTakeaway: '지시를 그냥 거절하지 않고 근거와 대안을 함께 드리는 것이 좋은 보고입니다.',
+          },
+          {
+            id: 'a3-obey',
+            title: '팀장님 지시이니 오늘 전부 파쇄하기',
+            detail: '보관 기간을 확인하지 않고 말씀대로 처리합니다.',
+            styleTag: '지시 이행형',
+            reaction: '다음 해 세무 조사에서 서류를 내지 못해 회사가 불이익을 받았습니다.',
+            roleTakeaway: '서류마다 법으로 정한 보관 기간이 있습니다. 확인 없이 버리면 되돌릴 수 없습니다.',
+          },
+          {
+            id: 'a3-keep',
+            title: '"전부 보관해야 해요" 하고 아무것도 버리지 않기',
+            detail: '보관 기간이 지난 서류까지 모두 그대로 둡니다.',
+            styleTag: '전부 보관형',
+            reaction: '창고 문제가 그대로 남아 팀장님이 같은 지시를 다음 주에 또 내렸습니다.',
+            roleTakeaway: '버려도 되는 것과 지켜야 하는 것을 나눠야 문제가 실제로 풀립니다.',
+          },
+        ],
+      },
+    ],
+  },
 }
 
 export function getExperienceResultSummary(roleId: ExperienceRoleId, chosenTags: string[]) {
@@ -293,6 +418,18 @@ export function getExperienceResultSummary(roleId: ExperienceRoleId, chosenTags:
         ? '빠진 조건을 먼저 묻고 균형을 맞추는 쪽이었어요.'
         : '시선과 분위기의 변화를 과감히 시도하는 쪽이었어요.',
       description: '조건을 먼저 묻고 모호한 요청을 선택지로 정리해 타협점을 찾는 일이 실무 디자이너의 하루입니다.',
+      tags: uniqueTags,
+    }
+  }
+
+  if (roleId === 'admin') {
+    const hasCoreFlow =
+      uniqueTags.includes('근거 확인형') || uniqueTags.includes('규정 안내형') || uniqueTags.includes('대안 제시형')
+    return {
+      headline: hasCoreFlow
+        ? '규칙을 지키면서 상대가 덜 곤란할 길을 찾는 쪽이었어요.'
+        : '요청을 빨리 끝내는 데 마음이 먼저 가는 쪽이었어요.',
+      description: '숫자와 서류를 확인하고, 규칙을 안내하면서 대안을 함께 내는 일이 경영·사무의 하루입니다.',
       tags: uniqueTags,
     }
   }

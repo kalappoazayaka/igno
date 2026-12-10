@@ -13,6 +13,8 @@ import {
 } from '@/workstation/data/experienceMode'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
 
+const ROLE_ORDER: ExperienceRoleId[] = ['design', 'sales', 'admin']
+
 interface ExperienceModeViewProps {
   roleId: ExperienceRoleId
   onSwitchRole: (next: ExperienceRoleId) => void
@@ -27,7 +29,8 @@ export function ExperienceModeView({
   onProceedToSimulation,
 }: ExperienceModeViewProps) {
   const scenario = EXPERIENCE_SCENARIOS[roleId]
-  const otherRoleId: ExperienceRoleId = roleId === 'design' ? 'sales' : 'design'
+  // The next family in the list, so "다른 직군도 체험하기" walks through all three
+  const otherRoleId: ExperienceRoleId = ROLE_ORDER[(ROLE_ORDER.indexOf(roleId) + 1) % ROLE_ORDER.length]
   const otherScenario = EXPERIENCE_SCENARIOS[otherRoleId]
 
   const [stepIdx, setStepIdx] = useState(0)
@@ -100,7 +103,7 @@ export function ExperienceModeView({
             role="tablist"
             aria-label="직군 체험 전환"
           >
-            {(['design', 'sales'] as const).map((id) => {
+            {ROLE_ORDER.map((id) => {
               const active = roleId === id
               return (
                 <button

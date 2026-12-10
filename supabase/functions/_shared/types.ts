@@ -1,6 +1,16 @@
-export type TrackId = 'uiux' | 'brand' | 'content' | 'sales-b2b' | 'sales-retail'
+export type TrackId =
+  | 'uiux'
+  | 'brand'
+  | 'content'
+  | 'sales-b2b'
+  | 'sales-retail'
+  | 'admin-finance'
+  | 'admin-fpa'
+  | 'admin-hr'
+  | 'admin-ga'
 
-export type TrackCategory = 'design' | 'sales'
+/** design: 디자인 · sales: 영업·영업관리 · admin: 경영·사무 */
+export type TrackCategory = 'design' | 'sales' | 'admin'
 
 export type TaskStatus = 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS' | 'SKIPPED'
 
@@ -88,11 +98,43 @@ export interface InboxEmailItem {
   bodyParagraphs: string[]
 }
 
+/**
+ * A raw ledger the candidate checks row by row (경영·사무: 3-Way Match, 법인카드, 입퇴사 서류…).
+ * It shows the data only, never which rows are wrong: finding them is the task.
+ */
+export interface AuditTable {
+  fileName: string
+  /** Column headers; the first column holds the row id. */
+  columns: string[]
+  rows: Array<{ id: string; cells: string[] }>
+  /** Columns shown right-aligned as figures (by index). */
+  numericColumns?: number[]
+  /** One line under the table: units, the date the ledger was pulled. */
+  note?: string
+}
+
+/** One figure the candidate works out and types in (가산세, 일할계산, 차이 금액…). */
+export interface NumericInputConfig {
+  label: string
+  unit: string
+  expected: number
+  /** How far the answer may be from the expected figure: 0 for 1원 단위 amounts. */
+  tolerance: number
+  /** The formula, shown under the input and on the result card. */
+  formula: string
+  placeholder?: string
+  step?: number
+}
+
 export interface SalesTaskConfig {
   inboxEmails?: InboxEmailItem[]
-  sandboxType?: 'crm-leads' | 'retail-accounts'
+  sandboxType?: 'crm-leads' | 'retail-accounts' | 'audit'
   calculatorType?: 'margin' | 'promo-roi'
-  inputMode?: 'select-targets' | 'quote-margin' | 'promo-roi' | 'negotiation-report'
+  inputMode?: 'select-targets' | 'quote-margin' | 'promo-roi' | 'negotiation-report' | 'numeric'
+  /** sandboxType 'audit': the ledger to check; with 'select-targets' its rows are the choices. */
+  auditTable?: AuditTable
+  /** inputMode 'numeric': the figure to work out. */
+  numericInput?: NumericInputConfig
   targetLabel?: string
   groundTruthTargetIds?: string[]
   defaultQuotePrice?: number
@@ -208,6 +250,11 @@ export interface SalesQuantitativeEval {
   submittedRoiPct?: number
   expectedRoiPct?: number
   roiPassed?: boolean
+  /** inputMode 'numeric': what was typed, what is right and whether it is within tolerance. */
+  numericValue?: number
+  expectedValue?: number
+  numericUnit?: string
+  numericPassed?: boolean
   formulaNote?: string
   summaryLine: string
 }
@@ -310,6 +357,7 @@ export interface TaskDraft {
   proposedPrice?: number | null
   discountRate?: number | null
   submittedRoiPct?: number | null
+  numericValue?: number | null
 }
 
 /**
@@ -382,6 +430,7 @@ export interface WorkdaySubmitAnswer {
     proposedPrice?: number | null
     discountRate?: number | null
     submittedRoiPct?: number | null
+    numericValue?: number | null
   }
   image?: { base64: string; mimeType: string; fileName: string; width: number; height: number } | null
 }

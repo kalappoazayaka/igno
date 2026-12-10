@@ -717,6 +717,7 @@ function readAnswer(raw: unknown): { answer: WorkdaySubmitAnswer; image: Workday
     proposedPrice: num(salesRaw.proposedPrice),
     discountRate: num(salesRaw.discountRate),
     submittedRoiPct: num(salesRaw.submittedRoiPct),
+    numericValue: num(salesRaw.numericValue),
   }
   let image: WorkdaySubmitAnswer['image'] = null
   const img = a.image as Record<string, unknown> | null | undefined
@@ -813,7 +814,7 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
     selectedOptionIds: answer.selectedOptionIds,
     rationale: answer.rationale,
     deliverableNotes: answer.deliverableNotes,
-    ...(category === 'sales' ? { sales: answer.sales } : {}),
+    ...(category !== 'design' ? { sales: answer.sales } : {}),
     image: image ? { fileName: image.fileName, width: image.width, height: image.height, mimeType: image.mimeType } : null,
   }
   const inserted = await db
@@ -844,7 +845,7 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
       category: 'SUBMIT',
       virtual_time: formatVirtualTime(submitMinute),
       stage_label: stage,
-      title: `${attempt}차 ${category === 'sales' ? '보고서·의사결정 제출' : '시안·의도 제출'}${image ? ' (첨부 이미지 포함)' : ''}`,
+      title: `${attempt}차 ${category === 'admin' ? '검수·기안 제출' : category === 'sales' ? '보고서·의사결정 제출' : '시안·의도 제출'}${image ? ' (첨부 이미지 포함)' : ''}`,
       detail: `선택안: ${options.map((o) => o.code).join(', ') || '없음'} · 의도 ${answer.rationale.trim().length}자${grading.salesEval ? ` · ${grading.salesEval.summaryLine}` : ''}`,
       status: 'PENDING',
       task_id: task.id,

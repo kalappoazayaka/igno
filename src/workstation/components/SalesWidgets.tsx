@@ -10,6 +10,7 @@ import {
   formatKrwShort,
 } from '@/workstation/data/salesData'
 import type {
+  AuditTable,
   InboxEmailItem,
   SalesQuantitativeEval,
   TaskDraft,
@@ -121,9 +122,110 @@ export function SalesInboxSwitcher({ emails }: { emails: InboxEmailItem[] }) {
 }
 
 /**
- * Interactive Dirty Data Sandbox Table (crm_leads_dirty.csv / retail_accounts_dirty.csv)
+ * The task's data table: a raw ledger to audit (경영·사무), or the sales tracks' dirty CSVs.
  */
 export function SalesDataSandbox({
+  sandboxType,
+  auditTable,
+  onLogAction,
+}: {
+  sandboxType: 'crm-leads' | 'retail-accounts' | 'audit'
+  auditTable?: AuditTable
+  onLogAction: (title: string, detail: string) => void
+}) {
+  if (sandboxType === 'audit') return auditTable ? <AuditSandbox table={auditTable} /> : null
+  return <DirtyDataSandbox sandboxType={sandboxType} onLogAction={onLogAction} />
+}
+
+/**
+ * A ledger shown as it came out of the system (ERP·HRMS·카드 관리시스템): no row is marked,
+ * finding what is wrong is the candidate's job. Search narrows it; nothing is changed.
+ */
+function AuditSandbox({ table }: { table: AuditTable }) {
+  const [query, setQuery] = useState('')
+  const numeric = new Set(table.numericColumns ?? [])
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return table.rows
+    return table.rows.filter((row) => row.cells.some((cell) => cell.toLowerCase().includes(q)))
+  }, [query, table.rows])
+
+  return (
+    <div className="border border-[var(--border)] bg-[var(--ivory)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)] px-3.5 py-2.5">
+        <div className="flex items-center gap-2">
+          <Filter className="h-3.5 w-3.5 text-[var(--charcoal)]" />
+          <span className="font-mono text-[11.5px] font-semibold text-[var(--charcoal)]">
+            DATA · {table.fileName}
+          </span>
+        </div>
+        <span className="tabular-nums text-[11px] text-[var(--muted)]">{table.rows.length}행 · 원본 그대로</span>
+      </div>
+
+      <div className="flex items-center gap-2 border-b border-[var(--border)] px-3.5 py-2">
+        <Search className="h-3.5 w-3.5 text-[var(--muted)]" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="ID, 거래처, 이름, 금액 검색..."
+          aria-label={`${table.fileName} 검색`}
+          className="w-full bg-transparent text-[12px] text-[var(--charcoal)] placeholder:text-[var(--stone)] focus:outline-none"
+        />
+      </div>
+
+      <div className="max-h-80 overflow-auto">
+        <table className="w-full min-w-[640px] border-collapse text-left text-[11.5px]">
+          <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] tracking-[0.04em] text-[var(--muted)]">
+            <tr className="border-b border-[var(--border)]">
+              {table.columns.map((col, i) => (
+                <th key={col} className={`px-2.5 py-2 font-medium ${numeric.has(i) ? 'text-right' : ''}`}>
+                  {col}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--border)]">
+            {rows.map((row) => (
+              <tr key={row.id}>
+                {row.cells.map((cell, i) => (
+                  <td
+                    key={i}
+                    className={`px-2.5 py-2 ${
+                      i === 0
+                        ? 'tabular-nums whitespace-nowrap font-semibold text-[var(--charcoal)]'
+                        : numeric.has(i)
+                          ? 'tabular-nums whitespace-nowrap text-right text-[var(--charcoal)]'
+                          : 'text-[var(--graphite)]'
+                    }`}
+                  >
+                    <GlossaryText text={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={table.columns.length} className="px-2.5 py-4 text-center text-[var(--muted)]">
+                  검색 결과가 없어요.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {table.note && (
+        <p className="border-t border-[var(--border)] px-3.5 py-2 text-[11px] text-[var(--muted)]">{table.note}</p>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Interactive Dirty Data Sandbox Table (crm_leads_dirty.csv / retail_accounts_dirty.csv)
+ */
+function DirtyDataSandbox({
   sandboxType,
   onLogAction,
 }: {
@@ -661,8 +763,14 @@ export function SalesReportInputs({
 
   if (cfg.inputMode === 'select-targets') {
     const selected = draft.selectedTargetIds ?? []
-    const items =
-      cfg.sandboxType === 'retail-accounts'
+    const audit = cfg.sandboxType === 'audit' ? cfg.auditTable : undefined
+    const items = audit
+      ? audit.rows.map((r) => ({
+          id: r.id,
+          title: `${r.id} · ${r.cells[1] ?? ''}`,
+          sub: r.cells.slice(2, 4).filter((c) => c && c !== '—').join(' · '),
+        }))
+      : cfg.sandboxType === 'retail-accounts'
         ? RETAIL_ACCOUNTS_DIRTY.filter((r) => !r.anomalyTypes.includes('duplicate')).map((r) => ({
             id: r.account_id,
             title: `${r.account_id} · ${r.account_name}`,
@@ -687,6 +795,11 @@ export function SalesReportInputs({
           <span className="text-[13px] font-semibold text-[var(--charcoal)]">
             정량 검증 · {cfg.targetLabel || '대상 ID 선택'} <span className="text-[var(--revise)]">*</span>
           </span>
+          {audit ? (
+            <span className="tabular-nums text-[11.5px] font-semibold text-[var(--charcoal)]">
+              {selected.length}건 선택됨
+            </span>
+          ) : (
           <span
             className={`tabular-nums text-[11.5px] font-semibold ${
               selected.length === targetCount
@@ -699,8 +812,18 @@ export function SalesReportInputs({
             {selected.length} / {targetCount}곳 선택됨
             {selected.length > targetCount ? ' (초과 선택 시 정확도 감점)' : ''}
           </span>
+          )}
         </div>
 
+        {audit ? (
+          <p className="mb-3 border-l-2 border-[var(--charcoal)]/40 bg-[var(--ivory)] px-2.5 py-1.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+            <strong className="font-semibold text-[var(--charcoal)]">적출률 계산 방식:</strong>{' '}
+            <code className="bg-[var(--sand)] px-1 py-0.5 text-[11px] text-[var(--charcoal)]">
+              맞게 고른 수 ÷ max(내가 고른 수, 정답 수) × 100
+            </code>{' '}
+            · 정답이 몇 건인지는 알려 주지 않아요. 놓친 건도, 잘못 고른 건도 감점이에요.
+          </p>
+        ) : (
         <p className="mb-3 border-l-2 border-[var(--charcoal)]/40 bg-[var(--ivory)] px-2.5 py-1.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
           <strong className="font-semibold text-[var(--charcoal)]">정확도 계산 방식:</strong>{' '}
           <code className="bg-[var(--sand)] px-1 py-0.5 text-[11px] text-[var(--charcoal)]">
@@ -709,6 +832,7 @@ export function SalesReportInputs({
           (예: {targetCount}개 중 {targetCount - 1}개 정답 · 1개 오답 시{' '}
           {Math.round(((targetCount - 1) / targetCount) * 100)}%)
         </p>
+        )}
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {items.map((item) => {
@@ -808,6 +932,43 @@ export function SalesReportInputs({
     )
   }
 
+  if (cfg.inputMode === 'numeric' && cfg.numericInput) {
+    const ni = cfg.numericInput
+    const value = draft.numericValue
+    return (
+      <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/40 p-4">
+        <label htmlFor="admin-numeric-value" className="block text-[13px] font-semibold text-[var(--charcoal)]">
+          정량 검증 · {ni.label} ({ni.unit}) <span className="text-[var(--revise)]">*</span>
+        </label>
+        <p className="mt-1 text-[11.5px] text-[var(--muted)]">
+          계산식: <code className="bg-[var(--ivory)] px-1 py-0.5"><GlossaryText text={ni.formula} /></code>{' '}
+          ({ni.tolerance ? `±${ni.tolerance.toLocaleString('ko-KR')}${ni.unit}까지 인정` : '오차 없이 맞아야 해요'})
+        </p>
+        <div className="mt-2.5 flex items-center gap-2">
+          <input
+            id="admin-numeric-value"
+            type="number"
+            inputMode="decimal"
+            step={ni.step ?? 1}
+            placeholder={ni.placeholder}
+            value={value ?? ''}
+            onChange={(e) =>
+              onUpdateDraft({ numericValue: e.target.value === '' ? null : Number(e.target.value) })
+            }
+            className="igno-input max-w-[220px] tabular-nums"
+          />
+          <span className="text-[13px] font-semibold text-[var(--charcoal)]">{ni.unit}</span>
+          {typeof value === 'number' && Number.isFinite(value) && (
+            <span className="tabular-nums text-[11.5px] text-[var(--muted)]">
+              = {value.toLocaleString('ko-KR')}
+              {ni.unit}
+            </span>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   if (cfg.inputMode === 'promo-roi') {
     const roiVal = draft.submittedRoiPct ?? ''
     const tol = overrideRoiTolerancePct ?? cfg.roiTolerancePct ?? 2.0
@@ -872,6 +1033,12 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
           <StatusChip
             status={salesEval.marginPassed ? 'PASS' : 'REVISE'}
             label={salesEval.marginPassed ? '마진 25% PASS' : '마진 기준 미달'}
+          />
+        )}
+        {typeof salesEval.numericPassed === 'boolean' && (
+          <StatusChip
+            status={salesEval.numericPassed ? 'PASS' : 'REVISE'}
+            label={salesEval.numericPassed ? '수치 일치 PASS' : '수치 불일치'}
           />
         )}
         {typeof salesEval.roiPassed === 'boolean' && (

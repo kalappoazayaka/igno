@@ -5,10 +5,11 @@ import { TimeMark, TierMark } from '@/workstation/components/TrackGuide'
 import { TRACK_GUIDES, formatMinutes, getFamilyGuide } from '@/workstation/data/trackGuide'
 import type { TrackCategory } from '@/workstation/types/simulation'
 
-/** The two job families, in the order they are offered. */
+/** The job families, in the order they are offered. */
 export const JOB_FAMILIES: Array<{ id: TrackCategory; label: string }> = [
   { id: 'design', label: '디자인' },
   { id: 'sales', label: '영업 · 영업관리' },
+  { id: 'admin', label: '경영 · 사무' },
 ]
 
 export const tracksOf = (family: TrackCategory) => TRACK_LIST.filter((t) => (t.category ?? 'design') === family)
@@ -67,7 +68,7 @@ export function JobFamilyView({ serverStatus, onPick }: JobFamilyViewProps) {
         </p>
       </section>
 
-      <ul className="mt-12 grid gap-5 md:grid-cols-2" aria-label="직무군">
+      <ul className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="직무군">
         {JOB_FAMILIES.map((family) => {
           const tracks = tracksOf(family.id)
           return (
