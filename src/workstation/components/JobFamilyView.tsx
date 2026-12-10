@@ -16,10 +16,7 @@ interface JobFamilyViewProps {
   onPick: (family: TrackCategory) => void
 }
 
-/**
- * First step of clocking in: pick the job family. The sub-roles come next (OnboardingView).
- * The sales family runs on the PINEFROST design system, design on IGNO's own.
- */
+/** First step of clocking in: pick the job family. The sub-roles come next (OnboardingView). */
 export function JobFamilyView({ serverStatus, onPick }: JobFamilyViewProps) {
   const openingRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)

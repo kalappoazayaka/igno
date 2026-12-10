@@ -385,25 +385,6 @@ export default function App() {
     return map
   }, [session, activeTrack])
 
-  // Each job family has its own design system: sales runs on PINEFROST (src/workstation/pinefrost.css),
-  // design on IGNO's. The family is the one on screen: the workday's track, the exam's, the
-  // preview's, or the one picked during onboarding.
-  const themeFamily: TrackCategory | null =
-    VERIFY_CODE !== null
-      ? null
-      : view === 'experience'
-        ? experienceRole
-        : view === 'exam' && pendingCandidate
-          ? (DESIGNER_TRACKS[pendingCandidate.trackId]?.category ?? 'design')
-          : session && activeTrack && view !== 'onboarding'
-            ? (activeTrack.category ?? 'design')
-            : family
-  useEffect(() => {
-    const root = document.documentElement
-    if (themeFamily === 'sales') root.dataset.ui = 'pinefrost'
-    else delete root.dataset.ui
-  }, [themeFamily])
-
   const allTasksPassed = useMemo(() => {
     if (!activeTrack) return false
     return activeTrack.tasks.every((t) => taskStatuses[t.id] === 'PASS')

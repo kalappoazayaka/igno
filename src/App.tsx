@@ -4,14 +4,6 @@ import { AppIcon, ConstructionMark, Lockup, LogoMark } from './components/brand'
 import { attachLightField } from './lightField'
 import ThemeToggle from './components/ThemeToggle'
 import { DarkModeSpec } from './guide/DarkModeSpec'
-import {
-  PinefrostCompare,
-  PinefrostControls,
-  PinefrostElevation,
-  PinefrostMaterials,
-  PinefrostRamps,
-  pinefrostRules,
-} from './guide/PinefrostSpec'
 
 const chapters = [
   { id: 'brand', no: '01', title: 'Brand' },
@@ -24,7 +16,6 @@ const chapters = [
   { id: 'components', no: '08', title: 'Components' },
   { id: 'app-icon', no: '09', title: 'App Icon' },
   { id: 'applications', no: '10', title: 'Applications' },
-  { id: 'pinefrost', no: '11', title: 'PINEFROST' },
 ]
 
 const principles = [
@@ -1381,45 +1372,6 @@ export default function App() {
             </div>
             <span className="overline muted">Business card · 90 × 50 mm</span>
           </div>
-        </Chapter>
-
-        <Chapter
-          id="pinefrost"
-          no="11"
-          kicker="Sales design system"
-          title="영업 직무군의 PINEFROST"
-          lede="영업 직무군은 PINEFROST 화면에서 일합니다. 글꼴과 화면 구조는 IGNO와 같고 색과 재질이 다릅니다."
-        >
-          <Block label="11.1 Two systems" title="두 시스템 비교">
-            <PinefrostCompare />
-          </Block>
-
-          <Block label="11.2 Color" title="네 가지 색" note="Frost가 넓게 깔리고 Ember는 3%를 넘지 않습니다.">
-            <PinefrostRamps />
-          </Block>
-
-          <Block label="11.3 Material" title="여섯 가지 재질" note="다크 모드에서는 서리 유리가 연기 유리로 바뀝니다.">
-            <PinefrostMaterials />
-          </Block>
-
-          <Block label="11.4 Elevation" title="깊이">
-            <PinefrostElevation />
-          </Block>
-
-          <Block label="11.5 Controls" title="버튼과 입력" note="누르면 튀어나온 면이 들어갑니다.">
-            <PinefrostControls />
-          </Block>
-
-          <Block label="11.6 Rules" title="지킬 것">
-            <div className="panel-grid grid-4">
-              {pinefrostRules.map((item) => (
-                <div className="rule glass" data-lit key={item.no}>
-                  <span className="principle-no">{item.no}</span>
-                  <p>{item.body}</p>
-                </div>
-              ))}
-            </div>
-          </Block>
         </Chapter>
 
         <footer className="book-footer" data-spot>
