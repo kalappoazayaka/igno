@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Header } from '@/workstation/components/Header'
 import { OnboardingView } from '@/workstation/components/OnboardingView'
-import { JobFamilyView } from '@/workstation/components/JobFamilyView'
+import { JobFamilyView, tracksOf } from '@/workstation/components/JobFamilyView'
 import { ExperienceModeView } from '@/workstation/components/ExperienceModeView'
 import { EntranceExamView } from '@/workstation/components/EntranceExamView'
 import { WorkspaceView } from '@/workstation/components/WorkspaceView'
@@ -163,12 +163,6 @@ function getInitialExperienceFromUrl(): { isExperience: boolean; role: TrackCate
   return { isExperience: false, role: 'design' }
 }
 
-/** The sub-role offered first when a family's experience leads into the real workday. */
-const FIRST_TRACK_OF: Record<TrackCategory, TrackId> = {
-  design: 'uiux',
-  sales: 'sales-b2b',
-  admin: 'admin-finance',
-}
 
 export default function App() {
   const [initialTrackId, setInitialTrackId] = useState<TrackId | undefined>(() => getInitialTrackFromUrl())
@@ -768,7 +762,8 @@ export default function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }}
             onProceedToSimulation={(role) => {
-              setInitialTrackId(FIRST_TRACK_OF[role])
+              // The family's easiest sub-role is offered first
+              setInitialTrackId(tracksOf(role)[0].id)
               setFamily(role)
               setView('onboarding')
               window.scrollTo({ top: 0, behavior: 'smooth' })
