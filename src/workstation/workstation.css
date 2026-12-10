@@ -1579,6 +1579,12 @@
     flex-basis: calc(50% - 10px);
   }
 }
+@media (min-width: 1024px) {
+  /* A full-width row (job families): two cards and a wider peek of the third */
+  .ws-slider[data-wide] .ws-slider-item {
+    flex-basis: 38%;
+  }
+}
 .ws-slider-dots {
   display: flex;
   align-items: center;

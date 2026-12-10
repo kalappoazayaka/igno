@@ -6,6 +6,8 @@ interface CardSliderProps {
   label: string
   /** The card to bring into view when it changes (the picked track). */
   focusIndex?: number
+  /** The row spans the whole page (job families): narrower cards on wide screens. */
+  wide?: boolean
   children: ReactNode
 }
 
@@ -16,7 +18,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
  * dots everywhere, arrow keys between the cards. The row snaps to a card and lets the next one peek
  * in, so it reads as more to see.
  */
-export function CardSlider({ label, focusIndex, children }: CardSliderProps) {
+export function CardSlider({ label, focusIndex, wide, children }: CardSliderProps) {
   const items = Children.toArray(children)
   const count = items.length
   const trackRef = useRef<HTMLUListElement>(null)
@@ -119,7 +121,7 @@ export function CardSlider({ label, focusIndex, children }: CardSliderProps) {
   const canNext = activeStop < stops.length - 1
 
   return (
-    <div role="region" aria-roledescription="carousel" aria-label={label} className="ws-slider">
+    <div role="region" aria-roledescription="carousel" aria-label={label} className="ws-slider" data-wide={wide || undefined}>
       <ul ref={trackRef} className="ws-slider-track" data-count={count} onKeyDown={onKeyDown}>
         {items.map((item, i) => (
           <li key={i} className="ws-slider-item" aria-roledescription="slide" aria-label={`${i + 1} / ${count}`}>
