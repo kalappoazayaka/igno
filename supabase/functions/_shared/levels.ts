@@ -249,10 +249,11 @@ export function getTaskLevelChallenge(taskId: string, level: CompetencyLevel): s
   return level === 4 ? (lv4Challenges[taskId] ?? null) : (lv3Challenges[taskId] ?? null)
 }
 
-/* ---------- Difficulty: where the pass line sits ----------
- * The candidate picks how strict the pass line is and can change it at any time. It moves
- * only what counts as a pass; the competency scores are worked out the same way in every
- * mode, so an easy-mode certificate does not show inflated numbers.
+/* ---------- Difficulty: the pass line, and the task itself ----------
+ * The candidate picks the difficulty and can change it at any time. Here it moves what counts
+ * as a pass; taskDifficulty.ts changes the task (쉬움: steps and one trap option fewer,
+ * 어려움: one more condition and no helpers). The competency scores are worked out the same
+ * way in every mode, so an easy-mode certificate does not show inflated numbers.
  */
 
 export interface DifficultyModeProfile {
@@ -266,7 +267,7 @@ export const DIFFICULTY_MODES: Record<DifficultyMode, DifficultyModeProfile> = {
   easy: {
     id: 'easy',
     label: '쉬움',
-    summary: '판단 근거 글자 수 기준을 낮추고, 다뤄야 할 조건 수를 줄이고, 레벨 추가 미션은 선택으로 바꿔요.',
+    summary: '과제마다 풀이 순서를 보여 주고 함정 선택지 하나를 빼요. 글자 수·조건 기준도 낮추고 레벨 추가 미션은 선택이에요.',
   },
   normal: {
     id: 'normal',
@@ -276,7 +277,7 @@ export const DIFFICULTY_MODES: Record<DifficultyMode, DifficultyModeProfile> = {
   hard: {
     id: 'hard',
     label: '어려움',
-    summary: '글자 수 기준과 다뤄야 할 조건 수를 늘리고, 최선의 선택지만 인정해요.',
+    summary: '과제마다 조건이 하나 늘고 팁·계산식·계산기·표 표시를 숨겨요. 글자 수 기준을 올리고 최선의 선택지만 인정해요.',
   },
 }
 

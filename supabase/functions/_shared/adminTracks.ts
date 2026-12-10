@@ -9,14 +9,13 @@ import type { DesignerTrack, EntranceExamQuestion, TrackId } from './types.ts'
  * eight friction events and the templates. Every figure below is worked out so the ledgers,
  * the briefs and the graded answers agree to the won.
  *
- * The workday is set in the manual's closing week (주식회사 이그노테크, 2026년 12월). Dates carry
- * no weekday: the manual's "12월 8일 월요일" is a Tuesday in 2026.
+ * The workday is set in the manual's closing week (2026년 12월), each track at its own company
+ * (MOSAIC Commerce, QUILL Software, OAKRIDGE Foods, MERIDIAN Trading). Dates carry no
+ * weekday: the manual's "12월 8일 월요일" is a Tuesday in 2026.
  */
 
 const BASE_URL = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
 const asset = (file: string) => `${BASE_URL}images/${file}`
-
-const COMPANY = '주식회사 이그노테크'
 
 /** The four competency scores, named after the manual's rubric (규정 30 · 데이터 25 · 문서 20 · 조율 15). */
 const ADMIN_COMPETENCY_LABELS = {
@@ -47,11 +46,11 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
     code: 'TRACK 06 · FINANCE & ACCOUNTING',
     title: '재무 · 회계',
     englishTitle: 'Finance & Accounting · P2P · R2R',
-    company: COMPANY,
+    company: 'MOSAIC Commerce',
     teamName: '경영지원본부 재무회계팀',
     leadName: '정해린',
     leadTitle: '회계팀장',
-    leadEmail: 'haerin.jung@ignotech.co.kr',
+    leadEmail: 'haerin.jung@mosaic-commerce.kr',
     leadAvatar: asset('lead-admin-finance.jpg'),
     heroImage: asset('brief-admin-finance-ref.jpg'),
     summary:
@@ -67,8 +66,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         shortLabel: '매입 12건 3-Way Match 검수',
         channel: 'EMAIL',
         senderName: '정해린 회계팀장',
-        senderRole: '재무회계팀 · 주식회사 이그노테크',
-        senderEmail: 'haerin.jung@ignotech.co.kr',
+        senderRole: '재무회계팀 · MOSAIC Commerce',
+        senderEmail: 'haerin.jung@mosaic-commerce.kr',
         subject: '[오전 지시] 11월 매입 12건 3-Way Match 검수 후 지급 대상 확정',
         summary:
           '11월 매입 12건(P2P-01~12)의 발주서(PO)·검수(GR)·세금계산서(IV)를 대조해, 그대로 지급하면 안 되는 건을 골라 보류(Hold)·알림(Alert)·불공제로 나누세요.',
@@ -131,8 +130,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               id: 'fa-mail-1',
               tag: '팀장 지시',
               senderName: '정해린 회계팀장',
-              senderRole: '재무회계팀 · 주식회사 이그노테크',
-              senderEmail: 'haerin.jung@ignotech.co.kr',
+              senderRole: '재무회계팀 · MOSAIC Commerce',
+              senderEmail: 'haerin.jung@mosaic-commerce.kr',
               time: '오전 09:02',
               subject: '[지시] 11월 매입 12건 검수 — 일치 건만 이체 리스트로',
               bodyParagraphs: [
@@ -145,7 +144,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               tag: '마감 임박 법정 알림',
               senderName: '전자결재 시스템',
               senderRole: '법정 캘린더 · 자동 알림',
-              senderEmail: 'noreply@ignotech.co.kr',
+              senderEmail: 'noreply@mosaic-commerce.kr',
               time: '오전 09:00',
               subject: '[D-day] 11월 공급분 전자세금계산서 발급 · 원천세 신고·납부 마감 (12/10)',
               bodyParagraphs: [
@@ -188,7 +187,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'SLACK',
         senderName: '정해린 회계팀장',
         senderRole: '재무회계팀 · #close-202611',
-        senderEmail: 'haerin.jung@ignotech.co.kr',
+        senderEmail: 'haerin.jung@mosaic-commerce.kr',
         subject: '[결산 Cut-off] 11월 법인카드 청구명세서와 전표 합계 1원 단위 대사',
         summary:
           '카드사 청구명세서(10건)와 전표가 맞지 않습니다. 줄마다 대조해 차이 금액을 1원 단위로 구하고 차이가 난 승인 건과 조치를 정리하세요.',
@@ -364,7 +363,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'APPROVAL',
         senderName: '정해린 회계팀장',
         senderRole: '최종 결재 · 재무회계팀',
-        senderEmail: 'haerin.jung@ignotech.co.kr',
+        senderEmail: 'haerin.jung@mosaic-commerce.kr',
         subject: '[최종 검수] 이체 리스트 상신 전 셀프 체크와 오늘 EOD 보고',
         summary:
           '오늘 이체 리스트를 최종 상신하기 전에 셀프 체크리스트로 검수하고 처리·보류·내일 마감 건을 EOD 보고로 정리하세요.',
@@ -425,11 +424,11 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
     code: 'TRACK 07 · FP&A',
     title: '경영기획 · FP&A',
     englishTitle: 'Financial Planning & Analysis',
-    company: COMPANY,
+    company: 'QUILL Software',
     teamName: '경영지원본부 경영기획팀',
     leadName: '한서윤',
     leadTitle: '경영기획팀장',
-    leadEmail: 'seoyun.han@ignotech.co.kr',
+    leadEmail: 'seoyun.han@quill-soft.kr',
     leadAvatar: asset('lead-admin-fpa.jpg'),
     heroImage: asset('brief-admin-fpa-ref.jpg'),
     summary:
@@ -445,8 +444,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         shortLabel: '설명할 차이 계정 고르기',
         channel: 'EMAIL',
         senderName: '한서윤 경영기획팀장',
-        senderRole: '경영기획팀 · 주식회사 이그노테크',
-        senderEmail: 'seoyun.han@ignotech.co.kr',
+        senderRole: '경영기획팀 · QUILL Software',
+        senderEmail: 'seoyun.han@quill-soft.kr',
         subject: '[오전 지시] 11월 손익 Plan vs Actual — 경영회의에서 설명할 계정 선별',
         summary:
           '11월 확정 손익(PL-01~10)에서 계획 대비 차이가 10백만 원 이상이면서 5% 이상인 계정만 골라 경영회의 설명 대상으로 올리세요.',
@@ -508,8 +507,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               id: 'fp-mail-1',
               tag: '팀장 지시',
               senderName: '한서윤 경영기획팀장',
-              senderRole: '경영기획팀 · 주식회사 이그노테크',
-              senderEmail: 'seoyun.han@ignotech.co.kr',
+              senderRole: '경영기획팀 · QUILL Software',
+              senderEmail: 'seoyun.han@quill-soft.kr',
               time: '오전 09:03',
               subject: '[지시] 11월 차이 계정 선별 후 원인 분해까지',
               bodyParagraphs: [
@@ -522,7 +521,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               tag: '마감 임박 알림',
               senderName: '전자결재 시스템',
               senderRole: '사내 캘린더 · 자동 알림',
-              senderEmail: 'noreply@ignotech.co.kr',
+              senderEmail: 'noreply@quill-soft.kr',
               time: '오전 09:00',
               subject: '[D-day] 11월 월간 경영실적 보고 — 경영회의 상정',
               bodyParagraphs: [
@@ -563,7 +562,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'SLACK',
         senderName: '한서윤 경영기획팀장',
         senderRole: '경영기획팀 · #fpa-monthly',
-        senderEmail: 'seoyun.han@ignotech.co.kr',
+        senderEmail: 'seoyun.han@quill-soft.kr',
         subject: '[원인 분해] 매출 -42백만 원, 일시적인 것과 구조적인 것을 나눠 주세요',
         summary:
           '매출이 계획보다 42백만 원(-6.2%) 적습니다. 영업팀이 보내온 사유로 일시적 요인을 떼어 내고 남는 구조적 차이를 백만 원 단위로 구하세요.',
@@ -640,7 +639,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'URGENT_ALERT',
         senderName: '마케팅팀 서도현 팀장 · 한서윤 팀장',
         senderRole: '예산 갈등 · #budget-2027q1',
-        senderEmail: 'dohyun.seo@ignotech.co.kr',
+        senderEmail: 'dohyun.seo@quill-soft.kr',
         subject: '[돌발] 마케팅팀 "1분기 예산 전년 대비 40% 증액 아니면 목표 못 맞춘다"',
         summary:
           '마케팅팀이 1분기 예산을 전년 동기 150백만 원에서 210백만 원(+40%)으로 올려 달라고 합니다. 전사 판관비 지침은 +10%(165백만 원)입니다. 채널 데이터로 절충안을 만들고 회신하세요.',
@@ -708,7 +707,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'APPROVAL',
         senderName: '한서윤 경영기획팀장',
         senderRole: '경영회의 상정 · 경영기획팀',
-        senderEmail: 'seoyun.han@ignotech.co.kr',
+        senderEmail: 'seoyun.han@quill-soft.kr',
         subject: '[최종 보고] 11월 경영실적 Plan vs Actual 1페이지 요약',
         summary:
           '오늘 분석을 경영진이 1분 안에 읽고 결정할 수 있는 1페이지 보고서로 정리하세요. 첫 문장에 결론, 이어서 원인, 마지막에 승인 요청 사항입니다.',
@@ -769,11 +768,11 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
     code: 'TRACK 08 · HR & PAYROLL',
     title: '인사 · 급여 · 노무',
     englishTitle: 'HR Operations & Payroll',
-    company: COMPANY,
+    company: 'OAKRIDGE Foods',
     teamName: '경영지원본부 인사팀',
     leadName: '오지훈',
     leadTitle: '인사팀장',
-    leadEmail: 'jihoon.oh@ignotech.co.kr',
+    leadEmail: 'jihoon.oh@oakridge-foods.kr',
     leadAvatar: asset('lead-admin-hr.jpg'),
     heroImage: asset('brief-admin-hr-ref.jpg'),
     summary:
@@ -789,8 +788,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         shortLabel: '11월 입·퇴사자 서류 점검',
         channel: 'EMAIL',
         senderName: '오지훈 인사팀장',
-        senderRole: '인사팀 · 주식회사 이그노테크',
-        senderEmail: 'jihoon.oh@ignotech.co.kr',
+        senderRole: '인사팀 · OAKRIDGE Foods',
+        senderEmail: 'jihoon.oh@oakridge-foods.kr',
         subject: '[오전 지시] 11월 입·퇴사자 10명 체크리스트 점검 — 누락 건 오늘 조치',
         summary:
           '11월 입·퇴사자 10명(HR-01~10)의 근로계약서, 4대보험 신고, 서약·동의서, 자산 반납과 퇴직금 처리를 확인해 오늘 조치가 필요한 사람을 고르세요.',
@@ -852,8 +851,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               id: 'hr-mail-1',
               tag: '팀장 지시',
               senderName: '오지훈 인사팀장',
-              senderRole: '인사팀 · 주식회사 이그노테크',
-              senderEmail: 'jihoon.oh@ignotech.co.kr',
+              senderRole: '인사팀 · OAKRIDGE Foods',
+              senderEmail: 'jihoon.oh@oakridge-foods.kr',
               time: '오전 09:04',
               subject: '[지시] 입·퇴사자 체크리스트 — 법정 기한 먼저',
               bodyParagraphs: [
@@ -866,7 +865,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               tag: '마감 임박 법정 알림',
               senderName: '전자결재 시스템',
               senderRole: '법정 캘린더 · 자동 알림',
-              senderEmail: 'noreply@ignotech.co.kr',
+              senderEmail: 'noreply@oakridge-foods.kr',
               time: '오전 09:00',
               subject: '[D-day] 11월 지급분 원천세 신고·납부 (12/10) · [D-5] 4대보험 취득·상실신고 (12/15)',
               bodyParagraphs: [
@@ -906,7 +905,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'SLACK',
         senderName: '오지훈 인사팀장',
         senderRole: '인사팀 · #payroll-202612',
-        senderEmail: 'jihoon.oh@ignotech.co.kr',
+        senderEmail: 'jihoon.oh@oakridge-foods.kr',
         subject: '[급여 검증] 11월 18일 입사자 소급분이 월급 전액으로 들어가 있어요',
         summary:
           '11월 급여 마감(11/15) 뒤 입사한 사람의 11월분은 12월 급여에 소급해 줍니다. 급여대장을 보고 잘못 입력된 소급분을 일할계산으로 다시 구하세요.',
@@ -1078,7 +1077,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'APPROVAL',
         senderName: '오지훈 인사팀장',
         senderRole: '최종 결재 · 인사팀',
-        senderEmail: 'jihoon.oh@ignotech.co.kr',
+        senderEmail: 'jihoon.oh@oakridge-foods.kr',
         subject: '[최종 검수] 급여대장 재무팀 전달 · 이번 주 마감 일정 EOD 보고',
         summary:
           '고친 급여대장을 재무팀에 넘기고, 이번 주 법정 마감(12/12 금품청산, 12/15 4대보험)과 오늘 처리한 일을 EOD로 보고하세요. 급여대장은 민감정보입니다.',
@@ -1139,11 +1138,11 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
     code: 'TRACK 09 · GENERAL AFFAIRS',
     title: '총무 · 사무행정',
     englishTitle: 'General Affairs & Office Administration',
-    company: COMPANY,
+    company: 'MERIDIAN Trading',
     teamName: '경영지원본부 총무팀',
     leadName: '문가영',
     leadTitle: '총무팀장',
-    leadEmail: 'gayoung.moon@ignotech.co.kr',
+    leadEmail: 'gayoung.moon@meridian-trade.kr',
     leadAvatar: asset('lead-admin-ga.jpg'),
     heroImage: asset('brief-admin-ga-ref.jpg'),
     summary:
@@ -1159,8 +1158,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         shortLabel: '11월 법인카드 12건 검수',
         channel: 'EMAIL',
         senderName: '문가영 총무팀장',
-        senderRole: '총무팀 · 주식회사 이그노테크',
-        senderEmail: 'gayoung.moon@ignotech.co.kr',
+        senderRole: '총무팀 · MERIDIAN Trading',
+        senderEmail: 'gayoung.moon@meridian-trade.kr',
         subject: '[오전 지시] 11월 법인카드 사용분 12건 규정 검수 — 반려·소명 대상 선별',
         summary:
           '11월 법인카드 사용 12건(CD-01~12)을 법인카드 규정으로 검수해, 반려하거나 소명·환수를 요청해야 할 건을 고르세요.',
@@ -1222,8 +1221,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               id: 'ga-mail-1',
               tag: '팀장 지시',
               senderName: '문가영 총무팀장',
-              senderRole: '총무팀 · 주식회사 이그노테크',
-              senderEmail: 'gayoung.moon@ignotech.co.kr',
+              senderRole: '총무팀 · MERIDIAN Trading',
+              senderEmail: 'gayoung.moon@meridian-trade.kr',
               time: '오전 09:05',
               subject: '[지시] 법인카드 검수 후 복합기 품의서까지',
               bodyParagraphs: [
@@ -1236,7 +1235,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               tag: '마감 임박 알림',
               senderName: '전자결재 시스템',
               senderRole: '사내 캘린더 · 자동 알림',
-              senderEmail: 'noreply@ignotech.co.kr',
+              senderEmail: 'noreply@meridian-trade.kr',
               time: '오전 09:00',
               subject: '[지연] 11월 법인카드 증빙 수취 마감(12/5) 경과 · 미결 결재함 3건',
               bodyParagraphs: [
@@ -1279,7 +1278,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'SLACK',
         senderName: '문가영 총무팀장',
         senderRole: '총무팀 · #ga-desk',
-        senderEmail: 'gayoung.moon@ignotech.co.kr',
+        senderEmail: 'gayoung.moon@meridian-trade.kr',
         subject: '[품의] 2027년 복합기 임대 갱신·1대 추가 — 견적 3부로 품의서 올려 주세요',
         summary:
           '견적 3부를 비교해 2027년 복합기 임대 업체를 고르고 연간 소요 예산을 계산해 위임전결 규정에 맞는 결재선으로 품의서를 올리세요.',
@@ -1369,7 +1368,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'URGENT_ALERT',
         senderName: '마케팅팀 이준수 과장',
         senderRole: '현업 요청 · #ga-desk',
-        senderEmail: 'junsu.lee@ignotech.co.kr',
+        senderEmail: 'junsu.lee@meridian-trade.kr',
         subject: '[돌발] "380만 원 외주 영상 용역, 팀장 전결로 오늘 바로 올려 주세요"',
         summary:
           '마케팅팀이 380만 원 외주 영상 제작 용역 계약 품의서를 팀장 전결로, 법무·재무 합의 없이 오늘 상신해 달라고 재촉합니다. 위임전결 규정에 맞게 결재선을 고쳐 안내하세요.',
@@ -1437,7 +1436,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         channel: 'APPROVAL',
         senderName: '문가영 총무팀장',
         senderRole: '창고 정리 · 총무팀',
-        senderEmail: 'gayoung.moon@ignotech.co.kr',
+        senderEmail: 'gayoung.moon@meridian-trade.kr',
         subject: '[지시] "창고가 꽉 찼어요. 3년 지난 전표랑 2년 전 퇴사자 계약서 박스는 오늘 다 파쇄해 주세요"',
         summary:
           '팀장이 창고 공간이 모자란다며 문서 박스 파쇄를 지시했습니다. 박스 8개(BX-01~08)의 보존연한을 법령으로 확인해 폐기 절차에 올릴 수 있는 박스만 고르고, 보존 기간이 남은 박스는 근거와 대안을 들어 보고하세요.',

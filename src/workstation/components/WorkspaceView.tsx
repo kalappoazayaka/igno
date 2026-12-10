@@ -38,7 +38,7 @@ import {
   SalesMiniCalculator,
   SalesReportInputs,
 } from '@/workstation/components/SalesWidgets'
-import { DifficultyPicker, SkipAdviceCard, SkipOffer } from '@/workstation/components/SkipAndDifficulty'
+import { DifficultyPicker, SkipAdviceCard, SkipOffer, DifficultyGuideCard } from '@/workstation/components/SkipAndDifficulty'
 import { GlossaryList, GlossaryText } from '@/workstation/components/Glossary'
 import { glossaryTermsIn } from '@/workstation/data/glossary'
 import type {
@@ -201,7 +201,9 @@ export function WorkspaceView({
   const rules = getPassRules(gamification.currentLevel, difficultyMode)
   const activeSkip = session.skips?.[activeTask.id] ?? null
   const xpProgress = getXpProgressToNextLevel(gamification.xp, gamification.currentLevel)
-  const levelHint = getTaskLevelHint(activeTask.id, gamification.currentLevel)
+  const guide = activeTask.difficultyGuide
+  // 어려움 hides the tips; 쉬움 shows its steps instead of hiding anything
+  const levelHint = guide?.mode === 'hard' ? null : getTaskLevelHint(activeTask.id, gamification.currentLevel)
   const levelChallenge = getTaskLevelChallenge(activeTask.id, gamification.currentLevel)
   // The workplace terms this task's brief, options and prompts use
   const taskTerms = glossaryTermsIn([
@@ -216,6 +218,7 @@ export function WorkspaceView({
     ...(activeTask.salesConfig?.inboxEmails ?? []).flatMap((e) => [e.subject, ...e.bodyParagraphs]),
     levelHint ?? '',
     levelChallenge ?? '',
+    ...(guide?.steps ?? []),
   ])
 
   const latestSubmission = submissions.length > 0 ? submissions[submissions.length - 1] : null
@@ -589,11 +592,16 @@ export function WorkspaceView({
                       className="flex items-baseline gap-4 border-b border-[var(--border)] py-3 text-[13.5px] leading-relaxed text-[var(--charcoal)]"
                     >
                       <span className="ws-num w-5 shrink-0 text-[16px] text-[var(--muted)]">{i + 1}</span>
-                      <span><GlossaryText text={c} /></span>
+                      <span>
+                        <GlossaryText text={c} />
+                        {c === guide?.extraConstraint && <span className="ml-1.5 text-[11px] font-medium text-[var(--revise)]">어려움 추가</span>}
+                      </span>
                     </li>
                   ))}
                 </ol>
               </div>
+
+              <DifficultyGuideCard guide={guide} />
 
               {/* Level Hint (LV.1~2) or Level Challenge (LV.3~4) */}
               {levelHint && (
@@ -666,6 +674,7 @@ export function WorkspaceView({
                     <SalesDataSandbox
                       sandboxType={activeTask.salesConfig.sandboxType}
                       auditTable={activeTask.salesConfig.auditTable}
+                      bare={guide?.mode === 'hard'}
                       onLogAction={onLogCustomAction}
                     />
                   )}
@@ -1047,10 +1056,14 @@ export function WorkspaceView({
                           className="flex items-baseline gap-3 border-b border-[var(--border)] py-2 text-[13px] leading-relaxed text-[var(--charcoal)] last:border-b-0"
                         >
                           <span className="ws-num w-4 shrink-0 text-[14px] text-[var(--muted)]">{i + 1}</span>
-                          <span><GlossaryText text={c} /></span>
+                          <span>
+                        <GlossaryText text={c} />
+                        {c === guide?.extraConstraint && <span className="ml-1.5 text-[11px] font-medium text-[var(--revise)]">어려움 추가</span>}
+                      </span>
                         </li>
                       ))}
                     </ol>
+                    {guide?.mode === 'easy' && <DifficultyGuideCard guide={guide} />}
                   </div>
                 </div>
               )}
@@ -1073,6 +1086,7 @@ export function WorkspaceView({
                       <SalesDataSandbox
                         sandboxType={activeTask.salesConfig.sandboxType}
                         auditTable={activeTask.salesConfig.auditTable}
+                        bare={guide?.mode === 'hard'}
                         onLogAction={onLogCustomAction}
                       />
                     )}
@@ -1121,6 +1135,7 @@ export function WorkspaceView({
                       <SalesDataSandbox
                         sandboxType={activeTask.salesConfig.sandboxType}
                         auditTable={activeTask.salesConfig.auditTable}
+                        bare={guide?.mode === 'hard'}
                         onLogAction={onLogCustomAction}
                       />
                     )}

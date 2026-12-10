@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Header } from '@/workstation/components/Header'
 import { OnboardingView } from '@/workstation/components/OnboardingView'
-import { JobFamilyView } from '@/workstation/components/JobFamilyView'
+import { JobFamilyView, tracksOf } from '@/workstation/components/JobFamilyView'
 import { ExperienceModeView } from '@/workstation/components/ExperienceModeView'
 import { EntranceExamView } from '@/workstation/components/EntranceExamView'
 import { WorkspaceView } from '@/workstation/components/WorkspaceView'
@@ -12,6 +12,7 @@ import { VerifyCertificateView } from '@/workstation/components/VerifyCertificat
 import { NewPasswordSheet, SignOutSheet } from '@/workstation/components/AccountSheets'
 import { consumeAuthRedirect, signOut, type AuthSession } from '@/workstation/services/auth'
 import { useAccount } from '@/workstation/services/useAccount'
+import { taskForDifficulty } from '@/workstation/data/taskDifficulty'
 import { DESIGNER_TRACKS } from '@/workstation/data/scenarios'
 import {
   ApiClientError,
@@ -162,12 +163,6 @@ function getInitialExperienceFromUrl(): { isExperience: boolean; role: TrackCate
   return { isExperience: false, role: 'design' }
 }
 
-/** The sub-role offered first when a family's experience leads into the real workday. */
-const FIRST_TRACK_OF: Record<TrackCategory, TrackId> = {
-  design: 'uiux',
-  sales: 'sales-b2b',
-  admin: 'admin-finance',
-}
 
 export default function App() {
   const [initialTrackId, setInitialTrackId] = useState<TrackId | undefined>(() => getInitialTrackFromUrl())
@@ -348,7 +343,10 @@ export default function App() {
 
   const activeTrack = useMemo(() => {
     if (!session) return null
-    const baseTrack = DESIGNER_TRACKS[session.trackId]
+    const mode = session.difficulty ?? 'normal'
+    const sourceTrack = DESIGNER_TRACKS[session.trackId]
+    // Each task as the chosen difficulty shapes it (the server grades the same version)
+    const baseTrack = { ...sourceTrack, tasks: sourceTrack.tasks.map((t) => taskForDifficulty(t, mode)) }
     const regularTasks = baseTrack.tasks.filter((t) => !t.isTwist)
     const baseTwist = baseTrack.tasks.find((t) => t.isTwist)
     if (!baseTwist) return baseTrack
@@ -530,8 +528,10 @@ export default function App() {
     setIsReviewLoading(true)
     setReviewError(null)
     try {
+      // A choice 쉬움 took out of this task is not sent (it may linger in an older draft)
+      const shown = new Set(activeTrack?.tasks.find((t) => t.id === taskId)?.options.map((o) => o.id) ?? [])
       const { state } = await submitTask(owner, serverSessionId, taskId, {
-        selectedOptionIds: draft.selectedOptionIds,
+        selectedOptionIds: draft.selectedOptionIds.filter((id) => shown.has(id)),
         rationale: draft.rationale,
         deliverableNotes: draft.deliverableNotes,
         sales: {
@@ -762,7 +762,8 @@ export default function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }}
             onProceedToSimulation={(role) => {
-              setInitialTrackId(FIRST_TRACK_OF[role])
+              // The family's easiest sub-role is offered first
+              setInitialTrackId(tracksOf(role)[0].id)
               setFamily(role)
               setView('onboarding')
               window.scrollTo({ top: 0, behavior: 'smooth' })

@@ -56,6 +56,7 @@ import {
   sanitizeName,
 } from '../_shared/prompts.ts'
 import { formatVirtualTime, getScheduledMinute, orderedTasks, rollTwist } from '../_shared/workday.ts'
+import { taskForDifficulty } from '../_shared/taskDifficulty.ts'
 import { aiProvider, generateJson } from './ai.ts'
 
 /*
@@ -341,7 +342,8 @@ async function loadRecords(sessionId: unknown, userId: string): Promise<Records>
   return {
     session,
     track,
-    tasks: orderedTasks(track, session.twist_after_step),
+    // Each task as the chosen difficulty shapes it, so grading uses exactly what the page shows
+    tasks: orderedTasks(track, session.twist_after_step).map((t) => taskForDifficulty(t, session.difficulty)),
     events: must<EventRow[]>(events, 'load events') ?? [],
     submissions: must<SubmissionRow[]>(submissions, 'load submissions') ?? [],
     messages: must<MessageRow[]>(messages, 'load messages') ?? [],

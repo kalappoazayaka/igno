@@ -12,7 +12,16 @@ export const JOB_FAMILIES: Array<{ id: TrackCategory; label: string }> = [
   { id: 'admin', label: '경영 · 사무' },
 ]
 
-export const tracksOf = (family: TrackCategory) => TRACK_LIST.filter((t) => (t.category ?? 'design') === family)
+/** A family's sub-roles, easiest first: by tier (입문 → 중급 → 심화), then by expected minutes. */
+export const tracksOf = (family: TrackCategory) =>
+  TRACK_LIST.filter((t) => (t.category ?? 'design') === family)
+    .map((t, i) => ({ t, i }))
+    .sort((a, b) => {
+      const ga = TRACK_GUIDES[a.t.id]
+      const gb = TRACK_GUIDES[b.t.id]
+      return ga.tier - gb.tier || ga.minMinutes - gb.minMinutes || a.i - b.i
+    })
+    .map(({ t }) => t)
 
 interface JobFamilyViewProps {
   serverStatus: { ok: boolean; ai: boolean } | null
