@@ -212,9 +212,6 @@ export function initIntro() {
       { threshold: 0.2, rootMargin: '0px 0px -60px 0px' },
     )
     motionEls.forEach((el) => {
-      el.querySelectorAll('[data-count]').forEach((n) => {
-        n.textContent = (0).toFixed(Number(n.dataset.decimals || 0))
-      })
       motionObserver.observe(el)
     })
   } else {
