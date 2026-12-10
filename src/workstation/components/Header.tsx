@@ -9,7 +9,7 @@ import type { AppView, SimulationSession } from '@/workstation/types/simulation'
 interface HeaderProps {
   view: AppView
   session: SimulationSession | null
-  allTasksPassed: boolean
+  allTasksDone: boolean
   onNavigate: (view: AppView) => void
   onReset: () => void
   onOpenIgnium: () => void
@@ -37,7 +37,7 @@ const JOURNEY: JourneyItem[] = [
 export function Header({
   view,
   session,
-  allTasksPassed,
+  allTasksDone,
   onNavigate,
   onReset,
   onOpenIgnium,
@@ -84,7 +84,7 @@ export function Header({
     if (!session) {
       return { label: '메인으로 →', onClick: onExitToIntro }
     }
-    if (allTasksPassed && view !== 'ignium') {
+    if (allTasksDone && view !== 'ignium') {
       return { label: 'IGNIUM 인증 →', onClick: onOpenIgnium }
     }
     if (view === 'logs' || view === 'ignium' || view === 'exam') {
@@ -158,7 +158,7 @@ export function Header({
           {JOURNEY.map((step) => {
             const enabled =
               step.target === 'onboarding' ||
-              (step.target === 'ignium' ? Boolean(session && allTasksPassed) : Boolean(session))
+              (step.target === 'ignium' ? Boolean(session && allTasksDone) : Boolean(session))
             const isActive = step.activeViews.includes(view)
 
             return (

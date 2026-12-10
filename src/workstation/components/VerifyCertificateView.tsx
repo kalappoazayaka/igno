@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, SearchCheck, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
+import { getDifficultyMode } from '@/workstation/data/entranceExam'
 import { ApiClientError, lookupCertificate } from '@/workstation/services/api'
 import type { CertificateLookup } from '@/workstation/types/simulation'
 
@@ -120,7 +121,14 @@ export function VerifyCertificateView({ initialCode }: { initialCode: string }) 
                 </div>
                 <div>
                   <dt className="text-[11px] text-[var(--ivory)]/55">승인 과제</dt>
-                  <dd className="ws-num mt-1 text-[28px] leading-none">{state.cert.tasksPassed}</dd>
+                  <dd className="ws-num mt-1 text-[28px] leading-none">
+                    {state.cert.tasksPassed}
+                    {state.cert.tasksSkipped ? (
+                      <span className="ml-1.5 align-middle font-sans text-[11.5px] text-[var(--ivory)]/60">
+                        건너뜀 {state.cert.tasksSkipped}
+                      </span>
+                    ) : null}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-[11px] text-[var(--ivory)]/55">재제출</dt>
@@ -145,7 +153,10 @@ export function VerifyCertificateView({ initialCode }: { initialCode: string }) 
                 </p>
               )}
               <div className="tabular-nums mt-6 flex flex-wrap justify-between gap-2 text-[12px] text-[var(--ivory)]/60">
-                <span>{state.cert.code}</span>
+                <span>
+                  {state.cert.code}
+                  {state.cert.difficulty ? ` · 채점 난이도 ${getDifficultyMode(state.cert.difficulty).label}` : ''}
+                </span>
                 <span>
                   발급{' '}
                   {new Date(state.cert.issuedAt).toLocaleDateString('ko-KR', {

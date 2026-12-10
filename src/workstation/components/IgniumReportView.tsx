@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, ArrowLeft, Award, Copy, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
 import { IgnoLockup, StatusChip } from '@/workstation/components/IgnoBrand'
-import { getLevelProfile } from '@/workstation/data/entranceExam'
+import { getDifficultyMode, getLevelProfile } from '@/workstation/data/entranceExam'
 import { computeSalesCertificateMetrics } from '@/workstation/data/salesData'
 import type { CompetencyScores, DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
 import { formatClockTimestamp } from '@/workstation/utils/image'
@@ -55,6 +55,16 @@ export function IgniumReportView({
   })
 
   const isSales = track.category === 'sales'
+  // Tasks moved past without a pass: each counts with the attempt it was skipped on
+  const skippedTasks = track.tasks
+    .filter((t) => session.skips?.[t.id])
+    .map((t) => ({ task: t, skip: session.skips![t.id] }))
+  const difficultyLabel = getDifficultyMode(report?.difficulty ?? session.difficulty).label
+  const twistTask = track.tasks.find((t) => t.isTwist)
+  const twistSkipped = Boolean(twistTask && session.skips?.[twistTask.id])
+  const approvalPhrase = skippedTasks.length
+    ? `${track.leadName} ${track.leadTitle}에게 ${track.tasks.length - skippedTasks.length}개 과제를 승인받고 ${skippedTasks.length}개는 마지막 제출 결과로 마무리했음을`
+    : `${track.leadName} ${track.leadTitle}의 승인을 받았음을`
   const salesCertMetrics = isSales ? computeSalesCertificateMetrics(track.id, session.submissions) : null
   const gamification = session.gamification
   const examResult = session.examResult
@@ -152,8 +162,8 @@ export function IgniumReportView({
             </div>
             <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--ivory)]/75">
               {isSales
-                ? `IGNO 모의근무에서 데이터 정제, 수익성 산출, ${twistTimeLabel} 돌발 협상·클레임 대응, 최종 보고까지 수행해 ${track.leadName} ${track.leadTitle}의 승인을 받았음을 과정 로그로 증명합니다.`
-                : `IGNO 모의근무에서 브리프 역질문(Gate 1), 구조·A/B 근거 제출(Gate 2), ${twistTimeLabel} 돌발 변수 조율(Gate 3), 규격 핸드오프·KPT까지 수행해 ${track.leadName} ${track.leadTitle}의 승인을 받았음을 과정 로그로 증명합니다.`}
+                ? `IGNO 모의근무에서 데이터 정제, 수익성 산출, ${twistTimeLabel} 돌발 협상·클레임 대응, 최종 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
+                : `IGNO 모의근무에서 브리프 역질문(Gate 1), 구조·A/B 근거 제출(Gate 2), ${twistTimeLabel} 돌발 변수 조율(Gate 3), 규격 핸드오프·KPT까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`}
             </p>
           </div>
 
@@ -189,7 +199,9 @@ export function IgniumReportView({
                     value: `${overallAvg}점`,
                     sub: report ? `등급 ${report.overallGrade}` : '4대 역량 평균',
                   },
-                  { label: `${twistTimeLabel} 돌발 대응`, value: 'PASS', sub: '수용·절충·설득 통과' },
+                  twistSkipped
+                    ? { label: `${twistTimeLabel} 돌발 대응`, value: '건너뜀', sub: '마지막 제출 결과 반영' }
+                    : { label: `${twistTimeLabel} 돌발 대응`, value: 'PASS', sub: '수용·절충·설득 통과' },
                   {
                     label: `${track.competencyLabels?.problemDefinition ?? '문제 해석 · 논리'} / ${track.competencyLabels?.designRationale ?? '핸드오프 · 위생'}`,
                     value: `${averageScores.problemDefinition} · ${averageScores.designRationale}`,
@@ -233,6 +245,7 @@ export function IgniumReportView({
                 <span className="tabular-nums font-semibold text-[var(--pending-dark)]">
                   누적 {gamification.xp} XP
                 </span>
+                <span className="text-[var(--ivory)]/80">채점 난이도 {difficultyLabel}</span>
               </div>
 
               {gamification.badges.length > 0 && (
@@ -252,12 +265,34 @@ export function IgniumReportView({
           </div>
         )}
 
+        {skippedTasks.length > 0 && (
+          <div className="mt-4 border border-[var(--line-light)] p-4 text-[12.5px] text-[var(--ivory)]/80">
+            <div className="text-[10.5px] tracking-[0.12em] text-[var(--ivory)]/55">건너뛴 과제 · 마지막 제출 결과로 반영</div>
+            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+              {skippedTasks.map(({ task, skip }) => (
+                <li key={task.id} className="tabular-nums">
+                  {task.shortLabel} · {skip.basedOnAttempt}차 제출 · 평균{' '}
+                  {Math.round(
+                    (skip.scores.problemDefinition +
+                      skip.scores.visualCraft +
+                      skip.scores.designRationale +
+                      skip.scores.communication) /
+                      4,
+                  )}
+                  점
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Footer Signature Line */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line-light)] pt-6 text-[12px] text-[var(--ivory)]/70">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[var(--pass-dark)]" />
             <span>
-              서버 기록 과정 로그 {session.logs.length}건 · 수정 반영 {revisionCount}회 · 판정·점수 규칙 채점
+              서버 기록 과정 로그 {session.logs.length}건 · 수정 반영 {revisionCount}회
+              {skippedTasks.length ? ` · 건너뜀 ${skippedTasks.length}건` : ''} · 판정·점수 규칙 채점
             </span>
           </div>
           <div className="font-serif-editorial italic text-[var(--ivory)]">

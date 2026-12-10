@@ -19,15 +19,18 @@ import {
   checkServerHealth,
   fetchWorkday,
   issueCertificate,
+  skipTask,
   startWorkday,
   submitTask,
   workdayAction,
+  type WorkdayAction,
   type WorkdayOwner,
 } from '@/workstation/services/api'
 import type {
   AppView,
   ChatMessage,
   CompetencyScores,
+  DifficultyMode,
   EntranceExamResult,
   SimulationSession,
   TaskDraft,
@@ -110,6 +113,9 @@ function sessionFromState(state: WorkdayState, owner: WorkdayOwner, prev: Simula
     twistUnlocked: state.twist.unlocked,
     twistAcknowledged: state.twist.acknowledged,
     drafts: same ? prev.drafts : {},
+    // Older servers send neither: the default pass line and nothing skipped
+    difficulty: state.difficulty ?? 'normal',
+    skips: state.skips ?? {},
     submissions: state.submissions,
     chatByTask: state.chat,
     logs: state.events,
@@ -179,6 +185,10 @@ export default function App() {
   const [chatError, setChatError] = useState<string | null>(null)
   const [isIgniumLoading, setIsIgniumLoading] = useState(false)
   const [igniumError, setIgniumError] = useState<{ message: string; detail?: string } | null>(null)
+  const [isSkipping, setIsSkipping] = useState(false)
+  const [isDifficultySaving, setIsDifficultySaving] = useState(false)
+  /** Why the last skip or difficulty change failed (shown beside those controls). */
+  const [sideActionError, setSideActionError] = useState<string | null>(null)
 
   const account = useAccount()
   const [signOutOpen, setSignOutOpen] = useState(false)
@@ -364,6 +374,8 @@ export default function App() {
       const latest = subs[subs.length - 1]
       if (latest?.review.verdict === 'PASS') {
         map[task.id] = 'PASS'
+      } else if (session.skips?.[task.id]) {
+        map[task.id] = 'SKIPPED'
       } else if (latest?.review.verdict === 'REVISE') {
         map[task.id] = 'REVISE'
       } else if (idx === 0) {
@@ -372,8 +384,9 @@ export default function App() {
         map[task.id] = 'PENDING'
       } else {
         const prevTask = activeTrack.tasks[idx - 1]
-        const prevPassed = map[prevTask.id] === 'PASS'
-        if (!prevPassed) {
+        // A skipped task opens the next one just as a pass does
+        const prevClosed = map[prevTask.id] === 'PASS' || map[prevTask.id] === 'SKIPPED'
+        if (!prevClosed) {
           map[task.id] = 'LOCKED'
         } else if (task.isTwist && !session.twistAcknowledged) {
           map[task.id] = 'LOCKED'
@@ -385,19 +398,23 @@ export default function App() {
     return map
   }, [session, activeTrack])
 
-  const allTasksPassed = useMemo(() => {
+  /** Every task passed or skipped: the day can be closed with a certificate. */
+  const allTasksDone = useMemo(() => {
     if (!activeTrack) return false
-    return activeTrack.tasks.every((t) => taskStatuses[t.id] === 'PASS')
+    return activeTrack.tasks.every((t) => taskStatuses[t.id] === 'PASS' || taskStatuses[t.id] === 'SKIPPED')
   }, [activeTrack, taskStatuses])
 
   const averageScores = useMemo<CompetencyScores>(() => {
     if (!session || !activeTrack) {
       return { problemDefinition: 0, visualCraft: 0, designRationale: 0, communication: 0 }
     }
+    // As the server counts them: a passed task's last attempt, a skipped task's attempt it ended on
     const passedReviews = activeTrack.tasks
       .map((t) => {
         const subs = session.submissions[t.id] ?? []
-        return subs[subs.length - 1]?.review
+        const skip = session.skips?.[t.id]
+        const basis = skip ? subs.find((x) => x.attempt === skip.basedOnAttempt) : undefined
+        return (basis ?? subs[subs.length - 1])?.review
       })
       .filter((r): r is NonNullable<typeof r> => Boolean(r))
 
@@ -479,6 +496,7 @@ export default function App() {
     if (!task) return
     setReviewError(null)
     setChatError(null)
+    setSideActionError(null)
     setSession((prev) => (prev ? { ...prev, activeTaskId: taskId } : prev))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -570,14 +588,11 @@ export default function App() {
     }
   }
 
-  const runAction = async (
-    action: 'twist-acknowledge' | 'twist-trigger' | 'note',
-    note?: { title: string; detail: string },
-  ): Promise<boolean> => {
+  const runAction = async (action: WorkdayAction): Promise<boolean> => {
     const current = sessionRef.current
     if (!current) return false
     try {
-      const state = await workdayAction(current.owner, current.serverSessionId, action, note)
+      const state = await workdayAction(current.owner, current.serverSessionId, action)
       applyState(state, current.owner)
       return true
     } catch (err) {
@@ -592,7 +607,7 @@ export default function App() {
     const twistTask = activeTrack.tasks.find((t) => t.isTwist)
     if (!twistTask) return
     setReviewError(null)
-    void runAction('twist-acknowledge').then((ok) => {
+    void runAction({ action: 'twist-acknowledge' }).then((ok) => {
       if (!ok) return
       setSession((prev) => (prev ? { ...prev, activeTaskId: twistTask.id } : prev))
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -601,12 +616,46 @@ export default function App() {
 
   /** A note the candidate keeps in the log (shown and stored as the candidate's own entry). */
   const handleLogCustomAction = (title: string, detail: string) => {
-    void runAction('note', { title, detail })
+    void runAction({ action: 'note', title, detail })
+  }
+
+  /** The pass line for the submissions still to come; past verdicts stay as they were. */
+  const handleChangeDifficulty = async (difficulty: DifficultyMode) => {
+    const current = sessionRef.current
+    if (!current || (current.difficulty ?? 'normal') === difficulty || isDifficultySaving) return
+    setSideActionError(null)
+    setIsDifficultySaving(true)
+    try {
+      const state = await workdayAction(current.owner, current.serverSessionId, { action: 'set-difficulty', difficulty })
+      applyState(state, current.owner)
+    } catch (err) {
+      if (isLostSession(err)) return handleLostSession()
+      setSideActionError(errorView(err, '난이도를 바꾸지 못했습니다.').message)
+    } finally {
+      setIsDifficultySaving(false)
+    }
+  }
+
+  /** Move past a task that was sent back; the lead's advice comes back with the state. */
+  const handleSkipTask = async (taskId: string) => {
+    const current = sessionRef.current
+    if (!current || isSkipping) return
+    setIsSkipping(true)
+    setSideActionError(null)
+    try {
+      const state = await skipTask(current.owner, current.serverSessionId, taskId)
+      applyState(state, current.owner)
+    } catch (err) {
+      if (isLostSession(err)) return handleLostSession()
+      setSideActionError(errorView(err, '단계를 건너뛰지 못했습니다.').message)
+    } finally {
+      setIsSkipping(false)
+    }
   }
 
   const handleTriggerTwistNow = () => {
     if (!session || session.twistUnlocked) return
-    void runAction('twist-trigger').then((ok) => {
+    void runAction({ action: 'twist-trigger' }).then((ok) => {
       if (ok) window.scrollTo({ top: 0, behavior: 'smooth' })
     })
   }
@@ -653,7 +702,7 @@ export default function App() {
       <Header
         view={view}
         session={session}
-        allTasksPassed={allTasksPassed}
+        allTasksDone={allTasksDone}
         onNavigate={(next) => {
           setView(next)
           window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -753,7 +802,7 @@ export default function App() {
           <ProcessLogView
             track={activeTrack}
             session={session}
-            allTasksPassed={allTasksPassed}
+            allTasksDone={allTasksDone}
             onBackToWorkspace={() => setView('workspace')}
             onOpenIgnium={handleOpenIgnium}
           />
@@ -775,7 +824,7 @@ export default function App() {
             session={session}
             twistTimeLabel={twistTimeLabel}
             taskStatuses={taskStatuses}
-            allTasksPassed={allTasksPassed}
+            allTasksDone={allTasksDone}
             isReviewLoading={isReviewLoading}
             reviewError={reviewError}
             isChatLoading={isChatLoading}
@@ -789,6 +838,11 @@ export default function App() {
             onOpenIgnium={handleOpenIgnium}
             onLogCustomAction={handleLogCustomAction}
             onTriggerTwistNow={handleTriggerTwistNow}
+            isSkipping={isSkipping}
+            onSkipTask={(taskId) => void handleSkipTask(taskId)}
+            isDifficultySaving={isDifficultySaving}
+            onChangeDifficulty={(mode) => void handleChangeDifficulty(mode)}
+            actionError={sideActionError}
           />
         )}
       </main>

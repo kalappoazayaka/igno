@@ -1,4 +1,4 @@
-import type { CompetencyLevel } from './types.ts'
+import type { CompetencyLevel, DifficultyMode } from './types.ts'
 
 /*
  * Competency levels: who counts as LV.1-4, how strictly each level is graded and the extra
@@ -243,4 +243,116 @@ export function getTaskLevelChallenge(taskId: string, level: CompetencyLevel): s
   }
 
   return level === 4 ? (lv4Challenges[taskId] ?? null) : (lv3Challenges[taskId] ?? null)
+}
+
+/* ---------- Difficulty: where the pass line sits ----------
+ * The candidate picks how strict the pass line is and can change it at any time. It moves
+ * only what counts as a pass; the competency scores are worked out the same way in every
+ * mode, so an easy-mode certificate does not show inflated numbers.
+ */
+
+export interface DifficultyModeProfile {
+  id: DifficultyMode
+  label: string
+  /** One line on what changes, for the picker. */
+  summary: string
+}
+
+export const DIFFICULTY_MODES: Record<DifficultyMode, DifficultyModeProfile> = {
+  easy: {
+    id: 'easy',
+    label: '쉬움',
+    summary: '판단 근거 글자 수 기준을 낮추고, 다뤄야 할 조건 수를 줄이고, 레벨 추가 미션은 선택으로 바꿔요.',
+  },
+  normal: {
+    id: 'normal',
+    label: '보통',
+    summary: '직급에 맞춘 기본 채점 기준이에요.',
+  },
+  hard: {
+    id: 'hard',
+    label: '어려움',
+    summary: '글자 수 기준과 다뤄야 할 조건 수를 늘리고, 최선의 선택지만 인정해요.',
+  },
+}
+
+export const DIFFICULTY_MODE_LIST: DifficultyModeProfile[] = [
+  DIFFICULTY_MODES.easy,
+  DIFFICULTY_MODES.normal,
+  DIFFICULTY_MODES.hard,
+]
+
+export function isDifficultyMode(value: unknown): value is DifficultyMode {
+  return value === 'easy' || value === 'normal' || value === 'hard'
+}
+
+export function getDifficultyMode(mode: DifficultyMode | undefined | null): DifficultyModeProfile {
+  return DIFFICULTY_MODES[mode ?? 'normal'] ?? DIFFICULTY_MODES.normal
+}
+
+/** What a submission must reach to pass, at this level and difficulty. */
+export interface PassRules {
+  level: CompetencyLevel
+  mode: DifficultyMode
+  /** Own-word characters the rationale needs. */
+  minRationaleLength: number
+  /** Share of the task's constraints the answer must address. */
+  constraintShare: number
+  /** Target-selection accuracy (%) a sales screening needs. */
+  targetAccuracyPct: number
+  /** The B2B margin floor (%): a business rule from the brief, the same in every mode. */
+  b2bTargetMarginPct: number
+  /** How far (%p) a retail ROI may be from the right figure. */
+  retailRoiTolerancePct: number
+  /** Whether the LV.3/4 mission must be covered to pass (always counts toward scores). */
+  missionRequired: boolean
+  /** Whether a defensible but weaker option ('ok') passes the decision check. */
+  acceptOkOption: boolean
+}
+
+const BASE_CONSTRAINT_SHARE: Record<CompetencyLevel, number> = { 1: 1 / 3, 2: 1 / 2, 3: 2 / 3, 4: 1 }
+const BASE_TARGET_ACCURACY: Record<CompetencyLevel, number> = { 1: 60, 2: 67, 3: 85, 4: 100 }
+
+export function getPassRules(level: CompetencyLevel, mode: DifficultyMode | undefined | null = 'normal'): PassRules {
+  const base = getLevelDifficultyConfig(level)
+  const m: DifficultyMode = isDifficultyMode(mode) ? mode : 'normal'
+  const share = BASE_CONSTRAINT_SHARE[level] ?? BASE_CONSTRAINT_SHARE[1]
+  const accuracy = BASE_TARGET_ACCURACY[level] ?? BASE_TARGET_ACCURACY[1]
+  if (m === 'easy') {
+    return {
+      level,
+      mode: m,
+      minRationaleLength: Math.round(base.minRationaleLength * 0.6),
+      constraintShare: Math.max(1 / 4, share / 2),
+      targetAccuracyPct: Math.max(50, accuracy - 15),
+      b2bTargetMarginPct: base.b2bTargetMarginPct,
+      retailRoiTolerancePct: Number((base.retailRoiTolerancePct * 2).toFixed(2)),
+      missionRequired: false,
+      acceptOkOption: true,
+    }
+  }
+  if (m === 'hard') {
+    return {
+      level,
+      mode: m,
+      minRationaleLength: Math.round(base.minRationaleLength * 1.4),
+      constraintShare: Math.min(1, share + 1 / 4),
+      targetAccuracyPct: Math.min(100, accuracy + 10),
+      b2bTargetMarginPct: base.b2bTargetMarginPct,
+      retailRoiTolerancePct: Number(Math.max(0.3, base.retailRoiTolerancePct * 0.5).toFixed(2)),
+      missionRequired: true,
+      acceptOkOption: false,
+    }
+  }
+  return {
+    level,
+    mode: m,
+    minRationaleLength: base.minRationaleLength,
+    constraintShare: share,
+    targetAccuracyPct: accuracy,
+    b2bTargetMarginPct: base.b2bTargetMarginPct,
+    retailRoiTolerancePct: base.retailRoiTolerancePct,
+    missionRequired: true,
+    acceptOkOption: level <= 2,
+  }
 }

@@ -1417,3 +1417,31 @@
     display: none;
   }
 }
+
+/* Difficulty picker: the segmented filter as a set of toggle buttons */
+.ws-filter button[aria-pressed='true'] {
+  background-color: var(--charcoal);
+  color: var(--ivory);
+}
+
+.ws-filter button:disabled {
+  cursor: progress;
+}
+
+/* A task moved past without a pass: a quiet, hollow step */
+.igno-stair-skipped {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--stone) 0px,
+    var(--stone) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+  border: 1px dashed var(--stone);
+}
+
+.ws-stair[data-state='skipped'] .ws-stair-label,
+.ws-stair[data-state='skipped'] .ws-num {
+  color: var(--muted);
+}

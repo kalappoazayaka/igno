@@ -6,7 +6,7 @@ import { formatClockTimestamp } from '@/workstation/utils/image'
 interface ProcessLogViewProps {
   track: DesignerTrack
   session: SimulationSession
-  allTasksPassed: boolean
+  allTasksDone: boolean
   onBackToWorkspace: () => void
   onOpenIgnium: () => void
 }
@@ -18,13 +18,15 @@ const CATEGORY_LABELS: Record<string, string> = {
   SUBMIT: '시안 제출',
   REVIEW: '팀장 판정',
   TWIST: '돌발 대응',
+  SKIP: '단계 건너뜀',
+  SETTING: '난이도 변경',
   IGNIUM: '인증 발급',
 }
 
 export function ProcessLogView({
   track,
   session,
-  allTasksPassed,
+  allTasksDone,
   onBackToWorkspace,
   onOpenIgnium,
 }: ProcessLogViewProps) {
@@ -50,7 +52,7 @@ export function ProcessLogView({
           <span>하던 과제로 돌아가기</span>
         </button>
 
-        {allTasksPassed && (
+        {allTasksDone && (
           <button type="button" onClick={onOpenIgnium} className="igno-btn igno-btn--primary igno-btn--sm">
             <span>퇴근 보고서 열기</span>
             <ArrowUpRight className="h-3.5 w-3.5" />

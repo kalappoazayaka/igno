@@ -1,6 +1,7 @@
 import type {
   CompetencyLevel,
   CompetencyScores,
+  DifficultyMode,
   EntranceExamResult,
   GamificationBadge,
   GamificationState,
@@ -13,6 +14,7 @@ import {
   computeLevelFromXp,
   getLevelDifficultyConfig,
   getLevelProfile,
+  getPassRules,
   getTaskLevelChallenge,
 } from './levels.ts'
 import { calculateMarginPct, gradeTargetSelection } from './salesData.ts'
@@ -50,6 +52,8 @@ export interface GradingCheck {
   passed: boolean
   /** What the candidate should know, in Korean. */
   message: string
+  /** Shown to the candidate but not needed to pass (e.g. the level mission in easy mode). */
+  optional?: boolean
 }
 
 export interface GradingResult {
@@ -61,6 +65,8 @@ export interface GradingResult {
   coveredConstraints: string[]
   missedConstraints: string[]
   level: CompetencyLevel
+  /** The pass line the verdict was decided against (absent on older records: 'normal'). */
+  difficulty?: DifficultyMode
 }
 
 /* ---------- Decision options ----------
@@ -203,19 +209,21 @@ const CONSTRAINT_HIT = 0.34
 /** A level mission counts as addressed at three in ten of its key terms. */
 const CHALLENGE_HIT = 0.3
 
-/** Constraints that must be addressed, as a share of the task's constraints, by level. */
-const CONSTRAINT_SHARE: Record<CompetencyLevel, number> = { 1: 1 / 3, 2: 1 / 2, 3: 2 / 3, 4: 1 }
-
-/** Target-selection accuracy needed to pass, by level. */
-const TARGET_ACCURACY: Record<CompetencyLevel, number> = { 1: 60, 2: 67, 3: 85, 4: 100 }
+/* How many constraints, how long a rationale and how accurate a screening must be to pass come
+ * from getPassRules (levels.ts), by level and difficulty, so the page shows the same lines. */
 
 /* ---------- Sales figures, from the raw inputs ---------- */
 
-export function computeSalesEval(task: TaskScenario, level: CompetencyLevel, input: SalesInput = {}): SalesQuantitativeEval | undefined {
+export function computeSalesEval(
+  task: TaskScenario,
+  level: CompetencyLevel,
+  input: SalesInput = {},
+  mode: DifficultyMode = 'normal',
+): SalesQuantitativeEval | undefined {
   const cfg = task.salesConfig
   if (!cfg) return undefined
   const levelProfile = getLevelProfile(level)
-  const difficulty = getLevelDifficultyConfig(level)
+  const rules = getPassRules(level, mode)
 
   if (cfg.inputMode === 'select-targets' && cfg.groundTruthTargetIds) {
     const selectedIds = (input.selectedTargetIds ?? []).filter((id) => typeof id === 'string').slice(0, 50)
@@ -235,7 +243,7 @@ export function computeSalesEval(task: TaskScenario, level: CompetencyLevel, inp
 
   if (cfg.inputMode === 'quote-margin') {
     const cost = cfg.defaultCost ?? 52_000_000
-    const targetMargin = Math.max(cfg.targetMarginPct ?? 25, difficulty.b2bTargetMarginPct)
+    const targetMargin = Math.max(cfg.targetMarginPct ?? 25, rules.b2bTargetMarginPct)
     const rawPrice = Number(input.proposedPrice)
     const price = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : (cfg.defaultQuotePrice ?? 76_000_000)
     const rawDiscount = Number(input.discountRate)
@@ -256,7 +264,9 @@ export function computeSalesEval(task: TaskScenario, level: CompetencyLevel, inp
 
   if (cfg.inputMode === 'promo-roi') {
     const expected = cfg.expectedNetRoiPct ?? 52.0
-    const tol = Math.min(cfg.roiTolerancePct ?? 2.0, difficulty.retailRoiTolerancePct)
+    // Easy mode widens the window past the brief's own; the other modes stay inside it
+    const tol =
+      rules.mode === 'easy' ? rules.retailRoiTolerancePct : Math.min(cfg.roiTolerancePct ?? 2.0, rules.retailRoiTolerancePct)
     const raw = Number(input.submittedRoiPct)
     const submittedRoi = Number((Number.isFinite(raw) ? raw : 0).toFixed(1))
     const roiPassed = Math.abs(submittedRoi - expected) <= tol
@@ -306,11 +316,15 @@ export interface GradeContext {
   previousImprovements?: string[]
   /** The LV.1/2 tip the page showed for this task (copying it does not count either). */
   hint?: string | null
+  /** Where the pass line sits; the scores do not depend on it. Default 'normal'. */
+  mode?: DifficultyMode
 }
 
 export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): GradingResult {
   const { task, category, level, attempt, questionsOnTask, previousImprovements } = ctx
-  const difficulty = getLevelDifficultyConfig(level)
+  const rules = getPassRules(level, ctx.mode)
+  // Scores always measure against the level's own line, whatever the difficulty
+  const scoreLength = getLevelDifficultyConfig(level).minRationaleLength
   const rationale = (answer.rationale ?? '').trim()
   const notes = (answer.deliverableNotes ?? '').trim()
   const challenge = getTaskLevelChallenge(task.id, level)
@@ -334,7 +348,7 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
   const checks: GradingCheck[] = []
 
   // 1. Length the level asks for, in the candidate's own words
-  const minLen = difficulty.minRationaleLength
+  const minLen = rules.minRationaleLength
   const ownLength = Math.round(rationale.length * ownRationale.share)
   const longEnough = ownLength >= minLen
   checks.push({
@@ -362,7 +376,7 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
   const decisionOk =
     selected.length > 0 &&
     pickedAvoid.length === 0 &&
-    (qualities.includes('best') || (qualities.includes('ok') && level <= 2))
+    (qualities.includes('best') || (qualities.includes('ok') && rules.acceptOkOption))
   const avoidTitles = task.options.filter((o) => pickedAvoid.includes(o.id)).map((o) => `[${o.code}]`)
   checks.push({
     code: 'decision',
@@ -381,7 +395,7 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
   const missed: string[] = []
   for (const c of task.constraints) (coverage(c, text, true) >= CONSTRAINT_HIT ? covered : missed).push(c)
   const constraintCov = task.constraints.length ? covered.length / task.constraints.length : 1
-  const needed = Math.ceil(task.constraints.length * CONSTRAINT_SHARE[level] - 1e-9)
+  const needed = Math.ceil(task.constraints.length * rules.constraintShare - 1e-9)
   const constraintsOk = covered.length >= needed
   checks.push({
     code: 'constraints',
@@ -398,14 +412,19 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
     checks.push({
       code: 'level-mission',
       passed: ok,
-      message: ok ? '레벨 추가 미션을 반영했어요.' : `레벨 추가 미션이 빠졌어요: ${challenge}`,
+      message: ok
+        ? '레벨 추가 미션을 반영했어요.'
+        : rules.missionRequired
+          ? `레벨 추가 미션이 빠졌어요: ${challenge}`
+          : `(선택) 레벨 추가 미션까지 다루면 점수가 올라가요: ${challenge}`,
+      ...(rules.missionRequired ? {} : { optional: true }),
     })
   }
 
   // 5. Sales figures
-  const salesEval = category === 'sales' ? computeSalesEval(task, level, answer.sales) : undefined
+  const salesEval = category === 'sales' ? computeSalesEval(task, level, answer.sales, rules.mode) : undefined
   if (salesEval?.targetAccuracyPct !== undefined) {
-    const need = TARGET_ACCURACY[level]
+    const need = rules.targetAccuracyPct
     const ok = salesEval.targetAccuracyPct >= need
     checks.push({
       code: 'target-accuracy',
@@ -423,7 +442,7 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
   }
 
   // Scores (0-100, kept to 40-98)
-  const lengthScore = longEnough ? clamp((ownLength - minLen) / (minLen * 2), 0, 1) : 0
+  const lengthScore = clamp((ownLength - scoreLength) / (scoreLength * 2), 0, 1)
   const structure = structureScore(rationale)
   const notesScore = clamp(notes.length / 120, 0, 1)
   const specScore = clamp((text.match(SPEC_PATTERN)?.length ?? 0) / 3, 0, 1)
@@ -456,8 +475,17 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
     communication: scoreOf(55 + 14 * notesScore + 12 * asked + 15 * revisionAddressed),
   }
 
-  const verdict = checks.every((c) => c.passed) ? 'PASS' : 'REVISE'
-  return { verdict, scores, checks, salesEval, coveredConstraints: covered, missedConstraints: missed, level }
+  const verdict = checks.every((c) => c.passed || c.optional) ? 'PASS' : 'REVISE'
+  return {
+    verdict,
+    scores,
+    checks,
+    salesEval,
+    coveredConstraints: covered,
+    missedConstraints: missed,
+    level,
+    difficulty: rules.mode,
+  }
 }
 
 /* ---------- Certificate grade ---------- */
