@@ -10,6 +10,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react'
+import { GlossaryText } from '@/workstation/components/Glossary'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
 import {
   ENTRANCE_EXAMS,
@@ -235,9 +236,9 @@ export function EntranceExamView({
                           <span className="ws-caption">{q.skillTag}</span>
                           <StatusChip status={ans?.isCorrect ? 'PASS' : 'REVISE'} label={ans?.isCorrect ? '정답' : '오답'} />
                         </div>
-                        <p className="mt-2 text-[14px] font-medium leading-relaxed text-[var(--charcoal)]">{q.prompt}</p>
+                        <p className="mt-2 text-[14px] font-medium leading-relaxed text-[var(--charcoal)]"><GlossaryText text={q.prompt} /></p>
                         <p className="mt-2 text-[13px] text-[var(--graphite)]">정답 · {q.choices[q.correctIndex]}</p>
-                        <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]">{q.explanation}</p>
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]"><GlossaryText text={q.explanation} /></p>
                       </div>
                     </li>
                   )
@@ -328,7 +329,7 @@ export function EntranceExamView({
         <article className="mt-12">
           <div className="ws-caption">{currentQuestion.skillTag} · 20점</div>
           <h1 className="font-serif-editorial mt-3 text-[22px] font-bold leading-[1.45] tracking-[-0.02em] text-[var(--charcoal)] sm:text-[26px]">
-            {currentQuestion.prompt}
+            <GlossaryText text={currentQuestion.prompt} />
           </h1>
 
           <div className="mt-8 space-y-2.5">
@@ -368,7 +369,7 @@ export function EntranceExamView({
                       cIdx + 1
                     )}
                   </span>
-                  <span className="text-[14.5px] leading-relaxed text-[var(--charcoal)]">{choice}</span>
+                  <span className="text-[14.5px] leading-relaxed text-[var(--charcoal)]"><GlossaryText text={choice} /></span>
                 </button>
               )
             })}
@@ -386,7 +387,7 @@ export function EntranceExamView({
                   <span className="ml-2 text-[var(--pending)]">연속 정답 보너스 +15 XP</span>
                 )}
               </div>
-              <p className="ws-prose mt-2">{currentQuestion.explanation}</p>
+              <p className="ws-prose mt-2"><GlossaryText text={currentQuestion.explanation} /></p>
             </div>
           )}
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Compass, Lightbulb, SkipForward } from 'lucide-react'
+import { GlossaryText } from '@/workstation/components/Glossary'
 import { DIFFICULTY_MODE_LIST, getDifficultyMode, getPassRules } from '@/workstation/data/entranceExam'
 import type { CompetencyLevel, DifficultyMode, TaskSkip } from '@/workstation/types/simulation'
 
@@ -175,7 +176,7 @@ export function SkipAdviceCard({
       <h2 className="font-serif-editorial mt-5 text-[22px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
         {advice.headline}
       </h2>
-      <p className="ws-prose mt-3">{advice.summary}</p>
+      <p className="ws-prose mt-3"><GlossaryText text={advice.summary} /></p>
 
       <div className="mt-6 grid gap-8 border-t border-[var(--border)] pt-6 md:grid-cols-2">
         {advice.missed.length > 0 && (
@@ -185,7 +186,7 @@ export function SkipAdviceCard({
               {advice.missed.map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--revise)]" />
-                  <span>{item}</span>
+                  <span><GlossaryText text={item} /></span>
                 </li>
               ))}
             </ul>
@@ -198,7 +199,7 @@ export function SkipAdviceCard({
               {advice.modelAnswer.map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--pass)]" />
-                  <span>{item}</span>
+                  <span><GlossaryText text={item} /></span>
                 </li>
               ))}
             </ul>
@@ -212,7 +213,7 @@ export function SkipAdviceCard({
           <ul className="mt-3 grid gap-3 md:grid-cols-2">
             {advice.coachingTips.map((tip, i) => (
               <li key={i} className="border-l-2 border-[var(--charcoal)] pl-3.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">
-                {tip}
+                <GlossaryText text={tip} />
               </li>
             ))}
           </ul>
@@ -221,7 +222,7 @@ export function SkipAdviceCard({
 
       <div className="ws-note mt-6">
         <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pending)]" />
-        <span>{advice.nextTip}</span>
+        <span><GlossaryText text={advice.nextTip} /></span>
       </div>
     </section>
   )

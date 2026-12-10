@@ -171,4 +171,9 @@
     /* Reference photos sit a touch lower so they do not glare against the dark paper. */
     filter: brightness(0.92);
   }
+
+  [data-theme='dark'] .ws-term-pop {
+    background-color: var(--sand);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+  }
 }

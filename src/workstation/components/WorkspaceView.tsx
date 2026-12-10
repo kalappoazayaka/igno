@@ -39,6 +39,8 @@ import {
   SalesReportInputs,
 } from '@/workstation/components/SalesWidgets'
 import { DifficultyPicker, SkipAdviceCard, SkipOffer } from '@/workstation/components/SkipAndDifficulty'
+import { GlossaryList, GlossaryText } from '@/workstation/components/Glossary'
+import { glossaryTermsIn } from '@/workstation/data/glossary'
 import type {
   AttachedImage,
   ChatMessage,
@@ -199,6 +201,20 @@ export function WorkspaceView({
   const xpProgress = getXpProgressToNextLevel(gamification.xp, gamification.currentLevel)
   const levelHint = getTaskLevelHint(activeTask.id, gamification.currentLevel)
   const levelChallenge = getTaskLevelChallenge(activeTask.id, gamification.currentLevel)
+  // The workplace terms this task's brief, options and prompts use
+  const taskTerms = glossaryTermsIn([
+    activeTask.subject,
+    activeTask.summary,
+    ...activeTask.briefParagraphs,
+    ...activeTask.constraints,
+    activeTask.decisionPrompt,
+    ...activeTask.options.flatMap((o) => [o.title, o.detail, o.tradeoff]),
+    activeTask.rationalePrompt,
+    activeTask.deliverablePrompt,
+    ...(activeTask.salesConfig?.inboxEmails ?? []).flatMap((e) => [e.subject, ...e.bodyParagraphs]),
+    levelHint ?? '',
+    levelChallenge ?? '',
+  ])
 
   const latestSubmission = submissions.length > 0 ? submissions[submissions.length - 1] : null
   const viewedSubmission =
@@ -462,7 +478,7 @@ export function WorkspaceView({
             <div className="tabular-nums text-[11.5px] text-[var(--revise-dark)]">
               {twistTimeLabel} · 급한 메일이 왔어요
             </div>
-            <p className="font-serif-editorial mt-0.5 text-[16px] font-bold">{twistTask.twistBannerTitle}</p>
+            <p className="font-serif-editorial mt-0.5 text-[16px] font-bold"><GlossaryText text={twistTask.twistBannerTitle ?? ''} /></p>
           </div>
           <button
             type="button"
@@ -544,12 +560,12 @@ export function WorkspaceView({
 
               {hasInboxEmails ? (
                 <p className="ws-prose mt-5">
-                  {activeTask.summary}
+                  <GlossaryText text={activeTask.summary} />
                 </p>
               ) : (
                 <div className="ws-prose mt-5 space-y-4">
                   {activeTask.briefParagraphs.map((para, i) => (
-                    <p key={i}>{para}</p>
+                    <p key={i}><GlossaryText text={para} /></p>
                   ))}
                 </div>
               )}
@@ -564,7 +580,7 @@ export function WorkspaceView({
                       className="flex items-baseline gap-4 border-b border-[var(--border)] py-3 text-[13.5px] leading-relaxed text-[var(--charcoal)]"
                     >
                       <span className="ws-num w-5 shrink-0 text-[16px] text-[var(--muted)]">{i + 1}</span>
-                      <span>{c}</span>
+                      <span><GlossaryText text={c} /></span>
                     </li>
                   ))}
                 </ol>
@@ -587,7 +603,7 @@ export function WorkspaceView({
                   </button>
                   {showLevelHint && (
                     <p className="mt-2 text-[13px] leading-relaxed text-[var(--graphite)]">
-                      {levelHint}
+                      <GlossaryText text={levelHint} />
                     </p>
                   )}
                 </div>
@@ -605,10 +621,12 @@ export function WorkspaceView({
                     </span>
                   </div>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--charcoal)]">
-                    {levelChallenge}
+                    <GlossaryText text={levelChallenge} />
                   </p>
                 </div>
               )}
+
+              <GlossaryList key={activeTask.id} entries={taskTerms} />
             </div>
 
             {/* Integrated Materials Viewer (1 view at a time via clean sub-tabs) */}
@@ -685,7 +703,7 @@ export function WorkspaceView({
                     <div className="grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)] sm:grid-cols-4">
                       {activeTask.metrics.map((m) => (
                         <div key={m.label} className="bg-[var(--ivory)] px-3 py-2.5">
-                          <div className="text-[11px] text-[var(--muted)]">{m.label}</div>
+                          <div className="text-[11px] text-[var(--muted)]"><GlossaryText text={m.label} /></div>
                           <div
                             className={`tabular-nums mt-0.5 text-[15px] font-semibold ${
                               m.status === 'critical'
@@ -698,7 +716,7 @@ export function WorkspaceView({
                             {m.value}
                           </div>
                           {m.note && (
-                            <div className="mt-0.5 text-[10.5px] text-[var(--stone)]">{m.note}</div>
+                            <div className="mt-0.5 text-[10.5px] text-[var(--stone)]"><GlossaryText text={m.note} /></div>
                           )}
                         </div>
                       ))}
@@ -754,7 +772,7 @@ export function WorkspaceView({
             <div className="mb-4 flex items-baseline gap-3">
               <span className="ws-num text-[22px] leading-none">1</span>
               <div>
-                <div className="text-[15px] font-medium text-[var(--charcoal)]">{activeTask.decisionPrompt}</div>
+                <div className="text-[15px] font-medium text-[var(--charcoal)]"><GlossaryText text={activeTask.decisionPrompt} /></div>
                 {activeTask.decisionMultiSelect && !activeTask.decisionPrompt.includes('선택') && (
                   <div className="ws-caption mt-0.5">복수 선택 가능</div>
                 )}
@@ -779,14 +797,14 @@ export function WorkspaceView({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-2">
                         <span className="text-[14px] font-medium text-[var(--charcoal)]">
-                          {opt.title}
+                          <GlossaryText text={opt.title} />
                         </span>
                         <span className="tabular-nums text-[10.5px] tracking-[0.12em] text-[var(--stone)]">
                           {opt.code}
                         </span>
                       </div>
                       <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">
-                        {opt.detail}
+                        <GlossaryText text={opt.detail} />
                       </p>
                     </div>
                   </button>
@@ -802,13 +820,13 @@ export function WorkspaceView({
               <div className="mb-4 flex items-baseline gap-3">
                 <span className="ws-num text-[22px] leading-none">2</span>
                 <label htmlFor="rationale-input" className="text-[15px] font-medium text-[var(--charcoal)]">
-                  {activeTask.rationalePrompt}
+                  <GlossaryText text={activeTask.rationalePrompt} />
                 </label>
               </div>
 
               {levelChallenge && (
                 <p className="mb-2 border-l-2 border-[var(--charcoal)] bg-[var(--sand)]/55 px-2.5 py-1.5 text-[12px] text-[var(--charcoal)]">
-                  {levelChallenge}
+                  <GlossaryText text={levelChallenge} />
                 </p>
               )}
 
@@ -868,7 +886,7 @@ export function WorkspaceView({
                       htmlFor="deliverable-input"
                       className="mb-1.5 block text-[12.5px] font-medium text-[var(--charcoal)]"
                     >
-                      {activeTask.deliverablePrompt}
+                      <GlossaryText text={activeTask.deliverablePrompt} />
                     </label>
                     <input
                       id="deliverable-input"
@@ -1000,9 +1018,9 @@ export function WorkspaceView({
                     </p>
                     <div className="mt-3 max-h-56 space-y-3 overflow-y-auto pr-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">
                       {hasInboxEmails ? (
-                        <p>{activeTask.summary}</p>
+                        <p><GlossaryText text={activeTask.summary} /></p>
                       ) : (
-                        activeTask.briefParagraphs.map((para, i) => <p key={i}>{para}</p>)
+                        activeTask.briefParagraphs.map((para, i) => <p key={i}><GlossaryText text={para} /></p>)
                       )}
                     </div>
                   </div>
@@ -1015,7 +1033,7 @@ export function WorkspaceView({
                           className="flex items-baseline gap-3 border-b border-[var(--border)] py-2 text-[13px] leading-relaxed text-[var(--charcoal)] last:border-b-0"
                         >
                           <span className="ws-num w-4 shrink-0 text-[14px] text-[var(--muted)]">{i + 1}</span>
-                          <span>{c}</span>
+                          <span><GlossaryText text={c} /></span>
                         </li>
                       ))}
                     </ol>
@@ -1272,7 +1290,7 @@ export function WorkspaceView({
                       {viewedSubmission.review.headline}
                     </h2>
                     <p className="ws-prose mt-4">
-                      {viewedSubmission.review.summary}
+                      <GlossaryText text={viewedSubmission.review.summary} />
                     </p>
                   </div>
 
@@ -1292,7 +1310,7 @@ export function WorkspaceView({
                         {viewedSubmission.review.strengths.map((item, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--pass)]" />
-                            <span>{item}</span>
+                            <span><GlossaryText text={item} /></span>
                           </li>
                         ))}
                       </ul>
@@ -1305,7 +1323,7 @@ export function WorkspaceView({
                         {viewedSubmission.review.improvements.map((item, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--revise)]" />
-                            <span>{item}</span>
+                            <span><GlossaryText text={item} /></span>
                           </li>
                         ))}
                       </ul>
