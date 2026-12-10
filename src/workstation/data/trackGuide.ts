@@ -58,6 +58,26 @@ const PROFILES: Record<TrackId, TrackProfile> = {
     why: '실적표 정리와 행사 ROI 계산이 이어져요.',
     demands: { terms: 3, numbers: 5, writing: 2 },
   },
+  'admin-ga': {
+    tier: 1,
+    why: '규정표를 옆에 두고 한 줄씩 맞춰 보면 풀려요.',
+    demands: { terms: 3, numbers: 2, writing: 3 },
+  },
+  'admin-finance': {
+    tier: 2,
+    why: '증빙을 줄마다 대조하고 금액을 1원까지 맞춰야 해요.',
+    demands: { terms: 4, numbers: 4, writing: 2 },
+  },
+  'admin-hr': {
+    tier: 2,
+    why: '노동법 기한을 챙기면서 일할계산과 연차수당을 계산해요.',
+    demands: { terms: 4, numbers: 3, writing: 3 },
+  },
+  'admin-fpa': {
+    tier: 3,
+    why: '손익표에서 원인을 나누고 경영진 보고서까지 써야 해요.',
+    demands: { terms: 4, numbers: 4, writing: 4 },
+  },
 }
 
 /** Entrance exam: 5 questions. */
@@ -74,6 +94,7 @@ const WORK_MINUTES: Record<string, number> = {
   'quote-margin': 3,
   'promo-roi': 3,
   'negotiation-report': 1,
+  numeric: 3,
 }
 
 const readingChars = (task: TaskScenario) =>

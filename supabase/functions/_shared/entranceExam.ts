@@ -11,6 +11,7 @@ import type {
 // The exam is scored by the server from the answers; the page shows the same result.
 export * from './levels.ts'
 import { LEVEL_PROFILES, assignLevelFromExamScore } from './levels.ts'
+import { ADMIN_ENTRANCE_EXAMS } from './adminTracks.ts'
 
 export const ENTRANCE_EXAMS: Record<TrackId, EntranceExamQuestion[]> = {
   uiux: [
@@ -342,6 +343,8 @@ export const ENTRANCE_EXAMS: Record<TrackId, EntranceExamQuestion[]> = {
       explanation: '40% 분할 선적과 대체 SKU 제안을 결합하며, 타 위험 거래처 재고는 건드리지 않습니다.',
     },
   ],
+
+  ...ADMIN_ENTRANCE_EXAMS,
 }
 
 export function evaluateEntranceExam(

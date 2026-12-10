@@ -941,13 +941,7 @@
 }
 
 .ws-track:hover .ws-track-media img,
-.ws-track[aria-pressed='true'] @media (min-width: 768px) {
-  .ws-track-media {
-    aspect-ratio: 16 / 9;
-  }
-}
-
-.ws-track-media img {
+.ws-track[aria-pressed='true'] .ws-track-media img {
   transform: scale(1.03);
   filter: saturate(1);
 }
@@ -1549,4 +1543,79 @@
 }
 .ws-demand > span[data-on='true'] {
   background: var(--charcoal);
+}
+
+/* Card slider (the sub-roles on the onboarding page): one row that slides sideways and snaps to a card */
+.ws-slider-track {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for the cards' shadows (the picked one reaches about 52px down, 22px aside), taken back
+     by the negative margin so the cards still line up with the column */
+  padding: 8px 24px 60px;
+  margin: -8px -24px -60px;
+  scroll-padding-inline: 24px;
+  list-style: none;
+}
+.ws-slider-track::-webkit-scrollbar {
+  display: none;
+}
+.ws-slider-item {
+  display: flex;
+  flex: 0 0 84%;
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  /* Two cards and a peek of the next; a family of two fills the row */
+  .ws-slider-item {
+    flex-basis: 44%;
+  }
+  .ws-slider-track[data-count='1'] .ws-slider-item,
+  .ws-slider-track[data-count='2'] .ws-slider-item {
+    flex-basis: calc(50% - 10px);
+  }
+}
+.ws-slider-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ws-slider-dots button {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: width 260ms var(--ease-editorial), background-color 200ms ease;
+}
+.ws-slider-dots button[aria-current='true'] {
+  width: 22px;
+  background: var(--charcoal);
+}
+.ws-slider-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--charcoal);
+  background: var(--ivory);
+  transition: border-color 200ms ease, opacity 200ms ease;
+}
+.ws-slider-arrow:hover:not(:disabled) {
+  border-color: var(--charcoal);
+}
+.ws-slider-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-slider-dots button {
+    transition: none;
+  }
 }
