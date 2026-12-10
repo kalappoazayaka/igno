@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { TRACK_LIST } from '@/workstation/data/scenarios'
+import { CardSlider } from '@/workstation/components/CardSlider'
 import { TimeMark, TierMark } from '@/workstation/components/TrackGuide'
 import { TRACK_GUIDES, formatMinutes, getFamilyGuide } from '@/workstation/data/trackGuide'
 import type { TrackCategory } from '@/workstation/types/simulation'
@@ -77,12 +78,17 @@ export function JobFamilyView({ serverStatus, onPick }: JobFamilyViewProps) {
         </p>
       </section>
 
-      <ul className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="직무군">
-        {JOB_FAMILIES.map((family) => {
-          const tracks = tracksOf(family.id)
-          return (
-            <li key={family.id} className="flex">
-              <button type="button" onClick={() => onPick(family.id)} className="ws-track group w-full">
+      <div className="mt-12">
+        <CardSlider label="직무군" wide>
+          {JOB_FAMILIES.map((family) => {
+            const tracks = tracksOf(family.id)
+            return (
+              <button
+                key={family.id}
+                type="button"
+                onClick={() => onPick(family.id)}
+                className="ws-track group w-full"
+              >
                 <div className="ws-track-media">
                   <img src={tracks[0]?.heroImage} alt="" />
                 </div>
@@ -110,10 +116,10 @@ export function JobFamilyView({ serverStatus, onPick }: JobFamilyViewProps) {
                   </span>
                 </div>
               </button>
-            </li>
-          )
-        })}
-      </ul>
+            )
+          })}
+        </CardSlider>
+      </div>
     </div>
   )
 }
