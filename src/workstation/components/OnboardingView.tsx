@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import { JOB_FAMILIES, ServerNotice, tracksOf } from '@/workstation/components/JobFamilyView'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
+import { CardSlider } from '@/workstation/components/CardSlider'
 import { TrackBreakdown, TrackFacts } from '@/workstation/components/TrackGuide'
 import { TRACK_GUIDES } from '@/workstation/data/trackGuide'
 import { AccountDialog } from '@/workstation/components/AccountDialog'
@@ -97,7 +98,7 @@ export function OnboardingView({
         type="button"
         aria-pressed={isSelected}
         onClick={() => handlePickTrack(track.id)}
-        className="ws-track group"
+        className="ws-track group w-full"
       >
         <div className="ws-track-media">
           <img src={track.heroImage} alt="" loading="lazy" />
@@ -171,7 +172,12 @@ export function OnboardingView({
             </h2>
             <span className="text-[12px] tabular-nums text-[var(--stone)]">세부 직무 {familyTracks.length}개</span>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">{familyTracks.map(renderTrackCard)}</div>
+          <CardSlider
+            label={`${familyLabel} 세부 직무`}
+            focusIndex={familyTracks.findIndex((t) => t.id === selectedTrack)}
+          >
+            {familyTracks.map(renderTrackCard)}
+          </CardSlider>
         </section>
 
         {/* Account card + temporary employee pass */}
