@@ -307,7 +307,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             title: '누가 왜 썼는지 적은 사유서와 참석자 명단을 부탁하기',
             detail: '업무로 쓴 게 맞다면 증빙을 받고, 개인 결제라면 회사로 돌려받는 방법을 안내합니다.',
             styleTag: '근거 확인형',
-            reaction: '과장님이 참석자 명단과 사유서를 보내왔고, 나중에 감사에서도 문제없이 넘어갔습니다.',
+            reaction: '과장님이 참석자 명단과 사유서를 보내왔고 나중에 감사에서도 문제없이 넘어갔습니다.',
             roleTakeaway: '서명보다 증빙이 먼저입니다. 경영·사무는 회사 돈이 바르게 쓰였는지 확인하는 일입니다.',
           },
           {
@@ -342,10 +342,10 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
           {
             id: 'a2-route',
             title: '규칙에 맞는 결재 순서를 알려 주고, 확인할 팀에 미리 연락해 두기',
-            detail: '본부장님 결재와 법무·재무팀 확인이 필요하다고 설명하고, 오늘 안에 끝나도록 미리 서류를 보냅니다.',
+            detail: '본부장님 결재와 법무·재무팀 확인이 필요하다고 설명하고 오늘 안에 끝나도록 미리 서류를 보냅니다.',
             styleTag: '규정 안내형',
             reaction: '결재 단계는 늘었지만 한 번에 승인이 나서 촬영 일정도 지켰습니다.',
-            roleTakeaway: '규칙을 지키면서도 빨리 끝날 길을 같이 찾아 주는 것이 사무 직무의 조율입니다.',
+            roleTakeaway: '사무 직무는 규칙을 지키면서도 빨리 끝날 길을 같이 찾아 주는 식으로 조율합니다.',
           },
           {
             id: 'a2-skip',
@@ -361,7 +361,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             detail: '금액을 쪼개서 팀장님 선에서 끝낼 수 있게 맞춥니다.',
             styleTag: '편법 제안형',
             reaction: '감사에서 "결재 한도를 피하려고 쪼갰다"는 지적을 받아 담당자 모두 경위서를 썼습니다.',
-            roleTakeaway: '규칙을 피해 가는 방법은 결국 기록에 남습니다.',
+            roleTakeaway: '규칙을 피해 가는 방법은 기록에 남습니다.',
           },
         ],
       },
@@ -382,7 +382,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             detail: '법으로 정한 보관 기간을 정리해 보여 드리고, 스캔 보관이나 외부 문서 창고를 대안으로 냅니다.',
             styleTag: '대안 제시형',
             reaction: '팀장님이 "몰랐네요, 덕분에 큰일 날 뻔했어요" 하며 스캔 보관을 바로 승인했습니다.',
-            roleTakeaway: '지시를 그냥 거절하지 않고 근거와 대안을 함께 드리는 것이 좋은 보고입니다.',
+            roleTakeaway: '좋은 보고는 지시를 그냥 거절하지 않고 근거와 대안을 함께 드립니다.',
           },
           {
             id: 'a3-obey',
@@ -429,7 +429,7 @@ export function getExperienceResultSummary(roleId: ExperienceRoleId, chosenTags:
       headline: hasCoreFlow
         ? '규칙을 지키면서 상대가 덜 곤란할 길을 찾는 쪽이었어요.'
         : '요청을 빨리 끝내는 데 마음이 먼저 가는 쪽이었어요.',
-      description: '숫자와 서류를 확인하고, 규칙을 안내하면서 대안을 함께 내는 일이 경영·사무의 하루입니다.',
+      description: '숫자와 서류를 확인하고 규칙을 안내하면서 대안을 함께 내는 일이 경영·사무의 하루입니다.',
       tags: uniqueTags,
     }
   }

@@ -939,7 +939,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'reject',
     term: '반려',
     group: '경영·사무',
-    meaning: '결재권자가 문서를 승인하지 않고 돌려보내는 것이에요.',
+    meaning: '결재권자가 문서를 승인하지 않고 돌려보내는 일이에요.',
     match: ['반려'],
   },
   {
@@ -953,7 +953,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'clawback',
     term: '환수',
     group: '경영·사무',
-    meaning: '잘못 나간 돈을 다시 돌려받는 것이에요.',
+    meaning: '잘못 나간 돈을 다시 돌려받는 걸 말해요.',
     match: ['환수'],
   },
   {

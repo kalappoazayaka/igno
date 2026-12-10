@@ -55,7 +55,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
     leadAvatar: asset('lead-admin-finance.jpg'),
     heroImage: asset('brief-admin-finance-ref.jpg'),
     summary:
-      '12월 10일, 세금계산서와 원천세 마감이 겹친 날입니다. 매입 12건을 3-Way Match로 검수하고, 법인카드 청구액을 전표와 1원 단위로 맞추고, 늦게 오는 세금계산서를 가산세 기준으로 막아 냅니다.',
+      '12월 10일, 세금계산서와 원천세 마감이 겹친 날입니다. 매입 12건을 3-Way Match로 검수하고 법인카드 청구액을 전표와 1원 단위로 맞추고 늦게 오는 세금계산서를 가산세 기준으로 막아 냅니다.',
     focusAreas: ['3-Way Match 증빙 검수', '법인카드 1원 단위 대사', '지연발급 가산세 판단', '이체 리스트 최종 검수·EOD'],
     pipelineSteps: ['결재함·자금 점검', '3-Way Match', '카드·전표 대사', '가산세 대응', '이체 검수·EOD'],
     competencyLabels: ADMIN_COMPETENCY_LABELS,
@@ -97,7 +97,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
             id: 'fa1-a',
             code: 'MATCH A',
             title: '건마다 PO·GR·IV를 대조해 불일치·중복 청구는 Hold, 발급 기한 경과는 Alert로 분리',
-            tradeoff: '시간은 더 들지만 과다·중복 지급을 지급 전에 막습니다',
+            tradeoff: '시간이 더 드는 대신 과다·중복 지급을 지급 전에 막습니다',
             detail: '일치한 건만 지급 리스트에 올리고 나머지는 사유 코드와 함께 구매팀에 돌려보냅니다.',
           },
           {
@@ -111,7 +111,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
             id: 'fa1-c',
             code: 'MATCH C',
             title: '거래처 선물 같은 접대비 성격 매입은 계정을 접대비로 바꾸고 매입세액 불공제로 기표',
-            tradeoff: '공제받을 부가세가 줄지만 세무조사에서 문제 될 일을 미리 막습니다',
+            tradeoff: '공제받을 부가세는 줄어도 세무조사에서 문제 될 일을 미리 피합니다',
             detail: '세금계산서는 받되 부가세를 공제 항목에서 빼고 원가에 포함합니다.',
           },
         ],
@@ -191,7 +191,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         senderEmail: 'haerin.jung@ignotech.co.kr',
         subject: '[결산 Cut-off] 11월 법인카드 청구명세서와 전표 합계 1원 단위 대사',
         summary:
-          '카드사 청구명세서(10건)와 전표가 맞지 않습니다. 줄마다 대조해 차이 금액을 1원 단위로 구하고, 차이가 난 승인 건과 조치를 정리하세요.',
+          '카드사 청구명세서(10건)와 전표가 맞지 않습니다. 줄마다 대조해 차이 금액을 1원 단위로 구하고 차이가 난 승인 건과 조치를 정리하세요.',
         briefParagraphs: [
           '11월 결산을 닫기 전에 법인카드 청구명세서 합계와 전표 합계가 1원 단위까지 맞아야 합니다. 청구명세서 합계는 1,102,820원입니다.',
           '전표가 아예 없는 건(미기표)과 금액을 잘못 옮겨 적은 건을 모두 찾아, 청구명세서 합계에서 전표 합계를 뺀 차이 금액을 입력하세요.',
@@ -287,7 +287,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         senderEmail: 'sora.park@gammadesign.co.kr',
         subject: '[돌발] "11월 25일 납품 건 세금계산서는 12월 12일에 발행할게요"',
         summary:
-          '11월 25일에 검수를 마친 200만 원(공급가액) 용역의 세금계산서를 거래처가 12월 12일에 발행하겠다고 합니다. 오늘(12/10)이 발급 기한입니다. 가산세를 계산하고 거래처 회신과 팀장 보고를 쓰세요.',
+          '200만 원(공급가액) 용역을 11월 25일에 검수까지 마쳤는데 거래처가 세금계산서를 12월 12일에 발행하겠다고 합니다. 오늘(12/10)이 발급 기한입니다. 가산세를 계산하고 거래처 회신과 팀장 보고를 쓰세요.',
         briefParagraphs: [
           '감마디자인(주)는 11월 25일 홍보물 디자인 용역(공급가액 2,000,000원)을 납품했고 검수도 끝났습니다. 담당자는 "내부 결재가 늦어 12월 12일에 발행하겠다"고 메신저를 보냈습니다.',
           '11월 공급분 세금계산서는 다음 달 10일, 곧 오늘까지 발급해야 합니다. 기한을 넘겨 발급하면 공급가액의 1%가 지연발급 가산세로 붙습니다. 날짜를 확인하지 않고 그대로 받아 전표를 치면 안 됩니다.',
@@ -313,8 +313,8 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
             id: 'fa3-a',
             code: 'TAX A',
             title: '오늘 발급을 요청하고, 12일에 발행하면 가산세 1%(2만 원) 대상임을 알린 뒤 팀장에게 보고',
-            tradeoff: '거래처에 재촉하는 연락이 되지만 가산세와 세무 리스크를 미리 막습니다',
-            detail: '기한·가산세 근거를 적어 회신하고, 오늘 안에 못 받으면 보고서에 리스크로 남깁니다.',
+            tradeoff: '거래처에는 재촉하는 연락이 돼도 가산세와 세무 리스크를 미리 막습니다',
+            detail: '기한·가산세 근거를 적어 회신하고 오늘 안에 못 받으면 보고서에 리스크로 남깁니다.',
           },
           {
             id: 'fa3-b',
@@ -367,7 +367,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         senderEmail: 'haerin.jung@ignotech.co.kr',
         subject: '[최종 검수] 이체 리스트 상신 전 셀프 체크와 오늘 EOD 보고',
         summary:
-          '오늘 이체 리스트를 최종 상신하기 전에 셀프 체크리스트로 검수하고, 처리·보류·내일 마감 건을 EOD 보고로 정리하세요.',
+          '오늘 이체 리스트를 최종 상신하기 전에 셀프 체크리스트로 검수하고 처리·보류·내일 마감 건을 EOD 보고로 정리하세요.',
         briefParagraphs: [
           '구매팀이 "보류 건도 거래처가 독촉하니 이번 이체에 넣어 달라"고 다시 요청했습니다. 이체 리스트에는 3-Way Match가 맞은 건만 올라가야 합니다.',
           '상신 전 확인할 것: 이체 금액이 세금계산서·전표와 같은지, 받는 계좌 명의가 거래처 사업자와 같은지, 보류 건이 빠졌는지. EOD 보고에는 처리 건수, 보류 사유, 내일 이어서 할 일을 적고 파일은 사내 표준 이름으로 올립니다.',
@@ -433,7 +433,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
     leadAvatar: asset('lead-admin-fpa.jpg'),
     heroImage: asset('brief-admin-fpa-ref.jpg'),
     summary:
-      '12월 11일, 회계팀이 넘긴 11월 확정 손익으로 Plan vs Actual 차이를 분석합니다. 설명해야 할 계정을 고르고, 매출 차이를 일시적·구조적 원인으로 나누고, 예산 갈등을 조율해 경영진 1페이지 보고서를 씁니다.',
+      '12월 11일, 회계팀이 넘긴 11월 확정 손익으로 Plan vs Actual 차이를 분석합니다. 설명해야 할 계정을 고르고 매출 차이를 일시적·구조적 원인으로 나눈 다음, 예산 갈등을 조율해 경영진 1페이지 보고서를 씁니다.',
     focusAreas: ['Plan vs Actual 차이 계정 찾기', '일시적·구조적 원인 분해', '예산 증액 갈등 조율', '1페이지 BLUF 보고'],
     pipelineSteps: ['손익 데이터 확인', '차이 계정 선별', '원인 분해', '예산 조율', '1페이지 보고'],
     competencyLabels: ADMIN_COMPETENCY_LABELS,
@@ -566,7 +566,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         senderEmail: 'seoyun.han@ignotech.co.kr',
         subject: '[원인 분해] 매출 -42백만 원, 일시적인 것과 구조적인 것을 나눠 주세요',
         summary:
-          '매출이 계획보다 42백만 원(-6.2%) 적습니다. 영업팀이 보내온 사유로 일시적 요인을 떼어 내고, 남는 구조적 차이를 백만 원 단위로 구하세요.',
+          '매출이 계획보다 42백만 원(-6.2%) 적습니다. 영업팀이 보내온 사유로 일시적 요인을 떼어 내고 남는 구조적 차이를 백만 원 단위로 구하세요.',
         briefParagraphs: [
           '영업팀 회신: "B2B 대형 계약 1건(35백만 원)이 고객사 검수 지연으로 12월로 넘어갔습니다. 12월 20일 검수 완료 예정입니다. 나머지 차이는 객단가 하락 때문입니다."',
           '"매출 -6.2%"만 보고하지 말고, 다음 달에 회복될 일시적 요인과 계속 이어질 구조적 요인을 나눠 금액으로 보여 주세요. 판관비 차이(-22백만 원)도 채용 지연(14백만 원)과 마케팅비 절감(8백만 원)으로 나뉘어 있습니다.',
@@ -738,7 +738,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
             id: 'fp4-a',
             code: 'EXEC A',
             title: 'BLUF 결론 → 4줄 손익표 → 원인 분해 → 승인 요청 2건(담당·기한) 순서로 1페이지',
-            tradeoff: '쓸 수 있는 말이 줄지만 경영진이 바로 결정합니다',
+            tradeoff: '쓸 수 있는 말은 줄어도 경영진이 바로 결정합니다',
             detail: '세부 계정 분석은 부록으로 돌립니다.',
           },
           {
@@ -777,7 +777,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
     leadAvatar: asset('lead-admin-hr.jpg'),
     heroImage: asset('brief-admin-hr-ref.jpg'),
     summary:
-      '12월 10일, 원천세 신고일이자 4대보험 신고 마감(12/15) 직전입니다. 11월 입·퇴사자 서류를 점검하고, 신규 입사자 급여를 일할계산으로 고치고, 퇴직자 금품청산 기한(14일)을 지켜 냅니다.',
+      '12월 10일, 원천세 신고일이자 4대보험 신고 마감(12/15) 직전입니다. 11월 입·퇴사자 서류를 점검하고 신규 입사자 급여를 일할계산으로 고치고 퇴직자 금품청산 기한(14일)을 지켜 냅니다.',
     focusAreas: ['입·퇴사 서류·4대보험 점검', '신규 입사자 일할계산', '퇴직 14일 금품청산', '급여대장 보안·마감 보고'],
     pipelineSteps: ['입퇴사 서류 점검', '4대보험 기한', '급여 일할계산', '금품청산 대응', '보안·마감 보고'],
     competencyLabels: ADMIN_COMPETENCY_LABELS,
@@ -819,7 +819,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
             id: 'hr1-a',
             code: 'ONOFF A',
             title: '누락 항목마다 법정 기한이 가까운 순서로 조치 일정을 잡기',
-            tradeoff: '하루 일정이 빡빡해지지만 과태료·체불 리스크를 먼저 막습니다',
+            tradeoff: '하루 일정은 빡빡해져도 과태료·체불 리스크를 먼저 막습니다',
             detail: '금품청산(12/12) → 4대보험(12/15) → 서류 보완 순으로 처리합니다.',
           },
           {
@@ -871,7 +871,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
               subject: '[D-day] 11월 지급분 원천세 신고·납부 (12/10) · [D-5] 4대보험 취득·상실신고 (12/15)',
               bodyParagraphs: [
                 '미결 결재함 3건: 12월 급여대장(소급분 포함), 퇴직자 정산 품의, 원천징수이행상황신고서.',
-                '4대보험 신고가 늦으면 과태료가 붙고, 퇴사자의 실업급여·건강보험 정산이 꼬일 수 있습니다.',
+                '4대보험 신고가 늦으면 과태료가 붙고 퇴사자의 실업급여·건강보험 정산이 꼬일 수 있습니다.',
               ],
             },
           ],
@@ -935,7 +935,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
             id: 'hr2-a',
             code: 'PAY A',
             title: '역일 기준으로 다시 계산해 급여대장을 고치고, 결재 전에 본인에게 계산 내역 안내',
-            tradeoff: '결재가 조금 늦어지지만 과다 지급과 환수 분쟁을 막습니다',
+            tradeoff: '결재가 조금 늦어지는 대신 과다 지급과 환수 분쟁을 피합니다',
             detail: '수정 사유를 급여대장 변동 사유란에 남깁니다.',
           },
           {
@@ -1108,7 +1108,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
             id: 'hr4-a',
             code: 'SECURE A',
             title: '암호를 건 파일을 재무팀 담당자에게만 보내고 암호는 다른 경로로 전달, EOD에 마감 일정 정리',
-            tradeoff: '전달이 한 단계 늘지만 개인정보 유출을 막습니다',
+            tradeoff: '전달이 한 단계 늘어도 개인정보 유출을 막습니다',
             detail: '수신자, 전달 경로, 보관 기한을 함께 적습니다.',
           },
           {
@@ -1147,7 +1147,7 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
     leadAvatar: asset('lead-admin-ga.jpg'),
     heroImage: asset('brief-admin-ga-ref.jpg'),
     summary:
-      '12월 8일, 경영지원팀 첫 주입니다. 법인카드 11월 사용분을 규정대로 검수하고, 복합기 임대 품의서를 결재선까지 맞춰 올리고, 규정을 벗어난 요청과 문서 파쇄 지시를 근거를 들어 막아 냅니다.',
+      '12월 8일, 경영지원팀 첫 주입니다. 법인카드 11월 사용분은 규정대로 검수하고 복합기 임대 품의서는 결재선까지 맞춰 올립니다. 규정을 벗어난 요청과 문서 파쇄 지시는 근거를 들어 막아 냅니다.',
     focusAreas: ['법인카드 규정 검수', '품의서 기안·위임전결', '합의부서 결재선', '문서 보존연한·폐기'],
     pipelineSteps: ['법인카드 검수', '견적 비교', '품의서 기안', '결재선 조율', '보존연한·EOD'],
     competencyLabels: ADMIN_COMPETENCY_LABELS,
@@ -1282,9 +1282,9 @@ export const ADMIN_TRACKS: Record<'admin-finance' | 'admin-fpa' | 'admin-hr' | '
         senderEmail: 'gayoung.moon@ignotech.co.kr',
         subject: '[품의] 2027년 복합기 임대 갱신·1대 추가 — 견적 3부로 품의서 올려 주세요',
         summary:
-          '견적 3부를 비교해 2027년 복합기 임대 업체를 고르고, 연간 소요 예산을 계산해 위임전결 규정에 맞는 결재선으로 품의서를 올리세요.',
+          '견적 3부를 비교해 2027년 복합기 임대 업체를 고르고 연간 소요 예산을 계산해 위임전결 규정에 맞는 결재선으로 품의서를 올리세요.',
         briefParagraphs: [
-          '인원이 15명 늘어 출력이 밀리고, 기존 계약은 2026년 12월 31일에 끝납니다. 계약 직전이니 기안서가 아니라 품의서입니다. 거래처, 견적 비교, 확정 금액, 계약 조건을 적습니다.',
+          '인원이 15명 늘어 출력이 밀리고 기존 계약은 2026년 12월 31일에 끝납니다. 계약 직전이니 기안서가 아니라 품의서입니다. 거래처, 견적 비교, 확정 금액, 계약 조건을 적습니다.',
           '위임전결표: 100만 원 미만은 팀장 전결, 500만 원 미만은 본부장 전결. 계약이 있으면 법무팀, 예산을 쓰면 재무팀 합의가 필수입니다. 계정은 지급임차료, 예산코드는 CC-ADM-01입니다.',
         ],
         referenceTitle: '복합기 임대 견적 비교 (3개사)',
@@ -1543,7 +1543,7 @@ export const ADMIN_LEVEL_HINTS: Record<string, string> = {
   'admin-finance-04': '보류 건은 이체 리스트에서 빼고 EOD에 [처리] [보류] [내일] 세 칸으로 정리하세요.',
   'admin-fpa-01': '차이 = 실적 - 계획, 차이율 = 차이 ÷ 계획 × 100. 금액 10과 비율 5%를 둘 다 넘는 계정만 고르세요.',
   'admin-fpa-02': '매출 차이 -42에서 다음 달에 돌아올 이연분 35를 떼어 내면 구조적 차이가 남습니다.',
-  'admin-fpa-03': 'ROAS가 100%보다 낮은 채널을 줄여 높은 채널로 옮기고, 한도 165 안에서 성과 조건부 추가 배정을 제안하세요.',
+  'admin-fpa-03': 'ROAS가 100%보다 낮은 채널을 줄여 높은 채널로 옮기고 한도 165 안에서 성과 조건부 추가 배정을 제안하세요.',
   'admin-fpa-04': '첫 문장은 "매출 -6.2%, 영업이익 +3.1%"와 요청 사항입니다. 요청마다 담당과 날짜를 붙이세요.',
   'admin-hr-01': '근로계약서 교부, NDA, 4대보험 신고, 법인카드 반납, 퇴직금 지급 칸에서 빠진 것을 찾으세요.',
   'admin-hr-02': '11월 18일부터 30일까지 며칠인지 세어 3,000,000원에 곱하고 30으로 나누세요. 강하린 님 줄이 계산 예시입니다.',
@@ -1681,7 +1681,7 @@ export const ADMIN_ENTRANCE_EXAMS: Record<'admin-finance' | 'admin-fpa' | 'admin
         '결정을 다음 분기로 미룬다',
       ],
       correctIndex: 2,
-      explanation: '데이터로 쪼개 절충하는 것이 Top-Down 지침과 Bottom-Up 요구를 함께 지키는 방법입니다.',
+      explanation: '데이터로 쪼개 절충하면 Top-Down 지침과 Bottom-Up 요구를 함께 지킬 수 있습니다.',
     },
     {
       id: 'exam-fp-4',
@@ -1761,7 +1761,7 @@ export const ADMIN_ENTRANCE_EXAMS: Record<'admin-finance' | 'admin-fpa' | 'admin
     {
       id: 'exam-ga-1',
       skillTag: '문서 3종 구분',
-      prompt: '복합기 임대 업체를 견적 3개사 비교로 정하고 계약하기 직전에 올리는 문서는?',
+      prompt: '견적 3개사를 비교해 복합기 임대 업체를 정했습니다. 계약하기 직전에 올리는 문서는?',
       choices: ['기안서', '품의서', '지출결의서', '회의록'],
       correctIndex: 1,
       explanation: '기안서는 착수 전 방향 승인, 품의서는 집행·계약 직전, 지출결의서는 결제 후 증빙과 함께 올립니다.',
