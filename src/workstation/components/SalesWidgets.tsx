@@ -127,14 +127,17 @@ export function SalesInboxSwitcher({ emails }: { emails: InboxEmailItem[] }) {
 export function SalesDataSandbox({
   sandboxType,
   auditTable,
+  bare = false,
   onLogAction,
 }: {
   sandboxType: 'crm-leads' | 'retail-accounts' | 'audit'
   auditTable?: AuditTable
+  /** 어려움: the raw export only, with no marked rows, worked-out figures or cleaned view. */
+  bare?: boolean
   onLogAction: (title: string, detail: string) => void
 }) {
   if (sandboxType === 'audit') return auditTable ? <AuditSandbox table={auditTable} /> : null
-  return <DirtyDataSandbox sandboxType={sandboxType} onLogAction={onLogAction} />
+  return <DirtyDataSandbox sandboxType={sandboxType} bare={bare} onLogAction={onLogAction} />
 }
 
 /**
@@ -227,12 +230,17 @@ function AuditSandbox({ table }: { table: AuditTable }) {
  */
 function DirtyDataSandbox({
   sandboxType,
+  bare,
   onLogAction,
 }: {
   sandboxType: 'crm-leads' | 'retail-accounts'
+  bare: boolean
   onLogAction: (title: string, detail: string) => void
 }) {
+  // 어려움 shows the export as it came: no colour marks, no diagnosis, no worked-out figures
+  const tone = (cls: string) => (bare ? '' : cls)
   const [filterMode, setFilterMode] = useState<'all' | 'anomalies' | 'cleaned'>('all')
+  const viewMode = bare ? 'all' : filterMode
   const [searchQuery, setSearchQuery] = useState('')
   const [cleanedApplied, setCleanedApplied] = useState(false)
 
@@ -254,9 +262,9 @@ function DirtyDataSandbox({
   const crmRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return CRM_LEADS_DIRTY.filter((row) => {
-      if (filterMode === 'anomalies' && !row.anomalyType) return false
+      if (viewMode === 'anomalies' && !row.anomalyType) return false
       if (
-        filterMode === 'cleaned' &&
+        viewMode === 'cleaned' &&
         (row.anomalyType === 'duplicate' || row.anomalyType === 'missing')
       ) {
         return false
@@ -268,13 +276,13 @@ function DirtyDataSandbox({
         row.decision_maker.toLowerCase().includes(q)
       )
     })
-  }, [filterMode, searchQuery])
+  }, [viewMode, searchQuery])
 
   const retailRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return RETAIL_ACCOUNTS_DIRTY.filter((row) => {
-      if (filterMode === 'anomalies' && row.anomalyTypes.length === 0) return false
-      if (filterMode === 'cleaned' && row.anomalyTypes.includes('duplicate')) return false
+      if (viewMode === 'anomalies' && row.anomalyTypes.length === 0) return false
+      if (viewMode === 'cleaned' && row.anomalyTypes.includes('duplicate')) return false
       if (!q) return true
       return (
         row.account_id.toLowerCase().includes(q) ||
@@ -282,7 +290,7 @@ function DirtyDataSandbox({
         row.account_name.toLowerCase().includes(q)
       )
     })
-  }, [filterMode, searchQuery])
+  }, [viewMode, searchQuery])
 
   const fileName = sandboxType === 'crm-leads' ? 'crm_leads_dirty.csv' : 'retail_accounts_dirty.csv'
 
@@ -297,6 +305,7 @@ function DirtyDataSandbox({
           {cleanedApplied && <StatusChip status="PASS" label="정제 규칙 확인됨" />}
         </div>
 
+        {!bare && (
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -319,6 +328,7 @@ function DirtyDataSandbox({
             </button>
           ))}
         </div>
+        )}
       </div>
 
       {/* Search bar */}
@@ -350,7 +360,7 @@ function DirtyDataSandbox({
                 <th className="px-2.5 py-2 font-medium">필요도</th>
                 <th className="px-2.5 py-2 font-medium">도입시기</th>
                 <th className="px-2.5 py-2 font-medium">예상 원가(이익률)</th>
-                <th className="px-2.5 py-2 font-medium">상태 진단</th>
+                {!bare && <th className="px-2.5 py-2 font-medium">상태 진단</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
@@ -358,7 +368,7 @@ function DirtyDataSandbox({
                 const isSevere =
                   row.anomalyType === 'missing' || row.anomalyType === 'duplicate'
                 const isUnit = row.anomalyType === 'unit'
-                const showClean = filterMode === 'cleaned'
+                const showClean = viewMode === 'cleaned'
                 const rowBg = isSevere
                   ? 'bg-[var(--revise-bg)]'
                   : isUnit
@@ -370,7 +380,7 @@ function DirtyDataSandbox({
                     : null
 
                 return (
-                  <tr key={row.rowKey} className={rowBg} title={row.anomalyNote || ''}>
+                  <tr key={row.rowKey} className={bare ? '' : rowBg} title={bare ? undefined : row.anomalyNote || ''}>
                     <td className="tabular-nums px-2.5 py-2 font-semibold text-[var(--charcoal)]">
                       {row.lead_id}
                     </td>
@@ -379,15 +389,15 @@ function DirtyDataSandbox({
                     </td>
                     <td className="tabular-nums px-2.5 py-2">
                       {showClean && row.normalized_budget !== null ? (
-                        <span className="font-semibold text-[var(--pass)]">
+                        <span className={`font-semibold ${tone('text-[var(--pass)]')}`}>
                           {formatKrwShort(row.normalized_budget)}
                         </span>
                       ) : row.budget_krw === 'NaN' || row.budget_krw === '' ? (
-                        <span className="font-mono font-semibold text-[var(--revise)]">
+                        <span className={`font-mono ${bare ? '' : 'font-semibold '}${tone('text-[var(--revise)]')}`}>
                           {row.budget_krw === 'NaN' ? 'NaN' : '(빈값)'}
                         </span>
                       ) : isUnit ? (
-                        <span className="font-mono font-semibold text-[var(--pending)]">
+                        <span className={`font-mono ${bare ? '' : 'font-semibold '}${tone('text-[var(--pending)]')}`}>
                           {row.budget_krw}
                         </span>
                       ) : (
@@ -398,7 +408,7 @@ function DirtyDataSandbox({
                       {row.decision_maker ? (
                         <span className="text-[var(--graphite)]">{row.decision_maker}</span>
                       ) : (
-                        <span className="font-mono font-semibold text-[var(--revise)]">(누락)</span>
+                        <span className={`font-mono ${bare ? '' : 'font-semibold '}${tone('text-[var(--revise)]')}`}>(누락)</span>
                       )}
                     </td>
                     <td className="tabular-nums px-2.5 py-2 text-[var(--charcoal)]">
@@ -407,25 +417,27 @@ function DirtyDataSandbox({
                     <td className="px-2.5 py-2 text-[var(--graphite)]">{row.timeline}</td>
                     <td className="tabular-nums px-2.5 py-2 text-[var(--muted)]">
                       {formatKrwShort(row.estimated_cost)}
-                      {estMargin !== null && (
+                      {!bare && estMargin !== null && (
                         <span className="ml-1 text-[10px] opacity-75">({estMargin}%)</span>
                       )}
                     </td>
+                    {!bare && (
                     <td className="px-2.5 py-2">
                       {row.anomalyType === 'duplicate' ? (
-                        <span className="text-[10.5px] font-semibold text-[var(--revise)]">중복</span>
+                        <span className={`text-[10.5px] font-semibold ${tone('text-[var(--revise)]')}`}>중복</span>
                       ) : row.anomalyType === 'missing' ? (
-                        <span className="text-[10.5px] font-semibold text-[var(--revise)]">빈칸</span>
+                        <span className={`text-[10.5px] font-semibold ${tone('text-[var(--revise)]')}`}>빈칸</span>
                       ) : row.anomalyType === 'unit' ? (
-                        <span className="text-[10.5px] font-semibold text-[var(--pending)]">
+                        <span className={`text-[10.5px] font-semibold ${tone('text-[var(--pending)]')}`}>
                           {showClean ? '단위맞춤' : '단위오류'}
                         </span>
                       ) : row.anomalyType === 'low-bant' ? (
                         <span className="text-[10.5px] text-[var(--muted)]">조건미달</span>
                       ) : (
-                        <span className="text-[10.5px] font-semibold text-[var(--pass)]">정상</span>
+                        <span className={`text-[10.5px] font-semibold ${tone('text-[var(--pass)]')}`}>정상</span>
                       )}
                     </td>
+                    )}
                   </tr>
                 )
               })}
@@ -442,12 +454,12 @@ function DirtyDataSandbox({
                 <th className="px-2.5 py-2 font-medium">품절률</th>
                 <th className="px-2.5 py-2 font-medium">행사비</th>
                 <th className="px-2.5 py-2 font-medium">행사 매출 (ROI)</th>
-                <th className="px-2.5 py-2 font-medium">상태 진단</th>
+                {!bare && <th className="px-2.5 py-2 font-medium">상태 진단</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
               {retailRows.map((row) => {
-                const showClean = filterMode === 'cleaned'
+                const showClean = viewMode === 'cleaned'
                 const roi =
                   row.promo_cost > 0 ? calculatePromoRoiPct(row.promo_revenue, row.promo_cost) : 0
                 const isCritical =
@@ -463,12 +475,12 @@ function DirtyDataSandbox({
                     : ''
 
                 return (
-                  <tr key={row.rowKey} className={rowBg} title={row.anomalyNote || ''}>
+                  <tr key={row.rowKey} className={bare ? '' : rowBg} title={bare ? undefined : row.anomalyNote || ''}>
                     <td className="tabular-nums px-2.5 py-2 font-mono font-semibold text-[var(--charcoal)]">
                       {showClean ? (
                         <span className="text-[var(--charcoal)]">{row.account_id}</span>
                       ) : row.anomalyTypes.includes('typo') ? (
-                        <span className="text-[var(--pending)]">"{row.raw_account_id}"</span>
+                        <span className={`${tone('text-[var(--pending)]')}`}>"{row.raw_account_id}"</span>
                       ) : (
                         row.account_id
                       )}
@@ -482,17 +494,17 @@ function DirtyDataSandbox({
                     <td className="tabular-nums px-2.5 py-2">
                       {showClean ? (
                         <span>{row.clean_return_qty}</span>
-                      ) : row.return_qty < 0 ? (
-                        <span className="font-semibold text-[var(--revise)]">{row.return_qty}</span>
+                      ) : !bare && row.return_qty < 0 ? (
+                        <span className={`font-semibold ${tone('text-[var(--revise)]')}`}>{row.return_qty}</span>
                       ) : (
                         row.return_qty
                       )}
                     </td>
                     <td className="tabular-nums px-2.5 py-2">
                       {row.stockout_rate === 'NaN' ? (
-                        <span className="font-mono font-semibold text-[var(--pending)]">NaN</span>
-                      ) : (row.numeric_stockout ?? 0) >= 15 ? (
-                        <span className="font-semibold text-[var(--revise)]">{row.stockout_rate}</span>
+                        <span className={`font-mono ${bare ? '' : 'font-semibold '}${tone('text-[var(--pending)]')}`}>NaN</span>
+                      ) : !bare && (row.numeric_stockout ?? 0) >= 15 ? (
+                        <span className={`font-semibold ${tone('text-[var(--revise)]')}`}>{row.stockout_rate}</span>
                       ) : (
                         row.stockout_rate
                       )}
@@ -502,21 +514,20 @@ function DirtyDataSandbox({
                     </td>
                     <td className="tabular-nums px-2.5 py-2">
                       {formatKrwShort(row.promo_revenue)}{' '}
-                      {row.promo_cost > 0 && (
+                      {!bare && row.promo_cost > 0 && (
                         <span
-                          className={`font-semibold ${
-                            roi < 0 ? 'text-[var(--revise)]' : 'text-[var(--pass)]'
-                          }`}
+                          className={`font-semibold ${tone(roi < 0 ? 'text-[var(--revise)]' : 'text-[var(--pass)]')}`}
                         >
                           ({roi >= 0 ? `+${roi.toFixed(0)}%` : `${roi.toFixed(0)}%`})
                         </span>
                       )}
                     </td>
+                    {!bare && (
                     <td className="px-2.5 py-2 text-[10.5px]">
                       {row.anomalyTypes.length === 0 ? (
-                        <span className="font-semibold text-[var(--pass)]">정상</span>
+                        <span className={`font-semibold ${tone('text-[var(--pass)]')}`}>정상</span>
                       ) : (
-                        <span className="font-medium text-[var(--revise)]">
+                        <span className={`font-medium ${tone('text-[var(--revise)]')}`}>
                           {row.anomalyTypes
                             .map((t) =>
                               t === 'churn-risk'
@@ -535,6 +546,7 @@ function DirtyDataSandbox({
                         </span>
                       )}
                     </td>
+                    )}
                   </tr>
                 )
               })}
@@ -760,6 +772,8 @@ export function SalesReportInputs({
 }) {
   const cfg = task.salesConfig
   if (!cfg?.inputMode || cfg.inputMode === 'negotiation-report') return null
+  // 어려움: no worked-out figures, live pass marks or formula next to the inputs
+  const hard = task.difficultyGuide?.mode === 'hard'
 
   if (cfg.inputMode === 'select-targets') {
     const selected = draft.selectedTargetIds ?? []
@@ -774,7 +788,9 @@ export function SalesReportInputs({
         ? RETAIL_ACCOUNTS_DIRTY.filter((r) => !r.anomalyTypes.includes('duplicate')).map((r) => ({
             id: r.account_id,
             title: `${r.account_id} · ${r.account_name}`,
-            sub: `결품 ${r.stockout_rate} · ROI ${((r.promo_revenue - r.promo_cost) / r.promo_cost * 100).toFixed(0)}%`,
+            sub: hard
+              ? `결품 ${r.stockout_rate}`
+              : `결품 ${r.stockout_rate} · ROI ${((r.promo_revenue - r.promo_cost) / r.promo_cost * 100).toFixed(0)}%`,
           }))
         : CRM_LEADS_DIRTY.map((r) => ({
             id: r.lead_id,
@@ -886,10 +902,14 @@ export function SalesReportInputs({
           <span className="text-[13px] font-semibold text-[var(--charcoal)]">
             정량 검증 · 최종 제안 견적가 및 할인율 입력 <span className="text-[var(--revise)]">*</span>
           </span>
-          <StatusChip
-            status={passed ? 'PASS' : 'REVISE'}
-            label={`마진율 ${marginPct.toFixed(1)}% · ${passed ? `${targetMargin}% 이상 PASS` : `${targetMargin}% 미달 FAIL`}`}
-          />
+          {hard ? (
+            <span className="text-[11.5px] text-[var(--muted)]">어려움 · 이익률은 직접 계산해 근거에 적으세요</span>
+          ) : (
+            <StatusChip
+              status={passed ? 'PASS' : 'REVISE'}
+              label={`마진율 ${marginPct.toFixed(1)}% · ${passed ? `${targetMargin}% 이상 PASS` : `${targetMargin}% 미달 FAIL`}`}
+            />
+          )}
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -941,7 +961,13 @@ export function SalesReportInputs({
           정량 검증 · {ni.label} ({ni.unit}) <span className="text-[var(--revise)]">*</span>
         </label>
         <p className="mt-1 text-[11.5px] text-[var(--muted)]">
-          계산식: <code className="bg-[var(--ivory)] px-1 py-0.5"><GlossaryText text={ni.formula} /></code>{' '}
+          {hard ? (
+            '어려움 · 계산식은 스스로 세우세요. '
+          ) : (
+            <>
+              계산식: <code className="bg-[var(--ivory)] px-1 py-0.5"><GlossaryText text={ni.formula} /></code>{' '}
+            </>
+          )}
           ({ni.tolerance ? `±${ni.tolerance.toLocaleString('ko-KR')}${ni.unit}까지 인정` : '오차 없이 맞아야 해요'})
         </p>
         <div className="mt-2.5 flex items-center gap-2">

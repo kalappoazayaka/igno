@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Compass, Lightbulb, SkipForward } from 'lucide-react'
+import { Compass, Lightbulb, ListOrdered, SkipForward, Zap } from 'lucide-react'
 import { GlossaryText } from '@/workstation/components/Glossary'
 import { DIFFICULTY_MODE_LIST, getDifficultyMode, getPassRules } from '@/workstation/data/entranceExam'
-import type { CompetencyLevel, DifficultyMode, TaskSkip } from '@/workstation/types/simulation'
+import type { CompetencyLevel, DifficultyMode, TaskDifficultyGuide, TaskSkip } from '@/workstation/types/simulation'
 
 /*
  * Two ways past a task that feels too hard: lower the pass line (difficulty), or move on
@@ -225,5 +225,48 @@ export function SkipAdviceCard({
         <span><GlossaryText text={advice.nextTip} /></span>
       </div>
     </section>
+  )
+}
+
+/**
+ * What the chosen difficulty did to this task: 쉬움 shows the order to work it in, 어려움 says
+ * which condition was added and which helpers are hidden. Normal tasks show nothing.
+ */
+export function DifficultyGuideCard({ guide }: { guide?: TaskDifficultyGuide }) {
+  if (!guide) return null
+  if (guide.mode === 'easy') {
+    return (
+      <div className="mt-6 rounded-[12px] border border-[var(--border)] bg-[var(--sand)] px-4 py-3.5">
+        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[var(--charcoal)]">
+          <ListOrdered className="h-3.5 w-3.5 text-[var(--pass)]" />
+          <span>쉬움 · 이 순서로 풀어 보세요</span>
+        </div>
+        <ol className="mt-2.5 space-y-1.5">
+          {(guide.steps ?? []).map((step, i) => (
+            <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed text-[var(--graphite)]">
+              <span className="ws-num w-4 shrink-0 text-[var(--muted)]">{i + 1}</span>
+              <span><GlossaryText text={step} /></span>
+            </li>
+          ))}
+        </ol>
+        {guide.removedOptionId && (
+          <p className="mt-2.5 text-[11.5px] text-[var(--muted)]">함정 선택지 하나를 뺐어요.</p>
+        )}
+      </div>
+    )
+  }
+  return (
+    <div className="mt-6 rounded-[12px] border border-[var(--charcoal)] px-4 py-3.5">
+      <div className="flex items-center gap-2 text-[12.5px] font-medium text-[var(--charcoal)]">
+        <Zap className="h-3.5 w-3.5 text-[var(--revise)]" />
+        <span>어려움 · 조건이 하나 늘었어요</span>
+      </div>
+      {guide.extraConstraint && (
+        <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--charcoal)]">
+          <GlossaryText text={guide.extraConstraint} />
+        </p>
+      )}
+      <p className="mt-2 text-[11.5px] text-[var(--muted)]">팁, 계산식, 계산기와 표의 표시·정리 보기는 숨겼어요.</p>
+    </div>
   )
 }

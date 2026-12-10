@@ -174,6 +174,19 @@ export interface TaskScenario {
   twistBannerTitle?: string
   twistBannerBody?: string
   salesConfig?: SalesTaskConfig
+  /** Set by taskForDifficulty (taskDifficulty.ts): how the chosen difficulty changed this task. */
+  difficultyGuide?: TaskDifficultyGuide
+}
+
+/** What 쉬움 or 어려움 did to a task; normal tasks carry none. */
+export interface TaskDifficultyGuide {
+  mode: 'easy' | 'hard'
+  /** 쉬움: the order to work the task in, shown above the answer. */
+  steps?: string[]
+  /** 쉬움: the trap option taken out of the choices. */
+  removedOptionId?: string
+  /** 어려움: the condition added to the task's constraints (graded like the others). */
+  extraConstraint?: string
 }
 
 export interface CompetencyLabels {
