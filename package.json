@@ -11,6 +11,7 @@
     "test:functions": "deno test --config supabase/functions/deno.json supabase/functions/_shared/"
   },
   "dependencies": {
+    "@vercel/analytics": "^1.6.1",
     "lucide-react": "^0.511.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -31,6 +31,12 @@ loadView.then(({ default: View }) => {
   )
 })
 
+// Visitor counts for Vercel Web Analytics. Only on Vercel (GitHub Pages has no /_vercel/insights)
+// and only in the top window, so the guidebook overlay's iframe is not counted twice.
+if (import.meta.env.PROD && window.top === window && !window.location.hostname.endsWith('github.io')) {
+  void import('@vercel/analytics').then(({ inject }) => inject())
+}
+
 // GitHub Pages lets browsers reuse index.html for 10 minutes, so right after a deploy
 // a visitor can be served the previous build. Compare our entry script with the live
 // one and reload once if they differ.

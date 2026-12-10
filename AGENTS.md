@@ -13,7 +13,7 @@ A Vite development server is **already running** on `$PORT` (default 8443). You 
 
 This is the canonical project structure. Start with task-relevant files below. Only follow imports or inspect other files when required, when a documented path is missing, or when the repository contradicts this guide.
 
-- `src/main.tsx` - React entrypoint; renders the IGNO intro page by default, or the design system guidebook when the URL has `?guide`. Each view is lazy-loaded so only its own global CSS enters the document.
+- `src/main.tsx` - React entrypoint; renders the IGNO intro page by default, or the design system guidebook when the URL has `?guide`. Each view is lazy-loaded so only its own global CSS enters the document. In production builds outside GitHub Pages it also loads Vercel Web Analytics (`@vercel/analytics`), in the top window only
 - `src/site/Site.tsx` - Intro page: mounts the original static markup (`src/site/intro.html`, styles `src/site/intro.css`, behaviour `src/site/intro.js`) plus the guidebook overlay
 - `src/site/Site.tsx` portals the theme switch into the `#themeSlot` span of `intro.html` after `initIntro()`. `src/site/dark.css` is the intro's dark mode, imported last
 - Intro hero (`intro.html`, `intro.css`): the intro's hero is the flat IGNO logo, no 3D. On load it draws itself (stair outline, steps, portal ring, disc, wordmark); the hero is pinned while it scrolls by and `intro.js` writes `--hero-p` (progress) and `--z` (eased zoom), so the mark zooms into its portal, the `.hero-portal` ink fills the screen and the line types in. `intro.js` also splits `[data-split]` headings into `.w`/`.ch` spans that rise in character by character. `src/site/glass.css` is the intro's glass and light layer, imported last in `Site.tsx`
