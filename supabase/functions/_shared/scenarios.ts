@@ -4,6 +4,7 @@ import {
   RETAIL_GROUND_TRUTH_IDS,
 } from './salesData.ts'
 import { ADMIN_TRACKS } from './adminTracks.ts'
+import { MARKETING_TRACKS } from './marketingTracks.ts'
 import type { DesignerTrack, TrackId } from './types.ts'
 
 // Shared with the Edge Function (Deno), where there is no Vite env: image paths only matter in the browser
@@ -1559,6 +1560,7 @@ export const DESIGNER_TRACKS: Record<TrackId, DesignerTrack> = {
   },
 
   ...ADMIN_TRACKS,
+  ...MARKETING_TRACKS,
 }
 
 export const TRACK_LIST: DesignerTrack[] = [
@@ -1571,4 +1573,8 @@ export const TRACK_LIST: DesignerTrack[] = [
   DESIGNER_TRACKS['admin-fpa'],
   DESIGNER_TRACKS['admin-hr'],
   DESIGNER_TRACKS['admin-ga'],
+  DESIGNER_TRACKS['mkt-performance'],
+  DESIGNER_TRACKS['mkt-brand'],
+  DESIGNER_TRACKS['mkt-crm'],
+  DESIGNER_TRACKS['mkt-agency'],
 ]

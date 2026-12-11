@@ -4,6 +4,7 @@ import { IgnoLockup, StatusChip } from '@/workstation/components/IgnoBrand'
 import { getDifficultyMode, getLevelProfile } from '@/workstation/data/entranceExam'
 import { computeSalesCertificateMetrics } from '@/workstation/data/salesData'
 import { computeAdminCertificateMetrics } from '@/workstation/data/adminTracks'
+import { computeMarketingCertificateMetrics } from '@/workstation/data/marketingTracks'
 import type { CompetencyScores, DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
 import { formatClockTimestamp } from '@/workstation/utils/image'
 import { certificateVerifyUrl } from '@/workstation/services/api'
@@ -57,6 +58,7 @@ export function IgniumReportView({
 
   const isSales = track.category === 'sales'
   const isAdmin = track.category === 'admin'
+  const isMarketing = track.category === 'marketing'
   // Tasks moved past without a pass: each counts with the attempt it was skipped on
   const skippedTasks = track.tasks
     .filter((t) => session.skips?.[t.id])
@@ -68,7 +70,11 @@ export function IgniumReportView({
     ? `${track.leadName} ${track.leadTitle}에게 ${track.tasks.length - skippedTasks.length}개 과제를 승인받고 ${skippedTasks.length}개는 마지막 제출 결과로 마무리했음을`
     : `${track.leadName} ${track.leadTitle}의 승인을 받았음을`
   const salesCertMetrics = isSales ? computeSalesCertificateMetrics(track.id, session.submissions) : null
-  const adminCertMetrics = isAdmin ? computeAdminCertificateMetrics(track, session.submissions) : null
+  const adminCertMetrics = isAdmin
+    ? computeAdminCertificateMetrics(track, session.submissions)
+    : isMarketing
+      ? computeMarketingCertificateMetrics(track, session.submissions)
+      : null
   const gamification = session.gamification
   const examResult = session.examResult
   const startProfile = gamification ? getLevelProfile(gamification.startingLevel) : null
@@ -125,7 +131,9 @@ export function IgniumReportView({
             <IgnoLockup reverse size="md" />
             <p className="mt-4 text-[12px] text-[var(--ivory)]/65">IGNIUM 과정 검증 인증서</p>
             <h1 className="font-serif-editorial mt-2 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
-              {isAdmin
+              {isMarketing
+                ? '마케팅·광고 실무 과정 검증 인증서'
+                : isAdmin
                 ? '경영·사무 실무 과정 검증 인증서'
                 : isSales
                   ? '영업·영업관리 실무 과정 검증 인증서'
@@ -166,7 +174,9 @@ export function IgniumReportView({
               {track.title} · {track.company} ({track.teamName})
             </div>
             <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--ivory)]/75">
-              {isAdmin
+              {isMarketing
+                ? `IGNO 모의근무에서 트래킹·광고 문구·발송 모수 검수, 성과 수치 계산, ${twistTimeLabel} 돌발 요청 대응, 결론부터 쓰는 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
+                : isAdmin
                 ? `IGNO 모의근무에서 증빙·데이터 검수, 법정 기한에 맞춘 계산·기안, ${twistTimeLabel} 돌발 요청 대응, 마감 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
                 : isSales
                 ? `IGNO 모의근무에서 데이터 정제, 수익성 산출, ${twistTimeLabel} 돌발 협상·클레임 대응, 최종 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
@@ -175,15 +185,15 @@ export function IgniumReportView({
           </div>
 
           <div className="grid grid-cols-1 gap-px border border-[var(--line-light)] bg-[var(--line-light)] sm:grid-cols-2 md:col-span-6">
-            {(isAdmin && adminCertMetrics
+            {((isAdmin || isMarketing) && adminCertMetrics
               ? [
                   {
-                    label: '증빙·데이터 오류 적출률',
+                    label: isMarketing ? '트래킹·법령 오류 적출률' : '증빙·데이터 오류 적출률',
                     value: adminCertMetrics.auditRate,
                     sub: adminCertMetrics.auditSub,
                   },
                   {
-                    label: '수치 정합성 (1원 단위)',
+                    label: isMarketing ? '성과 수치 정합성' : '수치 정합성 (1원 단위)',
                     value: adminCertMetrics.numbersLabel,
                     sub: adminCertMetrics.numbersSub,
                   },
@@ -192,7 +202,7 @@ export function IgniumReportView({
                     : {
                         label: `${twistTimeLabel} 돌발 요청 대응`,
                         value: `${adminCertMetrics.crisisScore} / 100`,
-                        sub: '규정 근거 · 대안 제시 평가',
+                        sub: isMarketing ? '데이터·법령 근거 · 절충안 평가' : '규정 근거 · 대안 제시 평가',
                       },
                   {
                     label: '종합 역량 지수',

@@ -217,4 +217,50 @@ export function initIntro() {
   } else {
     motionEls.forEach((el) => el.classList.add('is-visible'))
   }
+
+  initFamilySlider()
+}
+
+/* Job families in a sideways card slider: arrows, dots for the positions it can rest at,
+   the visible range ("1–3 / 4") and arrow keys between cards. */
+function initFamilySlider() {
+  const slider = document.querySelector('[data-family-slider]')
+  if (!slider) return
+  const cards = [...slider.children]
+  const prev = document.querySelector('[data-family-prev]')
+  const next = document.querySelector('[data-family-next]')
+  const pos = document.querySelector('[data-family-pos]')
+  const dotsBox = document.querySelector('.family-slider-dots')
+  const step = () => cards[1].offsetLeft - cards[0].offsetLeft
+  const visible = () => Math.max(1, Math.round((slider.clientWidth + 16) / step()))
+  const stops = () => cards.length - visible() + 1
+  const index = () => Math.round(slider.scrollLeft / step())
+  const go = (i) => slider.scrollTo({ left: Math.max(0, Math.min(i, stops() - 1)) * step() })
+
+  const update = () => {
+    const i = Math.min(index(), stops() - 1)
+    const v = visible()
+    if (pos) pos.textContent = v > 1 ? `${i + 1}–${Math.min(i + v, cards.length)}` : String(i + 1)
+    if (prev) prev.disabled = i <= 0
+    if (next) next.disabled = i >= stops() - 1
+    if (dotsBox) {
+      if (dotsBox.children.length !== stops()) dotsBox.innerHTML = '<span></span>'.repeat(stops())
+      ;[...dotsBox.children].forEach((d, k) => d.classList.toggle('is-active', k === i))
+    }
+  }
+
+  prev?.addEventListener('click', () => go(index() - 1))
+  next?.addEventListener('click', () => go(index() + 1))
+  slider.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    go(index() + (e.key === 'ArrowRight' ? 1 : -1))
+  })
+  let frame = 0
+  slider.addEventListener('scroll', () => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(update)
+  }, { passive: true })
+  window.addEventListener('resize', update)
+  update()
 }

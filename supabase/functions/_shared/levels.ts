@@ -1,4 +1,5 @@
 import { ADMIN_LEVEL_HINTS, ADMIN_LV3_CHALLENGES, ADMIN_LV4_CHALLENGES } from './adminTracks.ts'
+import { MARKETING_LEVEL_HINTS, MARKETING_LV3_CHALLENGES, MARKETING_LV4_CHALLENGES } from './marketingTracks.ts'
 import type { CompetencyLevel, DifficultyMode } from './types.ts'
 
 /*
@@ -143,6 +144,7 @@ export function getTaskLevelHint(taskId: string, level: CompetencyLevel): string
     'sales-retail-03': '저회전처 여유 재고로 48시간 내 40% 우선 배송 + 대체 인기 상품 + 아낀 행사비 지원을 묶으세요.',
     'sales-retail-04': '순 ROI(+52%→+72%+), 결품 12% 자동 알림, 성과연동 계약, 전산 차단을 묶어 보고하세요.',
     ...ADMIN_LEVEL_HINTS,
+    ...MARKETING_LEVEL_HINTS,
   }
   return hints[taskId] ?? null
 }
@@ -220,6 +222,7 @@ export function getTaskLevelChallenge(taskId: string, level: CompetencyLevel): s
     'sales-retail-03': '[LV.3] 48시간 내 40% 선적 시 타 매장 재고 부족 확산을 막는 안전선 기준을 제시하세요.',
     'sales-retail-04': '[LV.3] 차월 순 ROI(+72%+) 달성을 위해 주간 점검할 핵심 KPI 2가지를 제시하세요.',
     ...ADMIN_LV3_CHALLENGES,
+    ...MARKETING_LV3_CHALLENGES,
   }
 
   const lv4Challenges: Record<string, string> = {
@@ -244,6 +247,7 @@ export function getTaskLevelChallenge(taskId: string, level: CompetencyLevel): s
     'sales-retail-03': '[LV.4] 40% 선적+대체 SKU 실행 시 E리테일(22.4%) 잠식 차단, 물류비 상쇄, MD·본부장 설득 회신문을 작성하세요.',
     'sales-retail-04': '[LV.4] ROI(+52%→+72%+) 로드맵, 결품 12% 경보 근거, 성과연동 계약, ERP 검증 일정을 3개 부서별로 적으세요.',
     ...ADMIN_LV4_CHALLENGES,
+    ...MARKETING_LV4_CHALLENGES,
   }
 
   return level === 4 ? (lv4Challenges[taskId] ?? null) : (lv3Challenges[taskId] ?? null)

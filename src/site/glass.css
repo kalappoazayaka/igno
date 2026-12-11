@@ -82,7 +82,6 @@
 .day-flow li.glass {
   padding: 24px;
   border-radius: var(--radius-md);
-  border-top: 1px solid var(--glass-dark-edge);
 }
 
 .day-flow li::before {
@@ -91,23 +90,6 @@
 
 .day-flow li:hover .day-flow-num {
   color: var(--ivory);
-}
-
-/* ---------- Tracks: separate glass tiles ---------- */
-.track-launch-grid {
-  gap: 12px;
-  background: none;
-  border: 0;
-}
-
-.track-launch-card.glass,
-.track-launch-card--sales.glass {
-  border-radius: var(--radius-md);
-  background: var(--glass-dark-fill);
-}
-
-.track-launch-card.glass:hover {
-  background: rgba(48, 46, 42, 0.62);
 }
 
 /* ---------- Principles: the open item lifts onto glass ---------- */
@@ -130,9 +112,7 @@
 }
 
 .plan-card.is-featured.glass {
-  background: rgba(24, 23, 21, 0.86);
-  border-color: rgba(253, 251, 247, 0.16);
-  box-shadow: none;
+  border-color: var(--charcoal);
 }
 
 /* ---------- Menu: smoked glass over the page ---------- */
@@ -165,8 +145,7 @@
     backdrop-filter: none;
   }
 
-  .glass--dark,
-  .plan-card.is-featured.glass {
+  .glass--dark {
     background: #1f1e1c;
   }
 }

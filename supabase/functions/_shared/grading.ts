@@ -20,6 +20,7 @@ import {
 import { calculateMarginPct, gradeTargetSelection } from './salesData.ts'
 import { createInitialGamification } from './entranceExam.ts'
 import { ADMIN_OPTION_QUALITY } from './adminTracks.ts'
+import { MARKETING_OPTION_QUALITY } from './marketingTracks.ts'
 
 /*
  * Grading: numbers by code, words by AI.
@@ -106,6 +107,8 @@ export const OPTION_QUALITY: Record<string, OptionQuality> = {
   'sr4-a': 'best', 'sr4-b': 'avoid',
   // 경영·사무
   ...ADMIN_OPTION_QUALITY,
+  // 마케팅·광고
+  ...MARKETING_OPTION_QUALITY,
 }
 
 export function optionQuality(optionId: string): OptionQuality {

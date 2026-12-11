@@ -141,7 +141,9 @@ export function buildReviewPrompt(input: ReviewPromptInput): { system: string; p
   const challenge = getTaskLevelChallenge(task.id, level)
   const verdictText = grading.verdict === 'PASS' ? 'PASS(승인)' : 'REVISE(보완 후 재제출)'
   const focus =
-    category === 'admin'
+    category === 'marketing'
+      ? '데이터 정합성(UTM 표준·전환 중복 집계·ROAS/CPA/증분 계산), 표시광고법·공정위 추천보증 지침·KARB 심의·정보통신망법 제50조 준수, 타깃·핵심 메시지·미디어 믹스 논리, 위기 대응과 데이터·법령 근거의 절충안, BLUF 보고·파일명 규칙'
+      : category === 'admin'
       ? '규정·법령 준수(위임전결·합의부서·법정 기한·보존연한·법인카드 규정), 증빙·데이터 오류 적출과 1원 단위 수치 정합성, 문서 구조화(BLUF·결재선), 유관부서 조율과 대안 제시, 마감·보안·파일명 규칙'
       : category === 'sales'
       ? '더티 데이터 정제, BANT/이탈·적자 거래처 선별, 마진율·순 판촉 ROI 기준, 돌발 협상·클레임의 Trade-off 논리'
@@ -272,8 +274,11 @@ export function buildChatPrompt(input: ChatPromptInput): { system: string; promp
   const name = sanitizeName(input.candidateName)
   const sales = track.category === 'sales'
   const admin = track.category === 'admin'
-  const role = admin ? '경영지원팀 신입 사원' : sales ? '신입 영업 사원' : '신입 디자이너'
-  const angle = admin
+  const marketing = track.category === 'marketing'
+  const role = marketing ? '신입 마케터' : admin ? '경영지원팀 신입 사원' : sales ? '신입 영업 사원' : '신입 디자이너'
+  const angle = marketing
+    ? '관계 법령·심의 규정과 매체 가이드의 근거, 계산 순서, 확인할 데이터와 유관부서에 낼 절충안'
+    : admin
     ? '사내 규정·관계 법령의 근거, 법정 기한, 대조할 증빙과 계산 순서, 유관부서와 맞출 점'
     : sales
       ? '수익성 가드레일·고객사 맥락·협상 포인트'
@@ -341,7 +346,9 @@ export function offlineLeadReply(params: {
     ? `이번 과제에서 먼저 지켜야 할 건 ${ranked.map((c) => `"${c}"`).join(', ')}예요.`
     : `브리프의 요약(${task.summary})을 기준으로 판단해 주세요.`
   const close =
-    trackCategory === 'admin'
+    trackCategory === 'marketing'
+      ? '어느 법령·가이드에 근거했는지, 숫자는 어떻게 계산했는지 적어 주면 리뷰 때 바로 확인할게요.'
+      : trackCategory === 'admin'
       ? '어느 규정이나 기한에 근거했는지, 숫자는 어떻게 계산했는지 적어 주면 리뷰 때 바로 확인할게요.'
       : trackCategory === 'sales'
       ? '결정한 이유는 마진·ROI 같은 숫자로 보여 주면 리뷰 때 바로 확인할게요.'
@@ -392,7 +399,10 @@ export function buildIgniumPrompt(input: IgniumPromptInput): { system: string; p
   const name = sanitizeName(input.candidateName)
   const sales = track.category === 'sales'
   const admin = track.category === 'admin'
-  const story = admin
+  const marketing = track.category === 'marketing'
+  const story = marketing
+    ? `UTM·전환 설정·광고 문구·발송 모수에 섞인 오류를 데이터와 법령으로 걸러 내고, ROAS·CPA·증분 같은 숫자를 맞추며, ${input.twistLabel}에 들어온 무리한 지시를 근거와 절충안으로 막고, 결론부터 쓰는 보고까지 마쳤는지`
+    : admin
     ? `증빙·데이터에 섞인 오류를 규정과 법령으로 걸러 내고, 가산세·일할계산 같은 숫자를 1원 단위로 맞추며, ${input.twistLabel}에 들어온 규정 밖 요청을 근거와 대안으로 조율하고, 마감 보고까지 마쳤는지`
     : sales
     ? `더티 CRM/거래처 데이터를 어떤 논리로 정제하고, 마진/ROI 기준을 지키며, ${input.twistLabel}에 발생한 돌발 할인·클레임 위기를 Trade-off로 조율했는지`
@@ -404,7 +414,9 @@ export function buildIgniumPrompt(input: IgniumPromptInput): { system: string; p
 interviewTalkingPoints는 반드시 로그에 실제로 있는 시각과 행동만 인용하세요. 로그에 없는 일을 지어내지 마세요.
 leadClosingNote 3~4문장, processHighlight·crisisAssessment 각 2문장, interviewTalkingPoints 3개(각 2~3문장), growthRecommendations 2개.
 ${DATA_RULE}`
-  const labels = admin
+  const labels = marketing
+    ? ['법령·심의준수', '데이터·트래킹', '기획·메시지', '조율·위기대응']
+    : admin
     ? ['규정·법령준수', '데이터정합성', '문서기안력', '조율·마감보고']
     : sales
     ? ['데이터선별', '수익성준수', '협상논리', '실무소통']

@@ -11,6 +11,7 @@ export const JOB_FAMILIES: Array<{ id: TrackCategory; label: string }> = [
   { id: 'design', label: '디자인' },
   { id: 'sales', label: '영업 · 영업관리' },
   { id: 'admin', label: '경영 · 사무' },
+  { id: 'marketing', label: '마케팅 · 광고' },
 ]
 
 /** A family's sub-roles, easiest first: by tier (입문 → 중급 → 심화), then by expected minutes. */
@@ -88,12 +89,13 @@ export function JobFamilyView({ serverStatus, onPick }: JobFamilyViewProps) {
                 type="button"
                 onClick={() => onPick(family.id)}
                 className="ws-track group w-full"
+                data-family={family.id}
               >
                 <div className="ws-track-media">
                   <img src={tracks[0]?.heroImage} alt="" />
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-7">
-                  <h2 className="font-serif-editorial text-[26px] font-bold leading-tight tracking-[-0.02em]">
+                  <h2 className="ws-family-title font-serif-editorial text-[26px] font-bold leading-tight tracking-[-0.02em]">
                     {family.label}
                   </h2>
                   <ul className="mt-4 space-y-2.5 text-[14px] text-[var(--graphite)]">

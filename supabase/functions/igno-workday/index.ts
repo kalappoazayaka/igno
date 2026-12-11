@@ -847,7 +847,7 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
       category: 'SUBMIT',
       virtual_time: formatVirtualTime(submitMinute),
       stage_label: stage,
-      title: `${attempt}차 ${category === 'admin' ? '검수·기안 제출' : category === 'sales' ? '보고서·의사결정 제출' : '시안·의도 제출'}${image ? ' (첨부 이미지 포함)' : ''}`,
+      title: `${attempt}차 ${category === 'marketing' ? '검수·기획 제출' : category === 'admin' ? '검수·기안 제출' : category === 'sales' ? '보고서·의사결정 제출' : '시안·의도 제출'}${image ? ' (첨부 이미지 포함)' : ''}`,
       detail: `선택안: ${options.map((o) => o.code).join(', ') || '없음'} · 의도 ${answer.rationale.trim().length}자${grading.salesEval ? ` · ${grading.salesEval.summaryLine}` : ''}`,
       status: 'PENDING',
       task_id: task.id,
