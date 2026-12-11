@@ -109,7 +109,7 @@ export function VerifyCertificateView({ initialCode }: { initialCode: string }) 
                   서버 기록과 일치
                 </span>
               </div>
-              <div className="mt-5 text-[11px] tracking-[0.2em] text-[var(--ivory)]/55">CERTIFIED CANDIDATE</div>
+              <div className="mt-5 text-[12px] text-[var(--ivory)]/55">인증 대상</div>
               <div className="font-serif-editorial mt-2 text-[28px] font-bold">{state.cert.candidateName}</div>
               <div className="mt-1 text-[13.5px] text-[var(--ivory)]/80">
                 {state.cert.trackTitle} · {state.cert.company}

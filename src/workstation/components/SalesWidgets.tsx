@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Calculator, Check, Filter, Mail, Search, Sparkles } from 'lucide-react'
+import { AlertTriangle, Calculator, Check, Filter, Mail, Search } from 'lucide-react'
 import { GlossaryText } from '@/workstation/components/Glossary'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
 import {
@@ -75,9 +75,9 @@ export function SalesInboxSwitcher({ emails }: { emails: InboxEmailItem[] }) {
   return (
     <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/45">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)] px-3.5 py-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-[var(--charcoal)]">
+        <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--charcoal)]">
           <Mail className="h-3.5 w-3.5" />
-          <span>VIRTUAL INBOX ({emails.length}건)</span>
+          <span>받은 메일 {emails.length}건</span>
         </div>
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="가상 메일함 전환">
           {emails.map((mail, idx) => {
@@ -159,7 +159,7 @@ function AuditSandbox({ table }: { table: AuditTable }) {
         <div className="flex items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-[var(--charcoal)]" />
           <span className="font-mono text-[11.5px] font-semibold text-[var(--charcoal)]">
-            DATA · {table.fileName}
+            {table.fileName}
           </span>
         </div>
         <span className="tabular-nums text-[11px] text-[var(--muted)]">{table.rows.length}행 · 원본 그대로</span>
@@ -1045,8 +1045,8 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
   return (
     <div className="border border-[var(--charcoal)] bg-[var(--sand)] px-3.5 py-3">
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.12em] text-[var(--charcoal)]">
-          <Sparkles className="h-3 w-3" />
+        <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--charcoal)]">
+          <Calculator className="h-3.5 w-3.5" />
           <span>정량 자동 채점 결과</span>
         </div>
         {hasTargetEval && (

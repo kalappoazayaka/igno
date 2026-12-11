@@ -116,9 +116,7 @@ function IgniumSampleCard({ sample }: { sample: ExperienceIgniumSample }) {
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line-light)] pb-5">
           <div>
             <IgnoLockup reverse size="sm" />
-            <p className="mt-3 text-[10px] tracking-[0.2em] text-[var(--ivory)]/60">
-              IGNIUM · VERIFIED PROCESS CERTIFICATE
-            </p>
+            <p className="mt-3 text-[12px] text-[var(--ivory)]/60">IGNIUM 과정 검증 인증서</p>
             <h4 className="font-serif-editorial mt-1 text-[19px] font-bold leading-snug sm:text-[21px]">
               {sample.certificateTitle}
             </h4>
@@ -150,7 +148,7 @@ function IgniumSampleCard({ sample }: { sample: ExperienceIgniumSample }) {
         </div>
 
         <div className="mt-4 border border-[var(--line-light)] p-3.5">
-          <div className="text-[10.5px] tracking-[0.12em] text-[var(--ivory)]/60">
+          <div className="text-[12px] text-[var(--ivory)]/60">
             09:00—18:00 과정 로그 기록 예시
           </div>
           <ol className="mt-2.5 grid gap-2 sm:grid-cols-2">

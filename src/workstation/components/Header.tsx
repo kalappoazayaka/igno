@@ -82,15 +82,15 @@ export function Header({
 
   const floatingCta = (() => {
     if (!session) {
-      return { label: '메인으로 →', onClick: onExitToIntro }
+      return { label: '메인으로', onClick: onExitToIntro }
     }
     if (allTasksDone && view !== 'ignium') {
-      return { label: 'IGNIUM 인증 →', onClick: onOpenIgnium }
+      return { label: 'IGNIUM 인증서', onClick: onOpenIgnium }
     }
     if (view === 'logs' || view === 'ignium' || view === 'exam') {
-      return { label: '출근실 →', onClick: () => onNavigate('workspace') }
+      return { label: '출근실로', onClick: () => onNavigate('workspace') }
     }
-    return { label: '기록 보기 →', onClick: () => onNavigate('logs') }
+    return { label: '기록 보기', onClick: () => onNavigate('logs') }
   })()
 
   const newTabHref =
@@ -101,16 +101,23 @@ export function Header({
   return (
     <>
       <header className="ws-topbar no-print">
+        <div className="ws-topbar-theme">
+          <ThemeToggle label="다크" compact />
+        </div>
+        <button type="button" className="ws-topbar-pill" onClick={floatingCta.onClick}>
+          {floatingCta.label}
+        </button>
         {/* Always in view once a day has started, next to the menu */}
         {session && (
           <button
             type="button"
-            className="ws-topbar-reset"
+            className="ws-topbar-pill ws-topbar-reset"
             onClick={onReset}
             title="지금 세션을 지우고 직무 선택부터 다시 시작합니다"
+            aria-label="처음부터 다시"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>처음부터 다시</span>
+            <span className="ws-topbar-reset-label">처음부터 다시</span>
           </button>
         )}
         <button
@@ -126,15 +133,6 @@ export function Header({
           <span aria-hidden="true" />
         </button>
       </header>
-
-      <div className="ws-floating-dock no-print" role="region" aria-label="화면 설정 및 빠른 이동">
-        <div className="ws-floating-theme-pill">
-          <ThemeToggle label="다크" compact />
-        </div>
-        <button type="button" className="ws-floating-cta" onClick={floatingCta.onClick}>
-          {floatingCta.label}
-        </button>
-      </div>
 
       <div
         id="ws-menu-overlay"

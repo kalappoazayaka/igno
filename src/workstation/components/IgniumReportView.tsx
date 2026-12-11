@@ -123,9 +123,7 @@ export function IgniumReportView({
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[var(--line-light)] pb-6 md:pb-8">
           <div>
             <IgnoLockup reverse size="md" />
-            <p className="mt-4 text-[10.5px] tracking-[0.22em] text-[var(--ivory)]/65">
-              IGNIUM · VERIFIED PROCESS CERTIFICATE
-            </p>
+            <p className="mt-4 text-[12px] text-[var(--ivory)]/65">IGNIUM 과정 검증 인증서</p>
             <h1 className="font-serif-editorial mt-2 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
               {isAdmin
                 ? '경영·사무 실무 과정 검증 인증서'
@@ -162,7 +160,7 @@ export function IgniumReportView({
         {/* Recipient & Quantitative Competency Matrix */}
         <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-6">
-            <div className="text-[10.5px] tracking-[0.2em] text-[var(--ivory)]/55">CERTIFIED CANDIDATE</div>
+            <div className="text-[12px] text-[var(--ivory)]/55">인증 대상</div>
             <div className="font-serif-editorial mt-2 text-2xl font-bold sm:text-3xl">{session.candidateName}</div>
             <div className="mt-1.5 text-[13.5px] text-[var(--ivory)]/80 sm:text-[14px]">
               {track.title} · {track.company} ({track.teamName})
@@ -251,7 +249,7 @@ export function IgniumReportView({
                 ]
             ).map((cell) => (
               <div key={cell.label} className="bg-[var(--charcoal)] p-4">
-                <div className="text-[10.5px] tracking-[0.08em] text-[var(--ivory)]/60">{cell.label}</div>
+                <div className="text-[11px] text-[var(--ivory)]/60">{cell.label}</div>
                 <div className="tabular-nums font-serif-editorial mt-1.5 text-2xl font-bold text-[var(--ivory)]">
                   {cell.value}
                 </div>
@@ -303,7 +301,7 @@ export function IgniumReportView({
 
         {skippedTasks.length > 0 && (
           <div className="mt-4 border border-[var(--line-light)] p-4 text-[12.5px] text-[var(--ivory)]/80">
-            <div className="text-[10.5px] tracking-[0.12em] text-[var(--ivory)]/55">건너뛴 과제 · 마지막 제출 결과로 반영</div>
+            <div className="text-[12px] text-[var(--ivory)]/55">건너뛴 과제 · 마지막 제출 결과로 반영</div>
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
               {skippedTasks.map(({ task, skip }) => (
                 <li key={task.id} className="tabular-nums">
@@ -331,8 +329,8 @@ export function IgniumReportView({
               {skippedTasks.length ? ` · 건너뜀 ${skippedTasks.length}건` : ''} · 판정·점수 규칙 채점
             </span>
           </div>
-          <div className="font-serif-editorial italic text-[var(--ivory)]">
-            Signed by {track.leadName}, {track.leadTitle} — IGNO
+          <div className="font-serif-editorial text-[var(--ivory)]">
+            {track.leadName} {track.leadTitle} 서명 · IGNO
           </div>
         </div>
       </section>

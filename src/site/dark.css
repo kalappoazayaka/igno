@@ -35,15 +35,10 @@
   --revise-bg: #e6887a18;
   --revise-dark: #9b3b2e;
 
-  /* Night light: a low warm lamp, a blue dusk fill */
-  --light-warm: #6b4a24;
-  --light-warm-soft: #2a2017;
-  --light-cool: #131820;
-
-  --glass-fill: rgba(30, 28, 26, 0.56);
-  --glass-fill-strong: rgba(30, 28, 26, 0.76);
-  --glass-edge: rgba(255, 255, 255, 0.08);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 24px 48px -24px rgba(0, 0, 0, 0.75);
+  --glass-fill: #1a1917;
+  --glass-fill-strong: #1a1917;
+  --glass-edge: rgba(241, 236, 227, 0.08);
+  --glass-shadow: none;
 }
 
 /* The dark islands keep the light palette's ink and paper, one step above the page. */
@@ -110,34 +105,6 @@
 [data-theme='dark'] .floating-cta {
   border-color: rgba(255, 255, 255, 0.2);
   box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.65);
-}
-
-/* ---------- Section light at night ---------- */
-[data-theme='dark'] .paradox::before {
-  background:
-    radial-gradient(55% 55% at 12% 10%, rgba(255, 190, 120, 0.09), transparent 70%),
-    radial-gradient(45% 50% at 92% 70%, rgba(120, 140, 170, 0.07), transparent 70%);
-}
-
-[data-theme='dark'] .principles::before {
-  background:
-    radial-gradient(50% 60% at 90% 12%, var(--light-warm-soft), transparent 70%),
-    radial-gradient(40% 50% at 96% 90%, rgba(120, 140, 170, 0.06), transparent 70%);
-}
-
-[data-theme='dark'] .adoption::before {
-  background:
-    radial-gradient(50% 50% at 50% 0%, rgba(255, 200, 140, 0.08), transparent 70%),
-    radial-gradient(40% 50% at 96% 90%, rgba(120, 140, 170, 0.06), transparent 70%);
-}
-
-[data-theme='dark'] [data-lit]::after {
-  background: radial-gradient(
-    420px circle at var(--lx, 50%) var(--ly, -20%),
-    rgba(255, 226, 190, 0.1),
-    rgba(255, 210, 160, 0.03) 38%,
-    transparent 62%
-  );
 }
 
 /* Photos sit a touch lower so they do not glare against the dark paper. */

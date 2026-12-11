@@ -15,7 +15,6 @@ import {
   Paperclip,
   RefreshCw,
   Send,
-  Sparkles,
   Trash2,
   Upload,
   X,
@@ -528,9 +527,9 @@ export function WorkspaceView({
       {/* ================= 2. STEP TABS ================= */}
       <div role="tablist" aria-label="과제 진행 단계" className="ws-tabs mb-10 mt-10">
         {[
-          { id: 'brief' as const, no: 'i', label: '과제 읽기' },
-          { id: 'submit' as const, no: 'ii', label: '답안 쓰기' },
-          { id: 'review' as const, no: 'iii', label: '피드백' },
+          { id: 'brief' as const, label: '과제 읽기' },
+          { id: 'submit' as const, label: '답안 쓰기' },
+          { id: 'review' as const, label: '피드백' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -540,7 +539,6 @@ export function WorkspaceView({
             onClick={() => setWorkStep(tab.id)}
             className="ws-tab"
           >
-            <span className="ws-num">{tab.no}</span>
             <span>{tab.label}</span>
             {tab.id === 'review' && submissions.length > 0 && (
               <span className="ws-tab-meta tabular-nums">{submissions.length}회</span>
@@ -814,13 +812,8 @@ export function WorkspaceView({
                       {selected && <Check className="h-3 w-3" />}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-[14px] font-medium text-[var(--charcoal)]">
-                          <GlossaryText text={opt.title} />
-                        </span>
-                        <span className="tabular-nums text-[10.5px] tracking-[0.12em] text-[var(--stone)]">
-                          {opt.code}
-                        </span>
+                      <div className="text-[14px] font-medium text-[var(--charcoal)]">
+                        <GlossaryText text={opt.title} />
                       </div>
                       <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">
                         <GlossaryText text={opt.detail} />
