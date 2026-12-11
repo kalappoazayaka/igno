@@ -4,8 +4,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /* ==========================================================================
-   IGNO Design System Vol. 01 — Editorial Workplace Tokens
-   Reference: https://tokens-movie-69140613.figma.site/#design-system
+   IGNO editorial workplace tokens
    70% Ivory · 20% Charcoal · 10% Neutrals · <=2% Functional Status
    ========================================================================== */
 
@@ -156,7 +155,7 @@
   line-height: 1.75;
 }
 
-/* IGNO Inverted Two-Block Lockup (Exact Guidebook Spec) */
+/* IGNO inverted two-block lockup */
 .igno-lockup {
   display: inline-flex;
   align-items: stretch;
@@ -447,7 +446,7 @@
 }
 
 /* ==========================================================================
-   Workstation Editorial Layer — mirrors the Guidebook (?guide) chapters
+   Workstation editorial layer
    One primary action per screen · position always visible · 1px rules over boxes
    ========================================================================== */
 
@@ -844,7 +843,7 @@
   }
 }
 
-/* Guidebook notification: charcoal sheet with the mark */
+/* Notification: charcoal sheet with the mark */
 .ws-toast {
   display: flex;
   align-items: center;

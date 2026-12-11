@@ -1,4 +1,4 @@
-/* The dark-mode switch (ThemeToggle.tsx), shared by the intro, the guidebook and the
+/* The dark-mode switch (ThemeToggle.tsx), shared by the intro and the
    workstation. It looks the same in both themes so its state reads the same everywhere. */
 .igno-theme-toggle {
   align-items: center;

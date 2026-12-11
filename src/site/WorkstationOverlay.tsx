@@ -3,7 +3,6 @@ import type { SyntheticEvent } from 'react'
 import { X } from 'lucide-react'
 
 const WORKSTATION_HASH = '#workstation'
-const GUIDE_HASH = '#design-system'
 const VALID_TRACKS = new Set([
   'uiux',
   'brand',
@@ -85,9 +84,8 @@ export default function WorkstationOverlay() {
 
   useEffect(() => {
     const intro = document.getElementById('intro-root')
-    const anyOverlayOpen = open || window.location.hash === GUIDE_HASH
-    intro?.toggleAttribute('inert', anyOverlayOpen)
-    document.body.style.overflow = anyOverlayOpen ? 'hidden' : ''
+    intro?.toggleAttribute('inert', open)
+    document.body.style.overflow = open ? 'hidden' : ''
 
     if (open) {
       iframeRef.current?.focus({ preventScroll: true })

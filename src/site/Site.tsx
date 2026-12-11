@@ -2,7 +2,6 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import introMarkup from './intro.html?raw'
 import { initIntro } from './intro.js'
-import GuidebookOverlay from './GuidebookOverlay'
 import WorkstationOverlay from './WorkstationOverlay'
 import ThemeToggle from '@/components/ThemeToggle'
 import './intro.css'
@@ -40,7 +39,6 @@ export default function Site() {
     <>
       <IntroPage onReady={setThemeSlot} />
       {themeSlot && createPortal(<ThemeToggle label="다크" compact />, themeSlot)}
-      <GuidebookOverlay />
       <WorkstationOverlay />
     </>
   )

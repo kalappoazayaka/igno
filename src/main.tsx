@@ -4,7 +4,6 @@ import { initTheme } from './theme'
 
 initTheme()
 
-// `?guide` renders the official IGNO Design System Guidebook;
 // `?workstation` renders the Designer Mock Workday Simulation, as does `?verify=CODE`
 // (the public certificate check that certificates link to);
 // everything else renders the IGNO intro site.
@@ -17,11 +16,8 @@ if (!params.has('workstation') && /(^#|&)(access_token|error_description)=/.test
   params.set('workstation', '')
   window.history.replaceState(null, '', `${window.location.pathname}?workstation${window.location.hash}`)
 }
-const loadView = params.has('guide')
-  ? import('./guidebook')
-  : params.has('workstation') || params.has('verify')
-    ? import('./workstation/entry')
-    : import('./site/Site')
+const loadView =
+  params.has('workstation') || params.has('verify') ? import('./workstation/entry') : import('./site/Site')
 
 loadView.then(({ default: View }) => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -32,7 +28,7 @@ loadView.then(({ default: View }) => {
 })
 
 // Visitor counts for Vercel Web Analytics. Only on Vercel (GitHub Pages has no /_vercel/insights)
-// and only in the top window, so the guidebook overlay's iframe is not counted twice.
+// and only in the top window, so the workstation overlay's iframe is not counted twice.
 if (import.meta.env.PROD && window.top === window && !window.location.hostname.endsWith('github.io')) {
   void import('@vercel/analytics').then(({ inject }) => inject())
 }
