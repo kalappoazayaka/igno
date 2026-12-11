@@ -92,21 +92,6 @@
   color: var(--ivory);
 }
 
-/* ---------- Tracks: separate glass tiles ---------- */
-.track-launch-grid {
-  gap: 12px;
-  background: none;
-  border: 0;
-}
-
-.track-launch-card.glass {
-  border-radius: var(--radius-md);
-}
-
-.track-launch-card.glass[data-family]:hover {
-  border-color: var(--family);
-}
-
 /* ---------- Principles: the open item lifts onto glass ---------- */
 .value-item {
   border-radius: var(--radius-md);

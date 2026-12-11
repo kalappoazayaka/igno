@@ -2381,15 +2381,6 @@ ol {
   transition: opacity 0.7s var(--ease-reveal), transform 0.8s var(--ease-reveal), background-color 200ms ease;
 }
 
-.track-launch-cta {
-  display: inline-block;
-  transition: transform 200ms ease;
-}
-
-.track-launch-card:hover .track-launch-cta {
-  transform: translateX(4px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   /* No pinned scroll and no drawing: the logo, still, on one screen */
   .hero {
