@@ -118,7 +118,13 @@ export function OnboardingView({
           <h3 className="font-serif-editorial mt-3 text-[21px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
             {track.title}
           </h3>
-          <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">{track.summary}</p>
+          <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--graphite)]">{TRACK_GUIDES[track.id].about}</p>
+          {TRACK_GUIDES[track.id].example && (
+            <p className="ws-track-example mt-3 text-[12.5px] leading-relaxed text-[var(--graphite)]">
+              <span className="mr-1.5 font-medium text-[var(--charcoal)]">예를 들면</span>
+              {TRACK_GUIDES[track.id].example}
+            </p>
+          )}
           <TrackFacts guide={TRACK_GUIDES[track.id]} />
           <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-[12px] text-[var(--muted)]">
             <span className="truncate">

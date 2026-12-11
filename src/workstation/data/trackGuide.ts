@@ -26,6 +26,10 @@ export const DEMAND_LABELS: Record<keyof TrackDemands, string> = {
 }
 
 interface TrackProfile {
+  /** What the job is, in plain words, for someone who has never done it (1–2 sentences). */
+  about: string
+  /** One concrete thing from this track's workday, in the same plain words. */
+  example: string
   tier: TrackTier
   /** One line on why it sits at that tier. */
   why: string
@@ -34,46 +38,64 @@ interface TrackProfile {
 
 const PROFILES: Record<TrackId, TrackProfile> = {
   content: {
+    about: '쇼핑몰 앱과 SNS에 올라가는 배너를 만드는 디자이너예요. 예쁜 것보다 사람들이 실제로 눌러 보게 만드는 게 목표예요.',
+    example: '쿠폰 행사 배너를 맡으면 빠진 조건부터 묻고, 법무팀 고지 문구와 마케터 요구가 부딪히면 조율한 뒤 매체 5곳 크기에 맞춰 넘겨요.',
     tier: 1,
     why: '익숙한 쇼핑몰 배너가 소재라 처음 해 보기 좋아요.',
     demands: { terms: 3, numbers: 1, writing: 3 },
   },
   uiux: {
+    about: '앱 화면을 쓰기 쉽게 설계하는 디자이너예요. 기획자·개발자와 의견을 맞추고, 개발자가 그대로 만들 수 있게 파일을 정리해 넘기는 일까지 해요.',
+    example: '결제 앱 가입 화면에서 38%가 빠져나간다는 요청을 받으면, 비어 있는 조건부터 되물은 뒤 두 가지 시안을 만들어 하나를 추천해요.',
     tier: 2,
     why: '서로 다른 요구를 근거를 들어 조율하는 글이 중심이에요.',
     demands: { terms: 4, numbers: 1, writing: 4 },
   },
   'sales-b2b': {
+    about: '기업에 클라우드 서비스를 파는 영업 담당자예요. 살 가능성이 큰 고객을 고르고, 회사에 이익이 남는 가격으로 계약을 따내요.',
+    example: '오류가 섞인 고객 명단 14건을 정리해 핵심 고객 3곳을 고르고, 고객이 15% 할인을 요구하면 이익률 25%를 지키는 다른 조건을 제안해요.',
     tier: 2,
     why: '견적 이익률 계산이 있지만 계산기가 함께 나와요.',
     demands: { terms: 3, numbers: 4, writing: 2 },
   },
   brand: {
+    about: '브랜드가 매장·포장·포스터 어디서든 같은 느낌으로 보이게 만드는 디자이너예요. 시안에서 끝나지 않고 인쇄소에 넘길 파일까지 직접 챙겨요.',
+    example: '성수 팝업스토어 리뉴얼에서 참고 이미지로 방향을 잡고, "임팩트 살려 주세요" 같은 막연한 피드백을 구체적인 수정안으로 바꾼 뒤 인쇄용 파일을 넘겨요.',
     tier: 3,
     why: 'CMYK·도련·PDF/X-4 같은 인쇄 용어를 알아야 풀려요.',
     demands: { terms: 5, numbers: 1, writing: 3 },
   },
   'sales-retail': {
+    about: '백화점·온라인몰 같은 거래처에 상품을 공급하고 실적을 관리하는 일이에요. 숫자를 보고 어느 거래처가 위험한지, 행사가 남는 장사였는지 판단해요.',
+    example: '거래처 10곳의 실적표에서 오류를 걸러 이탈 위험처와 적자처를 찾고, 행사 수익률을 계산한 뒤 배송이 늦어진 거래처를 달랠 방안을 써요.',
     tier: 3,
     why: '실적표 정리와 행사 ROI 계산이 이어져요.',
     demands: { terms: 3, numbers: 5, writing: 2 },
   },
   'admin-ga': {
+    about: '회사 살림과 사내 규정을 챙기는 일이에요. 비용을 쓰거나 계약할 때 규정에 맞는지 보고, 누구에게 결재를 받아야 하는지 정해요.',
+    example: '법인카드 사용 12건에서 규정에 어긋난 건을 찾아 돌려보내고, 복합기 임대 견적 3개를 비교해 품의서를 올려요.',
     tier: 1,
     why: '규정표를 옆에 두고 한 줄씩 맞춰 보면 풀려요.',
     demands: { terms: 3, numbers: 2, writing: 3 },
   },
   'admin-finance': {
+    about: '회사 돈이 맞게 나가고 맞게 기록됐는지 확인하는 일이에요. 거래처에 돈을 보내기 전에 서류를 맞춰 보고, 장부와 실제 금액을 1원까지 맞춰요.',
+    example: '주문서·입고 확인서·세금계산서 세 장을 대조해 지급하면 안 되는 건을 골라내고, 법인카드 청구액이 장부와 다른 이유를 찾아요.',
     tier: 2,
     why: '증빙을 줄마다 대조하고 금액을 1원까지 맞춰야 해요.',
     demands: { terms: 4, numbers: 4, writing: 2 },
   },
   'admin-hr': {
+    about: '직원이 들어오고 나갈 때 필요한 서류와 급여를 챙기는 일이에요. 법으로 정해진 기한을 놓치지 않는 게 가장 중요해요.',
+    example: '월 중간에 입사한 직원의 급여를 일한 날만큼 다시 계산하고, 퇴사한 직원의 퇴직금과 남은 연차수당을 퇴사 후 14일 안에 주도록 준비해요.',
     tier: 2,
     why: '노동법 기한을 챙기면서 일할계산과 연차수당을 계산해요.',
     demands: { terms: 4, numbers: 3, writing: 3 },
   },
   'admin-fpa': {
+    about: '회사가 계획대로 벌고 쓰고 있는지 숫자로 따져 경영진에게 보고하는 일이에요. 차이가 왜 났는지 설명하고 다음 예산을 조정해요.',
+    example: '11월 매출이 계획보다 4,200만 원 적은 이유를 일시적인 것과 계속될 것으로 나누고, 마케팅팀의 예산 40% 증액 요청에 절충안을 내요.',
     tier: 3,
     why: '손익표에서 원인을 나누고 경영진 보고서까지 써야 해요.',
     demands: { terms: 4, numbers: 4, writing: 4 },
@@ -124,6 +146,8 @@ export function taskMinutes(task: TaskScenario, demands: TrackDemands): number {
 const roundTo5 = (n: number) => Math.max(5, Math.round(n / 5) * 5)
 
 export interface TrackGuide {
+  about: string
+  example: string
   tier: TrackTier
   tierLabel: string
   why: string
@@ -136,7 +160,7 @@ export interface TrackGuide {
 }
 
 export function getTrackGuide(track: DesignerTrack): TrackGuide {
-  const profile: TrackProfile = PROFILES[track.id] ?? { tier: 2, why: '', demands: { terms: 3, numbers: 2, writing: 3 } }
+  const profile: TrackProfile = PROFILES[track.id] ?? { about: track.summary, example: '', tier: 2, why: '', demands: { terms: 3, numbers: 2, writing: 3 } }
   const tasks = [...track.tasks]
     .sort((a, b) => a.order - b.order)
     .map((t) => ({
@@ -148,6 +172,8 @@ export function getTrackGuide(track: DesignerTrack): TrackGuide {
     }))
   const total = tasks.reduce((sum, t) => sum + t.minutes, 0)
   return {
+    about: profile.about,
+    example: profile.example,
     tier: profile.tier,
     tierLabel: TIER_LABELS[profile.tier],
     why: profile.why,
