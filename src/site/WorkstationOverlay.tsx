@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
+import { X } from 'lucide-react'
 
 const WORKSTATION_HASH = '#workstation'
 const GUIDE_HASH = '#design-system'
-const VALID_TRACKS = new Set(['uiux', 'brand', 'content', 'sales-b2b', 'sales-retail'])
+const VALID_TRACKS = new Set([
+  'uiux',
+  'brand',
+  'content',
+  'sales-b2b',
+  'sales-retail',
+  'admin-finance',
+  'admin-fpa',
+  'admin-hr',
+  'admin-ga',
+])
 
 const extractTrackFromHash = (hash: string = window.location.hash): string | null => {
   if (!hash.startsWith(WORKSTATION_HASH)) return null
@@ -108,9 +119,24 @@ export default function WorkstationOverlay() {
       className={open ? 'gb-overlay is-open' : 'gb-overlay'}
       role="dialog"
       aria-modal="true"
-      aria-label="IGNO 디자이너 모의근무 워크스페이스"
+      aria-label="IGNO 모의근무 워크스테이션"
       aria-hidden={!open}
     >
+      <div className="ws-overlay-bar is-dark">
+        <span className="ws-overlay-brand">
+          <span className="ws-overlay-badge">IGNO</span>
+          <span className="ws-overlay-title">모의근무 워크스테이션</span>
+        </span>
+        <button
+          type="button"
+          className="ws-overlay-close"
+          onClick={close}
+          aria-label="워크스테이션 닫고 랜딩 페이지로 돌아가기"
+        >
+          <span>닫기</span>
+          <X size={16} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      </div>
       <div className="gb-overlay-frame">
         {mounted && (
           <iframe

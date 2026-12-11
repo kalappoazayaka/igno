@@ -61,6 +61,23 @@
   --glass-surface: #1d1c1a;
 }
 
+[data-theme='dark'] .ws-overlay-bar.is-dark {
+  background: #181715;
+  border-bottom-color: rgba(253, 251, 247, 0.16);
+  color: #fdfbf7;
+}
+
+[data-theme='dark'] .ws-overlay-close {
+  background: #fdfbf7;
+  border-color: #fdfbf7;
+  color: #141414;
+}
+
+[data-theme='dark'] .ws-overlay-close:hover {
+  background: #ebe9e4;
+  border-color: #ebe9e4;
+}
+
 [data-theme='dark'] .workstation-section,
 [data-theme='dark'] .contact-footer {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
