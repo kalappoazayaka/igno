@@ -76,6 +76,8 @@ import { aiProvider, generateJson } from './ai.ts'
 /* ---------- Config ---------- */
 
 const DEFAULT_ALLOWED_ORIGINS = [
+  'https://www.igno.kr',
+  'https://igno.kr',
   'https://kalappoazayaka.github.io',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
