@@ -1,4 +1,4 @@
-/* Guidebook overlay and the small additions the intro page needs to open it. */
+/* The workstation overlay (.gb-overlay, WorkstationOverlay.tsx) and small intro additions. */
 
 .gb-overlay {
   background: var(--charcoal);
@@ -167,7 +167,7 @@
   word-break: keep-all;
 }
 
-/* Guidebook & Workstation entries: secondary pills, not another index row. */
+/* Workstation entry in the menu: a pill, not another index row. */
 .menu-guide-actions {
   display: flex;
   flex-direction: column;
@@ -231,18 +231,6 @@
 .menu-link-sub {
   font-size: 10px;
   text-align: right;
-}
-
-.footer-guide-link {
-  text-decoration: underline;
-  text-decoration-color: #fdfbf759;
-  text-underline-offset: 4px;
-  transition: color 180ms ease;
-}
-
-.footer-guide-link:hover {
-  color: var(--ivory);
-  text-decoration-color: currentColor;
 }
 
 @media (max-width: 1080px) {

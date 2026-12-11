@@ -2,7 +2,7 @@ import { setTheme, useTheme } from '@/theme'
 import './theme-toggle.css'
 
 /**
- * The one dark-mode switch every IGNO view shows (intro top bar, guidebook, workstation).
+ * The one dark-mode switch every IGNO view shows (intro floating dock, workstation top bar).
  * Flipping it changes the theme at once, everywhere. The switch looks the same in both
  * themes: off is a frosted grey track, on fills it with the amber of the morning key light.
  * `compact` hides the word on phones; it stays the switch's accessible name.

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * One light/dark theme for every IGNO view: the intro page, the guidebook and the workstation
+ * One light/dark theme for every IGNO view: the intro page and the workstation
  * (the last two also run inside the intro's overlay iframes, which share this origin).
  *
  * The theme lives on <html data-theme> (the Liquid Glass kit and Tailwind's `dark:` variant both

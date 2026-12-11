@@ -28,8 +28,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
  * the logo's thin portal ring, and three stair blocks, low to high like the logo's
  * steps, climb around it as it turns. Light mode is ink on paper; dark mode flips to
  * paper on ink and the globe glows with the site's warm morning light.
- * Used by the guidebook cover and the workstation's track picker (the intro page is the
- * flat logo, animated in CSS).
+ * Used by the workstation's job-family picker (the intro page is the flat logo, animated
+ * in CSS).
  */
 
 const GLOBE_R = 1
