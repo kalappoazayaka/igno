@@ -8,9 +8,13 @@ export type TrackId =
   | 'admin-fpa'
   | 'admin-hr'
   | 'admin-ga'
+  | 'mkt-performance'
+  | 'mkt-brand'
+  | 'mkt-crm'
+  | 'mkt-agency'
 
-/** design: 디자인 · sales: 영업·영업관리 · admin: 경영·사무 */
-export type TrackCategory = 'design' | 'sales' | 'admin'
+/** design: 디자인 · sales: 영업·영업관리 · admin: 경영·사무 · marketing: 마케팅·광고 */
+export type TrackCategory = 'design' | 'sales' | 'admin' | 'marketing'
 
 export type TaskStatus = 'LOCKED' | 'PENDING' | 'REVISE' | 'PASS' | 'SKIPPED'
 

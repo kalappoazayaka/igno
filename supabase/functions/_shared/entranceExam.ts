@@ -12,6 +12,7 @@ import type {
 export * from './levels.ts'
 import { LEVEL_PROFILES, assignLevelFromExamScore } from './levels.ts'
 import { ADMIN_ENTRANCE_EXAMS } from './adminTracks.ts'
+import { MARKETING_ENTRANCE_EXAMS } from './marketingTracks.ts'
 
 export const ENTRANCE_EXAMS: Record<TrackId, EntranceExamQuestion[]> = {
   uiux: [
@@ -345,6 +346,7 @@ export const ENTRANCE_EXAMS: Record<TrackId, EntranceExamQuestion[]> = {
   ],
 
   ...ADMIN_ENTRANCE_EXAMS,
+  ...MARKETING_ENTRANCE_EXAMS,
 }
 
 export function evaluateEntranceExam(

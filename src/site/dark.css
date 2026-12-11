@@ -1,11 +1,10 @@
 /* ==========================================================================
    Intro dark mode (<html data-theme="dark">, src/theme.ts). Loaded last.
    The palette tokens flip: --ivory is the dark paper, --charcoal the light ink,
-   so the editorial sections follow on their own. The blocks that are already
-   dark (the #demo section, the footer, the menu, the featured
-   plan, the specimen) keep their light-on-dark tokens and sit one step above the
-   page, so they still read as islands. Functional colours swap with their
-   "-dark" pair.
+   so the editorial sections follow on their own. The page is one paper colour;
+   only the hero portal, the closing #contact footer and the menu are inverted
+   islands that keep their light-on-dark tokens. Functional colours swap with
+   their "-dark" pair, and the family colours take lighter values.
    ========================================================================== */
 
 [data-theme='dark'] {
@@ -39,10 +38,15 @@
   --glass-fill-strong: #1a1917;
   --glass-edge: rgba(241, 236, 227, 0.08);
   --glass-shadow: none;
+
+  --family-design: #e08a62;
+  --family-sales: #6cc3ad;
+  --family-admin: #93a9e0;
+  --family-marketing: #d48ab8;
 }
 
 /* The dark islands keep the light palette's ink and paper, one step above the page. */
-[data-theme='dark'] :is(.is-dark, .is-dark-specimen, .plan-card.is-featured, .toast, .track-launch-card) {
+[data-theme='dark'] :is(.is-dark, .is-dark-specimen, .toast) {
   --ivory: #fdfbf7;
   --charcoal: #1d1c1a;
   --sand: #f3efe7;
@@ -78,7 +82,6 @@
   border-color: #ebe9e4;
 }
 
-[data-theme='dark'] .workstation-section,
 [data-theme='dark'] .contact-footer {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }

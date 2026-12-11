@@ -48,6 +48,11 @@
     --glass-edge: rgba(241, 236, 227, 0.08);
     --glass-shadow: none;
 
+    --family-design: #e08a62;
+    --family-sales: #6cc3ad;
+    --family-admin: #93a9e0;
+    --family-marketing: #d48ab8;
+
   }
 
   [data-theme='dark'] .ws-topbar-menu,

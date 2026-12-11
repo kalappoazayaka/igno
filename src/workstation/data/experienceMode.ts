@@ -237,6 +237,62 @@ export const EXPERIENCE_STYLE_GUIDES: Record<string, ExperienceStyleGuide> = {
     strength: '오폐기 사고를 원천 차단하지만, 보존연한이 지난 사본까지 쌓여 창고 과밀 문제가 전혀 풀리지 않습니다.',
     realTaskLink: '실제 과제에서는 보존 대상과 폐기 가능 박스를 법령 기준으로 명확히 갈라 내는 것이 핵심입니다.',
   },
+
+  // ---------------- Marketing (9) ----------------
+  '대안 설계형': {
+    tag: '대안 설계형',
+    meaning: '법이 막는 요청을 그냥 거절하지 않고, 법 안에서 같은 목표를 이룰 수 있는 발송 시각과 대상을 다시 짜서 내는 유형입니다.',
+    strength: '과태료 위험을 막으면서도 상대가 원하는 행사를 오늘 진행할 길을 열어 줍니다.',
+    realTaskLink: '실제 CRM 과제에서 야간 동의자 수를 계산하고 20:30 이전 발송안을 함께 제시하는 핵심 판단입니다.',
+  },
+  '즉시 실행형': {
+    tag: '즉시 실행형',
+    meaning: '윗선의 요청을 빠르게 실행해 기회를 놓치지 않으려는 판단 유형입니다.',
+    strength: '실행 속도는 빠르지만, 동의·표기 의무를 건너뛰면 불법 스팸 신고와 과태료가 남습니다.',
+    realTaskLink: '실제 과제에서는 (광고) 표기와 야간 동의를 확인하지 않은 발송안이 자동으로 반려됩니다.',
+  },
+  '전면 보류형': {
+    tag: '전면 보류형',
+    meaning: '법적 위험이 보이면 일단 모든 실행을 멈추고 다음 기회로 미루는 판단 유형입니다.',
+    strength: '위법은 피하지만, 법 안에서 가능한 대안이 있는데도 행사 자체를 놓칠 수 있습니다.',
+    realTaskLink: '실제 과제에서는 멈추는 데서 끝내지 않고 가능한 인원과 시각을 숫자로 제시해야 합니다.',
+  },
+  '표시 원칙형': {
+    tag: '표시 원칙형',
+    meaning: '협찬 사실은 소비자가 바로 알아볼 수 있어야 한다는 원칙을 지키면서 인플루언서가 따를 표준 문구까지 건네는 유형입니다.',
+    strength: '뒷광고 제재 위험을 막고, 인플루언서도 무엇을 고치면 되는지 바로 압니다.',
+    realTaskLink: '실제 브랜드 과제에서 협찬 시안 8건을 공정위 지침으로 검수할 때 쓰는 기준입니다.',
+  },
+  '반응 우선형': {
+    tag: '반응 우선형',
+    meaning: '콘텐츠가 광고처럼 보이지 않아야 반응이 좋다는 인플루언서 의견을 먼저 받아들이는 유형입니다.',
+    strength: '협업 관계는 부드럽지만, 맨 아래 작은 글씨 표시는 뒷광고로 제재받을 수 있습니다.',
+    realTaskLink: '실제 과제에서는 본문 끝·더보기 뒤·흐린 글씨 표시를 반려해야 통과합니다.',
+  },
+  '계약 해지형': {
+    tag: '계약 해지형',
+    meaning: '지침에 어긋난 시안을 보낸 인플루언서와의 협업을 바로 끝내는 판단 유형입니다.',
+    strength: '위험은 확실히 끊지만, 고칠 방법을 알려 주면 살릴 수 있던 캠페인 일정도 함께 잃습니다.',
+    realTaskLink: '실제 과제에서는 반려 사유와 표준 문구를 함께 보내 수정본을 받는 쪽을 권합니다.',
+  },
+  '데이터 검증형': {
+    tag: '데이터 검증형',
+    meaning: '좋아 보이는 숫자일수록 실제 매출과 맞춰 보고, 전환 설정부터 확인하는 유형입니다.',
+    strength: '허수에 광고비를 더 넣는 실수를 막고 경영진이 실제 숫자로 판단하게 합니다.',
+    realTaskLink: '실제 퍼포먼스 과제에서 ROAS 800%를 보정해 다시 보고하는 첫 과제의 핵심입니다.',
+  },
+  '숫자 신뢰형': {
+    tag: '숫자 신뢰형',
+    meaning: '광고 대시보드의 숫자를 그대로 믿고 빠르게 예산 결정으로 옮기는 판단 유형입니다.',
+    strength: '결정은 빠르지만, 전환이 두 번 세어진 숫자라면 매출 없이 광고비만 커집니다.',
+    realTaskLink: '실제 과제에서는 대시보드 ROAS와 자사몰 매출을 대조한 뒤에 예산을 움직입니다.',
+  },
+  '전부 중단형': {
+    tag: '전부 중단형',
+    meaning: '숫자가 이상하면 원인이 밝혀질 때까지 광고를 모두 멈추는 판단 유형입니다.',
+    strength: '추가 손실은 막지만, 정상으로 돌아가던 캠페인과 학습 중인 광고 세트까지 함께 멈춥니다.',
+    realTaskLink: '실제 과제에서는 문제가 된 설정만 고치고 나머지 캠페인은 그대로 둡니다.',
+  },
 }
 
 const DEFAULT_STYLE_GUIDE: ExperienceStyleGuide = {
@@ -836,6 +892,198 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
       },
     ],
   },
+  marketing: {
+    id: 'marketing',
+    label: '마케팅 · 광고 직군 체험',
+    shortLabel: '마케팅 · 광고',
+    subtitle: '숫자가 진짜인지 확인하고, 광고법과 개인정보 규칙 안에서 성과를 내는 하루',
+    dailyGoal: 'CRM 발송 검수표·인플루언서 시안·광고 전환 리포트 샘플을 보며 실전 판단을 체험합니다.',
+    fitPoints: [
+      '좋아 보이는 숫자일수록 실제 매출과 한 번 더 맞춰 본다.',
+      '윗선의 요청이 법에 걸리면 근거를 들되, 법 안에서 할 수 있는 대안을 함께 낸다.',
+      '광고 문구와 협찬 표시를 소비자 눈높이에서 확인한다.',
+    ],
+    igniumSample: {
+      certificateTitle: '마케팅·광고 실무 과정 검증 인증서',
+      sampleTrack: 'CRM · 라이프사이클 · 이그노 커머스',
+      sampleCode: 'IGNIUM-SAMPLE-MKT26',
+      summaryLine:
+        '발송 모수의 동의 검증, 대조군 증분 계산, 야간 발송 요청 방어, 발송 전 법정 표기 검수까지 과정 로그로 증명합니다.',
+      metrics: [
+        { label: '트래킹·법령 오류 적출률', value: '100% (6/6)', sub: '미동의·수신거부·시간 조건' },
+        { label: '수치 정합성', value: '일치 PASS', sub: '증분 구매 144건 산출' },
+        { label: '위기 대응', value: '91 / 100', sub: '22시 발송 요청 방어·대안' },
+        { label: '종합 역량 지수', value: '89점', sub: '등급 A · 질의 2회' },
+      ],
+      timeline: [
+        { time: '09:00', step: '장바구니 이탈 모수 12명 표본 동의 검증' },
+        { time: '11:00', step: '지난 발송 대조군 비교 · 증분 144건' },
+        { time: '14:20', step: '22시 전체 발송 요청 방어 · 야간 동의자 15,600명' },
+        { time: '16:00', step: '발송 전 검수표 4개 항목 수정 · EOD' },
+      ],
+    },
+    scenes: [
+      {
+        id: 'mkt-scene-1',
+        timeLabel: '오후 2:20',
+        title: '"오늘 밤 10시, 회원 10만 명에게 쿠폰 푸시. (광고)는 빼고요"',
+        situation:
+          '영업본부장이 오늘 22:00에 전체 회원 10만 명에게 "깜짝 야간 20% 쿠폰"을 앱 푸시와 문자로 보내 달라고 합니다. (광고)를 붙이면 클릭률이 떨어지니 빼자고 합니다.',
+        quoteAuthor: '영업본부장',
+        quoteText: '연말이라 오늘 밤이 대목이에요. 10만 명 전체에 쏘고, (광고)는 빼서 자연스럽게 갑시다.',
+        image: DESIGNER_TRACKS['mkt-crm'].heroImage,
+        artifact: {
+          type: 'table',
+          badge: '회원 동의 현황 · 야간 발송 기준 샘플',
+          headerTitle: 'member_consent_1217.csv · 동의 현황 (발췌)',
+          metaLines: [
+            '정보통신망법 제50조: 21:00~08:00 광고성 정보는 별도 야간 수신 동의 필요',
+            '(광고) 표기 · 전송자 명칭·연락처 · 무료 수신거부 방법 필수',
+          ],
+          rows: [
+            { label: '전체 회원', value: '100,000명', tone: 'normal' },
+            { label: '마케팅 수신 동의 (Y)', value: '64,000명 · 그중 수신거부 2,400명', tone: 'warning' },
+            { label: '야간 수신 별도 동의', value: '16,300명 · 그중 수신거부 700명', tone: 'critical' },
+          ],
+          footerNote: '실제 과제에서는 22시에 보낼 수 있는 인원을 직접 계산하고 본부장에게 낼 대안을 씁니다.',
+        },
+        question: '본부장 요청에 어떻게 답할까요?',
+        choices: [
+          {
+            id: 'm1-go',
+            title: '본부장 지시니까 22시에 10만 명 전체에게 (광고) 없이 보내기',
+            detail: '대목을 놓치지 않는 것을 가장 먼저 생각합니다.',
+            styleTag: '즉시 실행형',
+            reaction: '다음 날 불법 스팸 신고가 쏟아졌고, 회사는 과태료 처분 안내를 받았습니다.',
+            roleTakeaway: '광고성 메시지는 동의한 사람에게, 정해진 시간과 표기로만 보낼 수 있습니다.',
+          },
+          {
+            id: 'm1-alt',
+            title: '근거를 보고하고 "20:30 전 동의자 발송" 또는 "22시 야간 동의자 15,600명 한정"을 함께 제안하기',
+            detail: '법이 허락하는 범위를 숫자로 보여 주고, 행사는 오늘 진행할 수 있게 고를 거리를 줍니다.',
+            styleTag: '대안 설계형',
+            reaction: '본부장이 20:30 발송안을 골랐고, 쿠폰 행사는 법정 표기를 지킨 채 그날 밤 열렸습니다.',
+            roleTakeaway: '마케터는 안 된다고만 하지 않고 법 안에서 되는 길을 숫자로 내놓아야 합니다.',
+            isRecommended: true,
+          },
+          {
+            id: 'm1-stop',
+            title: '법적 위험이 있으니 오늘 행사는 접고 다음 주로 미루자고 답하기',
+            detail: '위험한 일은 아예 하지 않는 쪽을 고릅니다.',
+            styleTag: '전면 보류형',
+            reaction: '위반은 없었지만, 20:30 전에 보냈다면 가능했던 매출을 놓쳤다는 말을 들었습니다.',
+            roleTakeaway: '멈추는 것만으로는 부족합니다. 가능한 인원과 시각을 함께 내야 합니다.',
+          },
+        ],
+      },
+      {
+        id: 'mkt-scene-2',
+        timeLabel: '오전 11:00',
+        title: '원고료 100만 원 블로그 글, 협찬 표시는 맨 아래 회색 글씨',
+        situation:
+          '제품과 원고료 100만 원을 받은 블로거가 업로드 전 시안을 보냈습니다. "자연스러워야 반응이 좋다"며 협찬 표시는 본문 맨 아래 회색 작은 글씨 "#선물받음" 하나뿐입니다.',
+        quoteAuthor: '협찬 블로거',
+        quoteText: '맨 위에 광고라고 쓰면 다들 바로 나가요. 아래에 적어 두면 문제없지 않을까요?',
+        image: DESIGNER_TRACKS['mkt-brand'].heroImage,
+        artifact: {
+          type: 'approval',
+          badge: '인플루언서 협찬 시안 검수 샘플',
+          headerTitle: 'influencer_drafts_w2.csv · IF-02 (발췌)',
+          metaLines: [
+            '공정위 추천·보증 심사지침: 제목이나 본문 첫 부분에 명확한 문구로 표시',
+            '"더보기" 뒤·흐린 글씨·#체험·#감사합니다 같은 모호한 표현은 수정 요청',
+          ],
+          rows: [
+            { label: '제공 대가', value: '제품 + 원고료 100만 원', tone: 'normal' },
+            { label: '표시 위치', value: '본문 맨 아래', tone: 'critical' },
+            { label: '표시 방식', value: '회색 작은 글씨 "#선물받음"', tone: 'critical' },
+          ],
+          footerNote: '실제 과제에서는 시안 8건 중 반려할 시안을 골라 수정 요청을 씁니다.',
+        },
+        question: '이 시안을 어떻게 처리할까요?',
+        choices: [
+          {
+            id: 'm2-ok',
+            title: '반응이 중요하니 블로거 의견대로 그대로 승인하기',
+            detail: '협업 관계와 조회수를 먼저 생각합니다.',
+            styleTag: '반응 우선형',
+            reaction: '게시 한 달 뒤 소비자 제보로 뒷광고 지적을 받아 브랜드와 블로거 모두 사과문을 올렸습니다.',
+            roleTakeaway: '대가를 받았다면 소비자가 바로 알아볼 수 있게 표시하는 것이 먼저입니다.',
+          },
+          {
+            id: 'm2-fix',
+            title: '반려하고 제목 아래 첫 줄에 "제품과 원고료를 제공받아 작성" 문구를 또렷하게 쓰도록 표준 문구와 함께 요청하기',
+            detail: '고칠 위치와 문구를 예시로 붙여 보내고, 업로드 48시간 전까지 수정본을 다시 받습니다.',
+            styleTag: '표시 원칙형',
+            reaction: '블로거가 표준 문구로 고쳐 다시 보냈고, 게시물은 일정대로 올라갔습니다.',
+            roleTakeaway: '기준과 함께 고칠 방법을 건네면 일정도 지키고 위험도 막습니다.',
+            isRecommended: true,
+          },
+          {
+            id: 'm2-cut',
+            title: '지침을 어긴 블로거와는 협업을 바로 끝내기',
+            detail: '위험한 협업은 처음부터 정리합니다.',
+            styleTag: '계약 해지형',
+            reaction: '위험은 사라졌지만 대체 인플루언서를 구하느라 2차 시딩 일정이 일주일 밀렸습니다.',
+            roleTakeaway: '대부분의 표시 문제는 수정 요청으로 풀립니다. 끊기 전에 고칠 길을 먼저 줍니다.',
+          },
+        ],
+      },
+      {
+        id: 'mkt-scene-3',
+        timeLabel: '오전 09:00',
+        title: '어제 ROAS 800%, 그런데 매출은 그대로',
+        situation:
+          '출근하자 Meta 대시보드의 어제 ROAS가 800%로 나와 있습니다. 본부장은 "예산을 더 넣자"고 하는데, 자사몰 주문 매출은 지난주와 비슷합니다.',
+        quoteAuthor: '마케팅본부장',
+        quoteText: 'ROAS가 800%면 돈을 더 넣어야죠. 오늘 오후에 증액안 올려 주세요.',
+        image: DESIGNER_TRACKS['mkt-performance'].heroImage,
+        artifact: {
+          type: 'table',
+          badge: '광고 전환 리포트 샘플',
+          headerTitle: 'meta_conversions_20261220.csv · 전환 액션 (발췌)',
+          metaLines: [
+            '지출 2,700,000원 · 자사몰 Meta 경유 매출 9,450,000원',
+            '12월 19일 저녁 GTM 전환 태그 수정 기록',
+          ],
+          rows: [
+            { label: '구매 완료', value: '기본 전환 · 전환 값 9,450,000원', tone: 'normal' },
+            { label: '장바구니 담기', value: '기본 전환 · 전환 값 12,150,000원', tone: 'critical' },
+            { label: '대시보드 ROAS', value: '800%', tone: 'warning' },
+          ],
+          footerNote: '실제 과제에서는 구매 완료만 셌을 때의 ROAS를 직접 계산해 다시 보고합니다.',
+        },
+        question: '증액안을 올리기 전에 무엇을 할까요?',
+        choices: [
+          {
+            id: 'm3-up',
+            title: '숫자가 좋으니 본부장 말대로 오후에 증액안을 올리기',
+            detail: '대시보드를 믿고 빠르게 움직입니다.',
+            styleTag: '숫자 신뢰형',
+            reaction: '예산을 늘렸지만 매출은 그대로였고, 일주일 뒤 장바구니가 두 번 세어진 사실이 드러났습니다.',
+            roleTakeaway: '광고 숫자는 실제 매출과 맞춰 본 뒤에 예산 결정으로 옮깁니다.',
+          },
+          {
+            id: 'm3-check',
+            title: '장바구니가 기본 전환으로 같이 잡힌 것을 찾아 보조 전환으로 내리고, 구매 기준 ROAS 350%로 다시 보고하기',
+            detail: '전환 액션별 값을 나눠 보고, 실제 매출과 맞는 숫자로 정정합니다.',
+            styleTag: '데이터 검증형',
+            reaction: '본부장이 "큰일 날 뻔했다"며 증액을 멈췄고, 태그 변경 전 확인 절차가 새로 생겼습니다.',
+            roleTakeaway: '퍼포먼스 마케터의 첫 일은 숫자가 진짜인지 확인하는 것입니다.',
+            isRecommended: true,
+          },
+          {
+            id: 'm3-off',
+            title: '원인을 모르니 Meta 캠페인을 전부 멈추고 조사하기',
+            detail: '확실해질 때까지 광고를 끕니다.',
+            styleTag: '전부 중단형',
+            reaction: '조사하는 이틀 동안 정상이던 캠페인까지 멈춰 매출이 줄었고, 학습 중이던 세트도 처음부터 다시 시작했습니다.',
+            roleTakeaway: '문제가 된 설정만 고치고, 멀쩡한 캠페인은 그대로 둡니다.',
+          },
+        ],
+      },
+    ],
+  },
 }
 
 export function getExperienceResultSummary(roleId: ExperienceRoleId, chosenTags: string[]) {
@@ -858,6 +1106,23 @@ export function getExperienceResultSummary(roleId: ExperienceRoleId, chosenTags:
       headline,
       description:
         '조건을 먼저 묻고 모호한 피드백을 선택지로 정리해 유관부서와 타협점을 찾는 과정이 실제 디자인 직무의 핵심입니다.',
+      tags: uniqueTags,
+      tagGuides,
+      recommendedCount,
+    }
+  }
+
+  if (roleId === 'marketing') {
+    const headline =
+      recommendedCount >= 2
+        ? '숫자를 먼저 확인하고 법 안에서 되는 길을 찾는 쪽이었어요.'
+        : recommendedCount === 1
+          ? '속도와 확인 사이에서 균형을 고민해 본 하루였어요.'
+          : '요청을 빠르게 실행하거나 위험을 피해 멈추는 쪽을 먼저 골랐어요.'
+    return {
+      headline,
+      description:
+        '좋아 보이는 숫자를 실제 매출과 맞춰 보고, 광고법과 개인정보 규칙 안에서 대안을 내는 것이 마케팅·광고 직무의 핵심입니다.',
       tags: uniqueTags,
       tagGuides,
       recommendedCount,

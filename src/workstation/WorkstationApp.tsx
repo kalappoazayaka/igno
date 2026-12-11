@@ -153,7 +153,7 @@ function getInitialExperienceFromUrl(): { isExperience: boolean; role: TrackCate
     if (mode === 'experience') {
       return {
         isExperience: true,
-        role: role === 'sales' || role === 'admin' ? role : 'design',
+        role: role === 'sales' || role === 'admin' || role === 'marketing' ? role : 'design',
       }
     }
   } catch {

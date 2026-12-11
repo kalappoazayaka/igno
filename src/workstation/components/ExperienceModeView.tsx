@@ -28,7 +28,7 @@ import {
   type ExperienceShareCardData,
 } from '@/workstation/utils/experienceShareCard'
 
-const ROLE_ORDER: ExperienceRoleId[] = ['design', 'sales', 'admin']
+const ROLE_ORDER: ExperienceRoleId[] = ['design', 'sales', 'admin', 'marketing']
 
 interface ExperienceModeViewProps {
   roleId: ExperienceRoleId

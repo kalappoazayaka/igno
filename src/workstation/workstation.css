@@ -921,6 +921,39 @@
   border-left: 2px solid var(--border);
   padding-left: 10px;
 }
+
+/* Job families: each has its own colour, a rule across the top of its cards and a dot by its name */
+:root {
+  --family-design: #a8461f;
+  --family-sales: #24705f;
+  --family-admin: #36518f;
+  --family-marketing: #8a3a6c;
+}
+[data-family='design'] { --family: var(--family-design); }
+[data-family='sales'] { --family: var(--family-sales); }
+[data-family='admin'] { --family: var(--family-admin); }
+[data-family='marketing'] { --family: var(--family-marketing); }
+
+.ws-track[data-family]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 4px;
+  background-color: var(--family);
+}
+
+.ws-family-title[data-family]::before,
+.ws-track[data-family] .ws-family-title::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background-color: var(--family);
+  vertical-align: 0.1em;
+}
 .ws-track-media {
   position: relative;
   aspect-ratio: 16 / 7;

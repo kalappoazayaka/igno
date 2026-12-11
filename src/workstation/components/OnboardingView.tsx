@@ -99,6 +99,7 @@ export function OnboardingView({
         aria-pressed={isSelected}
         onClick={() => handlePickTrack(track.id)}
         className="ws-track group w-full"
+        data-family={family}
       >
         <div className="ws-track-media">
           <img src={track.heroImage} alt="" loading="lazy" />
@@ -173,7 +174,11 @@ export function OnboardingView({
       <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10">
         <section className="min-w-0 lg:col-span-8" aria-labelledby="track-heading">
           <div className="mb-6 flex items-baseline justify-between gap-4">
-            <h2 id="track-heading" className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">
+            <h2
+              id="track-heading"
+              data-family={family}
+              className="ws-family-title font-serif-editorial text-[20px] font-bold tracking-[-0.02em]"
+            >
               {familyLabel}
             </h2>
             <span className="text-[12px] tabular-nums text-[var(--stone)]">세부 직무 {familyTracks.length}개</span>

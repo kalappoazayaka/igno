@@ -128,6 +128,7 @@ export function WorkspaceView({
   // Data tracks (영업, 경영·사무): tables, figures and reports instead of design visuals
   const isSales = (track.category ?? 'design') !== 'design'
   const isAdmin = track.category === 'admin'
+  const isMarketing = track.category === 'marketing'
   const activeTask: TaskScenario =
     track.tasks.find((t) => t.id === session.activeTaskId) ?? track.tasks[0]
   const activeStatus = taskStatuses[activeTask.id] ?? 'PENDING'
@@ -957,7 +958,9 @@ export function WorkspaceView({
                       >
                         <Upload className="h-4 w-4 text-[var(--muted)]" />
                         <span className="text-[12.5px] font-medium text-[var(--charcoal)]">
-                          {isAdmin
+                          {isMarketing
+                            ? '검수표·리포트 캡처 첨부 (선택)'
+                            : isAdmin
                             ? '검수표·문서 캡처 첨부 (선택)'
                             : isSales
                               ? '견적·분석 이미지 첨부 (선택)'
@@ -1226,7 +1229,7 @@ export function WorkspaceView({
                 <RefreshCw className="h-4 w-4 animate-spin" />
                 <span>
                   {track.leadName} {track.leadTitle}가{' '}
-                  {isAdmin ? '검수 결과와 기안을' : isSales ? '정량 수치와 보고서를' : '시안과 근거를'} 검토 중입니다...
+                  {isMarketing ? '검수 결과와 보고서를' : isAdmin ? '검수 결과와 기안을' : isSales ? '정량 수치와 보고서를' : '시안과 근거를'} 검토 중입니다...
                 </span>
               </div>
               <div className="igno-skeleton h-5 w-2/3" />

@@ -16,6 +16,12 @@
   --border: #d8d5ce;
   --line: #14141433;
   --line-light: #fdfbf72e;
+
+  /* Job families: one colour each, used as a dot or a thin rule, never as a fill */
+  --family-design: #a8461f;
+  --family-sales: #24705f;
+  --family-admin: #36518f;
+  --family-marketing: #8a3a6c;
   --stone: #8d8a84;
   --muted: #5c5a55;
   --graphite: #3a3936;
@@ -1060,7 +1066,7 @@ ol {
 .paradox {
   padding: 96px var(--gutter-right) 128px var(--gutter);
   padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
-  background: var(--sand);
+  background: var(--ivory);
 }
 
 .about-intro {
@@ -1141,14 +1147,14 @@ ol {
 }
 
 /* ==========================================================================
-   Section 03: Live Interactive Workstation (#demo — Dark #141414)
+   Section 03: First workday and the tracks (#demo, same paper as the page)
    ========================================================================== */
 
 .workstation-section {
   padding: 96px var(--gutter-right) 120px var(--gutter);
   padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
-  background: var(--charcoal);
-  color: var(--ivory);
+  background: var(--ivory);
+  color: var(--charcoal);
 }
 
 .carousel-head {
@@ -1759,13 +1765,13 @@ ol {
 }
 
 /* ==========================================================================
-   Section 05: Plans for individuals, universities and companies (#adoption — #EEE8DD)
+   Section 05: Plans for individuals, universities and companies (#adoption, same paper as the page)
    ========================================================================== */
 
 .adoption {
   padding: 96px var(--gutter-right) 128px var(--gutter);
   padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
-  background: var(--stone-surface);
+  background: var(--ivory);
   color: var(--charcoal);
 }
 
@@ -2153,7 +2159,7 @@ ol {
 
 .day-flow li {
   padding-top: 20px;
-  border-top: 1px solid #fdfbf747;
+  border-top: 1px solid var(--line);
 }
 
 .day-flow-num {
@@ -2162,7 +2168,7 @@ ol {
   font-style: normal;
   font-size: 28px;
   line-height: 1;
-  color: #fdfbf78c;
+  color: var(--stone);
 }
 
 .day-flow strong {
@@ -2170,14 +2176,14 @@ ol {
   margin-top: 18px;
   font-size: 17px;
   font-weight: 600;
-  color: var(--ivory);
+  color: var(--charcoal);
 }
 
 .day-flow p {
   margin-top: 10px;
   font-size: 13.5px;
   line-height: 1.75;
-  color: #fdfbf7a6;
+  color: var(--muted);
   word-break: keep-all;
 }
 
@@ -2229,9 +2235,7 @@ ol {
 }
 
 .plan-card.is-featured {
-  background: var(--charcoal);
   border-color: var(--charcoal);
-  color: var(--ivory);
 }
 
 .plan-card-top {
@@ -2258,12 +2262,6 @@ ol {
   margin-top: 6px;
   font-size: 12.5px;
   color: var(--muted);
-}
-
-.plan-card.is-featured .plan-card-who,
-.plan-card.is-featured .plan-card-prose,
-.plan-card.is-featured dt {
-  color: #fdfbf7a6;
 }
 
 .plan-card-price {
@@ -2295,10 +2293,6 @@ ol {
   padding: 11px 0;
   border-top: 1px solid var(--border);
   font-size: 12.5px;
-}
-
-.plan-card.is-featured .plan-card-rows div {
-  border-top-color: #fdfbf726;
 }
 
 .plan-card-rows dt {
@@ -2356,7 +2350,7 @@ ol {
   left: 0;
   width: 100%;
   height: 1px;
-  background: var(--ivory);
+  background: var(--charcoal);
   transform: scaleX(0);
   transform-origin: 0 50%;
   transition: transform 0.9s var(--ease-editorial);
@@ -2375,7 +2369,7 @@ ol {
 }
 
 .day-flow li:hover .day-flow-num {
-  color: var(--ivory);
+  color: var(--charcoal);
 }
 
 /* Hover feedback */

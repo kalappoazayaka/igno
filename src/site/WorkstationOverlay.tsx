@@ -13,6 +13,10 @@ const VALID_TRACKS = new Set([
   'admin-fpa',
   'admin-hr',
   'admin-ga',
+  'mkt-performance',
+  'mkt-brand',
+  'mkt-crm',
+  'mkt-agency',
 ])
 
 const extractTrackFromHash = (hash: string = window.location.hash): string | null => {
