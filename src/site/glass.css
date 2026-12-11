@@ -33,69 +33,6 @@
   box-shadow: 0 12px 28px -10px rgba(20, 20, 20, 0.35);
 }
 
-/* ---------- Section light: a warm key from the upper right, a cool fill below ---------- */
-.manifesto,
-.paradox,
-.principles,
-.adoption {
-  position: relative;
-  isolation: isolate;
-}
-
-.manifesto::before,
-.paradox::before,
-.principles::before,
-.adoption::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.manifesto::before {
-  background:
-    radial-gradient(48% 60% at 88% 18%, var(--light-warm-soft), transparent 70%),
-    radial-gradient(40% 50% at 10% 92%, var(--light-cool), transparent 70%);
-}
-
-.paradox::before {
-  background:
-    radial-gradient(55% 55% at 12% 10%, rgba(255, 233, 204, 0.9), transparent 70%),
-    radial-gradient(45% 50% at 92% 70%, rgba(255, 255, 255, 0.7), transparent 70%);
-}
-
-.principles::before {
-  background:
-    radial-gradient(50% 60% at 90% 12%, var(--light-warm-soft), transparent 70%),
-    radial-gradient(40% 50% at 4% 80%, var(--light-cool), transparent 70%);
-}
-
-.adoption::before {
-  background:
-    radial-gradient(50% 50% at 50% 0%, rgba(255, 244, 228, 0.95), transparent 70%),
-    radial-gradient(40% 50% at 96% 90%, rgba(255, 255, 255, 0.6), transparent 70%);
-}
-
-/* Dark sections: a spotlight follows the pointer */
-[data-spot] {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-[data-spot]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(640px circle at var(--sx, 78%) var(--sy, 12%), rgba(255, 217, 163, 0.16), transparent 62%),
-    radial-gradient(60% 50% at 0% 100%, rgba(120, 140, 170, 0.1), transparent 70%);
-  transition: background-position 0.3s ease;
-}
-
 /* ---------- Manifesto: ruled 3-fact strip and full-width editorial note ---------- */
 .manifesto-note.glass {
   margin: 56px 0 0;
@@ -153,7 +90,7 @@
 }
 
 .day-flow li:hover .day-flow-num {
-  color: var(--light-warm);
+  color: var(--ivory);
 }
 
 /* ---------- Tracks: separate glass tiles ---------- */
@@ -185,8 +122,6 @@
   background: var(--glass-fill-strong);
   box-shadow: var(--glass-shadow);
   border-bottom-color: transparent;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
 }
 
 /* ---------- Plans and roadmap ---------- */
@@ -197,9 +132,7 @@
 .plan-card.is-featured.glass {
   background: rgba(24, 23, 21, 0.86);
   border-color: rgba(253, 251, 247, 0.16);
-  box-shadow:
-    var(--glass-dark-shadow),
-    0 0 0 1px rgba(255, 217, 163, 0.08);
+  box-shadow: none;
 }
 
 /* ---------- Menu: smoked glass over the page ---------- */
@@ -207,23 +140,6 @@
   background: rgba(20, 20, 20, 0.82);
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
   backdrop-filter: blur(24px) saturate(1.2);
-}
-
-/* ---------- Tilt inside staggered groups: entrance first, then free tilt ---------- */
-[data-stagger]:not(.is-visible) > [data-tilt] {
-  transform: perspective(1100px) translateY(22px);
-}
-
-[data-stagger].is-visible > [data-tilt] {
-  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition:
-    opacity 0.7s var(--ease-reveal),
-    transform 0.5s var(--ease-reveal),
-    background-color 200ms ease;
-}
-
-[data-stagger].is-settled > [data-tilt] {
-  transition-delay: 0s;
 }
 
 /* ---------- Glass needs real blur; where it is missing, fall back to solid surfaces ---------- */
@@ -255,11 +171,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-stagger] > [data-tilt] {
-    transform: none !important;
-  }
-}
 
 @media (max-width: 960px) {
   .manifesto-note.glass {

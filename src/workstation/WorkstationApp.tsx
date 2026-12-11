@@ -41,7 +41,6 @@ import type {
   WorkdayState,
 } from '@/workstation/types/simulation'
 import { formatVirtualTime } from '@/workstation/utils/image'
-import { attachLightField } from '@/lightField'
 
 /*
  * The workstation page. The workday itself lives on the server (igno-workday): the process
@@ -200,19 +199,6 @@ export default function App() {
   // The latest session, for handlers that run after an await
   const sessionRef = useRef(session)
   sessionRef.current = session
-
-  // Glass panels catch a highlight under the pointer; track cards also tilt toward it.
-  // Live mode follows the views React swaps in and out.
-  useEffect(
-    () =>
-      attachLightField(document, {
-        live: true,
-        lit: '.ws-track, .ws-pass, .ws-card, .ws-choice, .ws-sheet',
-        tilt: '.ws-track',
-        tiltStrength: 4,
-      }),
-    [],
-  )
 
   // Links from account emails come back with the session in the URL fragment.
   useEffect(() => {

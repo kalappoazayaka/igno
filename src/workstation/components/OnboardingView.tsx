@@ -245,7 +245,7 @@ export function OnboardingView({
             <div className="ws-pass">
               <div className="ws-pass-head">
                 <IgnoLockup size="sm" reverse />
-                <span className="text-[12px] font-medium tracking-normal text-[var(--ivory)]/60">Temporary pass</span>
+                <span className="text-[12px] font-medium tracking-normal text-[var(--ivory)]/60">임시 사원증</span>
               </div>
 
               <div className="p-5 sm:p-6">

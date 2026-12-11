@@ -181,7 +181,7 @@ export function StairProgress({ steps, compact = false }: { steps: StairStepItem
               />
             </div>
             <div className="border-t border-[var(--border)] pt-1">
-              <div className="tabular-nums text-[9.5px] font-medium tracking-[0.12em] text-[var(--muted)]">
+              <div className="tabular-nums text-[10px] font-medium text-[var(--muted)]">
                 {step.code}
               </div>
               <div

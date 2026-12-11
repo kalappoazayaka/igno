@@ -43,41 +43,18 @@
     --active-border: #b26f2c;
     --active-bg: rgba(217, 138, 61, 0.14);
 
-    /* Night light: the warm key is a low lamp, the cool fill a blue dusk. */
-    --light-warm: #6b4a24;
-    --light-warm-soft: #2a2017;
-    --light-cool: #141920;
-    --glass-fill: rgba(30, 28, 26, 0.56);
-    --glass-fill-strong: rgba(30, 28, 26, 0.74);
-    --glass-edge: rgba(255, 255, 255, 0.08);
-    --glass-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 24px 48px -24px rgba(0, 0, 0, 0.75);
+    --glass-fill: #1a1917;
+    --glass-fill-strong: #1a1917;
+    --glass-edge: rgba(241, 236, 227, 0.08);
+    --glass-shadow: none;
 
-  }
-
-  [data-theme='dark'] .ws-app::before {
-    background:
-      radial-gradient(52% 46% at 92% 0%, var(--light-warm-soft), transparent 72%),
-      radial-gradient(30% 30% at 100% 0%, rgba(255, 190, 120, 0.12), transparent 70%),
-      radial-gradient(44% 44% at 0% 100%, var(--light-cool), transparent 72%);
   }
 
   [data-theme='dark'] .ws-topbar-menu,
-  [data-theme='dark'] .ws-topbar-reset {
-    background: rgba(26, 24, 22, 0.82);
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
-  }
-
-  [data-theme='dark'] .ws-floating-theme-pill {
+  [data-theme='dark'] .ws-topbar-pill,
+  [data-theme='dark'] .ws-topbar-theme {
     background: rgba(26, 24, 22, 0.86);
     border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
-  }
-
-  [data-theme='dark'] .ws-floating-cta {
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.65);
   }
 
   [data-theme='dark'] .ws-menu-overlay {
@@ -94,7 +71,7 @@
 
   [data-theme='dark'] .ws-card--tint,
   [data-theme='dark'] .ws-note {
-    background-color: rgba(36, 33, 30, 0.62);
+    background-color: var(--sand);
   }
 
   [data-theme='dark'] .ws-track:hover {
@@ -102,44 +79,31 @@
   }
 
   [data-theme='dark'] .ws-track[aria-pressed='true'] {
-    box-shadow:
-      inset 0 0 0 1px var(--charcoal),
-      0 30px 50px -28px rgba(0, 0, 0, 0.8),
-      0 0 40px -12px rgba(255, 200, 140, 0.25);
+    box-shadow: inset 0 0 0 1px var(--charcoal);
   }
 
   [data-theme='dark'] .ws-choice {
-    background-color: rgba(32, 30, 27, 0.6);
+    background-color: var(--glass-fill);
     border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 
   [data-theme='dark'] .ws-choice[aria-pressed='true'] {
-    background-color: rgba(44, 41, 37, 0.9);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 12px 24px -16px rgba(0, 0, 0, 0.7);
+    background-color: #24221f;
   }
 
   [data-theme='dark'] .ws-filter {
-    background-color: rgba(32, 30, 27, 0.6);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 6px 16px -12px rgba(0, 0, 0, 0.6);
+    background-color: var(--glass-fill);
   }
 
   [data-theme='dark'] .ws-actionbar {
     background-color: rgba(18, 17, 16, 0.94);
     border-top-color: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 -12px 32px -24px rgba(0, 0, 0, 0.8);
   }
 
   [data-theme='dark'] .ws-actionbar.ws-actionbar--floating {
     background-color: rgba(28, 26, 24, 0.94);
     border-color: rgba(255, 255, 255, 0.08);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 14px 36px -20px rgba(0, 0, 0, 0.8);
+    box-shadow: none;
   }
 
   [data-theme='dark'] .ws-toast {
@@ -156,15 +120,6 @@
     background-color: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: none;
-  }
-
-  [data-theme='dark'] [data-lit]::after {
-    background: radial-gradient(
-      420px circle at var(--lx, 50%) var(--ly, -20%),
-      rgba(255, 226, 190, 0.1),
-      rgba(255, 210, 160, 0.03) 38%,
-      transparent 62%
-    );
   }
 
   [data-theme='dark'] img {
