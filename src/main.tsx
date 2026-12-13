@@ -16,8 +16,21 @@ if (!params.has('workstation') && /(^#|&)(access_token|error_description)=/.test
   params.set('workstation', '')
   window.history.replaceState(null, '', `${window.location.pathname}?workstation${window.location.hash}`)
 }
-const loadView =
-  params.has('workstation') || params.has('verify') ? import('./workstation/entry') : import('./site/Site')
+// Phones get the intro in its original layout (with the current copy), wider screens the
+// scroll-scene page. Crossing the line (rotating a tablet, resizing a window) reloads into the
+// other one, unless the workstation is open over the page.
+const isWorkstation = params.has('workstation') || params.has('verify')
+const phone = window.matchMedia('(max-width: 900px)')
+const loadView = isWorkstation
+  ? import('./workstation/entry')
+  : phone.matches
+    ? import('./site/mobile/MobileSite')
+    : import('./site/Site')
+if (!isWorkstation) {
+  phone.addEventListener('change', () => {
+    if (!window.location.hash.startsWith('#workstation')) window.location.reload()
+  })
+}
 
 loadView.then(({ default: View }) => {
   ReactDOM.createRoot(document.getElementById('root')!).render(

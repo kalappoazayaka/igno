@@ -1,0 +1,99 @@
+/* The few pieces the original phone layout never had: the task-set list, the second line
+   of each problem note, section leads, the log and lists inside the accordion. */
+
+.m-kit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.m-kit li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.m-kit strong,
+.m-list b {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--charcoal);
+}
+
+.m-fix {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--charcoal);
+}
+
+.m-lead,
+.m-close-sub {
+  max-width: 520px;
+  margin-top: 16px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--graphite);
+  word-break: keep-all;
+}
+
+.m-lead a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.m-close-sub {
+  margin: 20px 0 28px;
+  color: rgba(253, 251, 247, 0.72);
+}
+
+.m-log,
+.m-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m-log li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 10px;
+}
+
+.m-log b {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--charcoal);
+}
+
+.m-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m-note {
+  margin-top: 14px;
+}
+
+.role-card-about {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--graphite);
+  word-break: keep-all;
+}
+
+/* The original greys were too faint for small text on the light paper */
+.track-launch-note,
+.value-num {
+  color: var(--muted);
+}
