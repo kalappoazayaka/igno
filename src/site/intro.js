@@ -221,21 +221,21 @@ export function initIntro() {
   initFamilyPicker()
 }
 
-/* Job categories first; clicking a category opens its sub-roles below (clicking again closes it). */
+/* Job family rows full-width first; clicking one shrinks the list aside and opens its sub-roles. */
 function initFamilyPicker() {
   const root = document.querySelector('[data-family-picker]')
   if (!root) return
+  const split = root.querySelector('[data-family-split]')
   const triggers = [...root.querySelectorAll('[data-family-trigger]')]
   const panels = [...root.querySelectorAll('[data-family-panel]')]
   let active = null
 
   const setActive = (family) => {
     active = family
+    split?.classList.toggle('is-open', Boolean(active))
     triggers.forEach((btn) => {
       const open = btn.dataset.familyTrigger === active
       btn.setAttribute('aria-expanded', String(open))
-      const toggle = btn.querySelector('.family-cat-toggle')
-      if (toggle) toggle.textContent = open ? '−' : '+'
     })
     panels.forEach((panel) => {
       panel.hidden = panel.dataset.familyPanel !== active
@@ -247,7 +247,7 @@ function initFamilyPicker() {
       const target = btn.dataset.familyTrigger
       const next = active === target ? null : target
       setActive(next)
-      if (next && window.matchMedia('(max-width: 640px)').matches) {
+      if (next && window.matchMedia('(max-width: 780px)').matches) {
         const panel = panels.find((p) => p.dataset.familyPanel === next)
         panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
       }

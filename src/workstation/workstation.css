@@ -934,8 +934,7 @@
 [data-family='admin'] { --family: var(--family-admin); }
 [data-family='marketing'] { --family: var(--family-marketing); }
 
-.ws-track[data-family]::before,
-.ws-family-cat[data-family]::before {
+.ws-track[data-family]::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -946,7 +945,7 @@
 
 .ws-family-title[data-family]::before,
 .ws-track[data-family] .ws-family-title::before,
-.ws-family-cat[data-family] .ws-family-title::before {
+.ws-family-row[data-family] .ws-family-title::before {
   content: '';
   display: inline-block;
   width: 9px;
@@ -957,52 +956,238 @@
   vertical-align: 0.1em;
 }
 
-/* Top-level job category buttons (only categories appear until one is pressed) */
-.ws-family-cat {
-  position: relative;
+/* Horizontal split: full-width family rows shrink into a left rail when one is picked */
+.ws-family-split {
+  display: grid;
+  grid-template-columns: 1fr 0fr;
+  gap: 0;
+  align-items: start;
+  transition:
+    grid-template-columns 420ms var(--ease-editorial),
+    gap 420ms var(--ease-editorial);
+}
+
+.ws-family-split[data-open='true'] {
+  grid-template-columns: 0.22fr 0.78fr;
+  gap: 24px;
+}
+
+.ws-family-list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ws-family-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
   width: 100%;
-  padding: 22px 20px 18px;
+  padding: 24px 26px 24px 28px;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background-color: var(--ivory);
   color: var(--charcoal);
   text-align: left;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    padding 320ms var(--ease-editorial),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
-.ws-family-cat:hover {
+.ws-family-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background-color: var(--family);
+}
+
+.ws-family-row:hover {
   border-color: var(--graphite);
 }
 
-.ws-family-cat[aria-expanded='true'] {
+.ws-family-row[aria-expanded='true'] {
   border-color: var(--charcoal);
   box-shadow: inset 0 0 0 1px var(--charcoal);
 }
 
-.ws-family-cat-toggle {
+.ws-family-row-num {
+  font-size: 16px;
+  color: var(--stone);
+}
+
+.ws-family-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 22px;
+  min-width: 0;
+}
+
+.ws-family-row-title {
+  font-size: clamp(22px, 2.1vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  transition: font-size 260ms var(--ease-editorial);
+}
+
+.ws-family-row-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.ws-family-row-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+
+.ws-family-row-count {
+  font-size: 12.5px;
+  color: var(--stone);
+  white-space: nowrap;
+}
+
+.ws-family-row-count-short {
+  display: none;
+  font-size: 12px;
+  color: var(--stone);
+}
+
+.ws-family-row-arrow {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--muted);
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  color: var(--charcoal);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
 }
 
-.ws-family-cat[aria-expanded='true'] .ws-family-cat-toggle {
+.ws-family-row:hover .ws-family-row-arrow {
+  border-color: var(--charcoal);
+  transform: translateX(2px);
+}
+
+.ws-family-row[aria-expanded='true'] .ws-family-row-arrow {
   background-color: var(--charcoal);
   border-color: var(--charcoal);
   color: var(--ivory);
+}
+
+/* Narrowed left rail once a category is active */
+.ws-family-split[data-open='true'] .ws-family-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 16px 14px 16px 18px;
+}
+
+.ws-family-split[data-open='true'] .ws-family-row-num,
+.ws-family-split[data-open='true'] .ws-family-row-desc,
+.ws-family-split[data-open='true'] .ws-family-row-count {
+  display: none;
+}
+
+.ws-family-split[data-open='true'] .ws-family-row-count-short {
+  display: inline;
+}
+
+.ws-family-split[data-open='true'] .ws-family-row-title {
+  font-size: 16.5px;
+  white-space: normal;
+}
+
+.ws-family-split[data-open='true'] .ws-family-row-tail {
+  gap: 8px;
+}
+
+.ws-family-split[data-open='true'] .ws-family-row-arrow {
+  width: 26px;
+  height: 26px;
+}
+
+/* Unfolded right panel (overflow-x: clip keeps animation tidy without breaking sticky pass) */
+.ws-family-detail {
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 220ms ease,
+    visibility 0s linear 220ms;
+}
+
+.ws-family-split[data-open='true'] .ws-family-detail {
+  overflow-x: clip;
+  overflow-y: visible;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 260ms ease 120ms,
+    visibility 0s;
+}
+
+@media (max-width: 1120px) {
+  .ws-family-split[data-open='true'] {
+    grid-template-columns: 0.27fr 0.73fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 860px) {
+  .ws-family-split,
+  .ws-family-split[data-open='true'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .ws-family-split[data-open='false'] .ws-family-detail {
+    display: none;
+  }
+
+  .ws-family-split[data-open='true'] .ws-family-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ws-family-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 20px 18px 20px 22px;
+    gap: 12px;
+  }
+
+  .ws-family-row-num,
+  .ws-family-row-count {
+    display: none;
+  }
+
+  .ws-family-row-count-short {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-family-split,
+  .ws-family-row,
+  .ws-family-detail {
+    transition: none;
+  }
 }
 .ws-track-media {
   position: relative;
