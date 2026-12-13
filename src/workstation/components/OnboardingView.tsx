@@ -176,20 +176,17 @@ export function OnboardingView({
         className="ws-track group w-full"
         data-family={renderedFamily}
       >
-        <div className="ws-track-media">
-          <img src={track.heroImage} alt="" loading="lazy" />
-          {isSelected && (
-            <span className="absolute right-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--charcoal)] px-3 text-[11.5px] font-medium text-[var(--ivory)]">
-              <Check className="h-3 w-3" />
-              선택됨
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-1 flex-col p-5 sm:p-6">
-          <div className="flex items-baseline justify-between gap-3">
+        <div className="flex flex-1 flex-col p-5 pt-6 sm:p-6 sm:pt-7">
+          <div className="flex min-h-7 items-center justify-between gap-3">
             <span className="igno-overline truncate">{track.company}</span>
-            <span className="ws-num shrink-0 text-[16px] text-[var(--stone)]">0{index + 1}</span>
+            {isSelected ? (
+              <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-[var(--charcoal)] px-3 text-[11.5px] font-medium text-[var(--ivory)]">
+                <Check className="h-3 w-3" />
+                선택됨
+              </span>
+            ) : (
+              <span className="ws-num shrink-0 text-[16px] text-[var(--stone)]">0{index + 1}</span>
+            )}
           </div>
 
           <h3 className="font-serif-editorial mt-2.5 text-[20px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">

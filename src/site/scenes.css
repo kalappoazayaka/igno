@@ -755,50 +755,13 @@ html:has(.fam-sheet[open]) {
   visibility: visible;
 }
 
-.sub-pics {
-  position: relative;
-  display: block;
-  height: min(30svh, 260px);
-}
-
-.sub-pics img {
-  position: absolute;
-  object-fit: cover;
-  box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.45);
-  transition: transform 600ms var(--ease-reveal);
-}
-
-.sub-pic-main {
-  right: 0;
-  top: 0;
-  width: 74%;
-  height: 100%;
-  border-radius: 16px;
-  transform: translateY(18px);
-}
-
-.sub-pic-side {
-  left: 0;
-  bottom: -14px;
-  width: 30%;
-  aspect-ratio: 4 / 5;
-  border-radius: 12px;
-  transform: translateY(30px) rotate(-4deg);
-}
-
-.sub-item.is-active .sub-pic-main {
-  transform: none;
-}
-
-.sub-item.is-active .sub-pic-side {
-  transform: rotate(-4deg);
-}
-
 .sub-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 28px;
-  margin: 14px 0 0;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 2px solid var(--family);
 }
 
 .sub-facts dt {
@@ -816,7 +779,7 @@ html:has(.fam-sheet[open]) {
 .sub-example {
   max-width: 36em;
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.6;
 }
 
@@ -2176,18 +2139,6 @@ html:has(.fam-sheet[open]) {
     overflow: visible;
     opacity: 1;
     visibility: visible;
-  }
-
-  .sub-pics {
-    height: 190px;
-  }
-
-  .sub-pics img {
-    transform: none;
-  }
-
-  .sub-pic-side {
-    transform: rotate(-4deg);
   }
 
   .sub-day {
