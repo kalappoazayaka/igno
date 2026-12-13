@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import { FamilyCategoryGrid, JOB_FAMILIES, ServerNotice, tracksOf } from '@/workstation/components/JobFamilyView'
+import { CardSlider } from '@/workstation/components/CardSlider'
 import { DESIGNER_TRACKS, TRACK_LIST } from '@/workstation/data/scenarios'
 import { TrackBreakdown, TrackFacts } from '@/workstation/components/TrackGuide'
 import { TRACK_GUIDES } from '@/workstation/data/trackGuide'
@@ -46,8 +47,28 @@ export function OnboardingView({
   const stageRef = useRef<HTMLDivElement>(null)
   const subtracksRef = useRef<HTMLDivElement>(null)
 
-  const familyTracks = family ? tracksOf(family) : []
-  const familyLabel = family ? (JOB_FAMILIES.find((f) => f.id === family)?.label ?? '') : ''
+  // Keep the closing family mounted while the split drawer fades & collapses smoothly
+  const [renderedFamily, setRenderedFamily] = useState<TrackCategory | null>(family)
+  useEffect(() => {
+    if (family) {
+      setRenderedFamily(family)
+      return
+    }
+    const timer = window.setTimeout(() => setRenderedFamily(null), 390)
+    return () => window.clearTimeout(timer)
+  }, [family])
+
+  useEffect(() => {
+    if (!family || accountDialog) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onSelectFamily(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [family, accountDialog, onSelectFamily])
+
+  const familyTracks = renderedFamily ? tracksOf(renderedFamily) : []
+  const familyLabel = renderedFamily ? (JOB_FAMILIES.find((f) => f.id === renderedFamily)?.label ?? '') : ''
 
   const [selectedTrack, setSelectedTrack] = useState<TrackId | null>(() => {
     if (!family) return null
@@ -80,23 +101,25 @@ export function OnboardingView({
     }
   }, [])
 
-  // Keep selectedTrack in sync when family or URL track changes.
+  // Keep selectedTrack in sync when family or URL track changes (preserve during close animation).
   useEffect(() => {
-    if (!family) {
+    if (!renderedFamily) {
       setSelectedTrack(null)
       return
     }
-    const list = tracksOf(family)
-    if (initialTrackId && (DESIGNER_TRACKS[initialTrackId]?.category ?? 'design') === family) {
+    const list = tracksOf(renderedFamily)
+    if (initialTrackId && (DESIGNER_TRACKS[initialTrackId]?.category ?? 'design') === renderedFamily) {
       setSelectedTrack(initialTrackId)
     } else {
       setSelectedTrack((prev) => (prev && list.some((t) => t.id === prev) ? prev : (list[0]?.id ?? null)))
     }
-  }, [family, initialTrackId])
+  }, [renderedFamily, initialTrackId])
 
-  const activeTrack = family ? (familyTracks.find((t) => t.id === selectedTrack) ?? familyTracks[0] ?? null) : null
+  const activeTrack = renderedFamily
+    ? (familyTracks.find((t) => t.id === selectedTrack) ?? familyTracks[0] ?? null)
+    : null
   const trimmedName = candidateName.trim()
-  const isOpen = Boolean(family && activeTrack)
+  const isOpen = Boolean(family)
 
   const validateName = (): string | null => {
     if (trimmedName.length < 2) {
@@ -133,8 +156,7 @@ export function OnboardingView({
 
   const handlePickTrack = (trackId: TrackId) => {
     setSelectedTrack(trackId)
-    // On small screens the pass sits below the list; bring it into view after a pick.
-    if (window.matchMedia('(max-width: 1023px)').matches) {
+    if (window.matchMedia('(max-width: 860px)').matches) {
       window.requestAnimationFrame(() =>
         document.getElementById('clock-in')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
       )
@@ -142,7 +164,7 @@ export function OnboardingView({
   }
 
   const renderTrackCard = (track: (typeof TRACK_LIST)[number], index: number) => {
-    if (!family) return null
+    if (!renderedFamily) return null
     const isSelected = track.id === activeTrack?.id
     const guide = TRACK_GUIDES[track.id]
     return (
@@ -152,32 +174,28 @@ export function OnboardingView({
         aria-pressed={isSelected}
         onClick={() => handlePickTrack(track.id)}
         className="ws-track group w-full"
-        data-family={family}
+        data-family={renderedFamily}
       >
+        <div className="ws-track-media">
+          <img src={track.heroImage} alt="" loading="lazy" />
+          {isSelected && (
+            <span className="absolute right-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--charcoal)] px-3 text-[11.5px] font-medium text-[var(--ivory)]">
+              <Check className="h-3 w-3" />
+              선택됨
+            </span>
+          )}
+        </div>
+
         <div className="flex flex-1 flex-col p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-baseline justify-between gap-3">
             <span className="igno-overline truncate">{track.company}</span>
-            {isSelected ? (
-              <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--charcoal)] px-2.5 text-[11px] font-medium text-[var(--ivory)]">
-                <Check className="h-3 w-3" />
-                선택됨
-              </span>
-            ) : (
-              <span className="ws-num shrink-0 text-[16px] text-[var(--stone)]">0{index + 1}</span>
-            )}
+            <span className="ws-num shrink-0 text-[16px] text-[var(--stone)]">0{index + 1}</span>
           </div>
 
-          <h3 className="font-serif-editorial mt-2.5 text-[19px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
+          <h3 className="font-serif-editorial mt-2.5 text-[20px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
             {track.title}
           </h3>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--graphite)]">{guide.about}</p>
-
-          {isSelected && guide.example && (
-            <p className="ws-track-example mt-3 text-[12.5px] leading-relaxed text-[var(--graphite)]">
-              <span className="mr-1.5 font-medium text-[var(--charcoal)]">예를 들면</span>
-              {guide.example}
-            </p>
-          )}
+          <p className="mt-2.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">{guide.about}</p>
 
           <TrackFacts guide={guide} />
 
@@ -210,7 +228,7 @@ export function OnboardingView({
           </h1>
         </div>
         <p className="ws-prose lg:col-span-4">
-          직무군을 누르면 옆으로 세부 직무가 펼쳐져요. 원하는 직무를 고르고 바로 출근해 보세요.
+          직무군을 누르면 세부 직무 카드가 옆으로 펼쳐져요. 원하는 직무를 고르고 바로 출근해 보세요.
         </p>
       </section>
 
@@ -218,7 +236,7 @@ export function OnboardingView({
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <span className="igno-overline">직무군 4개 · 세부 직무 13개</span>
           <span className="text-[12px] text-[var(--stone)]">
-            {isOpen ? '왼쪽에서 다른 직무군을 바로 고를 수 있어요' : '직무군을 누르면 세부 직무가 옆으로 펼쳐져요'}
+            {isOpen ? '왼쪽에서 다른 직무군을 바로 고를 수 있어요' : '직무군을 누르면 세부 직무 카드가 펼쳐져요'}
           </span>
         </div>
 
@@ -226,181 +244,180 @@ export function OnboardingView({
           <FamilyCategoryGrid activeFamily={family} onSelect={handleSelectFamily} controlsId="ws-subtracks" />
 
           <div id="ws-subtracks" ref={subtracksRef} className="ws-family-detail scroll-mt-24">
-            {family && activeTrack && (
-              <div
-                key={family}
-                className="igno-enter grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_336px]"
-              >
-                <section className="min-w-0" aria-labelledby="track-heading">
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--border)] pb-4">
-                    <div className="flex items-baseline gap-3">
-                      <h2
-                        id="track-heading"
-                        data-family={family}
-                        className="ws-family-title font-serif-editorial text-[20px] font-bold tracking-[-0.02em]"
-                      >
-                        {familyLabel}
-                      </h2>
-                      <span className="text-[12px] tabular-nums text-[var(--stone)]">
-                        세부 직무 {familyTracks.length}개
-                      </span>
+            <div className="ws-family-detail-inner">
+              {renderedFamily && activeTrack && (
+                <div key={renderedFamily} className="space-y-8">
+                  <section className="min-w-0" aria-labelledby="track-heading">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--border)] pb-4">
+                      <div className="flex items-baseline gap-3">
+                        <h2
+                          id="track-heading"
+                          data-family={renderedFamily}
+                          className="ws-family-title font-serif-editorial text-[20px] font-bold tracking-[-0.02em]"
+                        >
+                          {familyLabel}
+                        </h2>
+                        <span className="text-[12px] tabular-nums text-[var(--stone)]">
+                          세부 직무 {familyTracks.length}개
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => onStartExperience(renderedFamily)}
+                          className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
+                        >
+                          2분 둘러보기
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectFamily(null)}
+                          className="rounded-full border border-[var(--border)] px-3 py-1 text-[12px] text-[var(--muted)] transition-colors hover:border-[var(--charcoal)] hover:text-[var(--charcoal)]"
+                        >
+                          닫기
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => onStartExperience(family)}
-                        className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
-                      >
-                        2분 둘러보기
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectFamily(null)}
-                        className="rounded-full border border-[var(--border)] px-3 py-1 text-[12px] text-[var(--muted)] transition-colors hover:border-[var(--charcoal)] hover:text-[var(--charcoal)]"
-                      >
-                        닫기
-                      </button>
-                    </div>
-                  </div>
 
-                  <div className="space-y-3">
-                    {familyTracks.map((track, i) => renderTrackCard(track, i))}
-                  </div>
-                </section>
+                    <CardSlider
+                      label={`${familyLabel} 세부 직무`}
+                      focusIndex={familyTracks.findIndex((t) => t.id === activeTrack.id)}
+                    >
+                      {familyTracks.map((track, i) => renderTrackCard(track, i))}
+                    </CardSlider>
+                  </section>
 
-                {/* Account card + temporary employee pass */}
-                <aside id="clock-in" className="scroll-mt-24" aria-labelledby="pass-heading">
-                  <h2 id="pass-heading" className="mb-5 border-b border-[var(--border)] pb-4">
-                    <span className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em]">출근 준비</span>
-                  </h2>
-
-                  <div className="space-y-4 lg:sticky lg:top-24">
-                    {isAuthAvailable && (
-                      <section
-                        aria-label="계정"
-                        className="rounded-[var(--radius-card)] border border-[var(--border)] px-5 py-4"
-                      >
-                        {account ? (
-                          <div className="flex items-center justify-between gap-4">
-                            <div className="min-w-0">
-                              <span className="igno-overline inline-flex items-center gap-1.5">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[var(--pass)]" aria-hidden="true" />
-                                계정
-                              </span>
-                              <div className="mt-1.5 truncate text-[13px] text-[var(--charcoal)]">
-                                {account.user.email}
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={onRequestSignOut}
-                              className="shrink-0 text-[12.5px] text-[var(--muted)] underline underline-offset-4 hover:text-[var(--charcoal)]"
-                            >
-                              로그아웃
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-                            <div className="min-w-0">
-                              <span className="igno-overline">계정</span>
-                              <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--muted)]">
-                                비회원도 바로 출근 가능
-                              </p>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => setAccountDialog('login')}
-                                className="igno-btn igno-btn--secondary igno-btn--sm"
-                              >
-                                로그인
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setAccountDialog('signup')}
-                                className="igno-btn igno-btn--secondary igno-btn--sm"
-                              >
-                                회원가입
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </section>
-                    )}
-
+                  {/* Account bar + horizontal temporary employee pass beneath the slider */}
+                  <aside id="clock-in" className="scroll-mt-24 space-y-4" aria-labelledby="pass-heading">
                     <div className="ws-pass">
                       <div className="ws-pass-head">
                         <IgnoLockup size="sm" reverse />
-                        <span className="text-[12px] font-medium tracking-normal text-[var(--ivory)]/60">
-                          임시 사원증
+                        <span id="pass-heading" className="text-[12px] font-medium tracking-normal text-[var(--ivory)]/60">
+                          임시 사원증 · 출근 준비
                         </span>
                       </div>
 
-                      <div className="p-5 sm:p-6">
-                        <div className="text-[12px] text-[var(--muted)]">{activeTrack.company}</div>
-                        <div className="font-serif-editorial mt-1 text-[19px] font-bold leading-snug tracking-[-0.02em]">
-                          {activeTrack.title}
-                        </div>
-
-                        <form onSubmit={handleSubmit} noValidate className="mt-5">
-                          <label htmlFor="candidate-name" className="ws-label block text-[11.5px] text-[var(--muted)]">
-                            사원증 이름
-                          </label>
-                          <input
-                            ref={nameInputRef}
-                            id="candidate-name"
-                            type="text"
-                            value={candidateName}
-                            onChange={(e) => {
-                              setCandidateName(e.target.value)
-                              if (nameError) setNameError('')
-                            }}
-                            placeholder="이름 입력 (예: 김서아)"
-                            maxLength={24}
-                            autoComplete="name"
-                            aria-invalid={Boolean(nameError)}
-                            aria-describedby={nameError ? 'candidate-name-error' : undefined}
-                            className={`font-serif-editorial mt-2 w-full rounded-none border-0 border-b-2 bg-transparent px-0 pb-3 pt-1 text-[26px] font-bold leading-none tracking-[-0.03em] text-[var(--charcoal)] placeholder:font-normal placeholder:text-[var(--stone)]/60 transition-colors focus:outline-none sm:text-[28px] ${
-                              nameError
-                                ? 'border-[var(--revise)] focus:border-[var(--revise)]'
-                                : 'border-[var(--border)] hover:border-[var(--graphite)] focus:border-[var(--charcoal)]'
-                            }`}
-                          />
-                          {nameError && (
-                            <p id="candidate-name-error" className="mt-2 text-[12px] text-[var(--revise)]">
-                              {nameError}
+                      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
+                        <div className="min-w-0">
+                          <div className="text-[12px] text-[var(--muted)]">{activeTrack.company}</div>
+                          <div className="font-serif-editorial mt-1 text-[21px] font-bold leading-snug tracking-[-0.02em]">
+                            {activeTrack.title}
+                          </div>
+                          {TRACK_GUIDES[activeTrack.id].example && (
+                            <p className="ws-track-example mt-3 text-[13px] leading-relaxed text-[var(--graphite)]">
+                              <span className="mr-1.5 font-medium text-[var(--charcoal)]">예를 들면</span>
+                              {TRACK_GUIDES[activeTrack.id].example}
                             </p>
                           )}
-                        </form>
+                          <TrackBreakdown guide={TRACK_GUIDES[activeTrack.id]} leadName={activeTrack.leadName} />
+                        </div>
 
-                        <TrackBreakdown guide={TRACK_GUIDES[activeTrack.id]} leadName={activeTrack.leadName} />
+                        <div className="flex flex-col justify-between border-t border-[var(--border)] pt-5 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+                          <div>
+                            <form onSubmit={handleSubmit} noValidate>
+                              <label htmlFor="candidate-name" className="ws-label block text-[11.5px] text-[var(--muted)]">
+                                사원증 이름
+                              </label>
+                              <input
+                                ref={nameInputRef}
+                                id="candidate-name"
+                                type="text"
+                                value={candidateName}
+                                onChange={(e) => {
+                                  setCandidateName(e.target.value)
+                                  if (nameError) setNameError('')
+                                }}
+                                placeholder="이름 입력 (예: 김서아)"
+                                maxLength={24}
+                                autoComplete="name"
+                                aria-invalid={Boolean(nameError)}
+                                aria-describedby={nameError ? 'candidate-name-error' : undefined}
+                                className={`font-serif-editorial mt-2 w-full rounded-none border-0 border-b-2 bg-transparent px-0 pb-3 pt-1 text-[26px] font-bold leading-none tracking-[-0.03em] text-[var(--charcoal)] placeholder:font-normal placeholder:text-[var(--stone)]/60 transition-colors focus:outline-none sm:text-[28px] ${
+                                  nameError
+                                    ? 'border-[var(--revise)] focus:border-[var(--revise)]'
+                                    : 'border-[var(--border)] hover:border-[var(--graphite)] focus:border-[var(--charcoal)]'
+                                }`}
+                              />
+                              {nameError && (
+                                <p id="candidate-name-error" className="mt-2 text-[12px] text-[var(--revise)]">
+                                  {nameError}
+                                </p>
+                              )}
+                            </form>
 
-                        <button
-                          type="button"
-                          onClick={() => handleSubmit()}
-                          className="igno-btn igno-btn--primary mt-6 w-full"
-                        >
-                          <span>입사시험 보기</span>
-                          <ArrowRight className="h-4 w-4" />
-                        </button>
-                        <div className="mt-3 text-center">
-                          <button
-                            type="button"
-                            onClick={handleSkipExam}
-                            disabled={isStarting}
-                            aria-busy={isStarting}
-                            className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
-                          >
-                            {isStarting ? '출근 기록을 만드는 중…' : '시험 없이 LV.1로 바로 출근'}
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSubmit()}
+                              className="igno-btn igno-btn--primary mt-6 w-full"
+                            >
+                              <span>입사시험 보기</span>
+                              <ArrowRight className="h-4 w-4" />
+                            </button>
+                            <div className="mt-3 text-center">
+                              <button
+                                type="button"
+                                onClick={handleSkipExam}
+                                disabled={isStarting}
+                                aria-busy={isStarting}
+                                className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
+                              >
+                                {isStarting ? '출근 기록을 만드는 중…' : '시험 없이 LV.1로 바로 출근'}
+                              </button>
+                            </div>
+                          </div>
+
+                          {isAuthAvailable && (
+                            <div className="mt-6 border-t border-[var(--border)] pt-4">
+                              {account ? (
+                                <div className="flex items-center justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <span className="igno-overline inline-flex items-center gap-1.5">
+                                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--pass)]" aria-hidden="true" />
+                                      계정
+                                    </span>
+                                    <div className="mt-1 truncate text-[12.5px] text-[var(--charcoal)]">
+                                      {account.user.email}
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={onRequestSignOut}
+                                    className="shrink-0 text-[12px] text-[var(--muted)] underline underline-offset-4 hover:text-[var(--charcoal)]"
+                                  >
+                                    로그아웃
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-[12px] text-[var(--muted)]">비회원도 바로 출근 가능</span>
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => setAccountDialog('login')}
+                                      className="igno-btn igno-btn--secondary igno-btn--sm"
+                                    >
+                                      로그인
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setAccountDialog('signup')}
+                                      className="igno-btn igno-btn--secondary igno-btn--sm"
+                                    >
+                                      회원가입
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
-                  </div>
-                </aside>
-              </div>
-            )}
+                  </aside>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
