@@ -1,24 +1,57 @@
-  <!-- Reading progress: a hairline across the top of the screen once the hero is past -->
-  <div class="read-progress" aria-hidden="true"><span></span></div>
+  <!-- The intro page (Site.tsx mounts it, intro.js and scenes.js wire it).
+       The logo hero is IGNO's own; the sections after it follow one long scroll:
+       picture wall, the thirteen jobs, a sentence that slides by, the day in four steps,
+       a statement, the difficulty demo, the AI lead, the certificate, plans and the footer. -->
 
-  <!-- Minimal top bar (menu button only). It and the dock slide away while you
-       scroll down, so the hero's dive into the logo fills the whole screen -->
+  <!-- A tick rail down the left edge that fills as you read -->
+  <div class="tick-rail" aria-hidden="true"><span></span></div>
+
+  <!-- The top bar: a floating pill. It slides away while you scroll down -->
   <header class="topbar" id="topbar">
-    <button type="button" class="topbar-menu" id="menuOpenBtn" aria-label="전체 목차 열기" aria-expanded="false">
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-    </button>
-  </header>
-
-  <!-- Bottom-Right Floating Dock: Dark Mode Toggle & Clock-in CTA -->
-  <div class="floating-dock" role="complementary" aria-label="빠른 도구">
-    <div class="floating-theme-pill">
-      <span class="theme-slot" id="themeSlot"></span>
-    </div>
-    <a href="#workstation" class="floating-cta" id="floatingClockInBtn">
-      <span>출근하기</span>
+    <div class="topbar-inner">
+    <a href="#top" class="lockup lockup--sm topbar-brand" aria-label="IGNO 처음으로">
+      <span class="lockup-mark">
+        <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g transform="translate(0 12)">
+                  <defs>
+                    <clipPath id="igno-stair-nav"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
+                    <mask id="igno-portal-nav" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
+                      <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
+                      <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
+                    </mask>
+                  </defs>
+                  <g mask="url(#igno-portal-nav)">
+                    <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+                    <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
+                  </g>
+                  <g clip-path="url(#igno-stair-nav)">
+                    <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
+                    <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
+                    <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
+                    <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
+                    <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
+                  </g>
+                </g>
+              </svg>
+      </span>
+      <span class="lockup-word" aria-hidden="true">IGNO</span>
     </a>
-  </div>
+    <nav class="topbar-nav" aria-label="섹션">
+      <a href="#tracks">직무</a>
+      <a href="#demo">하루 흐름</a>
+      <a href="#principles">평가 방식</a>
+      <a href="#adoption">도입 안내</a>
+    </nav>
+    <div class="topbar-end">
+      <span class="theme-slot" id="themeSlot"></span>
+      <a href="#workstation" class="pill pill--dark topbar-cta" id="floatingClockInBtn">출근하기 <span aria-hidden="true">→</span></a>
+      <button type="button" class="topbar-menu" id="menuOpenBtn" aria-label="전체 목차 열기" aria-expanded="false">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    </div>
+  </header>
 
   <!-- Full-Screen Slide-Down Menu Overlay -->
   <div class="menu-overlay is-dark" id="menuOverlay" aria-hidden="true" inert>
@@ -42,33 +75,29 @@
         <span class="menu-link-main"><span class="menu-link-title">IGNO</span></span>
         <span class="menu-link-sub">처음으로</span>
       </a>
-      <a href="#manifesto" class="menu-link">
-        <span class="menu-link-main"><span class="menu-link-title">왜 만들었나요</span></span>
-        <span class="menu-link-sub">첫 경력은 어디서 쌓죠?</span>
+      <a href="#tracks" class="menu-link">
+        <span class="menu-link-main"><span class="menu-link-title">직무 고르기</span></span>
+        <span class="menu-link-sub">직군 4개, 세부 직무 13개</span>
       </a>
       <a href="#problem" class="menu-link">
         <span class="menu-link-main"><span class="menu-link-title">누가 손해를 보나요</span></span>
         <span class="menu-link-sub">취업 준비생, 대학, 채용 담당자</span>
       </a>
       <a href="#demo" class="menu-link">
-        <span class="menu-link-main"><span class="menu-link-title">신입의 하루</span></span>
-        <span class="menu-link-sub">출근부터 퇴근까지 네 장면</span>
-      </a>
-      <a href="#tracks" class="menu-link">
-        <span class="menu-link-main"><span class="menu-link-title">직무 고르기</span></span>
-        <span class="menu-link-sub">직군 4개, 세부 직무 13개</span>
+        <span class="menu-link-main"><span class="menu-link-title">하루 흐름</span></span>
+        <span class="menu-link-sub">출근부터 퇴근까지 네 단계</span>
       </a>
       <a href="#principles" class="menu-link">
         <span class="menu-link-main"><span class="menu-link-title">평가 방식</span></span>
         <span class="menu-link-sub">결과물과 함께 일한 순서를</span>
       </a>
+      <a href="#difficulty" class="menu-link">
+        <span class="menu-link-main"><span class="menu-link-title">난이도</span></span>
+        <span class="menu-link-sub">쉬움, 보통, 어려움</span>
+      </a>
       <a href="#adoption" class="menu-link">
         <span class="menu-link-main"><span class="menu-link-title">도입 안내</span></span>
         <span class="menu-link-sub">개인, 대학, 기업</span>
-      </a>
-      <a href="#contact" class="menu-link">
-        <span class="menu-link-main"><span class="menu-link-title">출근하기</span></span>
-        <span class="menu-link-sub">가입 없이 바로 시작해요</span>
       </a>
     </nav>
     </div>
@@ -79,16 +108,22 @@
   </div>
 
   <main>
-    <!-- ====================================================================
-         SECTION 0: INTERACTIVE MOTION ORB + IGNO LOGO ONLY (#top)
-         ==================================================================== -->
     <section class="hero" id="top">
       <!-- Pinned while it scrolls by; the story is the logo's own (intro.js drives --hero-p and --z):
            the wordmark lets go, you climb into the portal until its ink fills the screen,
            and the line types in on it. -->
       <div class="hero-pin">
+      <h1 class="hero-head">
+        <span class="hero-head-left">입사 전,<br />첫 출근을</span>
+        <span class="hero-head-right">미리 해 봐요<br /><span class="hero-type" aria-hidden="true">(<span class="type-cycle" data-words="디자인으로|영업관리로|경영·사무로|마케팅·광고로">디자인으로</span>)</span></span>
+      </h1>
+      <div class="hero-steps">
+        <p>IGNO는 가상 회사에서 한 시간 동안 신입사원으로 일해 보는 곳이에요.</p>
+        <p>직무를 고르고 입사시험을 본 뒤, 오전 9시 첫 메일부터 퇴근 보고까지 해요.</p>
+        <p>가입 없이 시작해요</p>
+      </div>
       <div class="hero-center">
-        <h1 class="hero-logo" aria-label="IGNO">
+        <div class="hero-logo" role="img" aria-label="IGNO">
           <span class="hero-mark-wrap">
             <svg class="hero-mark" viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <g transform="translate(0 12)">
@@ -115,649 +150,618 @@
         <span class="hero-portal" aria-hidden="true"></span>
           </span>
           <span class="hero-word" aria-hidden="true"><span style="--i: 0">I</span><span style="--i: 1">G</span><span style="--i: 2">N</span><span style="--i: 3">O</span></span>
-        </h1>
+        </div>
       </div>
       <!-- The portal's ink, opening from the logo's disc to the whole screen -->
           <p class="hero-scroll-copy" data-split="scroll">
-        <span class="hero-scroll-line">입사 전,</span>
-        <span class="hero-scroll-line"><em>미리 겪어 보는 첫 출근.</em></span>
+        <span class="hero-scroll-line">경력 같은 신입을 뽑는다는데,</span>
+        <span class="hero-scroll-line"><em>첫 경력은 어디서 쌓죠?</em></span>
       </p>
-      <span class="hero-scroll-cue" aria-hidden="true">스크롤</span>
+      
       </div>
     </section>
 
     <!-- ====================================================================
-         MANIFESTO (#manifesto): the hero's ink fades back to paper while the
-         sentence lights up word by word (scroll.js writes --m and .is-lit)
+         The picture wall: the hero's ink fades to paper while a tilted wall of
+         the workplace pictures settles to the left half (scenes.js: --s)
          ==================================================================== -->
-    <section class="manifesto-scene" id="manifesto" data-scene="manifesto">
-      <div class="manifesto-pin">
-        <p class="manifesto-fill" data-fill>
-          경력 같은 신입을 뽑는다는데, 그 첫 경력은 어디서 쌓아야 할까요?
-          IGNO는 가상 회사에서 한 시간 동안 신입사원으로 일해 보는 곳이에요.
-          빠진 게 있는 요청서를 되묻고 시안과 데이터를 다듬고 일하는 중에 바뀐 지시까지 처리해요.
-        </p>
-      </div>
-    </section>
-
-    <section class="facts" aria-label="IGNO 한눈에 보기">
-      <dl class="facts-row" data-animate>
-        <div>
-          <dt>하루 근무</dt>
-          <dd><span data-count="60">60</span><small>분</small></dd>
+    <section class="wall-scene" id="start" data-scene="wall">
+      <div class="wall-pin">
+        <div class="wall-view" aria-hidden="true">
+          <div class="wall-grid">
+            <span class="wall-tile"><img src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-brand.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-admin-ga-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-admin-finance.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-content-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-mkt-crm.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-mkt-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-sales-b2b.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-mkt-performance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-admin-fpa.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-admin-hr-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-mkt-performance.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-sales-b2b-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-admin-ga.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-mkt-crm-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-uiux.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-mkt-brand.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-sales-retail.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-mkt-agency-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-mkt-agency.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-sales-retail-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-admin-hr.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-admin-fpa-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-content.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-admin-finance.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile"><img src="images/thumbs/lead-mkt-crm.webp" alt="" loading="lazy" decoding="async" /></span>
+          </div>
         </div>
-        <div>
-          <dt>고를 수 있는 직무</dt>
-          <dd><span data-count="13">13</span><small>개</small></dd>
+        <div class="wall-copy">
+          <h2 class="big-title">첫 메일부터<br />실제처럼</h2>
+          <div class="steps-copy">
+            <p>직무마다 지시 메일, 정리 안 된 데이터, 결재 양식이 한 세트로 와요.</p>
+            <p>요청서에는 일부러 빠뜨린 조건이 있어요. 어디서 베껴 올 정답은 없어요.</p>
+          </div>
+          <a href="#tracks" class="pill pill--dark">직무 고르기 <span aria-hidden="true">→</span></a>
         </div>
-        <div>
-          <dt>출근부터 퇴근까지</dt>
-          <dd><span data-count="4">4</span><small>단계</small></dd>
-        </div>
-      </dl>
-    </section>
-
-    <!-- ====================================================================
-         PROBLEM (#problem): the heading holds still on the left while the
-         three people it is about scroll past on the right
-         ==================================================================== -->
-    <section class="problem" id="problem">
-      <div class="problem-head">
-        <h2 class="scene-title">일을 시켜 보지 않고 뽑으니,<br />모두가 손해를 봐요.</h2>
-      </div>
-      <div class="problem-list">
-        <article class="problem-item reveal">
-          <p class="problem-who">취업 준비생</p>
-          <h3>자소서 앞에서 손이 멈춰요</h3>
-          <p>실제 요청서나 거래처 데이터를 한 번도 다뤄 보지 못한 채 지원서를 써요.</p>
-        </article>
-        <article class="problem-item reveal">
-          <p class="problem-who">대학 취업지원처</p>
-          <h3>실습처가 늘 모자라요</h3>
-          <p>매 학기 수백 명이 갈 실습처를 구하기 어렵고 면접에서 보여 줄 과정 기록도 남지 않아요.</p>
-        </article>
-        <article class="problem-item reveal">
-          <p class="problem-who">채용 담당자</p>
-          <h3>“뽑아 봐야 안다”는 말을 반복해요</h3>
-          <p>서류와 짧은 면접만으로는 입사한 뒤 어떻게 일할지 짐작하기 어려워요.</p>
-        </article>
       </div>
     </section>
 
     <!-- ====================================================================
-         THE DAY (#demo): four steps as cards that stack on each other
+         The thirteen jobs: a big list, the one in focus marked with an arrow,
+         its pictures and plan beside it (scenes.js: .is-active)
          ==================================================================== -->
-    <section class="day" id="demo">
-      <header class="scene-head reveal">
-        <h2 class="scene-title">출근부터 퇴근까지,<br />네 장면이에요.</h2>
-      </header>
+    <section class="roles-scene" id="tracks" data-scene="roles" style="--count: 13">
+      <h2 class="big-title roles-title">어느 자리로<br />출근할까요?</h2>
+      <div class="roles-pin">
+        <ol class="role-list">
+          <li class="role-item" data-family="design" style="--i: 0">
+            <a href="#workstation?track=uiux" class="role-link" data-role-index="0">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">UX·UI 프로덕트 디자인</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>결제 앱 가입 화면을 고치고 개발 전달 전에 검수해요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="design" style="--i: 1">
+            <a href="#workstation?track=brand" class="role-link" data-role-index="1">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">BX·브랜드 / 그래픽 디자인</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-brand-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>향수 브랜드 키비주얼을 잡고 인쇄 파일을 만들어요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="design" style="--i: 2">
+            <a href="#workstation?track=content" class="role-link" data-role-index="2">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">콘텐츠 / 커머스 디자인</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-content-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>겨울 프로모션 배너를 다섯 개 매체 크기로 납품해요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="sales" style="--i: 3">
+            <a href="#workstation?track=sales-b2b" class="role-link" data-role-index="3">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">영업·B2B 솔루션</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-sales-b2b-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>리드를 정리하고 마진율 25%를 지키며 협상해요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="sales" style="--i: 4">
+            <a href="#workstation?track=sales-retail" class="role-link" data-role-index="4">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">영업관리·유통/리테일</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-sales-retail-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>거래처 데이터를 정리하고 행사 ROI를 따져요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="admin" style="--i: 5">
+            <a href="#workstation?track=admin-ga" class="role-link" data-role-index="5">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">총무·사무행정</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-admin-ga-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>법인카드 내역을 검수하고 품의서 결재선을 맞춰요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="admin" style="--i: 6">
+            <a href="#workstation?track=admin-finance" class="role-link" data-role-index="6">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">재무·회계</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>증빙과 장부를 대조해 1원까지 맞춰요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="admin" style="--i: 7">
+            <a href="#workstation?track=admin-hr" class="role-link" data-role-index="7">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">인사·급여·노무</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-admin-hr-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>입사·퇴사 서류를 챙기고 급여를 일할계산해요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="admin" style="--i: 8">
+            <a href="#workstation?track=admin-fpa" class="role-link" data-role-index="8">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">경영기획·FP&amp;A</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-admin-fpa-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>계획과 실적의 차이를 한 장짜리 보고서로 써요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="marketing" style="--i: 9">
+            <a href="#workstation?track=mkt-brand" class="role-link" data-role-index="9">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">브랜드·콘텐츠 마케팅</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-mkt-brand-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>광고 문구를 법령에 맞게 검수하고 협찬 표시를 챙겨요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="marketing" style="--i: 10">
+            <a href="#workstation?track=mkt-crm" class="role-link" data-role-index="10">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">CRM·라이프사이클</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-mkt-crm-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>발송 대상을 걸러 내고 대조군으로 순증 구매를 계산해요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="marketing" style="--i: 11">
+            <a href="#workstation?track=mkt-agency" class="role-link" data-role-index="11">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">광고대행사 AE</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-mkt-agency-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>제안요청서에 질문하고 미디어 플랜을 짜고 정산해요</span>
+            </span>
+          </li>
+          <li class="role-item" data-family="marketing" style="--i: 12">
+            <a href="#workstation?track=mkt-performance" class="role-link" data-role-index="12">
+              <span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role-name">퍼포먼스·그로스</span>
+            </a>
+            <span class="role-mobile">
+              <img src="images/thumbs/brief-mkt-performance-ref.webp" alt="" loading="lazy" decoding="async" />
+              <span>ROAS 800%의 원인을 찾고 UTM을 검수해요</span>
+            </span>
+          </li>
+        </ol>
+        <div class="role-panels" aria-hidden="true">
+          <div class="role-panel" data-role-panel="0" data-family="design">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-uiux.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>디자인</span>
+            <p class="role-panel-desc">결제 앱 가입 화면을 고치고 개발 전달 전에 검수해요</p>
+            <a href="#workstation?track=uiux" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="1" data-family="design" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-brand-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-brand.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>디자인</span>
+            <p class="role-panel-desc">향수 브랜드 키비주얼을 잡고 인쇄 파일을 만들어요</p>
+            <a href="#workstation?track=brand" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="2" data-family="design" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-content-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-content.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>디자인</span>
+            <p class="role-panel-desc">겨울 프로모션 배너를 다섯 개 매체 크기로 납품해요</p>
+            <a href="#workstation?track=content" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="3" data-family="sales" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-sales-b2b-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-sales-b2b.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>영업관리</span>
+            <p class="role-panel-desc">리드를 정리하고 마진율 25%를 지키며 협상해요</p>
+            <a href="#workstation?track=sales-b2b" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="4" data-family="sales" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-sales-retail-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-sales-retail.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>영업관리</span>
+            <p class="role-panel-desc">거래처 데이터를 정리하고 행사 ROI를 따져요</p>
+            <a href="#workstation?track=sales-retail" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="5" data-family="admin" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-admin-ga-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-admin-ga.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>경영·사무</span>
+            <p class="role-panel-desc">법인카드 내역을 검수하고 품의서 결재선을 맞춰요</p>
+            <a href="#workstation?track=admin-ga" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="6" data-family="admin" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-admin-finance.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>경영·사무</span>
+            <p class="role-panel-desc">증빙과 장부를 대조해 1원까지 맞춰요</p>
+            <a href="#workstation?track=admin-finance" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="7" data-family="admin" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-admin-hr-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-admin-hr.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>경영·사무</span>
+            <p class="role-panel-desc">입사·퇴사 서류를 챙기고 급여를 일할계산해요</p>
+            <a href="#workstation?track=admin-hr" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="8" data-family="admin" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-admin-fpa-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-admin-fpa.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>경영·사무</span>
+            <p class="role-panel-desc">계획과 실적의 차이를 한 장짜리 보고서로 써요</p>
+            <a href="#workstation?track=admin-fpa" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="9" data-family="marketing" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-mkt-brand-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-mkt-brand.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>마케팅·광고</span>
+            <p class="role-panel-desc">광고 문구를 법령에 맞게 검수하고 협찬 표시를 챙겨요</p>
+            <a href="#workstation?track=mkt-brand" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="10" data-family="marketing" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-mkt-crm-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-mkt-crm.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>마케팅·광고</span>
+            <p class="role-panel-desc">발송 대상을 걸러 내고 대조군으로 순증 구매를 계산해요</p>
+            <a href="#workstation?track=mkt-crm" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="11" data-family="marketing" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-mkt-agency-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-mkt-agency.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>마케팅·광고</span>
+            <p class="role-panel-desc">제안요청서에 질문하고 미디어 플랜을 짜고 정산해요</p>
+            <a href="#workstation?track=mkt-agency" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="role-panel" data-role-panel="12" data-family="marketing" aria-hidden="true">
+            <span class="role-panel-pics">
+              <img class="role-pic-main" src="images/thumbs/brief-mkt-performance-ref.webp" alt="" loading="lazy" decoding="async" />
+              <img class="role-pic-side" src="images/thumbs/lead-mkt-performance.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="role-panel-family"><i aria-hidden="true"></i>마케팅·광고</span>
+            <p class="role-panel-desc">ROAS 800%의 원인을 찾고 UTM을 검수해요</p>
+            <a href="#workstation?track=mkt-performance" class="pill pill--dark" tabindex="-1">이 직무로 출근 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <ol class="stack" data-stack>
-        <li class="stack-card" style="--i: 0">
-          <div class="stack-text">
-            <span class="stack-num">1</span>
+    <!-- ====================================================================
+         The problem: one sentence slides across the screen, then who it costs
+         (scenes.js: --x)
+         ==================================================================== -->
+    <section class="slide-scene" id="problem" data-scene="slide">
+      <div class="slide-pin">
+        <div class="slide-track">
+          <h2 class="slide-line">일을 시켜 보지 않고 뽑으니, 모두가 <span class="paren">(손해)</span>를 봐요.</h2>
+          <div class="slide-notes">
+            <div class="slide-note">
+              <h3>취업 준비생</h3>
+              <p>실제 요청서나 거래처 데이터를 한 번도 다뤄 보지 못한 채 지원서를 써요.</p>
+            </div>
+            <div class="slide-note">
+              <h3>대학 취업지원처</h3>
+              <p>매 학기 수백 명이 갈 실습처를 구하기 어렵고 면접에서 보여 줄 과정 기록도 남지 않아요.</p>
+            </div>
+            <div class="slide-note">
+              <h3>채용 담당자</h3>
+              <p>서류와 짧은 면접만으로는 입사한 뒤 어떻게 일할지 짐작하기 어려워요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         The day in four steps: the steps on the right, the screen for the step
+         in focus on the left (scenes.js: .is-active)
+         ==================================================================== -->
+    <section class="day-scene" id="demo" data-scene="day">
+      <h2 class="big-title day-title">출근부터<br />퇴근까지</h2>
+      <div class="day-track">
+      <div class="day-pin">
+        <div class="day-screens" aria-hidden="true">
+          <div class="mock day-screen is-active" data-day-screen="0">
+            <span class="mock-label">어느 직군으로 출근할까요?</span>
+            <span class="mock-row" data-family="design"><i></i>디자인<small>3개 직무</small></span>
+            <span class="mock-row is-picked" data-family="sales"><i></i>영업관리<small>2개 직무</small></span>
+            <span class="mock-row" data-family="admin"><i></i>경영·사무<small>4개 직무</small></span>
+            <span class="mock-row" data-family="marketing"><i></i>마케팅·광고<small>4개 직무</small></span>
+          </div>
+          <div class="mock day-screen" data-day-screen="1">
+            <span class="mock-label">입사시험</span>
+            <span class="mock-q">거래처가 납품 단가를 10% 깎아 달래요. 먼저 확인할 것은?</span>
+            <span class="mock-opt">바로 받아들이고 보고한다</span>
+            <span class="mock-opt is-picked">우리 마진율 기준부터 확인한다</span>
+            <span class="mock-opt">거절 메일부터 보낸다</span>
+          </div>
+          <div class="mock day-screen" data-day-screen="2">
+            <span class="mock-label">받은 메일 08:58</span>
+            <span class="mock-title">[요청] 겨울 프로모션 배너</span>
+            <span class="mock-mail">메인 배너를 맡아 주세요. <mark>사이즈는 늘 쓰던 매체 기준으로</mark> 맞춰 주시고, <mark>쿠폰 안내 문구</mark>도 꼭 넣어 주세요. 금요일 오전까지 부탁해요.</span>
+          </div>
+          <div class="mock day-screen" data-day-screen="3">
+            <span class="mock-label">IGNIUM 근무 인증서</span>
+            <span class="mock-title">영업관리, 유통/리테일</span>
+            <span class="mock-line"><b>09:04</b>단가 조건이 빠진 것을 확인하고 팀장에게 질문</span>
+            <span class="mock-line"><b>11:20</b>납기 변경 지시를 받고 거래처에 다시 안내</span>
+            <span class="mock-line"><b>16:40</b>ROI 계산표 제출, 통과</span>
+          </div>
+        </div>
+        <ol class="day-steps">
+          <li class="day-step is-active">
+            <span class="num-pill">01</span>
             <h3>직무 고르기</h3>
             <p>디자인, 영업관리, 경영·사무, 마케팅·광고 가운데 직군을 고르고 그 안에서 세부 직무를 골라요. 사원증에 이름도 적어요.</p>
-          </div>
-          <div class="stack-mock" aria-hidden="true">
-            <div class="mock">
-              <p class="mock-label">어느 직군으로 출근할까요?</p>
-              <span class="mock-row" data-family="design"><i></i>디자인<small>3개 직무</small></span>
-              <span class="mock-row is-on" data-family="sales"><i></i>영업관리<small>2개 직무</small></span>
-              <span class="mock-row" data-family="admin"><i></i>경영·사무<small>4개 직무</small></span>
-              <span class="mock-row" data-family="marketing"><i></i>마케팅·광고<small>4개 직무</small></span>
-            </div>
-          </div>
-        </li>
-        <li class="stack-card" style="--i: 1">
-          <div class="stack-text">
-            <span class="stack-num">2</span>
+          </li>
+          <li class="day-step">
+            <span class="num-pill">02</span>
             <h3>입사시험</h3>
             <p>직무 지식을 묻는 짧은 시험이에요. 점수에 맞춰 시작 레벨이 정해지고 오전 9시가 되면 첫 메일이 와요.</p>
-          </div>
-          <div class="stack-mock" aria-hidden="true">
-            <div class="mock">
-              <p class="mock-label">입사시험</p>
-              <p class="mock-q">거래처가 납품 단가를 10% 깎아 달래요. 먼저 확인할 것은?</p>
-              <span class="mock-opt">바로 받아들이고 보고한다</span>
-              <span class="mock-opt is-on">우리 마진율 기준부터 확인한다</span>
-              <span class="mock-opt">거절 메일부터 보낸다</span>
-            </div>
-          </div>
-        </li>
-        <li class="stack-card" style="--i: 2">
-          <div class="stack-text">
-            <span class="stack-num">3</span>
+          </li>
+          <li class="day-step">
+            <span class="num-pill">03</span>
             <h3>실무 과제</h3>
-            <p>요청서에는 꼭 빠진 조건이 있어요. 무엇이 빠졌는지 찾아 되묻고 시안이나 데이터를 다듬어 제출해요. 일하는 중에 팀장이 지시를 바꾸기도 해요.</p>
-          </div>
-          <div class="stack-mock" aria-hidden="true">
-            <div class="mock">
-              <p class="mock-label">받은 메일 08:58</p>
-              <p class="mock-title">[요청] 겨울 프로모션 배너</p>
-              <p class="mock-mail">메인 배너를 맡아 주세요. <mark>사이즈는 늘 쓰던 매체 기준으로</mark> 맞춰 주시고, <mark>쿠폰 안내 문구</mark>도 꼭 넣어 주세요. 금요일 오전까지 부탁해요.</p>
-            </div>
-          </div>
-        </li>
-        <li class="stack-card" style="--i: 3">
-          <div class="stack-text">
-            <span class="stack-num">4</span>
+            <p>무엇이 빠졌는지 찾아 되묻고 시안이나 데이터를 다듬어 제출해요. 일하는 중에 팀장이 지시를 바꾸기도 해요.</p>
+          </li>
+          <li class="day-step">
+            <span class="num-pill">04</span>
             <h3>퇴근 보고</h3>
             <p>하루 동안 무엇을 확인하고 어떻게 고쳤는지가 담긴 IGNIUM 인증서를 받아요.</p>
-          </div>
-          <div class="stack-mock" aria-hidden="true">
-            <div class="mock mock-cert">
-              <p class="mock-label">IGNIUM 근무 인증서</p>
-              <p class="mock-title">영업관리, 유통/리테일</p>
-              <span class="mock-line"><b>09:04</b>단가 조건이 빠진 것을 확인하고 팀장에게 질문</span>
-              <span class="mock-line"><b>11:20</b>납기 변경 지시를 받고 거래처에 다시 안내</span>
-              <span class="mock-line"><b>16:40</b>ROI 계산표 제출, 통과</span>
-              <span class="mock-seal">인증</span>
-            </div>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- A small picture that grows until it fills the screen, then the tracks -->
-    <section class="grow" data-scene="grow" aria-label="직무 고르기">
-      <div class="grow-pin">
-        <div class="grow-media">
-          <img src="images/brief-sales-b2b-ref.jpg" alt="" loading="lazy" />
-        </div>
-        <p class="grow-title">어느 자리로<br />출근할까요?</p>
+          </li>
+        </ol>
       </div>
-    </section>
-
-    <section class="workstation-section" id="tracks">
-
-      <!-- Available Tracks Launchpad: full-width family rows that shrink aside to open a sub-role card slider -->
-      <div class="track-launch-band" data-family-picker aria-label="직무군과 세부 직무">
-        <div class="track-launch-head">
-          <span class="track-launch-eyebrow">직군 4개, 세부 직무 13개</span>
-          <span class="track-launch-note">직군을 누르면 세부 직무 카드가 열려요</span>
-        </div>
-
-        <div class="family-split" data-family-split>
-          <div class="family-list" role="group" aria-label="직무군">
-            <button
-              type="button"
-              class="family-row glass"
-              data-family="design"
-              data-family-trigger="design"
-              aria-expanded="false"
-              aria-controls="family-panel-design"
-            >
-              <span class="family-row-title">디자인</span>
-              <span class="family-row-desc">화면, 브랜드, 커머스 배너를 만드는 일</span>
-              <span class="family-row-tail">
-                <span class="family-row-count">세부 직무 3개</span>
-                <span class="family-row-count-short" aria-hidden="true">3</span>
-                <span class="family-row-arrow" aria-hidden="true">→</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="family-row glass"
-              data-family="sales"
-              data-family-trigger="sales"
-              aria-expanded="false"
-              aria-controls="family-panel-sales"
-            >
-              <span class="family-row-title">영업관리</span>
-              <span class="family-row-desc">고객사와 거래처를 맡아 숫자로 설득하는 일</span>
-              <span class="family-row-tail">
-                <span class="family-row-count">세부 직무 2개</span>
-                <span class="family-row-count-short" aria-hidden="true">2</span>
-                <span class="family-row-arrow" aria-hidden="true">→</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="family-row glass"
-              data-family="admin"
-              data-family-trigger="admin"
-              aria-expanded="false"
-              aria-controls="family-panel-admin"
-            >
-              <span class="family-row-title">경영 · 사무</span>
-              <span class="family-row-desc">회사의 돈, 사람, 문서를 규정대로 챙기는 일</span>
-              <span class="family-row-tail">
-                <span class="family-row-count">세부 직무 4개</span>
-                <span class="family-row-count-short" aria-hidden="true">4</span>
-                <span class="family-row-arrow" aria-hidden="true">→</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="family-row glass"
-              data-family="marketing"
-              data-family-trigger="marketing"
-              aria-expanded="false"
-              aria-controls="family-panel-marketing"
-            >
-              <span class="family-row-title">마케팅 · 광고</span>
-              <span class="family-row-desc">광고 성과를 확인하고 법 안에서 알리는 일</span>
-              <span class="family-row-tail">
-                <span class="family-row-count">세부 직무 4개</span>
-                <span class="family-row-count-short" aria-hidden="true">4</span>
-                <span class="family-row-arrow" aria-hidden="true">→</span>
-              </span>
-            </button>
-          </div>
-
-          <div class="family-drawer" aria-live="polite">
-            <div class="family-drawer-inner">
-              <div class="family-panel glass" id="family-panel-design" data-family="design" data-family-panel="design" hidden>
-                <div class="family-panel-head">
-                  <div>
-                    <h3 class="family-panel-title">디자인</h3>
-                    <p class="family-panel-line">화면, 브랜드, 커머스 배너를 만드는 일</p>
-                  </div>
-                  <div class="family-panel-actions">
-                    <div class="role-slider-nav" data-role-nav>
-                      <span class="role-slider-count" data-role-pos aria-live="polite"></span>
-                      <button type="button" class="role-slider-btn" data-role-prev aria-label="이전 세부 직무">←</button>
-                      <button type="button" class="role-slider-btn" data-role-next aria-label="다음 세부 직무">→</button>
-                    </div>
-                    <button type="button" class="family-panel-close" data-family-close aria-label="디자인 세부 직무 닫기">닫기</button>
-                  </div>
-                </div>
-                <ul class="role-slider" data-role-slider data-count="3" tabindex="0" aria-label="디자인 세부 직무">
-                  <li>
-                    <a href="#workstation?track=uiux" class="role-card" data-track-launch="uiux">
-                      <div class="role-card-media"><img src="images/brief-uiux-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">UX·UI 프로덕트 디자인</span>
-                        <span class="role-card-desc">결제 앱 가입 화면을 고치고, 개발 전달 전에 검수해요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=brand" class="role-card" data-track-launch="brand">
-                      <div class="role-card-media"><img src="images/brief-brand-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">BX·브랜드 / 그래픽 디자인</span>
-                        <span class="role-card-desc">향수 브랜드 키비주얼을 잡고 인쇄 파일을 만들어요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=content" class="role-card" data-track-launch="content">
-                      <div class="role-card-media"><img src="images/brief-content-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">콘텐츠 / 커머스 디자인</span>
-                        <span class="role-card-desc">겨울 프로모션 배너를 다섯 개 매체 크기로 납품해요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-                <div class="role-slider-dots" data-role-dots aria-hidden="true"></div>
-              </div>
-
-              <div class="family-panel glass" id="family-panel-sales" data-family="sales" data-family-panel="sales" hidden>
-                <div class="family-panel-head">
-                  <div>
-                    <h3 class="family-panel-title">영업관리</h3>
-                    <p class="family-panel-line">고객사와 거래처를 맡아 숫자로 설득하는 일</p>
-                  </div>
-                  <div class="family-panel-actions">
-                    <div class="role-slider-nav" data-role-nav>
-                      <span class="role-slider-count" data-role-pos aria-live="polite"></span>
-                      <button type="button" class="role-slider-btn" data-role-prev aria-label="이전 세부 직무">←</button>
-                      <button type="button" class="role-slider-btn" data-role-next aria-label="다음 세부 직무">→</button>
-                    </div>
-                    <button type="button" class="family-panel-close" data-family-close aria-label="영업관리 세부 직무 닫기">닫기</button>
-                  </div>
-                </div>
-                <ul class="role-slider" data-role-slider data-count="2" tabindex="0" aria-label="영업관리 세부 직무">
-                  <li>
-                    <a href="#workstation?track=sales-b2b" class="role-card" data-track-launch="sales-b2b">
-                      <div class="role-card-media"><img src="images/brief-sales-b2b-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">영업 · B2B 솔루션</span>
-                        <span class="role-card-desc">리드를 정리하고 마진율 25%를 지키며 협상해요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=sales-retail" class="role-card" data-track-launch="sales-retail">
-                      <div class="role-card-media"><img src="images/brief-sales-retail-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">영업관리 · 유통/리테일</span>
-                        <span class="role-card-desc">거래처 데이터를 정리하고 행사 ROI를 따져요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-                <div class="role-slider-dots" data-role-dots aria-hidden="true"></div>
-              </div>
-
-              <div class="family-panel glass" id="family-panel-admin" data-family="admin" data-family-panel="admin" hidden>
-                <div class="family-panel-head">
-                  <div>
-                    <h3 class="family-panel-title">경영 · 사무</h3>
-                    <p class="family-panel-line">회사의 돈, 사람, 문서를 규정대로 챙기는 일</p>
-                  </div>
-                  <div class="family-panel-actions">
-                    <div class="role-slider-nav" data-role-nav>
-                      <span class="role-slider-count" data-role-pos aria-live="polite"></span>
-                      <button type="button" class="role-slider-btn" data-role-prev aria-label="이전 세부 직무">←</button>
-                      <button type="button" class="role-slider-btn" data-role-next aria-label="다음 세부 직무">→</button>
-                    </div>
-                    <button type="button" class="family-panel-close" data-family-close aria-label="경영 · 사무 세부 직무 닫기">닫기</button>
-                  </div>
-                </div>
-                <ul class="role-slider" data-role-slider data-count="4" tabindex="0" aria-label="경영 · 사무 세부 직무">
-                  <li>
-                    <a href="#workstation?track=admin-ga" class="role-card" data-track-launch="admin-ga">
-                      <div class="role-card-media"><img src="images/brief-admin-ga-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">총무 · 사무행정</span>
-                        <span class="role-card-desc">법인카드 내역을 검수하고 품의서 결재선을 맞춰요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=admin-finance" class="role-card" data-track-launch="admin-finance">
-                      <div class="role-card-media"><img src="images/brief-admin-finance-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">재무 · 회계</span>
-                        <span class="role-card-desc">증빙과 장부를 대조해 1원까지 맞춰요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=admin-hr" class="role-card" data-track-launch="admin-hr">
-                      <div class="role-card-media"><img src="images/brief-admin-hr-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">인사 · 급여 · 노무</span>
-                        <span class="role-card-desc">입사·퇴사 서류를 챙기고 급여를 일할계산해요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=admin-fpa" class="role-card" data-track-launch="admin-fpa">
-                      <div class="role-card-media"><img src="images/brief-admin-fpa-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">경영기획 · FP&amp;A</span>
-                        <span class="role-card-desc">계획과 실적의 차이를 한 장짜리 보고서로 써요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-                <div class="role-slider-dots" data-role-dots aria-hidden="true"></div>
-              </div>
-
-              <div class="family-panel glass" id="family-panel-marketing" data-family="marketing" data-family-panel="marketing" hidden>
-                <div class="family-panel-head">
-                  <div>
-                    <h3 class="family-panel-title">마케팅 · 광고</h3>
-                    <p class="family-panel-line">광고 성과를 확인하고 법 안에서 알리는 일</p>
-                  </div>
-                  <div class="family-panel-actions">
-                    <div class="role-slider-nav" data-role-nav>
-                      <span class="role-slider-count" data-role-pos aria-live="polite"></span>
-                      <button type="button" class="role-slider-btn" data-role-prev aria-label="이전 세부 직무">←</button>
-                      <button type="button" class="role-slider-btn" data-role-next aria-label="다음 세부 직무">→</button>
-                    </div>
-                    <button type="button" class="family-panel-close" data-family-close aria-label="마케팅 · 광고 세부 직무 닫기">닫기</button>
-                  </div>
-                </div>
-                <ul class="role-slider" data-role-slider data-count="4" tabindex="0" aria-label="마케팅 · 광고 세부 직무">
-                  <li>
-                    <a href="#workstation?track=mkt-brand" class="role-card" data-track-launch="mkt-brand">
-                      <div class="role-card-media"><img src="images/brief-mkt-brand-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">브랜드 · 콘텐츠</span>
-                        <span class="role-card-desc">광고 문구를 법령에 맞게 검수하고 협찬 표시를 챙겨요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=mkt-crm" class="role-card" data-track-launch="mkt-crm">
-                      <div class="role-card-media"><img src="images/brief-mkt-crm-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">CRM · 라이프사이클</span>
-                        <span class="role-card-desc">발송 대상을 걸러 내고 대조군으로 순증 구매를 계산해요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=mkt-agency" class="role-card" data-track-launch="mkt-agency">
-                      <div class="role-card-media"><img src="images/brief-mkt-agency-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">광고대행사 AE</span>
-                        <span class="role-card-desc">제안요청서에 질문하고 미디어 플랜을 짜고 정산해요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#workstation?track=mkt-performance" class="role-card" data-track-launch="mkt-performance">
-                      <div class="role-card-media"><img src="images/brief-mkt-performance-ref.jpg" alt="" loading="lazy" /></div>
-                      <div class="role-card-body">
-                        <span class="role-card-title">퍼포먼스 · 그로스</span>
-                        <span class="role-card-desc">ROAS 800%의 원인을 찾고 UTM을 검수해요</span>
-                        <span class="role-card-cta" aria-hidden="true">이 직무로 출근</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-                <div class="role-slider-dots" data-role-dots aria-hidden="true"></div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         SECTION 04: PROCESS OVER OUTPUT ACCORDION (#principles — Ivory)
+         The statement: lines step down like the logo's stairs and light up
+         word by word (scenes.js: .is-lit)
          ==================================================================== -->
-    <section class="principles" id="principles">
-      <div class="values-heading reveal">
-        <h2 class="values-title">결과물과 함께,<br />일한 순서를 봐요.</h2>
-        <p class="values-lead">
-          완성본은 AI로도 금방 만들 수 있어요. 그래서 무엇을 먼저 확인하고 어떻게 맞춰 갔는지를 기록해요.
+    <section class="stair-scene" id="principles" data-scene="stair">
+      <div class="stair-pin">
+        <p class="stair-text" data-stair>
+          <span class="stair-line" style="--step: 0"><span aria-hidden="true">→ </span>완성본은 AI로도</span>
+          <span class="stair-line" style="--step: 1">금방 만들어요.</span>
+          <span class="stair-line" style="--step: 2">그래서 IGNO는</span>
+          <span class="stair-line" style="--step: 3">일한 순서를</span>
+          <span class="stair-line" style="--step: 4"><span class="paren">(기록해요)</span></span>
         </p>
+        <p class="stair-note">무엇을 먼저 확인하고 바뀐 지시에 어떻게 맞춰 갔는지가 남아요.</p>
       </div>
+    </section>
 
-      <div class="value-list reveal" id="principlesAccordion">
-        <div class="value-item active">
-          <button type="button" class="value-row" aria-expanded="true">
-            <span class="value-name">빠진 게 있는 과제</span>
-            <span class="value-summary">요청서에는 일부러 빠뜨린 조건과 틀린 데이터가 있어요.</span>
-            <span class="value-toggle" aria-hidden="true">−</span>
-          </button>
-          <div class="value-extra">
-            <div class="value-extra-inner">
-              직무마다 지시 메일, 정리 안 된 데이터, 결재 양식이 한 세트로 나와요. 어디서 베껴 올 정답이 없어요.
-            </div>
+    <!-- ====================================================================
+         The difficulty demo: pick 쉬움, 보통 or 어려움 and watch the sample task
+         change; send the day's twist in (scenes.js: initDifficulty)
+         ==================================================================== -->
+    <section class="level-scene" id="difficulty" aria-labelledby="levelTitle">
+      <div class="level-stage">
+        <h2 class="big-title level-title" id="levelTitle">난이도를<br />골라요</h2>
+        <article class="level-card" data-level="normal" aria-live="polite">
+          <span class="level-chip">예시 과제</span>
+          <h3 class="level-mail-title">[요청] 거래처 단가 인하 검토</h3>
+          <p class="level-mail">거래처가 다음 분기 납품 단가를 10% 낮춰 달라고 해요. 받아들일지 검토해서 회신 초안을 써 주세요.</p>
+          <p class="level-extra" data-show="hard">+ 납기도 일주일 당겨 달래요. 이 조건까지 회신에 넣어 주세요.</p>
+          <ol class="level-guide" data-show="easy">
+            <li>기준 마진율 확인</li>
+            <li>인하 뒤 마진 계산</li>
+            <li>회신 쓰기</li>
+          </ol>
+          <ul class="level-options">
+            <li>바로 받아들이고 보고한다</li>
+            <li>우리 마진율 기준부터 확인한다</li>
+            <li data-hide="easy">거절 메일부터 보낸다</li>
+          </ul>
+          <p class="level-tools"><span data-hide="hard">팀장 팁</span><span data-hide="hard">계산식</span><span data-hide="hard">계산기</span><span class="level-tools-off" data-show="hard">팁, 계산식, 계산기 없이 풀어요</span></p>
+          <div class="level-twist" data-twist hidden>
+            <b>AI 팀장</b>
+            <span>회신 보내기 전에 영업팀장 결재부터 받아 주세요.</span>
           </div>
-        </div>
-        <div class="value-item">
-          <button type="button" class="value-row" aria-expanded="false">
-            <span class="value-name">예고 없이 바뀌는 지시</span>
-            <span class="value-summary">하루 중 한 번, AI 팀장이 기준이나 스펙을 바꿔요.</span>
-            <span class="value-toggle" aria-hidden="true">+</span>
-          </button>
-          <div class="value-extra">
-            <div class="value-extra-inner">
-              갑자기 바뀐 스펙이나 애매한 피드백을 받았을 때, 근거를 들어 어떻게 맞춰 가는지를 봐요. 합격 여부와 점수는 정해진 기준으로 계산하고 AI 팀장은 피드백 문장만 써요.
-            </div>
+        </article>
+        <p class="level-caption" data-caption>보통: 과제 그대로예요. 팀장 팁과 계산기를 쓸 수 있어요.</p>
+        <div class="level-bar">
+          <div class="seg" role="radiogroup" aria-label="난이도">
+            <button type="button" role="radio" aria-checked="false" data-level-pick="easy">쉬움</button>
+            <button type="button" role="radio" aria-checked="true" data-level-pick="normal">보통</button>
+            <button type="button" role="radio" aria-checked="false" data-level-pick="hard">어려움</button>
           </div>
-        </div>
-        <div class="value-item">
-          <button type="button" class="value-row" aria-expanded="false">
-            <span class="value-name">IGNIUM 인증서</span>
-            <span class="value-summary">하루 동안 내린 판단이 시간 순서대로 담겨요.</span>
-            <span class="value-toggle" aria-hidden="true">+</span>
-          </button>
-          <div class="value-extra">
-            <div class="value-extra-inner">
-              바뀐 지시에 어떻게 대응했는지도 남아요. 자소서나 면접에서 근거로 쓰면 돼요.
-            </div>
-          </div>
-        </div>
-        <div class="value-item">
-          <button type="button" class="value-row" aria-expanded="false">
-            <span class="value-name">강의와 무엇이 다른가요</span>
-            <span class="value-summary">듣는 대신 직접 일해 봐요. 개발 외 직무가 대상이에요.</span>
-            <span class="value-toggle" aria-hidden="true">+</span>
-          </button>
-          <div class="value-extra">
-            <div class="value-extra-inner">
-              <table class="mini-compare">
-                <thead>
-                  <tr>
-                    <th>구분</th>
-                    <th>직무 강의, 부트캠프</th>
-                    <th>코딩테스트</th>
-                    <th class="is-igno">IGNO</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>방식</td>
-                    <td>이론과 실습 강의</td>
-                    <td>정답 자동 채점</td>
-                    <td class="is-igno">가상 실무 수행</td>
-                  </tr>
-                  <tr>
-                    <td>직무</td>
-                    <td>과정마다 달라요</td>
-                    <td>개발 직군 중심</td>
-                    <td class="is-igno">개발 외 13개 직무</td>
-                  </tr>
-                  <tr>
-                    <td>평가</td>
-                    <td>수료 여부</td>
-                    <td>최종 결과물</td>
-                    <td class="is-igno">일한 순서, 바뀐 지시 대응</td>
-                  </tr>
-                  <tr>
-                    <td>비용</td>
-                    <td>학생 본인</td>
-                    <td>학생 또는 기업</td>
-                    <td class="is-igno">학교 (학생은 무료)</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-        <div class="value-item">
-          <button type="button" class="value-row" aria-expanded="false">
-            <span class="value-name">앞으로의 계획</span>
-            <span class="value-summary">대학에서 먼저 시작하고 기업 채용으로 넓혀 가요.</span>
-            <span class="value-toggle" aria-hidden="true">+</span>
-          </button>
-          <div class="value-extra">
-            <div class="value-extra-inner">
-              먼저 대학에서 쓰고 그다음 기업의 합격자 입사 전 적응 과정과 실무 검증 채용으로 넓혀 갈 계획이에요.
-            </div>
-          </div>
+          <button type="button" class="seg-toggle" aria-pressed="false" data-twist-toggle>돌발 지시</button>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         SECTION 05: PLANS FOR INDIVIDUALS, UNIVERSITIES, COMPANIES (#adoption — #EEE8DD)
+         The AI lead: a chat that plays as you scroll (scenes.js: .is-in)
          ==================================================================== -->
-    <section class="adoption" id="adoption">
-      <div class="adoption-head reveal">
-        <h2 class="carousel-title">혼자서도, 학교나 회사에서도<br />쓸 수 있어요.</h2>
-        <p class="adoption-note">가격은 아직 정하는 중이에요. 대학이나 기업에서 쓰고 싶다면 <a href="mailto:krdr.robot@gmail.com">메일</a>로 먼저 이야기해요.</p>
-      </div>
-
-      <div class="plan-grid" data-stagger>
-        <article class="plan-card glass">
-          <div class="plan-card-top">
-            <span class="plan-card-name">개인</span>
-          </div>
-          <p class="plan-card-who">취업 준비생, 재학생</p>
-          <p class="plan-card-prose">원하는 직무로 혼자 출근해 봐요.</p>
-          <dl class="plan-card-rows">
-            <div>
-              <dt>이용</dt>
-              <dd>직무 트랙 선택</dd>
-            </div>
-            <div>
-              <dt>결과</dt>
-              <dd>IGNIUM 인증서</dd>
-            </div>
-          </dl>
-        </article>
-        <article class="plan-card is-featured glass">
-          <div class="plan-card-top">
-            <span class="plan-card-name">대학</span>
-          </div>
-          <p class="plan-card-who">학과, 취업지원처</p>
-          <p class="plan-card-prose">재학생 누구나 실무를 겪어 볼 수 있어요.</p>
-          <dl class="plan-card-rows">
-            <div>
-              <dt>이용</dt>
-              <dd>전체 직무 트랙</dd>
-            </div>
-            <div>
-              <dt>결과</dt>
-              <dd>학생별 성과 리포트</dd>
-            </div>
-          </dl>
-        </article>
-        <article class="plan-card glass">
-          <div class="plan-card-top">
-            <span class="plan-card-name">기업</span>
-          </div>
-          <p class="plan-card-who">채용, 인사 담당자</p>
-          <p class="plan-card-prose">지원자가 어떻게 일하는지 직접 봐요.</p>
-          <dl class="plan-card-rows">
-            <div>
-              <dt>이용</dt>
-              <dd>맞춤 직무 과제</dd>
-            </div>
-            <div>
-              <dt>결과</dt>
-              <dd>과정 로그 평가</dd>
-            </div>
-          </dl>
-        </article>
+    <section class="lead-scene" id="lead" data-scene="lead">
+      <div class="lead-pin">
+        <h2 class="big-title lead-title">AI 팀장과<br /><span aria-hidden="true">→ </span>함께 일해요</h2>
+        <div class="lead-notes">
+          <p>합격 여부와 점수는 정해진 기준으로 계산해요.</p>
+          <p>AI 팀장은 피드백 문장만 써요.</p>
+        </div>
+        <div class="chat" aria-label="예시 대화">
+          <div class="chat-top"><span class="chat-dot" aria-hidden="true"></span>AI 팀장<small>예시 화면</small></div>
+          <ol class="chat-log">
+            <li class="chat-msg" data-chat="0"><b>AI 팀장</b>오전 9시예요. 첫 과제 메일을 보냈어요.</li>
+            <li class="chat-msg is-me" data-chat="1"><b>나</b>단가 인하 요청에 기준 마진율이 빠져 있어요. 몇 %로 볼까요?</li>
+            <li class="chat-msg" data-chat="2"><b>AI 팀장</b>25%예요. 먼저 확인해 줘서 좋아요.</li>
+            <li class="chat-event" data-chat="3">11:00 돌발 지시가 왔어요</li>
+            <li class="chat-msg" data-chat="4"><b>AI 팀장</b>거래처가 납기도 당겨 달래요. 회신에 반영해 주세요.</li>
+          </ol>
+          <div class="chat-input" aria-hidden="true">답장을 써요</div>
+        </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         SECTION 06: EDITORIAL CONTACT & FOOTER (#contact — Dark #141414)
+         The certificate
          ==================================================================== -->
+    <section class="cert-scene" id="certificate">
+      <h2 class="big-title cert-title">하루를 마치면<br /><span aria-hidden="true">→ </span>인증서로 남아요</h2>
+      <div class="cert-row">
+        <div class="cert-frames" aria-hidden="true">
+          <span class="cert-frame"></span>
+          <span class="cert-frame"></span>
+          <div class="mock cert-card">
+            <span class="mock-label">IGNIUM 근무 인증서</span>
+            <span class="mock-title">영업관리, 유통/리테일</span>
+            <span class="mock-line"><b>09:04</b>단가 조건이 빠진 것을 확인하고 팀장에게 질문</span>
+            <span class="mock-line"><b>11:20</b>납기 변경 지시를 받고 거래처에 다시 안내</span>
+            <span class="mock-line"><b>16:40</b>ROI 계산표 제출, 통과</span>
+            <span class="cert-code">인증 코드로 확인</span>
+          </div>
+        </div>
+        <div class="steps-copy cert-copy">
+          <p>하루 동안 내린 판단이 시간 순서대로 담겨요.</p>
+          <p>인증 코드만 있으면 누구나 진짜인지 확인할 수 있어요.</p>
+          <p>자소서나 면접에서 근거로 쓰면 돼요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Plans
+         ==================================================================== -->
+    <section class="plans-scene" id="adoption">
+      <h2 class="big-title plans-title">혼자서도, 학교나<br />회사에서도 써요</h2>
+      <p class="plans-lead">가격은 아직 정하는 중이에요. 대학이나 기업에서 쓰고 싶다면 <a href="mailto:krdr.robot@gmail.com">메일</a>로 먼저 이야기해요.</p>
+      <div class="plans">
+        <article class="plan">
+          <span class="plan-who">개인</span>
+          <h3>혼자 출근해 봐요</h3>
+          <p class="plan-for">취업 준비생, 재학생</p>
+          <ul>
+            <li>원하는 직무 트랙 선택</li>
+            <li>가입 없이 바로 시작</li>
+            <li>IGNIUM 인증서</li>
+          </ul>
+          <a href="#workstation" class="pill pill--line">가입 없이 출근하기 <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="plan">
+          <span class="plan-who">대학</span>
+          <h3>재학생 누구나 겪어 봐요</h3>
+          <p class="plan-for">학과, 취업지원처</p>
+          <ul>
+            <li>전체 직무 트랙</li>
+            <li>학생별 성과 리포트</li>
+          </ul>
+          <a href="mailto:krdr.robot@gmail.com" class="pill pill--line">도입 문의 <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="plan is-featured">
+          <span class="plan-who">기업</span>
+          <h3>지원자가 일하는 걸 봐요</h3>
+          <p class="plan-for">채용, 인사 담당자</p>
+          <ul>
+            <li>맞춤 직무 과제</li>
+            <li>과정 로그 평가</li>
+          </ul>
+          <a href="mailto:krdr.robot@gmail.com" class="pill pill--dark">도입 문의 <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <div class="compare">
+        <h3 class="compare-title">강의와 무엇이 다른가요</h3>
+        <div class="compare-scroll">
+          <table class="mini-compare">
+            <thead>
+              <tr><th scope="col"><span class="sr-only">구분</span></th><th scope="col">직무 강의, 부트캠프</th><th scope="col">코딩테스트</th><th scope="col" class="is-igno">IGNO</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">방식</th><td>이론과 실습 강의</td><td>정답 자동 채점</td><td class="is-igno">가상 실무 수행</td></tr>
+              <tr><th scope="row">직무</th><td>과정마다 달라요</td><td>개발 직군 중심</td><td class="is-igno">개발 외 13개 직무</td></tr>
+              <tr><th scope="row">평가</th><td>수료 여부</td><td>최종 결과물</td><td class="is-igno">일한 순서, 바뀐 지시 대응</td></tr>
+              <tr><th scope="row">비용</th><td>학생 본인</td><td>학생 또는 기업</td><td class="is-igno">학교 (학생은 무료)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="compare-plan">먼저 대학에서 쓰고 그다음 기업의 입사 전 적응 과정과 실무 검증 채용으로 넓혀 갈 계획이에요.</p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Closing line, then the dark footer with the big lockup
+         ==================================================================== -->
+    <section class="close-scene" aria-labelledby="closeTitle">
+      <h2 class="close-title" id="closeTitle">첫 출근, 오늘<br /><span class="paren">(미리)</span> 해 볼까요?</h2>
+      <p class="close-sub">가입하지 않아도 돼요. 직무만 고르면 바로 출근해요.</p>
+      <div class="close-actions">
+        <a href="#workstation" class="pill pill--dark">가입 없이 출근하기 <span aria-hidden="true">→</span></a>
+        <a href="#tracks" class="text-link">직무 고르기 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
     <footer class="contact-footer is-dark" id="contact">
-      <h2 class="footer-headline reveal">
-        첫 출근,<br />오늘 미리 해 볼까요?
-      </h2>
-
-      <div class="footer-cta reveal">
-        <a href="#workstation" class="btn btn-invert">가입 없이 출근해 보기</a>
-        <a href="mailto:krdr.robot@gmail.com" class="footer-cta-link">도입 문의 메일</a>
+      <div class="footer-top">
+        <div class="footer-say">
+          <p>입사 전, 미리 겪어 보는<br />첫 출근</p>
+          <a href="mailto:krdr.robot@gmail.com" class="footer-mail">krdr.robot@gmail.com</a>
+        </div>
+        <nav class="footer-cols" aria-label="바닥글">
+          <div>
+            <h3>둘러보기</h3>
+            <a href="#tracks">직무 고르기</a>
+            <a href="#demo">하루 흐름</a>
+            <a href="#principles">평가 방식</a>
+            <a href="#adoption">도입 안내</a>
+          </div>
+          <div>
+            <h3>시작하기</h3>
+            <a href="#workstation">가입 없이 출근하기</a>
+            <a href="mailto:krdr.robot@gmail.com">도입 문의</a>
+          </div>
+        </nav>
       </div>
-
-      <div class="footer-bottom">
-        <div class="footer-brand-line">
-          <span class="lockup lockup--reverse lockup--sm" aria-label="IGNO">
-            <span class="lockup-mark">
-              <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <a href="#top" class="lockup lockup--reverse footer-lockup" aria-label="IGNO 맨 위로">
+        <span class="lockup-mark">
+          <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <g transform="translate(0 12)">
                   <defs>
                     <clipPath id="igno-stair-foot"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
@@ -779,21 +783,11 @@
                   </g>
                 </g>
               </svg>
-            </span>
-            <span class="lockup-word">IGNO</span>
-          </span>
-          <p class="footer-copy">
-            © 2026 IGNO, Team IGNITE
-          </p>
-        </div>
-
-        <div class="footer-links">
-          <a href="mailto:krdr.robot@gmail.com">이메일</a>
-          <a href="#tracks">직무 고르기</a>
-          <a href="#demo">신입의 하루</a>
-          <a href="#adoption">도입 안내</a>
-        </div>
-
+        </span>
+        <span class="lockup-word" aria-hidden="true">IGNO</span>
+      </a>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 IGNO, Team IGNITE, 성결대학교</p>
         <a href="#top" class="back-top">맨 위로</a>
       </div>
     </footer>

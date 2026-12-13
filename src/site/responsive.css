@@ -1,18 +1,7 @@
 /* ==========================================================================
-   IGNO Intro — Responsive Layer
-   Loaded after intro.css and site.css. It never changes the desktop design;
-   it only adapts the same editorial experience to tablets and phones.
-
-   Breakpoints
-     <= 1080px  Tablet          (single-column grids, rail kept on the edge)
-     <=  800px  Mobile large    (compact mobile layout, floating dock adjustments)
-     <=  560px  Phone           (compact type scale, card-style tables)
-     <=  380px  Small phone     (final tightening)
+   IGNO intro: reading comfort and the logo hero and menu on small screens.
+   The scroll scenes carry their own breakpoints in scenes.css.
    ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. Comfortable Korean reading on every screen
-   -------------------------------------------------------------------------- */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -23,10 +12,7 @@ html {
   overflow-x: clip;
 }
 
-.br-desktop {
-  display: inline;
-}
-
+/* Korean breaks between words, never inside one */
 #intro-root,
 #intro-root * {
   word-break: keep-all;
@@ -36,109 +22,25 @@ html {
 
 #intro-root p,
 #intro-root li,
-#intro-root dd,
-#intro-root td,
-#intro-root .cap-body,
-#intro-root .story-prose,
-#intro-root .value-summary,
-#intro-root .value-extra-inner,
-#intro-root .ws-dossier-desc,
-#intro-root .paper-sheet-body,
-#intro-root .manifesto-prose,
-#intro-root .footer-lead {
-  text-wrap: pretty;
+#intro-root td {
+  text-wrap-style: pretty;
 }
 
 #intro-root h1,
 #intro-root h2,
-#intro-root h3,
-#intro-root h4,
-#intro-root .manifesto-title,
-#intro-root .about-title,
-#intro-root .values-title,
-#intro-root .carousel-title,
-#intro-root .footer-headline,
-#intro-root .story-heading,
-#intro-root .cap-heading,
-#intro-root .value-name,
-#intro-root .ws-dossier-title,
-#intro-root .manifesto-pull {
-  text-wrap: balance;
+#intro-root h3 {
+  text-wrap-style: balance;
 }
 
-/* Long single tokens (file names, cert numbers, e-mails) may break anywhere */
-#intro-root .paper-sheet-meta,
 #intro-root .footer-copy,
-#intro-root .ws-log-text {
+#intro-root .footer-mail {
   overflow-wrap: anywhere;
 }
-
-/* Section numbers, counters, and numeric metrics never split across lines */
-#intro-root .idx,
-#intro-root .value-num,
-#intro-root .menu-link-num,
-#intro-root .carousel-counter,
-#intro-root .ws-kpi dd,
-#intro-root .cert-metric-row strong,
-#intro-root .specimen-price,
-#intro-root .cap-kicker {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* --------------------------------------------------------------------------
-   2. Tablet  (<= 1080px)
-   -------------------------------------------------------------------------- */
-
-@media (max-width: 1080px) {
-  .workstation-grid {
-    min-height: 0;
-  }
-
-  .story-slide {
-    min-height: 0;
-  }
-
-  .values-lead {
-    max-width: 620px;
-  }
-
-  .ws-log-list {
-    max-height: 260px;
-  }
-
-  .footer-bottom {
-    gap: 20px;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   3. Mobile large  (<= 800px)
-   -------------------------------------------------------------------------- */
 
 @media (max-width: 800px) {
   :root {
     --gutter: 20px;
     --gutter-right: 20px;
-  }
-
-  .br-desktop {
-    display: none;
-  }
-
-  .story-viewport,
-  .ws-stage {
-    touch-action: pan-y;
-  }
-
-  .toast-stack {
-    top: calc(12px + env(safe-area-inset-top));
-    left: 12px;
-    right: 12px;
-  }
-
-  .toast {
-    max-width: none;
   }
 
   /* ---- Menu overlay ---- */
@@ -171,420 +73,53 @@ html {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    font-size: 9px;
+    font-size: 11px;
   }
 
-  /* ---- Section rhythm ---- */
-  .manifesto,
-  .paradox,
-  .workstation-section,
-  .principles,
-  .adoption {
-    padding-top: 72px;
-    padding-bottom: 80px;
-  }
-
-  .section-label {
-    margin-bottom: 36px;
-    flex-wrap: nowrap;
-    gap: 10px;
-    font-size: 12px;
-    letter-spacing: 0;
-  }
-
-  .section-label-left {
-    padding-top: 16px;
-    gap: 10px;
-    min-width: 0;
-    flex-wrap: nowrap;
-  }
-
-  .section-label-left > span:last-child {
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .section-label > span:not(.section-label-left) {
-    padding-top: 16px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  /* ---- Hero ---- */
+  /* ---- Logo hero ---- */
   .hero {
-    --mw: clamp(150px, 46vw, 230px);
+    --mw: clamp(130px, 38vw, 200px);
     height: 220svh;
   }
 
-  .hero-pin {
-    padding: calc(72px + env(safe-area-inset-top)) var(--gutter) 96px;
-  }
-
-  /* The floating dock spans the bottom centre on phones */
-  .hero-scroll-cue {
-    display: none;
-  }
-
   .hero-word {
-    font-size: clamp(36px, 11vw, 52px);
+    font-size: clamp(32px, 9vw, 46px);
   }
 
   .hero-scroll-copy {
     font-size: clamp(26px, 7.6vw, 40px);
   }
-
-  /* ---- Manifesto ---- */
-  .manifesto-top {
-    margin-bottom: 36px;
-  }
-
-  .manifesto-title {
-    font-size: clamp(30px, 7.6vw, 48px);
-    line-height: 1.24;
-    letter-spacing: -0.03em;
-  }
-
-  .manifesto-note {
-    margin-top: 40px;
-    gap: 20px;
-  }
-
-  .manifesto-pull {
-    font-size: 18px;
-  }
-
-  .manifesto-prose {
-    font-size: 15px;
-    line-height: 1.85;
-  }
-
-  /* ---- Paradox & evidence ---- */
-  .about-intro {
-    margin: 28px 0 48px;
-    gap: 16px;
-  }
-
-  .about-title {
-    font-size: clamp(26px, 6.6vw, 40px);
-    line-height: 1.3;
-  }
-
-  .cap-heading {
-    font-size: 22px;
-    margin: 16px 0 12px;
-  }
-
-  .cap-body {
-    font-size: 15px;
-    line-height: 1.85;
-  }
-
-  /* ---- Workstation section ---- */
-  .carousel-head {
-    margin-bottom: 28px;
-    align-items: flex-start;
-    gap: 20px;
-  }
-
-  .carousel-title {
-    font-size: clamp(34px, 9vw, 52px);
-  }
-
-  .carousel-controls {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: nowrap;
-  }
-
-  .carousel-counter {
-    text-align: left;
-    order: -1;
-    margin-right: auto;
-    min-width: auto;
-  }
-
-  .circle-nav {
-    width: 48px;
-    height: 48px;
-  }
-
-  /* ---- Principles accordion ---- */
-  .values-heading {
-    margin-bottom: 40px;
-    gap: 20px;
-  }
-
-  .values-title {
-    font-size: clamp(32px, 8.4vw, 48px);
-    line-height: 1.12;
-  }
-
-  .values-lead {
-    font-size: 15px;
-    line-height: 1.85;
-  }
-
-  .value-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 8px 12px;
-    align-items: baseline;
-    padding: 22px 4px;
-  }
-
-  .value-item.active .value-row {
-    padding: 26px 14px 16px;
-  }
-
-  .value-num {
-    grid-column: 1;
-    grid-row: 1;
-    padding-top: 0;
-    font-size: 15px;
-  }
-
-  .value-name {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 21px;
-  }
-
-  .value-toggle {
-    grid-column: 3;
-    grid-row: 1;
-  }
-
-  .value-summary {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    font-size: 14.5px;
-  }
-
-  .value-extra-inner {
-    font-size: 15px;
-    line-height: 1.85;
-  }
-
-  /* ---- Contact footer ---- */
-  .contact-footer {
-    min-height: 0;
-    padding-top: 80px;
-    padding-bottom: max(108px, calc(94px + env(safe-area-inset-bottom)));
-  }
-
-  .footer-headline {
-    font-size: clamp(32px, 8.6vw, 52px);
-    line-height: 1.16;
-  }
-
-  .footer-lead {
-    font-size: 15px;
-    line-height: 1.85;
-  }
-
-  .footer-cta {
-    margin-top: 32px;
-  }
-
-  .footer-bottom {
-    padding-top: 48px;
-  }
-
-  .footer-links {
-    gap: 18px;
-  }
-
-  .footer-links a,
-  .back-top {
-    min-height: 40px;
-    display: inline-flex;
-    align-items: center;
-  }
 }
-
-@media (max-width: 639px) {
-  .floating-dock {
-    gap: 8px;
-  }
-
-  .floating-theme-pill,
-  .floating-cta {
-    height: 44px;
-  }
-
-  .floating-theme-pill {
-    padding: 0 11px;
-  }
-
-  .floating-cta {
-    gap: 8px;
-    padding: 0 18px 0 20px;
-    font-size: 13px;
-  }
-
-  .floating-theme-pill .igno-theme-toggle {
-    gap: 0;
-    padding: 0;
-  }
-}
-
-@media (max-width: 680px) {
-  .section-label > span:not(.section-label-left) {
-    display: none;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   4. Phone  (<= 560px)
-   -------------------------------------------------------------------------- */
-
-@media (max-width: 560px) {
-  .manifesto-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  /* ---- Comparison table inside accordion becomes stacked cards ---- */
-  .mini-compare,
-  .mini-compare tbody {
-    display: block;
-  }
-
-  .mini-compare thead {
-    display: none;
-  }
-
-  .mini-compare tr {
-    display: block;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .mini-compare td {
-    display: grid;
-    grid-template-columns: 7.5em minmax(0, 1fr);
-    gap: 12px;
-    padding: 5px 0;
-    border-bottom: 0;
-    font-size: 14px;
-  }
-
-  .mini-compare td:first-child {
-    display: block;
-    padding-bottom: 8px;
-    font-weight: 500;
-    color: var(--charcoal);
-  }
-
-  .mini-compare td:nth-child(2)::before {
-    content: "직무 강의";
-  }
-
-  .mini-compare td:nth-child(3)::before {
-    content: "코딩테스트";
-  }
-
-  .mini-compare td:nth-child(4)::before {
-    content: "IGNO";
-  }
-
-  .mini-compare td:not(:first-child)::before {
-    font-size: 12px;
-    color: var(--stone);
-  }
-
-  .mini-compare .is-igno {
-    background: transparent;
-  }
-
-  .footer-bottom {
-    padding-top: 40px;
-  }
-
-  .footer-links {
-    justify-content: flex-start;
-    gap: 6px 20px;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   5. Small phone  (<= 380px)
-   -------------------------------------------------------------------------- */
 
 @media (max-width: 380px) {
   :root {
     --gutter: 16px;
     --gutter-right: 16px;
   }
-
-  .circle-nav {
-    width: 44px;
-    height: 44px;
-  }
 }
 
-/* --------------------------------------------------------------------------
-   6. Short landscape phones: let the hero breathe instead of cramming
-   -------------------------------------------------------------------------- */
-
+/* Short landscape phones: the hero stands still instead of cramming the dive in */
 @media (max-height: 520px) and (orientation: landscape) {
   .hero {
+    --hero-p: 0 !important;
+    --z: 0 !important;
     height: auto;
   }
 
   .hero-pin {
     position: relative;
     height: auto;
-    padding-top: 72px;
-    padding-bottom: 72px;
-  }
-
-  .hero {
-    --hero-p: 0 !important;
-    --z: 0 !important;
+    min-height: 100svh;
   }
 
   .hero-scroll-copy,
-  .hero-scroll-cue,
   .hero-portal {
     display: none;
   }
 }
 
-/* --------------------------------------------------------------------------
-   7. Touch devices: no sticky hover states after a tap
-   -------------------------------------------------------------------------- */
-
+/* Touch: no sticky hover after a tap */
 @media (hover: none) {
-  .circle-nav:hover {
-    background: transparent;
-    color: var(--ivory);
-    border-color: #fdfbf766;
-  }
-
-  .adoption .circle-nav:hover {
-    background: transparent;
-    color: var(--charcoal);
-    border-color: var(--line);
-  }
-
-  .circle-nav:active,
-  .adoption .circle-nav:active {
-    background: var(--ivory);
-    color: var(--charcoal);
-  }
-
-  .adoption .circle-nav:active {
-    background: var(--charcoal);
-    color: var(--ivory);
-  }
-
-  .btn:hover:not(:disabled) {
-    gap: 10px;
-  }
-
   button,
   a {
     -webkit-tap-highlight-color: transparent;

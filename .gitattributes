@@ -14,6 +14,9 @@
 *.tif                filter=lfs diff=lfs merge=lfs -text
 *.ico                filter=lfs diff=lfs merge=lfs -text
 *.webp               filter=lfs diff=lfs merge=lfs -text
+# The intro's picture thumbnails are served by GitHub Pages too, so they are
+# committed directly, like the .jpg site images
+public/images/thumbs/*.webp !filter !diff !merge -text
 *.psd                filter=lfs diff=lfs merge=lfs -text
 *.ai                 filter=lfs diff=lfs merge=lfs -text
 *.sketch             filter=lfs diff=lfs merge=lfs -text
