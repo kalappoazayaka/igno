@@ -5,7 +5,10 @@
        the difficulty demo, the AI lead, the certificate, plans and the footer. -->
 
   <!-- A tick rail down the left edge that fills as you read -->
-  <div class="tick-rail" aria-hidden="true"><span></span></div>
+  <div class="tick-rail" aria-hidden="true">
+    <span class="tick-rail-fill"></span>
+    <em class="tick-rail-label" data-rail-label>실무 세트</em>
+  </div>
 
   <!-- Floating buttons at the bottom of the screen: contents, theme, clock in.
        They wait for the logo to draw and stay away while the hero dives in -->
@@ -69,6 +72,7 @@
 
     <div class="menu-foot">
       <span>Team IGNITE, 성결대학교</span>
+      <a href="mailto:igno.qualify@gmail.com">igno.qualify@gmail.com</a>
     </div>
   </div>
 
@@ -108,6 +112,8 @@
           <span class="hero-word" aria-hidden="true"><span style="--i: 0">I</span><span style="--i: 1">G</span><span style="--i: 2">N</span><span style="--i: 3">O</span></span>
         </h1>
       </div>
+      <!-- Subtle scroll invitation after the logo finishes drawing -->
+      <span class="hero-scroll-cue" aria-hidden="true">스크롤하여 출근하기</span>
       <!-- The portal's ink, opening from the logo's disc to the whole screen -->
           <p class="hero-scroll-copy" data-split="scroll">
         <span class="hero-scroll-line">경력 같은 신입을 뽑는다는데,</span>
@@ -121,51 +127,63 @@
          The picture wall: the hero's ink fades to paper while a tilted wall of
          the workplace pictures settles to the left half (scenes.js: --ink, --open)
          ==================================================================== -->
-    <section class="wall-scene" id="start" data-scene="wall">
+    <section class="wall-scene" id="start" data-scene="wall" data-chapter="실무 세트">
       <div class="wall-pin">
         <div class="wall-view" aria-hidden="true">
           <div class="wall-grid">
-            <span class="wall-tile"><img src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-brand.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-admin-ga-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-admin-finance.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-content-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-mkt-crm.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-mkt-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-sales-b2b.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-mkt-performance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-admin-fpa.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-admin-hr-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-mkt-performance.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-sales-b2b-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-admin-ga.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-mkt-crm-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-uiux.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-mkt-brand.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-sales-retail.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-mkt-agency-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-mkt-agency.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-sales-retail-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-admin-hr.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-admin-fpa-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-content.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-admin-finance.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" /></span>
-            <span class="wall-tile"><img src="images/thumbs/lead-mkt-crm.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="0" data-kit-tag="mail"><img src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="1" data-kit-tag="mail"><img src="images/thumbs/lead-brand.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="2" data-kit-tag="approval"><img src="images/thumbs/brief-admin-ga-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="3" data-kit-tag="data"><img src="images/thumbs/editorial-calculator.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="4" data-kit-tag="mail"><img src="images/thumbs/brief-content-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="5" data-kit-tag="mail"><img src="images/thumbs/editorial-mkt-crm.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="0" data-kit-tag="mail"><img src="images/thumbs/brief-mkt-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="1" data-kit-tag="data"><img src="images/thumbs/lead-sales-b2b.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="2" data-kit-tag="data"><img src="images/thumbs/editorial-charts.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="3" data-kit-tag="data"><img src="images/thumbs/brief-admin-fpa-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="4" data-kit-tag="approval"><img src="images/thumbs/brief-admin-hr-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="5" data-kit-tag="mail"><img src="images/thumbs/editorial-leica-desk.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="0" data-kit-tag="data"><img src="images/thumbs/brief-sales-b2b-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="1" data-kit-tag="approval"><img src="images/thumbs/editorial-studio-window.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="2" data-kit-tag="mail"><img src="images/thumbs/editorial-swatches.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="3" data-kit-tag="mail"><img src="images/thumbs/lead-uiux.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="4" data-kit-tag="data"><img src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="5" data-kit-tag="approval"><img src="images/thumbs/editorial-badge-linen.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="0" data-kit-tag="mail"><img src="images/thumbs/brief-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="1" data-kit-tag="data"><img src="images/thumbs/lead-sales-retail.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="2" data-kit-tag="approval"><img src="images/thumbs/editorial-fountain-pen.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="3" data-kit-tag="mail"><img src="images/thumbs/editorial-black-box.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="4" data-kit-tag="data"><img src="images/thumbs/brief-sales-retail-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="5" data-kit-tag="mail"><img src="images/thumbs/lead-content.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="0" data-kit-tag="data"><img src="images/thumbs/editorial-ceramics.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="1" data-kit-tag="data"><img src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="2" data-kit-tag="approval"><img src="images/thumbs/brief-admin-ga-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="3" data-kit-tag="mail"><img src="images/thumbs/brief-mkt-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="4" data-kit-tag="mail"><img src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+            <span class="wall-tile" data-col="5" data-kit-tag="data"><img src="images/thumbs/brief-admin-fpa-ref.webp" alt="" loading="lazy" decoding="async" /></span>
           </div>
         </div>
         <div class="wall-copy">
           <h2 class="big-title">첫 메일부터<br />실제처럼</h2>
           <p class="wall-lead">직무마다 지시 메일, 정리 안 된 데이터, 결재 양식이 한 세트로 와요. 요청서에는 일부러 빠뜨린 조건이 있어요. 어디서 베껴 올 정답은 없어요.</p>
-          <ul class="kit">
-            <li><span class="kit-kind">지시 메일</span><span class="kit-eg">겨울 프로모션 배너 요청. 사이즈는 “늘 쓰던 매체 기준”이래요</span></li>
-            <li><span class="kit-kind">정리 안 된 데이터</span><span class="kit-eg">거래처 10곳 실적표. 오류가 섞여 있어요</span></li>
-            <li><span class="kit-kind">결재 양식</span><span class="kit-eg">복합기 임대 품의서. 결재선은 직접 정해요</span></li>
+          <ul class="kit" data-kit-list>
+            <li data-kit-item="mail" class="is-picked" tabindex="0">
+              <span class="kit-kind">지시 메일</span>
+              <span class="kit-eg">겨울 프로모션 배너 요청. 사이즈는 “늘 쓰던 매체 기준”이래요</span>
+              <span class="kit-detail">빠진 조건을 그대로 넘기지 않고 팀장에게 되물어 스펙을 먼저 확정해요.</span>
+            </li>
+            <li data-kit-item="data" tabindex="0">
+              <span class="kit-kind">정리 안 된 데이터</span>
+              <span class="kit-eg">거래처 10곳 실적표. 오류가 섞여 있어요</span>
+              <span class="kit-detail">중복 행과 단위 오류를 걸러 낸 뒤 실제 이익률과 위험 거래처를 찾아내요.</span>
+            </li>
+            <li data-kit-item="approval" tabindex="0">
+              <span class="kit-kind">결재 양식</span>
+              <span class="kit-eg">복합기 임대 품의서. 결재선은 직접 정해요</span>
+              <span class="kit-detail">전결 규정 금액 기준에 맞춰 결재선과 필수 첨부 서류를 빈틈없이 채워요.</span>
+            </li>
           </ul>
-          <a href="#tracks" class="pill pill--dark">직무 고르기</a>
+          <a href="#tracks" class="pill pill--dark">직무 고르기 <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -175,11 +193,11 @@
          arrow, its pictures and sub-roles beside it (scenes.js: .is-active).
          Pressing one opens its sub-roles in a sheet (the dialogs below)
          ==================================================================== -->
-    <section class="fam-scene" id="tracks" data-scene="fam">
+    <section class="fam-scene" id="tracks" data-scene="fam" data-chapter="직무 고르기">
       <div class="fam-pin">
         <div class="fam-head">
           <h2 class="fam-title">어느 자리로 출근할까요?</h2>
-          <p class="fam-lead">직군을 누르면 세부 직무와 하루 일정을 볼 수 있어요.</p>
+          <p class="fam-lead">직군이나 세부 직무를 누르면 하루 일정을 볼 수 있어요.</p>
         </div>
         <ol class="fam-list">
           <li class="fam-item" data-family="design">
@@ -188,21 +206,21 @@
             </button>
             <div class="fam-detail">
               <span class="fam-pics" aria-hidden="true">
-                <img class="fam-pic" src="images/thumbs/brief-content-ref.webp" alt="" loading="lazy" decoding="async" />
-                <img class="fam-pic" src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" />
-                <img class="fam-pic" src="images/thumbs/brief-brand-ref.webp" alt="" loading="lazy" decoding="async" />
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-uiux-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-content-ref.webp" alt="" loading="lazy" decoding="async" /></span>
               </span>
               <p class="fam-summary"><i aria-hidden="true"></i>화면, 브랜드, 커머스 배너를 만드는 일</p>
               <ul class="fam-roles">
-                <li>콘텐츠 / 커머스 디자인</li>
-                <li>UX·UI 프로덕트 디자인</li>
-                <li>BX·브랜드 / 그래픽 디자인</li>
+                <li><button type="button" class="fam-role-btn" data-open-family="design" data-open-sub="0">콘텐츠 / 커머스 디자인</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="design" data-open-sub="1">UX·UI 프로덕트 디자인</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="design" data-open-sub="2">BX·브랜드 / 그래픽 디자인</button></li>
               </ul>
               <dl class="fam-facts">
                 <div><dt>하루 걸리는 시간</dt><dd>25–45분</dd></div>
                 <div><dt>난이도</dt><dd>입문부터 심화까지</dd></div>
               </dl>
-              <button type="button" class="pill pill--dark" data-open-family="design" aria-haspopup="dialog">세부 직무 3개 보기</button>
+              <button type="button" class="pill pill--dark" data-open-family="design" aria-haspopup="dialog">세부 직무 3개 보기 <span aria-hidden="true">→</span></button>
             </div>
           </li>
           <li class="fam-item" data-family="sales">
@@ -211,19 +229,19 @@
             </button>
             <div class="fam-detail">
               <span class="fam-pics" aria-hidden="true">
-                <img class="fam-pic" src="images/thumbs/brief-sales-b2b-ref.webp" alt="" loading="lazy" decoding="async" />
-                <img class="fam-pic" src="images/thumbs/brief-sales-retail-ref.webp" alt="" loading="lazy" decoding="async" />
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-sales-b2b-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-sales-retail-ref.webp" alt="" loading="lazy" decoding="async" /></span>
               </span>
               <p class="fam-summary"><i aria-hidden="true"></i>고객사와 거래처를 맡아 숫자로 설득하는 일</p>
               <ul class="fam-roles">
-                <li>영업·B2B 솔루션</li>
-                <li>영업관리·유통/리테일</li>
+                <li><button type="button" class="fam-role-btn" data-open-family="sales" data-open-sub="0">영업·B2B 솔루션</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="sales" data-open-sub="1">영업관리·유통/리테일</button></li>
               </ul>
               <dl class="fam-facts">
                 <div><dt>하루 걸리는 시간</dt><dd>25–45분</dd></div>
                 <div><dt>난이도</dt><dd>중급부터 심화까지</dd></div>
               </dl>
-              <button type="button" class="pill pill--dark" data-open-family="sales" aria-haspopup="dialog">세부 직무 2개 보기</button>
+              <button type="button" class="pill pill--dark" data-open-family="sales" aria-haspopup="dialog">세부 직무 2개 보기 <span aria-hidden="true">→</span></button>
             </div>
           </li>
           <li class="fam-item" data-family="admin">
@@ -232,22 +250,22 @@
             </button>
             <div class="fam-detail">
               <span class="fam-pics" aria-hidden="true">
-                <img class="fam-pic" src="images/thumbs/brief-admin-ga-ref.webp" alt="" loading="lazy" decoding="async" />
-                <img class="fam-pic" src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" />
-                <img class="fam-pic" src="images/thumbs/brief-admin-hr-ref.webp" alt="" loading="lazy" decoding="async" />
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-admin-ga-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-admin-finance-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-admin-hr-ref.webp" alt="" loading="lazy" decoding="async" /></span>
               </span>
               <p class="fam-summary"><i aria-hidden="true"></i>회사의 돈, 사람, 문서를 규정대로 챙기는 일</p>
               <ul class="fam-roles">
-                <li>총무·사무행정</li>
-                <li>재무·회계</li>
-                <li>인사·급여·노무</li>
-                <li>경영기획·FP&amp;A</li>
+                <li><button type="button" class="fam-role-btn" data-open-family="admin" data-open-sub="0">총무·사무행정</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="admin" data-open-sub="1">재무·회계</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="admin" data-open-sub="2">인사·급여·노무</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="admin" data-open-sub="3">경영기획·FP&amp;A</button></li>
               </ul>
               <dl class="fam-facts">
                 <div><dt>하루 걸리는 시간</dt><dd>30–50분</dd></div>
                 <div><dt>난이도</dt><dd>입문부터 심화까지</dd></div>
               </dl>
-              <button type="button" class="pill pill--dark" data-open-family="admin" aria-haspopup="dialog">세부 직무 4개 보기</button>
+              <button type="button" class="pill pill--dark" data-open-family="admin" aria-haspopup="dialog">세부 직무 4개 보기 <span aria-hidden="true">→</span></button>
             </div>
           </li>
           <li class="fam-item" data-family="marketing">
@@ -256,22 +274,22 @@
             </button>
             <div class="fam-detail">
               <span class="fam-pics" aria-hidden="true">
-                <img class="fam-pic" src="images/thumbs/brief-mkt-brand-ref.webp" alt="" loading="lazy" decoding="async" />
-                <img class="fam-pic" src="images/thumbs/brief-mkt-crm-ref.webp" alt="" loading="lazy" decoding="async" />
-                <img class="fam-pic" src="images/thumbs/brief-mkt-agency-ref.webp" alt="" loading="lazy" decoding="async" />
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-mkt-brand-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/brief-admin-fpa-ref.webp" alt="" loading="lazy" decoding="async" /></span>
+                <span class="fam-pic-frame"><img class="fam-pic" src="images/thumbs/editorial-mkt-crm.webp" alt="" loading="lazy" decoding="async" /></span>
               </span>
               <p class="fam-summary"><i aria-hidden="true"></i>광고 성과를 확인하고 법 안에서 알리는 일</p>
               <ul class="fam-roles">
-                <li>브랜드·콘텐츠 마케팅</li>
-                <li>CRM·라이프사이클</li>
-                <li>광고대행사 AE</li>
-                <li>퍼포먼스·그로스</li>
+                <li><button type="button" class="fam-role-btn" data-open-family="marketing" data-open-sub="0">브랜드·콘텐츠 마케팅</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="marketing" data-open-sub="1">CRM·라이프사이클</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="marketing" data-open-sub="2">광고대행사 AE</button></li>
+                <li><button type="button" class="fam-role-btn" data-open-family="marketing" data-open-sub="3">퍼포먼스·그로스</button></li>
               </ul>
               <dl class="fam-facts">
                 <div><dt>하루 걸리는 시간</dt><dd>30–55분</dd></div>
                 <div><dt>난이도</dt><dd>입문부터 심화까지</dd></div>
               </dl>
-              <button type="button" class="pill pill--dark" data-open-family="marketing" aria-haspopup="dialog">세부 직무 4개 보기</button>
+              <button type="button" class="pill pill--dark" data-open-family="marketing" aria-haspopup="dialog">세부 직무 4개 보기 <span aria-hidden="true">→</span></button>
             </div>
           </li>
         </ol>
@@ -582,26 +600,29 @@
          The problem: one sentence slides across the screen, then who it costs
          and what changes with IGNO (scenes.js: --x)
          ==================================================================== -->
-    <section class="slide-scene" id="problem" data-scene="slide">
+    <section class="slide-scene" id="problem" data-scene="slide" data-chapter="문제 제기">
       <div class="slide-pin">
         <div class="slide-track">
           <h2 class="slide-line">일을 시켜 보지 않고 뽑으니, 모두가 <span class="paren">(손해)</span>를 봐요.</h2>
           <div class="slide-notes">
-            <div class="slide-note">
+            <article class="slide-note">
+              <span class="slide-note-idx">01</span>
               <h3>취업 준비생</h3>
               <p>실제 요청서나 거래처 데이터를 한 번도 다뤄 보지 못한 채 지원서를 써요.</p>
               <p class="slide-fix">IGNO에서는 원하는 직무로 하루를 일해 보고 그 기록을 지원서에 써요.</p>
-            </div>
-            <div class="slide-note">
+            </article>
+            <article class="slide-note">
+              <span class="slide-note-idx">02</span>
               <h3>대학 취업지원처</h3>
               <p>매 학기 수백 명이 갈 실습처를 구하기 어렵고 면접에서 보여 줄 과정 기록도 남지 않아요.</p>
               <p class="slide-fix">IGNO에서는 재학생 누구나 같은 과제를 해 보고 학생별 성과 리포트를 받아요.</p>
-            </div>
-            <div class="slide-note">
+            </article>
+            <article class="slide-note">
+              <span class="slide-note-idx">03</span>
               <h3>채용 담당자</h3>
               <p>서류와 짧은 면접만으로는 입사한 뒤 어떻게 일할지 짐작하기 어려워요.</p>
               <p class="slide-fix">IGNO에서는 지원자가 무엇을 먼저 확인하고 바뀐 지시에 어떻게 맞췄는지 기록으로 봐요.</p>
-            </div>
+            </article>
           </div>
         </div>
       </div>
@@ -611,8 +632,8 @@
          The day in four steps: the steps on the right, the screen for the step
          in focus on the left (scenes.js: .is-active)
          ==================================================================== -->
-    <section class="day-scene" id="demo" data-scene="day">
-      <div class="day-head">
+    <section class="day-scene" id="demo" data-scene="day" data-chapter="하루 흐름">
+      <div class="day-head reveal">
         <h2 class="big-title day-title">출근부터<br />퇴근까지</h2>
         <p class="day-lead">직무 하나의 하루는 25분에서 55분쯤 걸려요. 오전 9시 첫 메일부터 오후 4시 퇴근 보고까지 과제 네 개를 차례로 해요.</p>
       </div>
@@ -621,19 +642,19 @@
         <div class="day-screens" aria-hidden="true">
           <div class="mock day-screen is-active" data-day-screen="0">
             <span class="mock-label">어느 직군으로 출근할까요?</span>
-            <span class="mock-row" data-family="design"><i></i>디자인<small>3개 직무</small></span>
-            <span class="mock-row is-picked" data-family="sales"><i></i>영업관리<small>2개 직무</small></span>
-            <span class="mock-row" data-family="admin"><i></i>경영·사무<small>4개 직무</small></span>
-            <span class="mock-row" data-family="marketing"><i></i>마케팅·광고<small>4개 직무</small></span>
+            <span class="mock-row" data-family="design" style="--ri: 0"><i></i>디자인<small>3개 직무</small></span>
+            <span class="mock-row is-picked" data-family="sales" style="--ri: 1"><i></i>영업관리<small>2개 직무</small></span>
+            <span class="mock-row" data-family="admin" style="--ri: 2"><i></i>경영·사무<small>4개 직무</small></span>
+            <span class="mock-row" data-family="marketing" style="--ri: 3"><i></i>마케팅·광고<small>4개 직무</small></span>
             <span class="mock-badge"><b>사원증</b><span>김이그</span><small>영업관리 유통/리테일, 신입</small></span>
           </div>
           <div class="mock day-screen" data-day-screen="1">
-            <span class="mock-label">입사시험</span>
-            <span class="mock-bar"><i style="width: 40%"></i></span>
+            <span class="mock-label">입사시험 · 2 / 5</span>
+            <span class="mock-bar"><i style="--bar-w: 40%"></i></span>
             <span class="mock-q">거래처가 납품 단가를 10% 깎아 달래요. 먼저 확인할 것은?</span>
-            <span class="mock-opt">바로 받아들이고 보고한다</span>
-            <span class="mock-opt is-picked">우리 마진율 기준부터 확인한다</span>
-            <span class="mock-opt">거절 메일부터 보낸다</span>
+            <span class="mock-opt" style="--ri: 0">바로 받아들이고 보고한다</span>
+            <span class="mock-opt is-picked" style="--ri: 1">우리 마진율 기준부터 확인한다</span>
+            <span class="mock-opt" style="--ri: 2">거절 메일부터 보낸다</span>
             <span class="mock-foot">점수에 맞춰 시작 레벨이 정해져요</span>
           </div>
           <div class="mock day-screen" data-day-screen="2">
@@ -644,31 +665,31 @@
             <span class="mock-reply"><b>되묻기</b>매체별 사이즈 목록과 쿠폰 사용 기간을 알려 주실 수 있을까요?</span>
           </div>
           <div class="mock day-screen" data-day-screen="3">
-            <span class="mock-label">IGNIUM 근무 인증서</span>
+            <span class="mock-label mock-label--seal"><span>IGNIUM 근무 인증서</span><em class="mock-seal">발급 완료</em></span>
             <span class="mock-title">영업관리, 유통/리테일</span>
-            <span class="mock-line"><b>09:00</b>실적표의 오류를 걸러 문제 거래처를 찾음</span>
-            <span class="mock-line"><b>11:00</b>행사 수익률(ROI)을 계산해 제출</span>
-            <span class="mock-line"><b>16:00</b>최종 운영 개선 보고 제출, 통과</span>
+            <span class="mock-line" style="--ri: 0"><b>09:00</b>실적표의 오류를 걸러 문제 거래처를 찾음</span>
+            <span class="mock-line" style="--ri: 1"><b>11:00</b>행사 수익률(ROI)을 계산해 제출</span>
+            <span class="mock-line" style="--ri: 2"><b>16:00</b>최종 운영 개선 보고 제출, 통과</span>
             <span class="mock-foot">인증 코드로 누구나 확인할 수 있어요</span>
           </div>
         </div>
-        <ol class="day-steps">
-          <li class="day-step is-active">
+        <ol class="day-steps" style="--day-i: 0">
+          <li class="day-step is-active" data-day-pick="0" tabindex="0" role="button">
             <span class="num-pill">01</span>
             <h3>직무 고르기</h3>
             <p>디자인, 영업관리, 경영·사무, 마케팅·광고 가운데 직군을 고르고 그 안에서 세부 직무를 골라요. 사원증에 이름도 적어요.</p>
           </li>
-          <li class="day-step">
+          <li class="day-step" data-day-pick="1" tabindex="0" role="button">
             <span class="num-pill">02</span>
             <h3>입사시험</h3>
             <p>직무 지식을 묻는 짧은 시험이에요. 점수에 맞춰 시작 레벨이 정해지고 오전 9시가 되면 첫 메일이 와요.</p>
           </li>
-          <li class="day-step">
+          <li class="day-step" data-day-pick="2" tabindex="0" role="button">
             <span class="num-pill">03</span>
             <h3>실무 과제</h3>
             <p>무엇이 빠졌는지 찾아 되묻고 시안이나 데이터를 다듬어 제출해요. 일하는 중에 팀장이 지시를 바꾸기도 해요.</p>
           </li>
-          <li class="day-step">
+          <li class="day-step" data-day-pick="3" tabindex="0" role="button">
             <span class="num-pill">04</span>
             <h3>퇴근 보고</h3>
             <p>하루 동안 무엇을 확인하고 어떻게 고쳤는지가 담긴 IGNIUM 인증서를 받아요.</p>
@@ -683,7 +704,7 @@
          word by word while the day's log fills in beside them
          (scenes.js: .is-lit)
          ==================================================================== -->
-    <section class="stair-scene" id="principles" data-scene="stair">
+    <section class="stair-scene" id="principles" data-scene="stair" data-chapter="평가 방식">
       <div class="stair-pin">
         <div class="stair-words">
           <p class="stair-text" data-stair>
@@ -696,16 +717,16 @@
           <p class="stair-note">무엇을 먼저 확인하고 바뀐 지시에 어떻게 맞춰 갔는지가 남아요. 합격 여부와 점수는 정해진 기준으로 계산해요.</p>
         </div>
         <div class="log" aria-label="업무 기록 예시">
-          <p class="log-top">업무 기록 <small>예시</small></p>
+          <p class="log-top">업무 기록 <small data-log-count>0 / 8 기록</small></p>
           <ol class="log-list">
-            <li class="log-row" data-log><span class="log-time">09:00</span>첫 메일을 열었어요</li>
-            <li class="log-row" data-log><span class="log-time">09:04</span>빠진 단가 조건을 팀장에게 물었어요</li>
-            <li class="log-row" data-log><span class="log-time">09:30</span>기준 마진율 25%를 확인했어요</li>
-            <li class="log-row" data-log><span class="log-time">10:20</span>회신 초안을 제출했어요</li>
-            <li class="log-row" data-log><span class="log-time">10:45</span>피드백을 받고 초안을 고쳤어요</li>
-            <li class="log-row" data-log><span class="log-time">11:00</span>돌발 지시로 납기가 일주일 당겨졌어요</li>
-            <li class="log-row" data-log><span class="log-time">11:20</span>거래처에 바뀐 일정을 다시 안내했어요</li>
-            <li class="log-row" data-log><span class="log-time">16:40</span>퇴근 보고를 냈어요</li>
+            <li class="log-row" data-log><span class="log-dot" aria-hidden="true"></span><span class="log-time">09:00</span><span>첫 메일을 열었어요</span></li>
+            <li class="log-row" data-log><span class="log-dot" aria-hidden="true"></span><span class="log-time">09:04</span><span>빠진 단가 조건을 팀장에게 물었어요</span></li>
+            <li class="log-row" data-log><span class="log-dot" aria-hidden="true"></span><span class="log-time">09:30</span><span>기준 마진율 25%를 확인했어요</span></li>
+            <li class="log-row" data-log><span class="log-dot" aria-hidden="true"></span><span class="log-time">10:20</span><span>회신 초안을 제출했어요</span></li>
+            <li class="log-row" data-log><span class="log-dot" aria-hidden="true"></span><span class="log-time">10:45</span><span>피드백을 받고 초안을 고쳤어요</span></li>
+            <li class="log-row" data-log data-log-kind="twist"><span class="log-dot" aria-hidden="true"></span><span class="log-time">11:00</span><span>돌발 지시로 납기가 일주일 당겨졌어요</span></li>
+            <li class="log-row" data-log><span class="log-dot" aria-hidden="true"></span><span class="log-time">11:20</span><span>거래처에 바뀐 일정을 다시 안내했어요</span></li>
+            <li class="log-row" data-log data-log-kind="pass"><span class="log-dot" aria-hidden="true"></span><span class="log-time">16:40</span><span>퇴근 보고를 냈어요</span></li>
           </ol>
         </div>
       </div>
@@ -715,13 +736,14 @@
          The difficulty demo: pick 쉬움, 보통 or 어려움 and watch the sample task
          change; send the day's twist in (scenes.js: initDifficulty)
          ==================================================================== -->
-    <section class="level-scene" id="difficulty" aria-labelledby="levelTitle">
+    <section class="level-scene" id="difficulty" aria-labelledby="levelTitle" data-chapter="난이도">
       <div class="level-stage">
-        <div class="level-side">
+        <div class="level-side reveal">
           <h2 class="big-title level-title" id="levelTitle">난이도를<br />골라요</h2>
-          <p class="level-lead">같은 과제도 난이도에 따라 합격선과 쓸 수 있는 도구가 달라져요. 아래에서 바꿔 보세요.</p>
+          <p class="level-lead">같은 과제도 난이도에 따라 합격선과 쓸 수 있는 도구가 달라져요. 아래에서 직접 바꿔 보고 보기를 눌러 보세요.</p>
           <div class="level-bar">
-            <div class="seg" role="radiogroup" aria-label="난이도">
+            <div class="seg" role="radiogroup" aria-label="난이도" data-seg>
+              <span class="seg-thumb" aria-hidden="true"></span>
               <button type="button" role="radio" aria-checked="false" data-level-pick="easy">쉬움</button>
               <button type="button" role="radio" aria-checked="true" data-level-pick="normal">보통</button>
               <button type="button" role="radio" aria-checked="false" data-level-pick="hard">어려움</button>
@@ -730,8 +752,11 @@
           </div>
           <p class="level-caption" data-caption>보통: 과제 그대로예요. 팀장 팁과 계산기를 쓸 수 있어요.</p>
         </div>
-        <article class="level-card" data-level="normal" aria-live="polite">
-          <span class="level-chip">예시 과제</span>
+        <article class="level-card reveal" data-level="normal" aria-live="polite">
+          <div class="level-card-top">
+            <span class="level-chip">예시 과제</span>
+            <span class="level-meter" data-level-meter>보통 · 팀장 팁 + 계산 도구</span>
+          </div>
           <h3 class="level-mail-title">[요청] 거래처 단가 인하 검토</h3>
           <p class="level-mail">거래처가 다음 분기 납품 단가를 10% 낮춰 달라고 해요. 받아들일지 검토해서 회신 초안을 써 주세요.</p>
           <p class="level-extra" data-show="hard">+ 납기도 일주일 당겨 달래요. 이 조건까지 회신에 넣어 주세요.</p>
@@ -740,14 +765,15 @@
             <li>인하 뒤 마진 계산</li>
             <li>회신 쓰기</li>
           </ol>
-          <ul class="level-options">
-            <li>바로 받아들이고 보고한다</li>
-            <li>우리 마진율 기준부터 확인한다</li>
-            <li data-hide="easy">거절 메일부터 보낸다</li>
+          <ul class="level-options" data-level-options>
+            <li><button type="button" class="level-opt" data-opt-verdict="revise" data-opt-msg="바로 수락하면 기준 마진율(25%) 아래로 떨어질 수 있어요. 숫자부터 확인해 볼까요?">바로 받아들이고 보고한다</button></li>
+            <li><button type="button" class="level-opt" data-opt-verdict="pass" data-opt-msg="정확한 첫 확인이에요. 기준 마진율 25%를 먼저 확인하면 협상 여지가 바로 보여요.">우리 마진율 기준부터 확인한다</button></li>
+            <li data-hide="easy"><button type="button" class="level-opt" data-opt-verdict="revise" data-opt-msg="근거 없이 바로 거절하면 거래처를 놓칠 수 있어요. 기준 마진율과 대안을 먼저 챙겨요.">거절 메일부터 보낸다</button></li>
           </ul>
+          <p class="level-feedback" data-opt-feedback hidden></p>
           <p class="level-tools"><span data-hide="hard">팀장 팁</span><span data-hide="hard">계산식</span><span data-hide="hard">계산기</span><span class="level-tools-off" data-show="hard">팁, 계산식, 계산기 없이 풀어요</span></p>
           <div class="level-twist" data-twist hidden>
-            <b>AI 팀장</b>
+            <b>AI 팀장 · 돌발 지시</b>
             <span>회신 보내기 전에 영업팀장 결재부터 받아 주세요.</span>
           </div>
         </article>
@@ -757,27 +783,31 @@
     <!-- ====================================================================
          The AI lead: a chat that plays as you scroll (scenes.js: .is-in)
          ==================================================================== -->
-    <section class="lead-scene" id="lead" data-scene="lead">
+    <section class="lead-scene" id="lead" data-scene="lead" data-chapter="AI 팀장">
       <div class="lead-pin">
         <div class="lead-side">
           <h2 class="big-title lead-title">AI 팀장과<br />함께 일해요</h2>
-          <ul class="lead-points">
-            <li><h3>질문에 답해요</h3><p>요청서에 빠진 조건을 되물으면 팀장이 답해 줘요.</p></li>
-            <li><h3>지시를 바꿔요</h3><p>하루에 한 번은 돌발 지시가 와요. 바뀐 조건에 맞춰 다시 일해요.</p></li>
-            <li><h3>피드백을 써요</h3><p>제출하면 잘한 점과 고칠 점을 문장으로 알려 줘요. 합격과 점수는 정해진 기준이 정해요.</p></li>
+          <ul class="lead-points" data-lead-points>
+            <li class="is-active" data-lead-phase="0"><h3>질문에 답해요</h3><p>요청서에 빠진 조건을 되물으면 팀장이 답해 줘요.</p></li>
+            <li data-lead-phase="1"><h3>지시를 바꿔요</h3><p>하루에 한 번은 돌발 지시가 와요. 바뀐 조건에 맞춰 다시 일해요.</p></li>
+            <li data-lead-phase="2"><h3>피드백을 써요</h3><p>제출하면 잘한 점과 고칠 점을 문장으로 알려 줘요. 합격과 점수는 정해진 기준이 정해요.</p></li>
           </ul>
         </div>
         <div class="chat" aria-label="예시 대화">
-          <div class="chat-top"><span class="chat-dot" aria-hidden="true"></span>AI 팀장<small>예시 화면</small></div>
-          <ol class="chat-log">
+          <div class="chat-top"><span class="chat-dot" aria-hidden="true"></span>AI 팀장<small>실시간 예시</small></div>
+          <ol class="chat-log" data-chat-log>
             <li class="chat-msg" data-chat="0"><b>AI 팀장</b>오전 9시예요. 첫 과제 메일을 보냈어요.</li>
             <li class="chat-msg is-me" data-chat="1"><b>나</b>단가 인하 요청에 기준 마진율이 빠져 있어요. 몇 %로 볼까요?</li>
             <li class="chat-msg" data-chat="2"><b>AI 팀장</b>25%예요. 먼저 확인해 줘서 좋아요.</li>
             <li class="chat-msg is-me" data-chat="3"><b>나</b>그럼 10% 인하는 어렵겠어요. 회신 초안을 올릴게요.</li>
             <li class="chat-event" data-chat="4">11:00 돌발 지시가 왔어요</li>
             <li class="chat-msg" data-chat="5"><b>AI 팀장</b>거래처가 납기도 일주일 당겨 달래요. 회신에 반영해 주세요.</li>
+            <li class="chat-typing" data-chat-typing hidden aria-hidden="true"><i></i><i></i><i></i></li>
           </ol>
-          <div class="chat-input" aria-hidden="true">답장을 써요</div>
+          <div class="chat-quick" data-chat-quick>
+            <button type="button" class="chat-chip" data-quick-reply="단가 동결 조건으로 납기만 3일 앞당기는 대안을 제안할까요?" data-quick-answer="좋아요. 마진율 25%를 지키면서도 거래처 급한 일정을 챙기는 안이네요. 초안에 반영해 올려 주세요.">납기 3일 단축 대안 묻기</button>
+            <button type="button" class="chat-chip" data-quick-reply="생산팀에 일주일 단축 시 추가 비용이 드는지 먼저 확인할게요." data-quick-answer="정확해요. 약속부터 하지 않고 내부 비용과 일정을 먼저 확인하는 순서가 실무 기준에 맞아요.">내부 비용 먼저 확인하기</button>
+          </div>
         </div>
       </div>
     </section>
@@ -785,24 +815,27 @@
     <!-- ====================================================================
          The certificate
          ==================================================================== -->
-    <section class="cert-scene" id="certificate">
-      <h2 class="big-title cert-title">하루를 마치면<br />인증서로 남아요</h2>
+    <section class="cert-scene" id="certificate" data-chapter="인증서">
+      <h2 class="big-title cert-title reveal">하루를 마치면<br />인증서로 남아요</h2>
       <div class="cert-row">
-        <div class="cert-frames" aria-hidden="true">
-          <span class="cert-frame"></span>
-          <span class="cert-frame"></span>
+        <div class="cert-frames reveal">
+          <span class="cert-frame" aria-hidden="true"></span>
+          <span class="cert-frame" aria-hidden="true"></span>
           <div class="mock cert-card">
-            <span class="mock-label">IGNIUM 근무 인증서</span>
+            <span class="mock-label mock-label--seal"><span>IGNIUM 근무 인증서</span><em class="mock-seal">통과</em></span>
             <span class="mock-title">영업관리, 유통/리테일</span>
             <span class="cert-who"><span>김이그</span><span>NORDIC HOME Retail</span></span>
             <span class="mock-line"><b>09:00</b>실적표의 오류를 걸러 문제 거래처를 찾음</span>
             <span class="mock-line"><b>11:00</b>행사 수익률(ROI)을 계산해 제출</span>
             <span class="mock-line"><b>돌발</b>납기 클레임에 대응 방안을 회신</span>
             <span class="mock-line"><b>16:00</b>최종 운영 개선 보고 제출, 통과</span>
-            <span class="cert-code">인증 코드로 확인</span>
+            <div class="cert-code-row">
+              <span class="cert-code-id">IGN-2026-84K9</span>
+              <button type="button" class="cert-verify-btn" data-cert-verify>진위 확인해 보기</button>
+            </div>
           </div>
         </div>
-        <ul class="cert-points">
+        <ul class="cert-points reveal">
           <li><h3>시간 순서대로 남아요</h3><p>하루 동안 무엇을 확인하고 어떻게 고쳤는지가 시간 순서대로 담겨요. 자소서나 면접에서 말할 근거가 돼요.</p></li>
           <li><h3>누구나 확인해요</h3><p>인증 코드만 있으면 누구나 진짜인지 확인할 수 있어요.</p></li>
         </ul>
@@ -812,10 +845,10 @@
     <!-- ====================================================================
          Plans
          ==================================================================== -->
-    <section class="plans-scene" id="adoption">
-      <h2 class="big-title plans-title">혼자서도, 학교나<br />회사에서도 써요</h2>
-      <p class="plans-lead">가격은 아직 정하는 중이에요. 대학이나 기업에서 쓰고 싶다면 <a href="mailto:krdr.robot@gmail.com">메일</a>로 먼저 이야기해요.</p>
-      <div class="plans">
+    <section class="plans-scene" id="adoption" data-chapter="도입 안내">
+      <h2 class="big-title plans-title reveal">혼자서도, 학교나<br />회사에서도 써요</h2>
+      <p class="plans-lead reveal">가격은 아직 정하는 중이에요. 대학이나 기업에서 쓰고 싶다면 <a href="mailto:igno.qualify@gmail.com">메일</a>로 먼저 이야기해요.</p>
+      <div class="plans reveal">
         <article class="plan">
           <span class="plan-who">개인</span>
           <h3>혼자 출근해 봐요</h3>
@@ -825,7 +858,7 @@
             <li>가입 없이 바로 시작</li>
             <li>IGNIUM 인증서</li>
           </ul>
-          <a href="#workstation" class="pill pill--line">가입 없이 출근하기</a>
+          <a href="#workstation" class="pill pill--line">가입 없이 출근하기 <span aria-hidden="true">→</span></a>
         </article>
         <article class="plan">
           <span class="plan-who">대학</span>
@@ -835,7 +868,7 @@
             <li>전체 직무 트랙</li>
             <li>학생별 성과 리포트</li>
           </ul>
-          <a href="mailto:krdr.robot@gmail.com" class="pill pill--line">도입 문의</a>
+          <a href="mailto:igno.qualify@gmail.com" class="pill pill--line">도입 문의 <span aria-hidden="true">→</span></a>
         </article>
         <article class="plan is-featured">
           <span class="plan-who">기업</span>
@@ -845,10 +878,10 @@
             <li>맞춤 직무 과제</li>
             <li>과정 로그 평가</li>
           </ul>
-          <a href="mailto:krdr.robot@gmail.com" class="pill pill--dark">도입 문의</a>
+          <a href="mailto:igno.qualify@gmail.com" class="pill pill--dark">도입 문의 <span aria-hidden="true">→</span></a>
         </article>
       </div>
-      <div class="compare">
+      <div class="compare reveal">
         <h3 class="compare-title">강의와 무엇이 다른가요</h3>
         <div class="compare-scroll">
           <table class="mini-compare">
@@ -868,13 +901,37 @@
     </section>
 
     <!-- ====================================================================
-         Closing line, then the dark footer with the big lockup
+         Closing line, then the dark footer with the compact lockup
          ==================================================================== -->
-    <section class="close-scene" aria-labelledby="closeTitle">
-      <h2 class="close-title" id="closeTitle">첫 출근,<br />오늘 미리 해 볼까요?</h2>
+    <section class="close-scene reveal" aria-labelledby="closeTitle" data-chapter="첫 출근">
+      <span class="close-mark" aria-hidden="true">
+        <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0 12)">
+            <defs>
+              <clipPath id="igno-stair-close"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
+              <mask id="igno-portal-close" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="300">
+                <rect x="-20" y="-20" width="300" height="300" fill="#fff" />
+                <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-miterlimit="10" />
+              </mask>
+            </defs>
+            <g mask="url(#igno-portal-close)">
+              <circle cx="178" cy="84.3" r="70.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+              <circle cx="178" cy="84.3" r="57.8" fill="currentColor" />
+            </g>
+            <g clip-path="url(#igno-stair-close)">
+              <polygon points="45.5,186 45.5,158.5 105.5,184 105.5,211.5" fill="currentColor" />
+              <polygon points="78.5,148.5 78.5,121 138.5,146.5 138.5,174" fill="currentColor" />
+              <polygon points="111.5,111 111.5,83.5 171.5,109 171.5,136.5" fill="currentColor" />
+              <path d="M45.5 186L105.5 211.5M45.5 158.5L105.5 184M78.5 148.5L138.5 174M78.5 121L138.5 146.5M111.5 111L171.5 136.5M111.5 83.5L171.5 109M105.5 211.5V184L138.5 174V146.5L171.5 136.5V109L191.5 102.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="10" />
+              <path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linejoin="miter" stroke-miterlimit="10" />
+            </g>
+          </g>
+        </svg>
+      </span>
+      <h2 class="close-title" id="closeTitle" data-split>첫 출근,<br />오늘 미리 해 볼까요?</h2>
       <p class="close-sub">가입하지 않아도 돼요. 직무만 고르면 바로 출근해요.</p>
       <div class="close-actions">
-        <a href="#workstation" class="pill pill--dark">가입 없이 출근하기</a>
+        <a href="#workstation" class="pill pill--dark">가입 없이 출근하기 <span aria-hidden="true">→</span></a>
         <a href="#tracks" class="text-link">직무 먼저 보기</a>
       </div>
     </section>
@@ -883,7 +940,10 @@
       <div class="footer-top">
         <div class="footer-say">
           <p>입사 전, 미리 겪어 보는<br />첫 출근</p>
-          <a href="mailto:krdr.robot@gmail.com" class="footer-mail">krdr.robot@gmail.com</a>
+          <div class="footer-mail-row">
+            <a href="mailto:igno.qualify@gmail.com" class="footer-mail">igno.qualify@gmail.com</a>
+            <button type="button" class="footer-copy-btn" data-copy-email="igno.qualify@gmail.com" aria-label="이메일 주소 복사">복사</button>
+          </div>
         </div>
         <nav class="footer-cols" aria-label="바닥글">
           <div>
@@ -896,13 +956,15 @@
           <div>
             <h3>시작하기</h3>
             <a href="#workstation">가입 없이 출근하기</a>
-            <a href="mailto:krdr.robot@gmail.com">도입 문의</a>
+            <a href="mailto:igno.qualify@gmail.com">도입 문의</a>
           </div>
         </nav>
       </div>
-      <a href="#top" class="lockup lockup--reverse footer-lockup" aria-label="IGNO 맨 위로">
-        <span class="lockup-mark">
-          <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="footer-bottom">
+        <div class="footer-brand-bar">
+          <a href="#top" class="lockup lockup--reverse footer-lockup" aria-label="IGNO 맨 위로">
+            <span class="lockup-mark">
+              <svg viewBox="8 22 244 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <g transform="translate(0 12)">
                   <defs>
                     <clipPath id="igno-stair-foot"><path d="M12.5 196L45.5 186V158.5L78.5 148.5V121L111.5 111V83.5L191.5 59.3V185.4L105.5 211.5L72.5 221.5Z" /></clipPath>
@@ -924,12 +986,12 @@
                   </g>
                 </g>
               </svg>
-        </span>
-        <span class="lockup-word" aria-hidden="true">IGNO</span>
-      </a>
-      <div class="footer-bottom">
-        <p class="footer-copy">© 2026 IGNO, Team IGNITE, 성결대학교</p>
-        <a href="#top" class="back-top">맨 위로</a>
+            </span>
+            <span class="lockup-word" aria-hidden="true">IGNO</span>
+          </a>
+          <p class="footer-copy">© 2026 IGNO, Team IGNITE, 성결대학교</p>
+        </div>
+        <a href="#top" class="back-top">맨 위로 ↑</a>
       </div>
     </footer>
   </main>
