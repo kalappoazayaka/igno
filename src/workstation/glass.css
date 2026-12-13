@@ -28,6 +28,7 @@
 /* ---------- Raised panels ---------- */
 .ws-card,
 .ws-track,
+.ws-family-cat,
 .ws-pass,
 .ws-sheet {
   background-color: var(--glass-fill-strong);
@@ -45,15 +46,18 @@
   background-color: var(--sand);
 }
 
-.ws-track {
-  transition: border-color 200ms ease;
+.ws-track,
+.ws-family-cat {
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
-.ws-track:hover {
+.ws-track:hover,
+.ws-family-cat:hover {
   border-color: rgba(58, 57, 54, 0.4);
 }
 
-.ws-track[aria-pressed='true'] {
+.ws-track[aria-pressed='true'],
+.ws-family-cat[aria-expanded='true'] {
   border-color: var(--charcoal);
   box-shadow: inset 0 0 0 1px var(--charcoal);
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Header } from '@/workstation/components/Header'
 import { OnboardingView } from '@/workstation/components/OnboardingView'
-import { JobFamilyView, tracksOf } from '@/workstation/components/JobFamilyView'
+import { tracksOf } from '@/workstation/components/JobFamilyView'
 import { ExperienceModeView } from '@/workstation/components/ExperienceModeView'
 import { EntranceExamView } from '@/workstation/components/EntranceExamView'
 import { WorkspaceView } from '@/workstation/components/WorkspaceView'
@@ -768,31 +768,22 @@ export default function App() {
             }
           />
         ) : !session || !activeTrack || view === 'onboarding' ? (
-          !family ? (
-            <JobFamilyView
-              serverStatus={serverStatus}
-              onPick={(next) => {
-                setFamily(next)
-                window.scrollTo({ top: 0 })
-              }}
-            />
-          ) : (
-            <OnboardingView
-              key={family}
-              serverStatus={serverStatus}
-              isStarting={isStarting}
-              family={family}
-              onChangeFamily={() => {
-                setFamily(null)
-                window.scrollTo({ top: 0 })
-              }}
-              initialTrackId={initialTrackId}
-              onStartExam={handleStartExam}
-              onSkipExamStart={(name, tId) => void handleStartWorkday(name, tId, null)}
-              onStartExperience={handleStartExperience}
-              onRequestSignOut={() => setSignOutOpen(true)}
-            />
-          )
+          <OnboardingView
+            serverStatus={serverStatus}
+            isStarting={isStarting}
+            family={family}
+            onSelectFamily={(next) => {
+              setFamily(next)
+              if (next && initialTrackId && (DESIGNER_TRACKS[initialTrackId]?.category ?? 'design') !== next) {
+                setInitialTrackId(undefined)
+              }
+            }}
+            initialTrackId={initialTrackId}
+            onStartExam={handleStartExam}
+            onSkipExamStart={(name, tId) => void handleStartWorkday(name, tId, null)}
+            onStartExperience={handleStartExperience}
+            onRequestSignOut={() => setSignOutOpen(true)}
+          />
         ) : view === 'logs' ? (
           <ProcessLogView
             track={activeTrack}
