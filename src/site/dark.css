@@ -88,9 +88,9 @@
   border-top: 1px solid rgba(241, 236, 227, 0.24);
 }
 
-/* ---------- The floating top bar ---------- */
+/* ---------- The floating buttons ---------- */
 
-[data-theme='dark'] .topbar-inner {
+[data-theme='dark'] .dock {
   background: color-mix(in srgb, #1b1b1e 80%, transparent);
   border-color: rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.7);

@@ -1,15 +1,16 @@
 /* ==========================================================================
-   IGNO intro: the top bar, the hero's headline and the scroll scenes after
-   the logo. scenes.js writes the values (custom properties and .is-* state);
-   this file draws them with transforms, clip-paths and colour mixes only.
+   IGNO intro: the floating buttons and the scroll scenes after the logo.
+   scenes.js writes the values (custom properties and .is-* state); this file
+   draws them with transforms, clip-paths and colour mixes only.
 
-   One long scroll on one light grey paper: a floating pill bar, a split serif
-   headline with a typing word, small copy that steps down like the logo's
-   stairs, a tilted wall of the workplace pictures, a big list of the jobs,
-   a sentence that slides across, the day in four steps, a stair statement,
+   One long scroll on one light grey paper: floating buttons at the bottom,
+   a tilted wall of the workplace pictures, a big list of the four job
+   families (each opens a sheet of its sub-roles), a sentence that slides
+   across, the day in four steps, a stair statement beside the day's log,
    the difficulty demo, the AI lead's chat, the certificate, plans and a dark
    footer with the lockup set large.
    ========================================================================== */
+
 
 /* ---------- Shared pieces ---------- */
 
@@ -91,31 +92,9 @@
   text-underline-offset: 5px;
 }
 
-:where(#intro-root) :is(.pill, .text-link, .seg button, .seg-toggle, .role-link):focus-visible {
+:where(#intro-root) :is(.pill, .text-link, .seg button, .seg-toggle, .fam-link, .sub-link, .dock-menu, .sheet-close):focus-visible {
   outline: 2px solid var(--charcoal);
   outline-offset: 3px;
-}
-
-/* Small copy that steps down and to the right, like the logo's stairs */
-.steps-copy {
-  display: grid;
-  gap: 14px;
-}
-
-.steps-copy p {
-  max-width: 21em;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.steps-copy p:nth-child(2) {
-  margin-left: clamp(40px, 10vw, 180px);
-}
-
-.steps-copy p:nth-child(3) {
-  margin-left: clamp(80px, 20vw, 360px);
 }
 
 /* The mock screens: one raised card each */
@@ -231,165 +210,71 @@
   background: repeating-linear-gradient(to bottom, var(--charcoal) 0 1px, transparent 1px 7px);
 }
 
-/* ---------- The top bar: a floating pill ---------- */
+/* ---------- The floating buttons ---------- */
 
-.topbar {
+.dock {
   position: fixed;
-  inset: 0 0 auto;
+  left: 50%;
+  bottom: max(18px, calc(10px + env(safe-area-inset-bottom)));
   z-index: 100;
-  padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 0;
-  pointer-events: none;
-  transition: transform 520ms var(--ease-editorial);
-}
-
-body.chrome-hidden .topbar {
-  transform: translateY(calc(-100% - 12px));
-}
-
-.topbar-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-  min-height: 58px;
-  padding: 7px 7px 7px 16px;
-  border-radius: var(--radius-pill);
-  pointer-events: auto;
-}
-
-.topbar-brand {
-  justify-self: start;
-  padding: 10px 0;
-}
-
-.topbar-nav {
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  transform: translateX(-50%);
+  transition:
+    transform 520ms var(--ease-editorial),
+    opacity 320ms ease;
+  /* The logo draws itself alone first */
+  animation: dock-in 700ms var(--ease-reveal) 2.3s backwards;
 }
 
-.topbar-nav a {
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+}
+
+body.chrome-hidden .dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(100% + 30px));
+}
+
+.dock-menu {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 14px;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px 0 14px;
   border-radius: var(--radius-pill);
   font-size: 14px;
   font-weight: 500;
   transition: background-color 180ms ease;
 }
 
-.topbar-nav a:hover {
+.dock-menu:hover {
   background: color-mix(in srgb, var(--charcoal) 7%, transparent);
 }
 
-.topbar-end {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 10px;
-}
-
-.topbar-menu {
-  display: none;
-  width: 44px;
-  height: 44px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border-radius: 50%;
-}
-
-.topbar-menu span {
-  width: 16px;
-  height: 1.5px;
-  background: var(--charcoal);
-}
-
-/* ---------- The hero around the logo ---------- */
-
-.hero-head {
-  position: absolute;
-  inset: calc(104px + env(safe-area-inset-top)) var(--gutter) auto;
-  z-index: 6;
-  display: flex;
-  justify-content: space-between;
-  gap: 4vw;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(44px, 6.6vw, 116px);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  pointer-events: none;
-}
-
-.hero-head > span {
-  display: block;
-  opacity: clamp(0, 1 - var(--hero-p) * 7, 1);
-  animation: hero-rise 0.9s var(--ease-reveal) 0.1s backwards;
-}
-
-.hero-head-left {
-  transform: translateX(calc(var(--hero-p) * -70vw));
-}
-
-.hero-head-right {
-  text-align: right;
-  transform: translateX(calc(var(--hero-p) * 70vw));
-}
-
-.hero-head > .hero-head-right {
-  animation-delay: 0.25s;
-}
-
-.hero-type {
-  white-space: nowrap;
-}
-
-.type-cycle.is-typing::after {
-  content: "";
-  display: inline-block;
-  width: 0.05em;
-  height: 0.78em;
-  margin-left: 0.04em;
-  background: currentColor;
-  vertical-align: -0.04em;
-  animation: caret 1s steps(1) infinite;
-}
-
-@keyframes caret {
-  50% { opacity: 0; }
-}
-
-.hero-center {
-  transform: translateY(9svh);
-}
-
-.hero-steps {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: max(36px, calc(20px + env(safe-area-inset-bottom)));
-  z-index: 6;
+.dock-burger {
   display: grid;
-  gap: 12px;
-  opacity: clamp(0, 1 - var(--hero-p) * 8, 1);
-  pointer-events: none;
+  gap: 4px;
 }
 
-.hero-steps p {
-  max-width: 19em;
-  margin: 0 0 0 calc(24vw + var(--n, 0) * 15vw);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.38;
-  animation: hero-rise 0.8s var(--ease-reveal) backwards;
-  animation-delay: calc(1.7s + var(--n, 0) * 0.12s);
+.dock-burger i {
+  display: block;
+  width: 15px;
+  height: 1.5px;
+  background: currentColor;
 }
 
-.hero-steps p:nth-child(2) { --n: 1; }
-.hero-steps p:nth-child(3) { --n: 2; }
+.dock-cta {
+  min-height: 44px;
+}
+
 
 /* ---------- The picture wall ---------- */
 
@@ -458,54 +343,110 @@ body.chrome-hidden .topbar {
   transform: translateY(calc((1 - var(--copy)) * 40px));
 }
 
-/* ---------- The jobs ---------- */
+/* ---------- The wall's copy: what comes in the set ---------- */
 
-.roles-scene {
+.wall-lead {
+  max-width: 26em;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.kit {
+  display: grid;
+  width: min(34em, 100%);
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.kit li {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kit-kind {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.kit-eg {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- The job families ---------- */
+
+.fam-scene {
   position: relative;
-  height: calc(100svh + var(--count) * 16svh);
+  height: 300svh;
 }
 
-.roles-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
-.roles-pin {
+.fam-pin {
   position: sticky;
   top: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  align-items: center;
-  gap: 4vw;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 5vw;
   height: 100svh;
-  padding: 0 var(--gutter) 0 calc(var(--gutter) + 20px);
+  padding: 9svh var(--gutter) 12svh calc(var(--gutter) + 20px);
 }
 
-.role-list {
+.fam-head {
+  grid-column: 1;
+}
+
+.fam-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: min(3.2vw, 5.4svh);
+  font-size: clamp(22px, 1.8vw, 28px);
   font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 
-.role-link {
+.fam-lead {
+  max-width: 24em;
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.fam-list {
+  grid-column: 1;
+  align-self: center;
+  margin: 0;
+}
+
+.fam-link {
   display: inline-flex;
   align-items: baseline;
+  padding: 0.04em 0;
+  font-family: var(--serif);
+  font-size: min(5.8vw, 12svh);
+  font-weight: 500;
+  line-height: 1.06;
+  white-space: nowrap;
+  letter-spacing: -0.045em;
   color: color-mix(in srgb, var(--charcoal) 54%, var(--ivory));
+  text-align: left;
   transition: color 260ms ease;
 }
 
-.role-link:hover {
+.fam-link:hover {
   color: color-mix(in srgb, var(--charcoal) 75%, var(--ivory));
 }
 
-.role-arrow {
+.fam-arrow {
   display: inline-block;
   width: 0;
   overflow: hidden;
@@ -515,32 +456,37 @@ body.chrome-hidden .topbar {
     opacity 220ms ease;
 }
 
-.role-item.is-active .role-link {
+.fam-count {
+  align-self: flex-start;
+  margin: 0.5em 0 0 0.22em;
+  font-family: var(--sans);
+  font-size: max(12px, 0.2em);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: baseline;
+}
+
+.fam-item.is-active .fam-link {
   color: var(--charcoal);
 }
 
-.role-item.is-active .role-arrow {
-  width: 1.3em;
+.fam-item.is-active .fam-arrow {
+  width: 1.15em;
   opacity: 1;
 }
 
-.role-mobile {
-  display: none;
-}
-
-.role-panels {
-  position: relative;
-  height: min(66svh, 560px);
-}
-
-.role-panel {
+/* The family in focus, shown in the right half */
+.fam-detail {
   position: absolute;
-  inset: 0;
+  top: 9svh;
+  bottom: 12svh;
+  left: calc(50% + 2.5vw);
+  right: var(--gutter);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
-  gap: 16px;
+  gap: 18px;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -548,73 +494,368 @@ body.chrome-hidden .topbar {
     visibility 380ms;
 }
 
-.role-panel.is-active {
+.fam-item.is-active .fam-detail {
   opacity: 1;
   visibility: visible;
 }
 
-.role-panel-pics {
-  position: relative;
-  display: block;
+.fam-pics {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  height: min(34svh, 300px);
+}
+
+.fam-pic {
   width: 100%;
-  aspect-ratio: 5 / 3.6;
-}
-
-.role-panel-pics img {
-  position: absolute;
+  height: 100%;
   object-fit: cover;
-  box-shadow: 0 30px 50px -28px rgba(0, 0, 0, 0.45);
-  transition: transform 600ms var(--ease-reveal);
+  border-radius: 14px;
+  transform: translateY(18px);
+  transition: transform 640ms var(--ease-reveal);
 }
 
-.role-pic-main {
-  right: 0;
-  top: 0;
-  width: 82%;
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
-  transform: translateY(24px);
+.fam-pic:first-child {
+  grid-row: span 2;
 }
 
-.role-pic-side {
-  left: 0;
-  bottom: 0;
-  width: 34%;
-  aspect-ratio: 4 / 5;
-  border-radius: 12px;
-  transform: translateY(40px) rotate(-4deg);
+.fam-pics:has(> :nth-child(2):last-child) {
+  grid-template-rows: 1fr;
 }
 
-.role-panel.is-active .role-pic-main {
+.fam-pics:has(> :nth-child(2):last-child) .fam-pic:first-child {
+  grid-row: auto;
+}
+
+.fam-item.is-active .fam-pic {
   transform: none;
 }
 
-.role-panel.is-active .role-pic-side {
-  transform: rotate(-4deg);
+.fam-item.is-active .fam-pic:nth-child(2) {
+  transition-delay: 60ms;
 }
 
-.role-panel-family {
-  display: inline-flex;
+.fam-item.is-active .fam-pic:nth-child(3) {
+  transition-delay: 120ms;
+}
+
+.fam-summary {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(20px, 1.7vw, 26px);
   font-weight: 500;
-  color: var(--muted);
+  letter-spacing: -0.02em;
 }
 
-.role-panel-family i {
-  width: 8px;
-  height: 8px;
+.fam-summary i,
+.sheet-title i {
+  flex: none;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--family);
 }
 
-.role-panel-desc {
-  max-width: 24em;
+.fam-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 0;
-  font-size: 17px;
+}
+
+.fam-roles li {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
   font-weight: 500;
+}
+
+.fam-facts {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+}
+
+.fam-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.fam-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fam-detail .pill {
+  align-self: flex-start;
+}
+
+/* ---------- A family's sub-roles, in a sheet over the page ---------- */
+
+.fam-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ivory);
+  color: var(--charcoal);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.fam-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheet-in 460ms var(--ease-reveal);
+}
+
+.fam-sheet::backdrop {
+  background: transparent;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+html:has(.fam-sheet[open]) {
+  overflow: hidden;
+}
+
+.sheet-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: calc(28px + env(safe-area-inset-top)) var(--gutter) 0 calc(var(--gutter) + 20px);
+}
+
+.sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(30px, 2.8vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.sheet-sub {
+  max-width: 34em;
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.sheet-close {
+  flex: none;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--charcoal);
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.sheet-close:hover {
+  background: var(--charcoal);
+  color: var(--ivory);
+}
+
+.sheet-body {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  min-height: 0;
+  padding: 3svh var(--gutter) 5svh calc(var(--gutter) + 20px);
+}
+
+.sub-list {
+  align-self: center;
+  margin: 0;
+}
+
+.sub-link {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 0.06em 0;
+  font-family: var(--serif);
+  font-size: min(3.4vw, 7svh);
+  font-weight: 500;
+  line-height: 1.14;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--charcoal) 54%, var(--ivory));
+  transition: color 260ms ease;
+}
+
+.sub-link:hover {
+  color: color-mix(in srgb, var(--charcoal) 75%, var(--ivory));
+}
+
+.sub-arrow {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    width 380ms var(--ease-reveal),
+    opacity 220ms ease;
+}
+
+.sub-item.is-active .sub-link {
+  color: var(--charcoal);
+}
+
+.sub-item.is-active .sub-arrow {
+  width: 1.2em;
+  opacity: 1;
+}
+
+/* The sub-role in focus, in the right column */
+.sub-detail {
+  position: absolute;
+  top: 3svh;
+  bottom: 5svh;
+  left: calc((100% - var(--gutter) * 2 - 20px) * 0.45 + var(--gutter) + 20px + 3vw);
+  right: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 14px;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 340ms ease,
+    visibility 340ms;
+}
+
+.sub-item.is-active .sub-detail {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sub-pics {
+  position: relative;
+  display: block;
+  height: min(30svh, 260px);
+}
+
+.sub-pics img {
+  position: absolute;
+  object-fit: cover;
+  box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.45);
+  transition: transform 600ms var(--ease-reveal);
+}
+
+.sub-pic-main {
+  right: 0;
+  top: 0;
+  width: 74%;
+  height: 100%;
+  border-radius: 16px;
+  transform: translateY(18px);
+}
+
+.sub-pic-side {
+  left: 0;
+  bottom: -14px;
+  width: 30%;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  transform: translateY(30px) rotate(-4deg);
+}
+
+.sub-item.is-active .sub-pic-main {
+  transform: none;
+}
+
+.sub-item.is-active .sub-pic-side {
+  transform: rotate(-4deg);
+}
+
+.sub-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 14px 0 0;
+}
+
+.sub-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sub-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sub-about,
+.sub-example {
+  max-width: 36em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.sub-about {
+  font-weight: 600;
+}
+
+.sub-example {
+  color: var(--graphite);
+}
+
+.sub-day {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+  max-width: 40em;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.sub-day li {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
   line-height: 1.45;
+}
+
+.sub-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.sub-detail .pill {
+  align-self: flex-start;
+  margin-top: 4px;
 }
 
 /* ---------- The sliding sentence ---------- */
@@ -807,56 +1048,6 @@ body.chrome-hidden .topbar {
 
 .day-step.is-active p {
   color: var(--graphite);
-}
-
-/* ---------- The stair statement ---------- */
-
-.stair-scene {
-  position: relative;
-  height: 230svh;
-}
-
-.stair-pin {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100svh;
-  padding: 0 var(--gutter) 0 calc(var(--gutter) + 20px);
-  --step-w: clamp(22px, 7vw, 130px);
-}
-
-.stair-text {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(38px, 5.4vw, 92px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-}
-
-.stair-line {
-  display: block;
-  padding-left: calc(var(--step) * var(--step-w));
-  white-space: nowrap;
-}
-
-.stair-text .w {
-  color: color-mix(in srgb, var(--charcoal) 16%, transparent);
-  transition: color 320ms ease;
-}
-
-.stair-text .w.is-lit {
-  color: var(--charcoal);
-}
-
-.stair-note {
-  max-width: 21em;
-  margin: 6svh 0 0 calc(4 * var(--step-w));
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.45;
 }
 
 /* ---------- The difficulty demo ---------- */
@@ -1056,11 +1247,114 @@ body.chrome-hidden .topbar {
   background: var(--glass-fill);
 }
 
+/* ---------- The stair statement and the day's log ---------- */
+
+.stair-scene {
+  position: relative;
+  height: 240svh;
+}
+
+.stair-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: center;
+  gap: 5vw;
+  height: 100svh;
+  padding: 0 var(--gutter) 0 calc(var(--gutter) + 20px);
+  --step-w: clamp(18px, 4.6vw, 84px);
+}
+
+.stair-text {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.6vw, 80px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.stair-line {
+  display: block;
+  padding-left: calc(var(--step) * var(--step-w));
+  white-space: nowrap;
+}
+
+.stair-text .w {
+  color: color-mix(in srgb, var(--charcoal) 16%, transparent);
+  transition: color 320ms ease;
+}
+
+.stair-text .w.is-lit {
+  color: var(--charcoal);
+}
+
+.stair-note {
+  max-width: 24em;
+  margin: 5svh 0 0 calc(2 * var(--step-w));
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.log {
+  padding: 22px 24px 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  background: var(--glass-fill);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 30px 60px -30px rgba(0, 0, 0, 0.3);
+}
+
+.log-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.log-top small {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.log-list {
+  margin: 0;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+  transition: color 320ms ease;
+}
+
+.log-row.is-lit {
+  color: var(--charcoal);
+}
+
+.log-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- The AI lead ---------- */
 
 .lead-scene {
   position: relative;
-  height: 250svh;
+  height: 260svh;
 }
 
 .lead-pin {
@@ -1068,36 +1362,51 @@ body.chrome-hidden .topbar {
   top: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  gap: 4svh 6vw;
+  align-items: center;
+  gap: 6vw;
   height: 100svh;
-  padding: 14svh var(--gutter) 8svh calc(var(--gutter) + 20px);
+  padding: 0 var(--gutter) 0 calc(var(--gutter) + 20px);
 }
 
-.lead-notes {
-  align-self: center;
+.lead-points {
+  display: grid;
+  max-width: 30em;
+  margin: 5svh 0 0;
+  border-top: 1px solid var(--line);
 }
 
-.lead-notes p {
-  max-width: 20em;
+.lead-points li {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lead-points h3,
+.cert-points h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.lead-points p,
+.cert-points p {
   margin: 0;
   font-size: 15px;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.lead-notes p + p {
-  margin: 12px 0 0 clamp(40px, 8vw, 140px);
+  line-height: 1.55;
+  color: var(--graphite);
 }
 
 .chat {
-  grid-column: 1;
-  align-self: end;
+  justify-self: center;
   display: flex;
   flex-direction: column;
-  width: min(440px, 100%);
+  width: min(480px, 100%);
   border: 1px solid var(--glass-edge);
-  border-radius: 20px;
+  border-radius: 22px;
   background: var(--glass-fill);
   box-shadow: 0 40px 80px -44px rgba(0, 0, 0, 0.4);
   overflow: hidden;
@@ -1107,7 +1416,7 @@ body.chrome-hidden .topbar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 16px 18px;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
   font-weight: 600;
@@ -1131,20 +1440,20 @@ body.chrome-hidden .topbar {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 8px;
-  height: min(300px, 34svh);
+  gap: 10px;
+  height: min(440px, 52svh);
   margin: 0;
-  padding: 14px;
+  padding: 16px;
   overflow: hidden;
 }
 
 .chat-msg {
   align-self: flex-start;
-  max-width: 86%;
-  padding: 9px 13px;
-  border-radius: 14px;
+  max-width: 84%;
+  padding: 10px 14px;
+  border-radius: 16px;
   background: var(--sand);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -1184,8 +1493,8 @@ body.chrome-hidden .topbar {
 }
 
 .chat-input {
-  margin: 0 14px 14px;
-  padding: 10px 14px;
+  margin: 0 16px 16px;
+  padding: 11px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   font-size: 13px;
@@ -1200,17 +1509,17 @@ body.chrome-hidden .topbar {
 
 .cert-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
   gap: 6vw;
-  margin-top: 8svh;
+  margin-top: 6svh;
 }
 
 .cert-frames {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 480px;
+  min-height: 560px;
 }
 
 .cert-frame {
@@ -1220,16 +1529,37 @@ body.chrome-hidden .topbar {
 }
 
 .cert-frame:nth-child(1) {
-  inset: 0 52% 0 4%;
+  inset: 0 50% 0 2%;
 }
 
 .cert-frame:nth-child(2) {
-  inset: 8% 6% 8% 26%;
+  inset: 7% 4% 7% 24%;
 }
 
 .cert-card {
   position: relative;
-  width: min(420px, 92%);
+  width: min(500px, 92%);
+  padding: 30px;
+  font-size: 15px;
+}
+
+.cert-card .mock-title {
+  font-size: 26px;
+}
+
+.cert-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.cert-who span {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--sand);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .cert-code {
@@ -1238,6 +1568,175 @@ body.chrome-hidden .topbar {
   border-top: 1px dashed var(--line);
   font-size: 12px;
   color: var(--muted);
+}
+
+.cert-points {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.cert-points li {
+  display: grid;
+  gap: 6px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- Additions to the problem notes, the day and the difficulty demo ---------- */
+
+.slide-note p + p {
+  margin-top: 12px;
+}
+
+.slide-note .slide-fix {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--charcoal);
+}
+
+.day-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30em);
+  align-items: end;
+  gap: 6vw;
+  padding: 0 var(--gutter) 0 calc(var(--gutter) + 20px);
+}
+
+.day-title {
+  padding: 0;
+}
+
+.day-lead {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.day-screen {
+  width: min(500px, 100%);
+  padding: 30px;
+  font-size: 15px;
+}
+
+.mock-badge {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 14px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sand);
+}
+
+.mock-badge b {
+  grid-row: span 2;
+  align-self: center;
+  padding-right: 14px;
+  border-right: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.mock-badge span {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.mock-badge small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mock-bar {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--sand);
+  overflow: hidden;
+}
+
+.mock-bar i {
+  display: block;
+  height: 100%;
+  background: var(--charcoal);
+}
+
+.mock-foot {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mock-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mock-files span {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.mock-reply {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--charcoal);
+  color: var(--ivory);
+  font-size: 14px;
+}
+
+.mock-reply b {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.65;
+}
+
+.day-step p {
+  font-size: 16px;
+}
+
+.level-stage {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-rows: none;
+  align-items: center;
+  gap: 5vw;
+}
+
+.level-side {
+  display: grid;
+  justify-items: start;
+  gap: 26px;
+}
+
+.level-lead {
+  max-width: 24em;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.level-stage .level-caption {
+  justify-self: start;
+  max-width: 26em;
+  text-align: left;
+}
+
+.level-stage .level-card {
+  width: min(580px, 100%);
+  padding: 32px;
+  font-size: 16px;
 }
 
 /* ---------- Plans ---------- */
@@ -1513,7 +2012,9 @@ body.chrome-hidden .topbar {
 }
 
 /* ==========================================================================
-   Tablets and phones
+   Tablets and phones: the scenes that would not fit one screen stop being
+   pinned and run as plain sections; scenes.js drives them by how far they
+   have crossed the screen instead
    ========================================================================== */
 
 @media (max-width: 900px) {
@@ -1521,59 +2022,18 @@ body.chrome-hidden .topbar {
     display: none;
   }
 
-  .topbar-inner {
-    grid-template-columns: 1fr auto;
-    min-height: 54px;
-    padding: 5px 5px 5px 12px;
+  .contact-footer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 
-  .topbar-nav {
-    display: none;
-  }
-
-  .topbar-end {
-    gap: 6px;
-  }
-
-  .topbar-cta {
-    min-height: 40px;
-    padding: 0 14px;
-  }
-
-  .topbar-menu {
-    display: inline-flex;
-  }
-
-  /* Hero: the two halves of the headline stack, the logo sits lower */
-  .hero-head {
-    top: calc(92px + env(safe-area-inset-top));
-    flex-direction: column;
-    gap: 2px;
-    font-size: clamp(40px, 11.6vw, 64px);
-  }
-
-  .hero-head-right {
-    align-self: flex-end;
-  }
-
-  .hero-center {
-    transform: translateY(13svh);
-  }
-
-  .hero-steps p {
-    max-width: 17em;
-    margin-left: calc(var(--n, 0) * 16vw);
-    font-size: 13px;
-  }
-
-  /* Picture wall: the wall keeps the top, the words take the bottom */
+  /* Picture wall: the wall keeps the top, the words take the rest */
   .wall-pin {
     grid-template-columns: 1fr;
-    grid-template-rows: 46% 54%;
+    grid-template-rows: 34% 66%;
   }
 
   .wall-view {
-    clip-path: inset(0 0 calc(var(--open) * 54%) 0);
+    clip-path: inset(0 0 calc(var(--open) * 66%) 0);
   }
 
   .wall-grid {
@@ -1584,86 +2044,172 @@ body.chrome-hidden .topbar {
     grid-column: 1;
     grid-row: 2;
     align-self: start;
-    gap: 22px;
-    padding: 28px var(--gutter) 0;
+    gap: 16px;
+    padding: 22px var(--gutter) 0;
   }
 
-  /* The jobs: a plain list; the one in the middle of the screen is marked */
-  .roles-scene {
-    height: auto;
-    padding: 14svh var(--gutter) 10svh;
+  .wall-copy .big-title {
+    font-size: clamp(36px, 10.4vw, 52px);
   }
 
-  .roles-title {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
-    margin-bottom: 6svh;
+  .wall-lead {
+    font-size: 15px;
   }
 
-  .roles-pin {
-    display: block;
-    height: auto;
-    padding: 0;
-  }
-
-  .role-panels {
+  .wall-copy > .pill {
     display: none;
   }
 
-  .role-list {
-    font-size: clamp(24px, 6.6vw, 34px);
+  .kit li {
+    grid-template-columns: 7.4em minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 0;
   }
 
-  .role-item {
-    padding: 14px 0;
+  .kit-kind {
+    font-size: 16px;
+  }
+
+  .kit-eg {
+    font-size: 13px;
+  }
+
+  /* The families: a plain list, every family shown in full */
+  .fam-scene {
+    height: auto;
+  }
+
+  .fam-pin {
+    display: block;
+    height: auto;
+    padding: 14svh var(--gutter) 8svh;
+  }
+
+  .fam-title {
+    font-size: clamp(36px, 10.4vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+
+  .fam-list {
+    margin-top: 6svh;
+    border-top: 1px solid var(--line);
+  }
+
+  .fam-item {
+    padding: 22px 0 28px;
     border-bottom: 1px solid var(--line);
   }
 
-  .role-link {
+  .fam-link {
     min-height: 44px;
-    align-items: center;
+    font-size: clamp(40px, 12vw, 60px);
   }
 
-  .role-mobile {
-    display: grid;
-    grid-template-columns: 92px 1fr;
-    align-items: center;
+  .fam-detail {
+    position: static;
     gap: 14px;
-    margin-top: 6px;
-    font-family: var(--sans);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.45;
-    letter-spacing: 0;
-    opacity: 0.45;
-    transition: opacity 260ms ease;
-  }
-
-  .role-mobile img {
-    width: 92px;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    border-radius: 8px;
-  }
-
-  .role-item.is-active .role-mobile {
+    margin-top: 14px;
     opacity: 1;
+    visibility: visible;
   }
 
-  /* Only the sentence slides; the three notes stay put under it, held
-     still by undoing the track's shift, so each can be read */
+  .fam-pics {
+    height: 150px;
+  }
+
+  .fam-pic {
+    transform: none;
+    border-radius: 10px;
+  }
+
+  .fam-summary {
+    font-size: 19px;
+  }
+
+  .fam-facts {
+    gap: 24px;
+  }
+
+  /* The sheet: one column, every sub-role in full */
+  .sheet-top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: calc(16px + env(safe-area-inset-top)) var(--gutter) 14px;
+    background: var(--ivory);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sheet-title {
+    font-size: 28px;
+  }
+
+  .sheet-sub {
+    font-size: 14px;
+  }
+
+  .sheet-body {
+    display: block;
+    padding: 0 var(--gutter) calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .sub-item {
+    padding: 26px 0 30px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sub-link {
+    min-height: 44px;
+    font-size: clamp(26px, 7.6vw, 36px);
+    color: var(--charcoal);
+  }
+
+  .sub-arrow {
+    display: none;
+  }
+
+  .sub-detail {
+    position: static;
+    gap: 12px;
+    margin-top: 12px;
+    overflow: visible;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .sub-pics {
+    height: 190px;
+  }
+
+  .sub-pics img {
+    transform: none;
+  }
+
+  .sub-pic-side {
+    transform: rotate(-4deg);
+  }
+
+  .sub-day {
+    grid-template-columns: 1fr;
+  }
+
+  /* The sliding sentence: not pinned; it slides as it crosses the screen,
+     the notes stay put under it */
   .slide-scene {
-    height: 260svh;
+    height: auto;
+  }
+
+  .slide-pin {
+    position: relative;
+    height: auto;
+    padding: 14svh 0 8svh;
   }
 
   .slide-track {
     flex-direction: column;
     align-items: flex-start;
-    gap: 7svh;
+    gap: 6svh;
   }
 
   .slide-line {
@@ -1672,7 +2218,7 @@ body.chrome-hidden .topbar {
 
   .slide-notes {
     flex-direction: column;
-    gap: 3.2svh;
+    gap: 34px;
     width: calc(100vw - var(--gutter) * 2);
     transform: translateX(calc(-1 * var(--x)));
   }
@@ -1687,9 +2233,23 @@ body.chrome-hidden .topbar {
     margin-top: 0;
   }
 
+  .slide-note p {
+    font-size: 15px;
+  }
+
   /* The day: the screen sticks to the top, the steps scroll under it */
-  .day-title {
+  .day-scene {
+    padding-top: 12svh;
+  }
+
+  .day-head {
+    grid-template-columns: 1fr;
+    gap: 18px;
     padding: 0 var(--gutter);
+  }
+
+  .day-lead {
+    font-size: 15px;
   }
 
   .day-track {
@@ -1706,17 +2266,38 @@ body.chrome-hidden .topbar {
     position: sticky;
     top: calc(8px + env(safe-area-inset-top));
     z-index: 2;
-    height: 330px;
-    margin: 6svh calc(var(--gutter) * -1) 0;
-    background: linear-gradient(var(--ivory) 88%, transparent);
+    height: 350px;
+    margin: 5svh calc(var(--gutter) * -1) 0;
+    background: linear-gradient(var(--ivory) 90%, transparent);
   }
 
   .day-screen {
     width: min(400px, calc(100% - 2 * var(--gutter)));
+    gap: 8px;
+    padding: 18px;
+    font-size: 13px;
   }
 
-  .mock {
-    padding: 20px;
+  .day-screen .mock-title {
+    font-size: 19px;
+  }
+
+  .mock-row,
+  .mock-opt {
+    padding: 8px 12px;
+  }
+
+  .mock-files,
+  .mock-foot {
+    display: none;
+  }
+
+  .mock-badge {
+    padding: 10px 12px;
+  }
+
+  .mock-badge span {
+    font-size: 16px;
   }
 
   .day-steps {
@@ -1724,63 +2305,91 @@ body.chrome-hidden .topbar {
   }
 
   .day-step {
-    min-height: 46svh;
+    min-height: 44svh;
     padding-top: 28px;
   }
 
-  /* Stair statement */
+  .day-step p {
+    font-size: 15px;
+  }
+
+  /* Stair statement and the log: not pinned */
   .stair-scene {
-    height: 200svh;
+    height: auto;
   }
 
   .stair-pin {
-    padding: 0 var(--gutter);
+    display: block;
+    height: auto;
+    padding: 14svh var(--gutter) 10svh;
     --step-w: 6vw;
   }
 
   .stair-text {
-    font-size: clamp(30px, 9.2vw, 48px);
+    font-size: clamp(32px, 9.4vw, 50px);
   }
 
   .stair-note {
     margin-left: 0;
+    font-size: 15px;
+  }
+
+  .log {
+    margin-top: 6svh;
+    padding: 18px 18px 6px;
+  }
+
+  .log-row {
+    font-size: 13px;
   }
 
   /* Difficulty demo */
   .level-stage {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 12svh var(--gutter) 10svh;
+  }
+
+  .level-side {
     gap: 18px;
-    padding: 10svh var(--gutter) 6svh;
   }
 
-  .level-card {
+  .level-lead {
+    font-size: 15px;
+  }
+
+  .level-stage .level-card {
     padding: 20px;
+    font-size: 15px;
   }
 
-  .level-bar {
-    justify-content: center;
-  }
-
-  /* The AI lead */
+  /* The AI lead: not pinned */
   .lead-scene {
-    height: 220svh;
+    height: auto;
   }
 
   .lead-pin {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
-    padding: 10svh var(--gutter) 5svh;
+    display: block;
+    height: auto;
+    padding: 14svh var(--gutter) 10svh;
   }
 
-  .lead-notes p + p {
-    margin-left: 14vw;
+  .lead-points li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 14px 0;
   }
 
   .chat {
-    grid-row: 3;
+    margin-top: 6svh;
   }
 
   .chat-log {
-    height: min(280px, 36svh);
+    height: 380px;
+  }
+
+  .chat-msg {
+    font-size: 14px;
   }
 
   /* Certificate, plans, footer */
@@ -1793,7 +2402,16 @@ body.chrome-hidden .topbar {
   }
 
   .cert-frames {
-    min-height: 380px;
+    min-height: 460px;
+  }
+
+  .cert-card {
+    padding: 22px;
+    font-size: 14px;
+  }
+
+  .cert-card .mock-title {
+    font-size: 22px;
   }
 
   .plans {
@@ -1812,13 +2430,11 @@ body.chrome-hidden .topbar {
   .footer-bottom {
     flex-wrap: wrap;
   }
+}
 
-  .steps-copy p:nth-child(2) {
-    margin-left: 12vw;
-  }
-
-  .steps-copy p:nth-child(3) {
-    margin-left: 24vw;
+@media (max-width: 900px) and (max-height: 620px) {
+  .wall-lead {
+    display: none;
   }
 }
 
@@ -1842,25 +2458,21 @@ body.chrome-hidden .topbar {
   position: relative;
 }
 
-.scenes-static .roles-scene,
-.scenes-static .day-track,
-.scenes-static .stair-scene,
-.scenes-static .lead-scene,
-.scenes-static .slide-scene {
+.scenes-static :is(.fam-scene, .day-track, .stair-scene, .lead-scene, .slide-scene) {
   height: auto;
 }
 
-.scenes-static .roles-pin,
-.scenes-static .day-pin,
-.scenes-static .stair-pin,
-.scenes-static .lead-pin {
+.scenes-static :is(.fam-pin, .day-pin, .stair-pin, .lead-pin) {
   position: relative;
   height: auto;
   padding-top: 12svh;
   padding-bottom: 12svh;
 }
 
-.scenes-static .role-panels,
+.scenes-static .fam-pin {
+  min-height: 100svh;
+}
+
 .scenes-static .day-screens {
   position: sticky;
   top: 20svh;
@@ -1891,4 +2503,9 @@ body.chrome-hidden .topbar {
 
 .scenes-static .slide-notes {
   flex-wrap: wrap;
+  transform: none;
+}
+
+.scenes-static .fam-sheet[open] {
+  animation: none;
 }

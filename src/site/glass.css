@@ -1,10 +1,10 @@
 /* ==========================================================================
    IGNO intro: the floating layer. Panels on the page are plain raised
    surfaces (--glass-fill, a hairline, a small shadow; see scenes.css);
-   frosting is kept for what floats over the page: the top bar and the menu.
+   frosting is kept for what floats over the page: the floating buttons and the menu.
    ========================================================================== */
 
-.topbar-inner {
+.dock {
   background: color-mix(in srgb, var(--glass-fill) 78%, transparent);
   border: 1px solid var(--glass-edge);
   box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.28);
@@ -20,7 +20,7 @@
 
 /* Without real blur, or when the reader asks for less transparency: solid surfaces */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar-inner {
+  .dock {
     background: var(--glass-fill);
   }
   .menu-overlay {
@@ -29,7 +29,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .topbar-inner {
+  .dock {
     background: var(--glass-fill);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
