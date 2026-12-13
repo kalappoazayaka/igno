@@ -736,6 +736,8 @@
   color: inherit;
   text-decoration: none;
   background: var(--ivory);
+  /* No photo: the family colour rule across the top keeps each card anchored */
+  box-shadow: inset 0 3px 0 var(--family);
   transition: border-color 180ms ease;
 }
 
@@ -748,25 +750,13 @@
   outline-offset: 2px;
 }
 
-.role-card-media {
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--sand);
-}
-
-.role-card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .role-card-body {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 6px;
-  padding: 15px 16px 14px;
+  min-height: 132px;
+  padding: 20px 18px 16px;
 }
 
 .role-card-title {

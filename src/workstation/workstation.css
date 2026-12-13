@@ -1294,32 +1294,6 @@
     transition: none;
   }
 }
-.ws-track-media {
-  position: relative;
-  aspect-ratio: 16 / 7;
-  overflow: hidden;
-  background-color: var(--stone-surface);
-}
-
-@media (min-width: 768px) {
-  .ws-track-media {
-    aspect-ratio: 16 / 9;
-  }
-}
-
-.ws-track-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: saturate(0.86);
-  transition: filter 400ms ease;
-}
-
-.ws-track:hover .ws-track-media img,
-.ws-track[aria-pressed='true'] .ws-track-media img {
-  filter: saturate(1);
-}
-
 /* Temporary employee pass (onboarding side card) */
 .ws-pass {
   overflow: hidden;
