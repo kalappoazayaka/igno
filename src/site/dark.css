@@ -16,6 +16,8 @@
   --mist: #24221f;
   --border: #36322d;
   --line: #f1ece32e;
+  --section-rule: rgba(241, 236, 227, 0.24);
+  --section-anchor: rgba(241, 236, 227, 0.88);
   --stone: #8f8a82;
   --muted: #ada79d;
   --graphite: #d3cdc3;
@@ -83,7 +85,7 @@
 }
 
 [data-theme='dark'] .contact-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(241, 236, 227, 0.24);
 }
 
 /* ---------- Glass strips and floating controls ---------- */

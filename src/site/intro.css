@@ -16,6 +16,8 @@
   --border: #d8d5ce;
   --line: #14141433;
   --line-light: #fdfbf72e;
+  --section-rule: rgba(20, 20, 20, 0.28);
+  --section-anchor: var(--charcoal);
 
   /* Job families: one colour each, used as a dot or a thin rule, never as a fill */
   --family-design: #a8461f;
@@ -376,35 +378,82 @@ ol {
   border-color: var(--ivory);
 }
 
-/* Editorial Section Header Rule */
+/* Editorial Section Header Rule: full-bleed seam + left-anchored charcoal ink bar */
 .section-label {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  margin-bottom: 52px;
-  font-size: 12px;
+  margin-bottom: 56px;
+  font-size: 13px;
   font-weight: 500;
+  line-height: 1.4;
   letter-spacing: 0;
   color: var(--muted);
 }
 
+.section-label::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 1px;
+  transform: translateX(-50%);
+  background: var(--section-rule);
+  pointer-events: none;
+}
+
 .section-label-left {
+  position: relative;
   display: inline-flex;
   align-items: baseline;
-  gap: 14px;
+  gap: 12px;
+  padding-top: 20px;
+  color: var(--charcoal);
+  font-weight: 600;
+}
+
+.section-label-left::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--section-anchor);
+  pointer-events: none;
+}
+
+.section-label > span:not(.section-label-left) {
+  padding-top: 20px;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
 .section-label .idx {
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   color: var(--charcoal);
 }
 
 .section-label.light {
-  border-top-color: var(--line-light);
   color: #fdfbf785;
+}
+
+.section-label.light::before {
+  background: var(--line-light);
+}
+
+.section-label.light .section-label-left {
+  color: var(--ivory);
+}
+
+.section-label.light .section-label-left::before {
+  background: var(--ivory);
 }
 
 .section-label.light .idx {
@@ -938,9 +987,10 @@ ol {
    ========================================================================== */
 
 .manifesto {
-  padding: 96px var(--gutter-right) 120px var(--gutter);
+  padding: 88px var(--gutter-right) 112px var(--gutter);
   padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
   background: var(--ivory);
+  overflow-x: clip;
 }
 
 .manifesto-top {
@@ -1064,9 +1114,10 @@ ol {
    ========================================================================== */
 
 .paradox {
-  padding: 96px var(--gutter-right) 128px var(--gutter);
+  padding: 88px var(--gutter-right) 112px var(--gutter);
   padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
   background: var(--ivory);
+  overflow-x: clip;
 }
 
 .about-intro {
@@ -1151,10 +1202,11 @@ ol {
    ========================================================================== */
 
 .workstation-section {
-  padding: 96px var(--gutter-right) 120px var(--gutter);
+  padding: 88px var(--gutter-right) 112px var(--gutter);
   padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
   background: var(--ivory);
   color: var(--charcoal);
+  overflow-x: clip;
 }
 
 .carousel-head {
@@ -1608,9 +1660,10 @@ ol {
    ========================================================================== */
 
 .principles {
-  padding: 104px var(--gutter-right) 136px var(--gutter);
+  padding: 88px var(--gutter-right) 112px var(--gutter);
   padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
   background: var(--ivory);
+  overflow-x: clip;
 }
 
 .values-heading {
@@ -1769,10 +1822,11 @@ ol {
    ========================================================================== */
 
 .adoption {
-  padding: 96px var(--gutter-right) 128px var(--gutter);
+  padding: 88px var(--gutter-right) 112px var(--gutter);
   padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
   background: var(--ivory);
   color: var(--charcoal);
+  overflow-x: clip;
 }
 
 .adoption .carousel-counter {
