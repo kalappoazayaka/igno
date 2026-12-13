@@ -285,7 +285,7 @@
 .track-launch-note {
   font-family: var(--sans);
   font-size: 12px;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 /* Family colours: an element with data-family gets --family */
@@ -357,24 +357,6 @@
   outline-offset: 2px;
 }
 
-.family-row-num {
-  flex: none;
-  width: 34px;
-  margin-right: 14px;
-  overflow: hidden;
-  font-family: var(--serif);
-  font-size: 16px;
-  font-weight: 500;
-  font-variant-numeric: lining-nums;
-  color: var(--stone);
-  white-space: nowrap;
-  opacity: 1;
-  transition:
-    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    margin-right 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease 160ms;
-}
-
 .family-row-title {
   flex: none;
   display: inline-flex;
@@ -430,7 +412,7 @@
   white-space: nowrap;
   font-family: var(--sans);
   font-size: 12.5px;
-  color: var(--stone);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
   opacity: 1;
   transition:
@@ -489,16 +471,6 @@
 .family-split.is-open .family-row {
   min-height: 66px;
   padding: 0 14px 0 18px;
-}
-
-.family-split.is-open .family-row-num {
-  width: 0;
-  margin-right: 0;
-  opacity: 0;
-  transition:
-    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    margin-right 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 100ms ease;
 }
 
 .family-split.is-open .family-row-desc {
@@ -862,7 +834,6 @@
     padding: 0 16px 0 20px;
   }
 
-  .family-row-num,
   .family-row-count {
     display: none;
   }
@@ -926,7 +897,6 @@
 @media (prefers-reduced-motion: reduce) {
   .family-split,
   .family-row,
-  .family-row-num,
   .family-row-title,
   .family-row-desc,
   .family-row-count,

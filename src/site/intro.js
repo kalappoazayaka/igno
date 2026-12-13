@@ -1,6 +1,9 @@
 /* ==========================================================================
    IGNO Editorial & Interactive Workstation Script
+   (the scroll scenes after the hero live in scenes.js)
    ========================================================================== */
+
+import { initScenes } from './scenes.js'
 
 /** Wires up the intro page. Call once after its markup is in the DOM. */
 export function initIntro() {
@@ -38,6 +41,7 @@ export function initIntro() {
     if (!menuOverlay || !menuOpenBtn) return
     menuOverlay.classList.toggle('open', open)
     menuOverlay.setAttribute('aria-hidden', String(!open))
+    menuOverlay.inert = !open
     menuOpenBtn.setAttribute('aria-expanded', String(open))
     document.body.style.overflow = open ? 'hidden' : ''
   }
@@ -219,6 +223,7 @@ export function initIntro() {
   }
 
   initFamilyPicker()
+  initScenes()
 }
 
 /* Job family rows full-width first; clicking one shrinks the list aside and opens a sub-role card slider. */

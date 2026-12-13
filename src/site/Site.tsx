@@ -7,6 +7,7 @@ import ThemeToggle from '@/components/ThemeToggle'
 import './intro.css'
 import './site.css'
 import './responsive.css'
+import './scenes.css'
 import './glass.css'
 import './dark.css'
 
