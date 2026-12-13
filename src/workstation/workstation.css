@@ -934,25 +934,75 @@
 [data-family='admin'] { --family: var(--family-admin); }
 [data-family='marketing'] { --family: var(--family-marketing); }
 
-.ws-track[data-family]::before {
+.ws-track[data-family]::before,
+.ws-family-cat[data-family]::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
-  height: 4px;
+  height: 3px;
   background-color: var(--family);
 }
 
 .ws-family-title[data-family]::before,
-.ws-track[data-family] .ws-family-title::before {
+.ws-track[data-family] .ws-family-title::before,
+.ws-family-cat[data-family] .ws-family-title::before {
   content: '';
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 10px;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
   border-radius: 50%;
   background-color: var(--family);
   vertical-align: 0.1em;
+}
+
+/* Top-level job category buttons (only categories appear until one is pressed) */
+.ws-family-cat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 22px 20px 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--ivory);
+  color: var(--charcoal);
+  text-align: left;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ws-family-cat:hover {
+  border-color: var(--graphite);
+}
+
+.ws-family-cat[aria-expanded='true'] {
+  border-color: var(--charcoal);
+  box-shadow: inset 0 0 0 1px var(--charcoal);
+}
+
+.ws-family-cat-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.ws-family-cat[aria-expanded='true'] .ws-family-cat-toggle {
+  background-color: var(--charcoal);
+  border-color: var(--charcoal);
+  color: var(--ivory);
 }
 .ws-track-media {
   position: relative;
