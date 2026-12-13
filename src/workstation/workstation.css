@@ -1097,9 +1097,11 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--border);
+  /* Filled by default; --charcoal/--ivory flip in dark mode (dark.css), so it stays ink-on-paper inverted */
+  border: 1px solid var(--charcoal);
   border-radius: 999px;
-  color: var(--charcoal);
+  background-color: var(--charcoal);
+  color: var(--ivory);
   transition:
     width 320ms cubic-bezier(0.22, 1, 0.36, 1),
     height 320ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -1244,6 +1246,38 @@
   .ws-family-row-count-short {
     max-width: 24px;
     opacity: 1;
+  }
+
+  /* 2-column rail on phones: keep the arrow inside the card on narrow cells */
+  .ws-family-split[data-open='true'] .ws-family-row {
+    padding: 0 10px 0 14px;
+  }
+
+  .ws-family-split[data-open='true'] .ws-family-row-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14.5px;
+  }
+
+  .ws-family-split[data-open='true'] .ws-family-row[data-family] .ws-family-title::before {
+    margin-right: 6px;
+  }
+
+  /* Count is repeated in the detail header, so the rail drops it to make room */
+  .ws-family-split[data-open='true'] .ws-family-row-count-short {
+    display: none;
+  }
+
+  .ws-family-split[data-open='true'] .ws-family-row-tail {
+    gap: 0;
+    padding-left: 6px;
+  }
+
+  .ws-family-split[data-open='true'] .ws-family-row-arrow {
+    width: 24px;
+    height: 24px;
   }
 }
 
