@@ -6,7 +6,7 @@ import type { TrackCategory } from '@/workstation/types/simulation'
 /** The job families, in the order they are offered. */
 export const JOB_FAMILIES: Array<{ id: TrackCategory; label: string; summary: string }> = [
   { id: 'design', label: '디자인', summary: '화면, 브랜드, 커머스 배너를 만드는 일' },
-  { id: 'sales', label: '영업 · 영업관리', summary: '고객사와 거래처를 맡아 숫자로 설득하는 일' },
+  { id: 'sales', label: '영업관리', summary: '고객사와 거래처를 맡아 숫자로 설득하는 일' },
   { id: 'admin', label: '경영 · 사무', summary: '회사의 돈, 사람, 문서를 규정대로 챙기는 일' },
   { id: 'marketing', label: '마케팅 · 광고', summary: '광고 성과를 확인하고 법 안에서 알리는 일' },
 ]

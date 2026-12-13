@@ -509,8 +509,8 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
 
   sales: {
     id: 'sales',
-    label: '영업 · 영업관리 직군 체험',
-    shortLabel: '영업 · 영업관리',
+    label: '영업관리 직군 체험',
+    shortLabel: '영업관리',
     subtitle: '숫자와 현장 근거를 바탕으로 고객·매장·회사가 모두 남는 해법을 찾는 하루',
     dailyGoal: '말솜씨 대신 CRM 리드·판촉 ROI·마진 결재 양식을 보며 실전 영업 판단을 체험합니다.',
     fitPoints: [
