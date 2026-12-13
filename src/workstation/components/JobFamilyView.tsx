@@ -1,13 +1,14 @@
+import { ArrowRight } from 'lucide-react'
 import { TRACK_LIST } from '@/workstation/data/scenarios'
 import { TRACK_GUIDES } from '@/workstation/data/trackGuide'
 import type { TrackCategory } from '@/workstation/types/simulation'
 
 /** The job families, in the order they are offered. */
 export const JOB_FAMILIES: Array<{ id: TrackCategory; label: string; summary: string }> = [
-  { id: 'design', label: '디자인', summary: 'UX·UI · 브랜드 · 콘텐츠' },
-  { id: 'sales', label: '영업 · 영업관리', summary: 'B2B 솔루션 · 유통/리테일' },
-  { id: 'admin', label: '경영 · 사무', summary: '총무 · 재무 · 인사 · FP&A' },
-  { id: 'marketing', label: '마케팅 · 광고', summary: '브랜드 · CRM · 대행사 · 퍼포먼스' },
+  { id: 'design', label: '디자인', summary: '화면, 브랜드, 커머스 배너를 만드는 일' },
+  { id: 'sales', label: '영업 · 영업관리', summary: '고객사와 거래처를 맡아 숫자로 설득하는 일' },
+  { id: 'admin', label: '경영 · 사무', summary: '회사의 돈, 사람, 문서를 규정대로 챙기는 일' },
+  { id: 'marketing', label: '마케팅 · 광고', summary: '광고 성과를 확인하고 법 안에서 알리는 일' },
 ]
 
 /** A family's sub-roles, easiest first: by tier (입문 → 중급 → 심화), then by expected minutes. */
@@ -27,11 +28,11 @@ interface FamilyCategoryGridProps {
   controlsId: string
 }
 
-/** Top-level category buttons: only the categories appear until one is picked. */
+/** Full-width family rows that shrink horizontally into a rail once one is picked. */
 export function FamilyCategoryGrid({ activeFamily, onSelect, controlsId }: FamilyCategoryGridProps) {
   return (
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="직무 카테고리">
-      {JOB_FAMILIES.map((family) => {
+    <div className="ws-family-list" role="group" aria-label="직무군">
+      {JOB_FAMILIES.map((family, index) => {
         const count = tracksOf(family.id).length
         const isOpen = activeFamily === family.id
         return (
@@ -42,18 +43,26 @@ export function FamilyCategoryGrid({ activeFamily, onSelect, controlsId }: Famil
             aria-expanded={isOpen}
             aria-controls={controlsId}
             onClick={() => onSelect(isOpen ? null : family.id)}
-            className="ws-family-cat"
+            className="ws-family-row"
           >
-            <span className="flex w-full items-center justify-between gap-3">
-              <span className="ws-family-title font-serif-editorial text-[21px] font-bold leading-tight tracking-[-0.02em]">
+            <span className="ws-family-row-num ws-num" aria-hidden="true">
+              0{index + 1}
+            </span>
+            <span className="ws-family-row-main">
+              <span className="ws-family-title ws-family-row-title font-serif-editorial font-bold">
                 {family.label}
               </span>
-              <span className="ws-family-cat-toggle" aria-hidden="true">
-                {isOpen ? '−' : '+'}
+              <span className="ws-family-row-desc">{family.summary}</span>
+            </span>
+            <span className="ws-family-row-tail">
+              <span className="ws-family-row-count tabular-nums">세부 직무 {count}개</span>
+              <span className="ws-family-row-count-short tabular-nums" aria-hidden="true">
+                {count}
+              </span>
+              <span className="ws-family-row-arrow" aria-hidden="true">
+                <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </span>
-            <span className="text-[13px] leading-snug text-[var(--muted)]">{family.summary}</span>
-            <span className="mt-auto pt-2 text-[12px] tabular-nums text-[var(--stone)]">세부 직무 {count}개</span>
           </button>
         )
       })}
