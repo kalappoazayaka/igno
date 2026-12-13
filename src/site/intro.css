@@ -328,6 +328,16 @@ ol {
   gap: 12px;
 }
 
+.menu-foot a {
+  transition: color 180ms ease;
+}
+
+.menu-foot a:hover {
+  color: var(--ivory);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* ==========================================================================
    Section 0: The IGNO logo (#top)
    The hero is the logo and nothing else. On load it draws itself: the stair
@@ -523,24 +533,33 @@ ol {
 .hero-scroll-cue {
   position: absolute;
   left: 50%;
-  bottom: max(24px, calc(16px + env(safe-area-inset-bottom)));
+  bottom: max(92px, calc(84px + env(safe-area-inset-bottom)));
   z-index: 5;
   transform: translateX(-50%);
   font-size: 12px;
+  letter-spacing: 0.02em;
   color: var(--muted);
-  opacity: clamp(0, 1 - var(--hero-p) * 10, 1);
+  opacity: clamp(0, 1 - var(--hero-p) * 14, 1);
   pointer-events: none;
+  animation: hero-cue-in 700ms var(--ease-reveal) 2.15s backwards;
+}
+
+@keyframes hero-cue-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
 }
 
 .hero-scroll-cue::after {
   content: "";
   display: block;
   width: 1px;
-  height: 28px;
+  height: 24px;
   margin: 8px auto 0;
   background: currentColor;
   transform-origin: top;
-  animation: hero-cue 1.8s var(--ease-editorial) infinite;
+  animation: hero-cue 2s var(--ease-editorial) 2.2s infinite;
 }
 
 @keyframes hero-cue {
