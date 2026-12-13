@@ -249,11 +249,11 @@
         </li>
       </ol>
 
-      <!-- Available Tracks Launchpad: full-width family rows that shrink aside to open sub-roles -->
+      <!-- Available Tracks Launchpad: full-width family rows that shrink aside to open a sub-role card slider -->
       <div class="track-launch-band" data-family-picker aria-label="직무군과 세부 직무">
         <div class="track-launch-head">
           <span class="track-launch-eyebrow">직무군 4개 · 세부 직무 13개</span>
-          <span class="track-launch-note">직무군을 누르면 세부 직무가 옆으로 펼쳐집니다</span>
+          <span class="track-launch-note">직무군을 누르면 세부 직무 카드가 옆으로 펼쳐집니다</span>
         </div>
 
         <div class="family-split" data-family-split>
@@ -267,10 +267,8 @@
               aria-controls="family-panel-design"
             >
               <span class="family-row-num" aria-hidden="true">01</span>
-              <span class="family-row-main">
-                <span class="family-row-title">디자인</span>
-                <span class="family-row-desc">화면, 브랜드, 커머스 배너를 만드는 일</span>
-              </span>
+              <span class="family-row-title">디자인</span>
+              <span class="family-row-desc">화면, 브랜드, 커머스 배너를 만드는 일</span>
               <span class="family-row-tail">
                 <span class="family-row-count">세부 직무 3개</span>
                 <span class="family-row-count-short" aria-hidden="true">3</span>
@@ -287,10 +285,8 @@
               aria-controls="family-panel-sales"
             >
               <span class="family-row-num" aria-hidden="true">02</span>
-              <span class="family-row-main">
-                <span class="family-row-title">영업 · 영업관리</span>
-                <span class="family-row-desc">고객사와 거래처를 맡아 숫자로 설득하는 일</span>
-              </span>
+              <span class="family-row-title">영업 · 영업관리</span>
+              <span class="family-row-desc">고객사와 거래처를 맡아 숫자로 설득하는 일</span>
               <span class="family-row-tail">
                 <span class="family-row-count">세부 직무 2개</span>
                 <span class="family-row-count-short" aria-hidden="true">2</span>
@@ -307,10 +303,8 @@
               aria-controls="family-panel-admin"
             >
               <span class="family-row-num" aria-hidden="true">03</span>
-              <span class="family-row-main">
-                <span class="family-row-title">경영 · 사무</span>
-                <span class="family-row-desc">회사의 돈, 사람, 문서를 규정대로 챙기는 일</span>
-              </span>
+              <span class="family-row-title">경영 · 사무</span>
+              <span class="family-row-desc">회사의 돈, 사람, 문서를 규정대로 챙기는 일</span>
               <span class="family-row-tail">
                 <span class="family-row-count">세부 직무 4개</span>
                 <span class="family-row-count-short" aria-hidden="true">4</span>
@@ -327,10 +321,8 @@
               aria-controls="family-panel-marketing"
             >
               <span class="family-row-num" aria-hidden="true">04</span>
-              <span class="family-row-main">
-                <span class="family-row-title">마케팅 · 광고</span>
-                <span class="family-row-desc">광고 성과를 확인하고 법 안에서 알리는 일</span>
-              </span>
+              <span class="family-row-title">마케팅 · 광고</span>
+              <span class="family-row-desc">광고 성과를 확인하고 법 안에서 알리는 일</span>
               <span class="family-row-tail">
                 <span class="family-row-count">세부 직무 4개</span>
                 <span class="family-row-count-short" aria-hidden="true">4</span>
@@ -340,143 +332,216 @@
           </div>
 
           <div class="family-drawer" aria-live="polite">
-            <div class="family-panel glass" id="family-panel-design" data-family="design" data-family-panel="design" hidden>
-              <div class="family-panel-head">
-                <div>
-                  <h3 class="family-panel-title">디자인</h3>
-                  <p class="family-panel-line">화면, 브랜드, 커머스 배너를 만드는 일</p>
+            <div class="family-drawer-inner">
+              <div class="family-panel glass" id="family-panel-design" data-family="design" data-family-panel="design" hidden>
+                <div class="family-panel-head">
+                  <div>
+                    <h3 class="family-panel-title">디자인</h3>
+                    <p class="family-panel-line">화면, 브랜드, 커머스 배너를 만드는 일</p>
+                  </div>
+                  <div class="family-panel-actions">
+                    <div class="role-slider-nav" data-role-nav>
+                      <span class="role-slider-count" data-role-pos aria-live="polite"></span>
+                      <button type="button" class="role-slider-btn" data-role-prev aria-label="이전 세부 직무">←</button>
+                      <button type="button" class="role-slider-btn" data-role-next aria-label="다음 세부 직무">→</button>
+                    </div>
+                    <button type="button" class="family-panel-close" data-family-close aria-label="디자인 세부 직무 닫기">닫기</button>
+                  </div>
                 </div>
-                <button type="button" class="family-panel-close" data-family-close aria-label="디자인 세부 직무 닫기">닫기</button>
+                <ul class="role-slider" data-role-slider data-count="3" tabindex="0" aria-label="디자인 세부 직무">
+                  <li>
+                    <a href="#workstation?track=uiux" class="role-card" data-track-launch="uiux">
+                      <div class="role-card-media"><img src="images/brief-uiux-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">UX·UI 프로덕트 디자인</span>
+                        <span class="role-card-desc">SOLV Pay 온보딩 · A/B · Dev Mode QA</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=brand" class="role-card" data-track-launch="brand">
+                      <div class="role-card-media"><img src="images/brief-brand-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">BX·브랜드 / 그래픽 디자인</span>
+                        <span class="role-card-desc">Atelier NORE 키비주얼 · 인쇄 · PDF/X-4</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=content" class="role-card" data-track-launch="content">
+                      <div class="role-card-media"><img src="images/brief-content-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">콘텐츠 / 커머스 디자인</span>
+                        <span class="role-card-desc">LUMEN WIN26 프로모션 · 5종 매체 납품</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                </ul>
+                <div class="role-slider-dots" data-role-dots aria-hidden="true"></div>
               </div>
-              <ul class="family-panel-roles">
-                <li>
-                  <a href="#workstation?track=uiux" class="family-role" data-track-launch="uiux">
-                    <span class="family-role-title">UX·UI 프로덕트 디자인</span>
-                    <span class="family-role-desc">SOLV Pay 온보딩 · A/B · Dev Mode QA</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=brand" class="family-role" data-track-launch="brand">
-                    <span class="family-role-title">BX·브랜드 / 그래픽 디자인</span>
-                    <span class="family-role-desc">Atelier NORE 키비주얼 · 인쇄 · PDF/X-4</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=content" class="family-role" data-track-launch="content">
-                    <span class="family-role-title">콘텐츠 / 커머스 디자인</span>
-                    <span class="family-role-desc">LUMEN WIN26 프로모션 · 5종 매체 납품</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
 
-            <div class="family-panel glass" id="family-panel-sales" data-family="sales" data-family-panel="sales" hidden>
-              <div class="family-panel-head">
-                <div>
-                  <h3 class="family-panel-title">영업 · 영업관리</h3>
-                  <p class="family-panel-line">고객사와 거래처를 맡아 숫자로 설득하는 일</p>
+              <div class="family-panel glass" id="family-panel-sales" data-family="sales" data-family-panel="sales" hidden>
+                <div class="family-panel-head">
+                  <div>
+                    <h3 class="family-panel-title">영업 · 영업관리</h3>
+                    <p class="family-panel-line">고객사와 거래처를 맡아 숫자로 설득하는 일</p>
+                  </div>
+                  <div class="family-panel-actions">
+                    <div class="role-slider-nav" data-role-nav>
+                      <span class="role-slider-count" data-role-pos aria-live="polite"></span>
+                      <button type="button" class="role-slider-btn" data-role-prev aria-label="이전 세부 직무">←</button>
+                      <button type="button" class="role-slider-btn" data-role-next aria-label="다음 세부 직무">→</button>
+                    </div>
+                    <button type="button" class="family-panel-close" data-family-close aria-label="영업 · 영업관리 세부 직무 닫기">닫기</button>
+                  </div>
                 </div>
-                <button type="button" class="family-panel-close" data-family-close aria-label="영업 · 영업관리 세부 직무 닫기">닫기</button>
+                <ul class="role-slider" data-role-slider data-count="2" tabindex="0" aria-label="영업 · 영업관리 세부 직무">
+                  <li>
+                    <a href="#workstation?track=sales-b2b" class="role-card" data-track-launch="sales-b2b">
+                      <div class="role-card-media"><img src="images/brief-sales-b2b-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">영업 · B2B 솔루션</span>
+                        <span class="role-card-desc">CRM 리드 정제 · 마진율 25% 방어 협상</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=sales-retail" class="role-card" data-track-launch="sales-retail">
+                      <div class="role-card-media"><img src="images/brief-sales-retail-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">영업관리 · 유통/리테일</span>
+                        <span class="role-card-desc">거래처 데이터 정제 · ROI 검증 · 납기 대응</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                </ul>
+                <div class="role-slider-dots" data-role-dots aria-hidden="true"></div>
               </div>
-              <ul class="family-panel-roles">
-                <li>
-                  <a href="#workstation?track=sales-b2b" class="family-role" data-track-launch="sales-b2b">
-                    <span class="family-role-title">영업 · B2B 솔루션</span>
-                    <span class="family-role-desc">CRM 리드 정제 · 마진율 25% 방어 협상</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=sales-retail" class="family-role" data-track-launch="sales-retail">
-                    <span class="family-role-title">영업관리 · 유통/리테일</span>
-                    <span class="family-role-desc">거래처 데이터 정제 · ROI 검증 · 납기 대응</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
 
-            <div class="family-panel glass" id="family-panel-admin" data-family="admin" data-family-panel="admin" hidden>
-              <div class="family-panel-head">
-                <div>
-                  <h3 class="family-panel-title">경영 · 사무</h3>
-                  <p class="family-panel-line">회사의 돈, 사람, 문서를 규정대로 챙기는 일</p>
+              <div class="family-panel glass" id="family-panel-admin" data-family="admin" data-family-panel="admin" hidden>
+                <div class="family-panel-head">
+                  <div>
+                    <h3 class="family-panel-title">경영 · 사무</h3>
+                    <p class="family-panel-line">회사의 돈, 사람, 문서를 규정대로 챙기는 일</p>
+                  </div>
+                  <div class="family-panel-actions">
+                    <div class="role-slider-nav" data-role-nav>
+                      <span class="role-slider-count" data-role-pos aria-live="polite"></span>
+                      <button type="button" class="role-slider-btn" data-role-prev aria-label="이전 세부 직무">←</button>
+                      <button type="button" class="role-slider-btn" data-role-next aria-label="다음 세부 직무">→</button>
+                    </div>
+                    <button type="button" class="family-panel-close" data-family-close aria-label="경영 · 사무 세부 직무 닫기">닫기</button>
+                  </div>
                 </div>
-                <button type="button" class="family-panel-close" data-family-close aria-label="경영 · 사무 세부 직무 닫기">닫기</button>
+                <ul class="role-slider" data-role-slider data-count="4" tabindex="0" aria-label="경영 · 사무 세부 직무">
+                  <li>
+                    <a href="#workstation?track=admin-ga" class="role-card" data-track-launch="admin-ga">
+                      <div class="role-card-media"><img src="images/brief-admin-ga-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">총무 · 사무행정</span>
+                        <span class="role-card-desc">MERIDIAN Trading 법인카드 검수 · 품의 결재선</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=admin-finance" class="role-card" data-track-launch="admin-finance">
+                      <div class="role-card-media"><img src="images/brief-admin-finance-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">재무 · 회계</span>
+                        <span class="role-card-desc">MOSAIC Commerce 증빙 대조 · 1원 단위 대사</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=admin-hr" class="role-card" data-track-launch="admin-hr">
+                      <div class="role-card-media"><img src="images/brief-admin-hr-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">인사 · 급여 · 노무</span>
+                        <span class="role-card-desc">OAKRIDGE Foods 입·퇴사 서류 · 일할계산</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=admin-fpa" class="role-card" data-track-launch="admin-fpa">
+                      <div class="role-card-media"><img src="images/brief-admin-fpa-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">경영기획 · FP&amp;A</span>
+                        <span class="role-card-desc">QUILL Software 계획 대비 실적 · 1페이지 보고</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                </ul>
+                <div class="role-slider-dots" data-role-dots aria-hidden="true"></div>
               </div>
-              <ul class="family-panel-roles">
-                <li>
-                  <a href="#workstation?track=admin-ga" class="family-role" data-track-launch="admin-ga">
-                    <span class="family-role-title">총무 · 사무행정</span>
-                    <span class="family-role-desc">MERIDIAN Trading 법인카드 검수 · 품의 결재선</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=admin-finance" class="family-role" data-track-launch="admin-finance">
-                    <span class="family-role-title">재무 · 회계</span>
-                    <span class="family-role-desc">MOSAIC Commerce 증빙 대조 · 1원 단위 대사</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=admin-hr" class="family-role" data-track-launch="admin-hr">
-                    <span class="family-role-title">인사 · 급여 · 노무</span>
-                    <span class="family-role-desc">OAKRIDGE Foods 입·퇴사 서류 · 일할계산</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=admin-fpa" class="family-role" data-track-launch="admin-fpa">
-                    <span class="family-role-title">경영기획 · FP&amp;A</span>
-                    <span class="family-role-desc">QUILL Software 계획 대비 실적 · 1페이지 보고</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
 
-            <div class="family-panel glass" id="family-panel-marketing" data-family="marketing" data-family-panel="marketing" hidden>
-              <div class="family-panel-head">
-                <div>
-                  <h3 class="family-panel-title">마케팅 · 광고</h3>
-                  <p class="family-panel-line">광고 성과를 확인하고 법 안에서 알리는 일</p>
+              <div class="family-panel glass" id="family-panel-marketing" data-family="marketing" data-family-panel="marketing" hidden>
+                <div class="family-panel-head">
+                  <div>
+                    <h3 class="family-panel-title">마케팅 · 광고</h3>
+                    <p class="family-panel-line">광고 성과를 확인하고 법 안에서 알리는 일</p>
+                  </div>
+                  <div class="family-panel-actions">
+                    <div class="role-slider-nav" data-role-nav>
+                      <span class="role-slider-count" data-role-pos aria-live="polite"></span>
+                      <button type="button" class="role-slider-btn" data-role-prev aria-label="이전 세부 직무">←</button>
+                      <button type="button" class="role-slider-btn" data-role-next aria-label="다음 세부 직무">→</button>
+                    </div>
+                    <button type="button" class="family-panel-close" data-family-close aria-label="마케팅 · 광고 세부 직무 닫기">닫기</button>
+                  </div>
                 </div>
-                <button type="button" class="family-panel-close" data-family-close aria-label="마케팅 · 광고 세부 직무 닫기">닫기</button>
+                <ul class="role-slider" data-role-slider data-count="4" tabindex="0" aria-label="마케팅 · 광고 세부 직무">
+                  <li>
+                    <a href="#workstation?track=mkt-brand" class="role-card" data-track-launch="mkt-brand">
+                      <div class="role-card-media"><img src="images/brief-mkt-brand-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">브랜드 · 콘텐츠</span>
+                        <span class="role-card-desc">광고 카피 법령 검수 · 인플루언서 협찬 표시</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=mkt-crm" class="role-card" data-track-launch="mkt-crm">
+                      <div class="role-card-media"><img src="images/brief-mkt-crm-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">CRM · 라이프사이클</span>
+                        <span class="role-card-desc">발송 대상 정제 · 대조군으로 본 순증 구매</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=mkt-agency" class="role-card" data-track-launch="mkt-agency">
+                      <div class="role-card-media"><img src="images/brief-mkt-agency-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">광고대행사 AE</span>
+                        <span class="role-card-desc">RFP 질의 · 미디어 플랜 · 실집행 정산</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#workstation?track=mkt-performance" class="role-card" data-track-launch="mkt-performance">
+                      <div class="role-card-media"><img src="images/brief-mkt-performance-ref.jpg" alt="" loading="lazy" /></div>
+                      <div class="role-card-body">
+                        <span class="role-card-title">퍼포먼스 · 그로스</span>
+                        <span class="role-card-desc">ROAS 800%의 원인 · UTM 검수 · 주간 보고</span>
+                        <span class="role-card-cta" aria-hidden="true">출근하기 →</span>
+                      </div>
+                    </a>
+                  </li>
+                </ul>
+                <div class="role-slider-dots" data-role-dots aria-hidden="true"></div>
               </div>
-              <ul class="family-panel-roles">
-                <li>
-                  <a href="#workstation?track=mkt-brand" class="family-role" data-track-launch="mkt-brand">
-                    <span class="family-role-title">브랜드 · 콘텐츠</span>
-                    <span class="family-role-desc">광고 카피 법령 검수 · 인플루언서 협찬 표시</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=mkt-crm" class="family-role" data-track-launch="mkt-crm">
-                    <span class="family-role-title">CRM · 라이프사이클</span>
-                    <span class="family-role-desc">발송 대상 정제 · 대조군으로 본 순증 구매</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=mkt-agency" class="family-role" data-track-launch="mkt-agency">
-                    <span class="family-role-title">광고대행사 AE</span>
-                    <span class="family-role-desc">RFP 질의 · 미디어 플랜 · 실집행 정산</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#workstation?track=mkt-performance" class="family-role" data-track-launch="mkt-performance">
-                    <span class="family-role-title">퍼포먼스 · 그로스</span>
-                    <span class="family-role-desc">ROAS 800%의 원인 · UTM 검수 · 주간 보고</span>
-                    <span class="family-role-cta" aria-hidden="true">출근 →</span>
-                  </a>
-                </li>
-              </ul>
             </div>
           </div>
         </div>

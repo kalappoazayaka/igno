@@ -28,7 +28,7 @@ interface FamilyCategoryGridProps {
   controlsId: string
 }
 
-/** Full-width family rows that shrink horizontally into a rail once one is picked. */
+/** Full-width single-line family rows that shrink smoothly into a left rail when one is picked. */
 export function FamilyCategoryGrid({ activeFamily, onSelect, controlsId }: FamilyCategoryGridProps) {
   return (
     <div className="ws-family-list" role="group" aria-label="직무군">
@@ -48,12 +48,10 @@ export function FamilyCategoryGrid({ activeFamily, onSelect, controlsId }: Famil
             <span className="ws-family-row-num ws-num" aria-hidden="true">
               0{index + 1}
             </span>
-            <span className="ws-family-row-main">
-              <span className="ws-family-title ws-family-row-title font-serif-editorial font-bold">
-                {family.label}
-              </span>
-              <span className="ws-family-row-desc">{family.summary}</span>
+            <span className="ws-family-title ws-family-row-title font-serif-editorial font-bold">
+              {family.label}
             </span>
+            <span className="ws-family-row-desc">{family.summary}</span>
             <span className="ws-family-row-tail">
               <span className="ws-family-row-count tabular-nums">세부 직무 {count}개</span>
               <span className="ws-family-row-count-short tabular-nums" aria-hidden="true">

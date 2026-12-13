@@ -221,25 +221,139 @@ export function initIntro() {
   initFamilyPicker()
 }
 
-/* Job family rows full-width first; clicking one shrinks the list aside and opens its sub-roles. */
+/* Job family rows full-width first; clicking one shrinks the list aside and opens a sub-role card slider. */
 function initFamilyPicker() {
   const root = document.querySelector('[data-family-picker]')
   if (!root) return
   const split = root.querySelector('[data-family-split]')
   const triggers = [...root.querySelectorAll('[data-family-trigger]')]
   const panels = [...root.querySelectorAll('[data-family-panel]')]
+  const sliders = new Map()
   let active = null
+  let closeTimer = 0
+
+  // Wire each panel's horizontal sub-role card slider (arrows, dots, visible range, ResizeObserver)
+  panels.forEach((panel) => {
+    const track = panel.querySelector('[data-role-slider]')
+    if (!track) return
+    const nav = panel.querySelector('[data-role-nav]')
+    const prev = panel.querySelector('[data-role-prev]')
+    const next = panel.querySelector('[data-role-next]')
+    const pos = panel.querySelector('[data-role-pos]')
+    const dotsBox = panel.querySelector('[data-role-dots]')
+    let stops = [0]
+
+    const slides = () => [...track.children]
+    const measure = () => {
+      if (panel.hidden || track.clientWidth === 0) return
+      const max = Math.max(0, track.scrollWidth - track.clientWidth)
+      const list = slides()
+      const nextStops = []
+      list.forEach((slide) => {
+        const left = Math.min(Math.max(0, slide.offsetLeft), max)
+        if (!nextStops.some((s) => Math.abs(s - left) < 4)) nextStops.push(left)
+      })
+      stops = nextStops.length ? nextStops : [0]
+      const at = track.scrollLeft
+      const activeIdx = stops.reduce((best, s, i) => (Math.abs(s - at) < Math.abs(stops[best] - at) ? i : best), 0)
+      const overflowing = stops.length > 1
+      if (nav) nav.hidden = !overflowing
+      if (dotsBox) dotsBox.hidden = !overflowing
+      if (prev) prev.disabled = activeIdx <= 0
+      if (next) next.disabled = activeIdx >= stops.length - 1
+
+      const shown = list
+        .map((slide, i) => ({ i, left: slide.offsetLeft - at, right: slide.offsetLeft - at + slide.offsetWidth }))
+        .filter((s) => s.left >= -6 && s.right <= track.clientWidth + 6)
+        .map((s) => s.i)
+      if (pos && shown.length) {
+        const first = shown[0] + 1
+        const last = shown[shown.length - 1] + 1
+        pos.textContent = first === last ? `${first} / ${list.length}` : `${first}–${last} / ${list.length}`
+      }
+      if (dotsBox && overflowing) {
+        if (dotsBox.children.length !== stops.length) {
+          dotsBox.innerHTML = stops
+            .map((_, i) => `<button type="button" aria-label="${i + 1}번째 카드로 이동"></button>`)
+            .join('')
+          ;[...dotsBox.children].forEach((dot, i) => {
+            dot.addEventListener('click', () => goStop(i))
+          })
+        }
+        ;[...dotsBox.children].forEach((dot, i) => dot.classList.toggle('is-active', i === activeIdx))
+      }
+    }
+
+    const goStop = (i) => {
+      const clamped = Math.max(0, Math.min(stops.length - 1, i))
+      track.scrollTo({ left: stops[clamped], behavior: 'smooth' })
+    }
+
+    prev?.addEventListener('click', () => {
+      const at = track.scrollLeft
+      const cur = stops.reduce((best, s, i) => (Math.abs(s - at) < Math.abs(stops[best] - at) ? i : best), 0)
+      goStop(cur - 1)
+    })
+    next?.addEventListener('click', () => {
+      const at = track.scrollLeft
+      const cur = stops.reduce((best, s, i) => (Math.abs(s - at) < Math.abs(stops[best] - at) ? i : best), 0)
+      goStop(cur + 1)
+    })
+    track.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      const at = track.scrollLeft
+      const cur = stops.reduce((best, s, i) => (Math.abs(s - at) < Math.abs(stops[best] - at) ? i : best), 0)
+      goStop(cur + (e.key === 'ArrowRight' ? 1 : -1))
+    })
+
+    let frame = 0
+    track.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(measure)
+      },
+      { passive: true },
+    )
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(measure)
+      ro.observe(track)
+    } else {
+      window.addEventListener('resize', measure)
+    }
+    sliders.set(panel.dataset.familyPanel, {
+      reset: () => {
+        track.scrollTo({ left: 0, behavior: 'auto' })
+        requestAnimationFrame(measure)
+      },
+    })
+  })
 
   const setActive = (family) => {
+    window.clearTimeout(closeTimer)
     active = family
-    split?.classList.toggle('is-open', Boolean(active))
     triggers.forEach((btn) => {
       const open = btn.dataset.familyTrigger === active
       btn.setAttribute('aria-expanded', String(open))
     })
-    panels.forEach((panel) => {
-      panel.hidden = panel.dataset.familyPanel !== active
-    })
+
+    if (active) {
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.familyPanel !== active
+      })
+      split?.classList.add('is-open')
+      sliders.get(active)?.reset()
+    } else {
+      // Keep the closing panel mounted while the drawer fades out & collapses smoothly
+      split?.classList.remove('is-open')
+      closeTimer = window.setTimeout(() => {
+        if (active) return
+        panels.forEach((panel) => {
+          panel.hidden = true
+        })
+      }, 390)
+    }
   }
 
   triggers.forEach((btn) => {
