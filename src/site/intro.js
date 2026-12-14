@@ -219,6 +219,42 @@ export function initIntro() {
   }
 
   initFamilySlider()
+  initTopbar(hero)
+}
+
+/* Top bar: Seoul's time beside the wordmark, light ink while it sits over the hero's ink
+   or the closing footer, and a frosted band once the page scrolls under it. */
+function initTopbar(hero) {
+  const topbar = document.getElementById('topbar')
+  const clock = document.querySelector('[data-seoul-clock]')
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false })
+    const tick = () => {
+      clock.textContent = fmt.format(new Date())
+    }
+    tick()
+    setInterval(tick, 20000)
+  }
+  if (!topbar) return
+  const footer = document.getElementById('contact')
+  let queued = false
+  const update = () => {
+    queued = false
+    const y = topbar.offsetHeight / 2
+    const overHero = hero && hero.classList.contains('is-inked') && hero.getBoundingClientRect().bottom > y
+    const overFooter = footer && footer.getBoundingClientRect().top < y
+    const pastHero = !hero || hero.getBoundingClientRect().bottom <= y
+    topbar.classList.toggle('is-on-ink', Boolean(overHero || overFooter))
+    topbar.classList.toggle('is-over-page', Boolean(pastHero && !overFooter))
+  }
+  const queue = () => {
+    if (queued) return
+    queued = true
+    requestAnimationFrame(update)
+  }
+  window.addEventListener('scroll', queue, { passive: true })
+  window.addEventListener('resize', queue)
+  update()
 }
 
 /* Job families in a sideways card slider: arrows, dots for the positions it can rest at,

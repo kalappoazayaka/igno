@@ -11,6 +11,21 @@
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  box-shadow: none;
+  transition: color 240ms ease, background-color 240ms ease, box-shadow 240ms ease;
+}
+
+/* Past the hero the sections scroll under the bar: a frosted band with a hairline keeps the
+   wordmark, clock and section links readable (intro.js sets .is-over-page). */
+.topbar.is-over-page {
+  background: rgba(253, 251, 247, 0.84);
+  box-shadow: 0 1px 0 rgba(20, 20, 20, 0.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.topbar.is-over-page .topbar-menu {
+  box-shadow: none;
 }
 
 .topbar-menu {
@@ -126,6 +141,7 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
   .value-item.active,
+  .topbar.is-over-page,
   .topbar-menu,
   .floating-theme-pill {
     background: var(--ivory);
@@ -138,6 +154,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .glass,
+  .topbar.is-over-page,
   .topbar-menu,
   .floating-theme-pill {
     background: var(--ivory);

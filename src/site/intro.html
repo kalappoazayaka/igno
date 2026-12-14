@@ -1,5 +1,15 @@
-  <!-- Minimal Top Bar: Menu Button Only -->
+  <!-- Top bar: wordmark and Seoul time on the left, numbered sections and the menu on the right -->
   <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <a href="#top" class="topbar-brand" aria-label="IGNO 처음으로">IGNO</a>
+      <span class="topbar-clock" aria-label="서울 현재 시각"><time data-seoul-clock>09:00</time> 서울</span>
+    </div>
+    <nav class="topbar-nav" aria-label="주요 섹션">
+      <a href="#manifesto"><span>1.</span>소개</a>
+      <a href="#demo"><span>2.</span>직무</a>
+      <a href="#principles"><span>3.</span>평가</a>
+      <a href="#adoption"><span>4.</span>도입</a>
+    </nav>
     <button type="button" class="topbar-menu" id="menuOpenBtn" aria-label="전체 목차 열기" aria-expanded="false">
       <span aria-hidden="true"></span>
       <span aria-hidden="true"></span>
@@ -112,10 +122,16 @@
         </h1>
       </div>
       <!-- The portal's ink, opening from the logo's disc to the whole screen -->
-          <p class="hero-scroll-copy" data-split="scroll">
-        <span class="hero-scroll-line">입사 전,</span>
-        <span class="hero-scroll-line"><em>미리 겪어 보는 첫 출근.</em></span>
+      <!-- On the ink: the line split to the two edges, a short note between them -->
+      <p class="hero-scroll-copy" data-split="scroll">
+        <span class="hero-half hero-half--left"><span class="hero-thin">입사 전,</span> <span class="hero-bold">첫 출근을</span></span>
+        <span class="hero-half hero-half--right"><span class="hero-thin">미리</span> <span class="hero-bold">겪어 봅니다</span></span>
       </p>
+      <p class="hero-note">결과물 대신<br />일하는 과정을 남깁니다.</p>
+      <a href="#demo" class="hero-works">
+        <span class="hero-works-label">직무 트랙 13개 <span aria-hidden="true">→</span></span>
+        <img src="images/brief-content-ref.jpg" alt="" width="160" height="90" loading="lazy" />
+      </a>
       <span class="hero-scroll-cue" aria-hidden="true">스크롤</span>
       </div>
     </section>
@@ -252,7 +268,10 @@
       <!-- Available Tracks Launchpad -->
       <div class="track-launch-band" aria-label="직무군과 세부 직무">
         <div class="track-launch-head">
-          <span class="track-launch-eyebrow">직무군 4개 · 세부 직무 13개</span>
+          <div class="track-launch-heading">
+            <h3 class="track-launch-title">직무 트랙<sup>(13)</sup></h3>
+            <p class="track-launch-eyebrow">직무군 4개에서 골라 바로 출근합니다</p>
+          </div>
           <div class="family-slider-nav">
             <span class="family-slider-count" aria-live="polite"><span data-family-pos>1</span> / 4</span>
             <button type="button" class="family-slider-btn" data-family-prev aria-label="이전 직무군">←</button>

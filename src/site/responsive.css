@@ -225,12 +225,53 @@ html {
     display: none;
   }
 
+  .topbar-nav {
+    display: none;
+  }
+
   .hero-word {
     font-size: clamp(36px, 11vw, 52px);
   }
 
-  .hero-scroll-copy {
-    font-size: clamp(26px, 7.6vw, 40px);
+  /* Phones: the two halves stack in the middle, each on one line, the note under them */
+  .hero-half {
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 0.28em;
+    text-align: center;
+  }
+
+  .hero-half--left {
+    top: 36%;
+  }
+
+  .hero-half--right {
+    top: calc(36% + 1.1em + clamp(40px, 12vw, 56px));
+  }
+
+  .hero-thin {
+    font-size: clamp(30px, 9vw, 44px);
+  }
+
+  .hero-bold {
+    font-size: clamp(36px, 11vw, 56px);
+  }
+
+  .hero-note {
+    top: 58%;
+  }
+
+  .hero-works {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .hero-works img {
+    width: 120px;
+    height: 68px;
   }
 
   /* ---- Manifesto ---- */
@@ -546,6 +587,8 @@ html {
 
   .hero-scroll-copy,
   .hero-scroll-cue,
+  .hero-note,
+  .hero-works,
   .hero-portal {
     display: none;
   }

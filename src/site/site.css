@@ -267,16 +267,40 @@
 .track-launch-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 8px 20px;
-  margin-bottom: 24px;
+  gap: 16px 20px;
+  margin-bottom: 32px;
+}
+
+/* "직무 트랙(13)": a serif title with its count set small and high beside it */
+.track-launch-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--charcoal);
+}
+
+.track-launch-title sup {
+  margin-left: 6px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: top;
+  position: relative;
+  top: 0.4em;
+  font-variant-numeric: tabular-nums;
 }
 
 .track-launch-eyebrow {
+  margin: 12px 0 0;
   font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
 }
