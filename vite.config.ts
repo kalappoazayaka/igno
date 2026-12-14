@@ -26,11 +26,13 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      serverOnlyGuard(),
     ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
-        // Code shared with the Supabase Edge Function (tracks, grading, prompts)
+        // Code shared with the Supabase Edge Function (tracks, types, the workday clock); the
+        // grader, prompts and answer keys there are server-only (serverOnlyGuard below)
         '@shared': path.resolve(__dirname, './supabase/functions/_shared'),
       },
     },
@@ -49,6 +51,37 @@ react(),
     },
   }
 })
+
+/**
+ * Keeps the answer keys out of the page. The shared folder also holds what only igno-workday
+ * may run: any *.server.ts file (answer keys, row diagnoses, exam scoring), the grader and the
+ * AI prompts, which read them. The build fails the moment page code imports one, directly or
+ * through another shared file.
+ */
+function serverOnlyGuard(): Plugin {
+  const shared = path.resolve(__dirname, 'supabase/functions/_shared') + path.sep
+  const serverOnly = (id: string) => {
+    const file = id.split('?')[0] ?? id
+    if (!file.startsWith(shared)) return false
+    const name = path.basename(file)
+    return name.endsWith('.server.ts') || name === 'grading.ts' || name === 'prompts.ts'
+  }
+  return {
+    name: 'igno-server-only-guard',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (!importer) return null
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
+      if (resolved && serverOnly(resolved.id)) {
+        this.error(
+          `${path.relative(__dirname, resolved.id)} is server-only (answer keys and grading stay in igno-workday); ` +
+            `imported from ${path.relative(__dirname, importer)}`,
+        )
+      }
+      return null
+    },
+  }
+}
 
 type FigmaSiteConfiguration = {
   title?: string

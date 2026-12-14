@@ -1,5 +1,6 @@
 import { TASK_DIFFICULTY_CONTENT, taskForDifficulty } from './taskDifficulty.ts'
 import { gradeSubmission, keyTerms, optionQuality } from './grading.ts'
+import { easyRemovedOptionId } from './answerKeys.server.ts'
 import { DESIGNER_TRACKS } from './scenarios.ts'
 import type { TaskScenario, TrackCategory } from './types.ts'
 
@@ -34,7 +35,7 @@ Deno.test('normal leaves the task as it is', () => {
 
 Deno.test('easy adds steps and takes out one trap only where another trap remains', () => {
   for (const { task } of ALL) {
-    const easy = taskForDifficulty(task, 'easy')
+    const easy = taskForDifficulty(task, 'easy', easyRemovedOptionId(task))
     assert(easy.difficultyGuide?.mode === 'easy' && easy.difficultyGuide.steps?.length === 3, task.id)
     assert(easy.constraints.length === task.constraints.length, `${task.id}: easy keeps the conditions`)
     const avoidBefore = task.options.filter((o) => optionQuality(o.id) === 'avoid').length
@@ -82,7 +83,7 @@ Deno.test('the hard condition counts in grading', () => {
 
 Deno.test('a choice easy took out cannot be sent back in', () => {
   const task = DESIGNER_TRACKS['admin-finance'].tasks.find((t) => t.id === 'admin-finance-02')!
-  const easy = taskForDifficulty(task, 'easy')
+  const easy = taskForDifficulty(task, 'easy', easyRemovedOptionId(task))
   const removed = easy.difficultyGuide?.removedOptionId
   assert(removed, 'admin-finance-02 has two traps, so one goes')
   const g = gradeSubmission(

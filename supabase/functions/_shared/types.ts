@@ -1,3 +1,5 @@
+import type { SalesTableHelpers } from './salesData.ts'
+
 export type TrackId =
   | 'uiux'
   | 'brand'
@@ -28,13 +30,29 @@ export type AppView = 'onboarding' | 'experience' | 'exam' | 'workspace' | 'logs
 
 export type CompetencyLevel = 1 | 2 | 3 | 4
 
+/** An exam question as the page shows it; its answer stays on the server (answerKeys.server.ts). */
 export interface EntranceExamQuestion {
   id: string
   skillTag: string
   prompt: string
   choices: string[]
+}
+
+/** What the server says once a question is answered (POST exam/answer). */
+export interface EntranceExamFeedback {
+  questionIndex: number
+  selectedIndex: number
+  isCorrect: boolean
   correctIndex: number
   explanation: string
+}
+
+/** The server's reply to one exam answer: the attempt it is recorded on, and the full result
+ *  once the last question is answered. */
+export interface EntranceExamAnswerReply {
+  attemptId: string
+  feedback: EntranceExamFeedback
+  result: EntranceExamResult | null
 }
 
 export interface EntranceExamAnswerRecord {
@@ -117,11 +135,11 @@ export interface AuditTable {
   note?: string
 }
 
-/** One figure the candidate works out and types in (가산세, 일할계산, 차이 금액…). */
+/** One figure the candidate works out and types in (가산세, 일할계산, 차이 금액…). The figure
+ *  it should come to is on the server (answerKeys.server.ts NUMERIC_KEYS). */
 export interface NumericInputConfig {
   label: string
   unit: string
-  expected: number
   /** How far the answer may be from the expected figure: 0 for 1원 단위 amounts. */
   tolerance: number
   /** The formula, shown under the input and on the result card. */
@@ -140,11 +158,16 @@ export interface SalesTaskConfig {
   /** inputMode 'numeric': the figure to work out. */
   numericInput?: NumericInputConfig
   targetLabel?: string
-  groundTruthTargetIds?: string[]
+  /** select-targets on the sales CSVs: how many rows the brief asks for (the rows themselves
+   *  are on the server, answerKeys.server.ts TARGET_KEYS). */
+  targetCount?: number
   defaultQuotePrice?: number
   defaultCost?: number
+  /** quote-margin: the list price the quote is cut from; a proposal must lie between the cost
+   *  and this. */
+  listPrice?: number
   targetMarginPct?: number
-  expectedNetRoiPct?: number
+  /** promo-roi: the window the ROI must fall in (the figure itself is on the server). */
   roiTolerancePct?: number
 }
 
@@ -252,9 +275,20 @@ export interface LeadReview {
   reviewedAt: string
 }
 
+/**
+ * The figures the rules checked. Fields that give the answer away (the rows to pick, the
+ * figure a task works out to) are filled in only on a passing submission; a REVISE carries
+ * counts and pass marks only (redactSalesEval in grading.ts), so resubmitting cannot copy them.
+ */
 export interface SalesQuantitativeEval {
   targetAccuracyPct?: number
   selectedTargetIds?: string[]
+  /** How many of the selected rows are right, how many right rows were left out, how many
+   *  selected rows are wrong: always present on select-targets. */
+  targetHitCount?: number
+  targetMissedCount?: number
+  targetFalsePositiveCount?: number
+  /** PASS only. */
   groundTruthTargetIds?: string[]
   targetHits?: string[]
   targetMissed?: string[]
@@ -265,9 +299,10 @@ export interface SalesQuantitativeEval {
   proposedPrice?: number
   discountRate?: number
   submittedRoiPct?: number
+  /** PASS only. */
   expectedRoiPct?: number
   roiPassed?: boolean
-  /** inputMode 'numeric': what was typed, what is right and whether it is within tolerance. */
+  /** inputMode 'numeric': what was typed, what is right (PASS only) and whether it is within tolerance. */
   numericValue?: number
   expectedValue?: number
   numericUnit?: string
@@ -406,6 +441,10 @@ export interface SimulationSession {
   igniumReport: IgniumReport | null
   examResult?: EntranceExamResult | null
   gamification?: GamificationState
+  /** 쉬움: the trap option taken out of each task, as the server decided it. */
+  removedOptionIds?: Record<string, string>
+  /** The sales tables' marked-up views, when the server sends them (not at 어려움). */
+  salesHelpers?: SalesTableHelpers | null
 }
 
 /* ---------- Workday API (igno-workday Edge Function) ----------
@@ -436,6 +475,10 @@ export interface WorkdayState {
   chat: Record<string, ChatMessage[]>
   gamification: GamificationState
   certificate: IgniumReport | null
+  /** 쉬움: the trap option the server took out of each task (the page shapes tasks the same way). */
+  removedOptionIds?: Record<string, string>
+  /** The sales tables' marked-up views (diagnoses, cleaned figures); none at 어려움 or on other tracks. */
+  salesHelpers?: SalesTableHelpers | null
 }
 
 export interface WorkdaySubmitAnswer {

@@ -16,43 +16,56 @@ import {
   ENTRANCE_EXAMS,
   LEVEL_LIST,
   createInitialGamification,
-  evaluateEntranceExam,
   getLevelProfile,
 } from '@/workstation/data/entranceExam'
-import type { DesignerTrack, EntranceExamResult } from '@/workstation/types/simulation'
+import { type WorkdayOwner, answerExam } from '@/workstation/services/api'
+import type { DesignerTrack, EntranceExamFeedback, EntranceExamResult } from '@/workstation/types/simulation'
 
 interface EntranceExamViewProps {
   candidateName: string
   track: DesignerTrack
+  /** Whose sign-in records the answers (the same one the workday will start on). */
+  owner: WorkdayOwner
   onBackToOnboarding: () => void
-  onCompleteExam: (result: EntranceExamResult) => void
+  onCompleteExam: (result: EntranceExamResult, attemptId: string) => void
 }
 
+/**
+ * The entrance exam. The page has the questions only: each answer goes to the server
+ * (exam/answer), which records it and says which choice was right and why. The result the
+ * workday starts with is the one the server worked out.
+ */
 export function EntranceExamView({
   candidateName,
   track,
+  owner,
   onBackToOnboarding,
   onCompleteExam,
 }: EntranceExamViewProps) {
   const questions = ENTRANCE_EXAMS[track.id]
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [selectedAnswers, setSelectedAnswers] = useState<number[]>(() => Array(questions.length).fill(-1))
+  const [feedback, setFeedback] = useState<Array<EntranceExamFeedback | null>>(() => Array(questions.length).fill(null))
+  const [attemptId, setAttemptId] = useState<string | null>(null)
+  const [serverResult, setServerResult] = useState<EntranceExamResult | null>(null)
+  const [pendingChoice, setPendingChoice] = useState<number | null>(null)
+  const [answerError, setAnswerError] = useState<string | null>(null)
   const [result, setResult] = useState<EntranceExamResult | null>(null)
   const [showReviewList, setShowReviewList] = useState(false)
 
   const currentQuestion = questions[currentIndex]
-  const currentSelected = selectedAnswers[currentIndex] ?? -1
-  const hasAnsweredCurrent = currentSelected !== -1
-  const isCurrentCorrect = hasAnsweredCurrent && currentSelected === currentQuestion.correctIndex
+  const currentFeedback = feedback[currentIndex]
+  const currentSelected = currentFeedback?.selectedIndex ?? pendingChoice ?? -1
+  const hasAnsweredCurrent = Boolean(currentFeedback)
+  const isCurrentCorrect = Boolean(currentFeedback?.isCorrect)
 
   // Live streak & score calculation while solving
   let liveCorrect = 0
   let liveStreak = 0
   let liveMaxStreak = 0
   for (let i = 0; i <= currentIndex; i++) {
-    const ans = selectedAnswers[i]
-    if (ans !== -1) {
-      if (ans === questions[i].correctIndex) {
+    const f = feedback[i]
+    if (f) {
+      if (f.isCorrect) {
         liveCorrect += 1
         liveStreak += 1
         if (liveStreak > liveMaxStreak) liveMaxStreak = liveStreak
@@ -63,26 +76,41 @@ export function EntranceExamView({
   }
   const liveXpEstimate = liveCorrect * 30 + (liveMaxStreak >= 3 ? (liveMaxStreak - 2) * 15 : 0)
 
-  const handleSelectChoice = (choiceIdx: number) => {
-    if (hasAnsweredCurrent) return
-    setSelectedAnswers((prev) => {
-      const next = [...prev]
-      next[currentIndex] = choiceIdx
-      return next
-    })
+  const handleSelectChoice = async (choiceIdx: number) => {
+    if (hasAnsweredCurrent || pendingChoice !== null) return
+    const index = currentIndex
+    setPendingChoice(choiceIdx)
+    setAnswerError(null)
+    try {
+      const reply = await answerExam({ owner, trackId: track.id, attemptId, questionIndex: index, choice: choiceIdx })
+      setAttemptId(reply.attemptId)
+      setFeedback((prev) => {
+        const next = [...prev]
+        next[index] = reply.feedback
+        return next
+      })
+      if (reply.result) setServerResult(reply.result)
+    } catch (err) {
+      setAnswerError(err instanceof Error ? err.message : '답안을 보내지 못했어요. 다시 골라 주세요.')
+    } finally {
+      setPendingChoice(null)
+    }
   }
 
   const handleNext = () => {
     if (!hasAnsweredCurrent) return
     if (currentIndex + 1 < questions.length) {
       setCurrentIndex((prev) => prev + 1)
-    } else {
-      setResult(evaluateEntranceExam(track.id, selectedAnswers))
+    } else if (serverResult) {
+      setResult(serverResult)
     }
   }
 
   const handleRetake = () => {
-    setSelectedAnswers(Array(questions.length).fill(-1))
+    setFeedback(Array(questions.length).fill(null))
+    setAttemptId(null)
+    setServerResult(null)
+    setAnswerError(null)
     setCurrentIndex(0)
     setResult(null)
     setShowReviewList(false)
@@ -228,6 +256,7 @@ export function EntranceExamView({
               <ol className="border-t border-[var(--border)]">
                 {questions.map((q, idx) => {
                   const ans = result.answers[idx]
+                  const f = feedback[idx]
                   return (
                     <li key={q.id} className="grid grid-cols-[32px_1fr] gap-3 border-b border-[var(--border)] py-5">
                       <span className="ws-num text-[20px] leading-none text-[var(--muted)]">{idx + 1}</span>
@@ -237,8 +266,12 @@ export function EntranceExamView({
                           <StatusChip status={ans?.isCorrect ? 'PASS' : 'REVISE'} label={ans?.isCorrect ? '정답' : '오답'} />
                         </div>
                         <p className="mt-2 text-[14px] font-medium leading-relaxed text-[var(--charcoal)]"><GlossaryText text={q.prompt} /></p>
-                        <p className="mt-2 text-[13px] text-[var(--graphite)]">정답 · {q.choices[q.correctIndex]}</p>
-                        <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]"><GlossaryText text={q.explanation} /></p>
+                        {f && (
+                          <>
+                            <p className="mt-2 text-[13px] text-[var(--graphite)]">정답 · {q.choices[f.correctIndex]}</p>
+                            <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]"><GlossaryText text={f.explanation} /></p>
+                          </>
+                        )}
                       </div>
                     </li>
                   )
@@ -255,7 +288,7 @@ export function EntranceExamView({
               </button>
               <button
                 type="button"
-                onClick={() => onCompleteExam(result)}
+                onClick={() => attemptId && onCompleteExam(result, attemptId)}
                 className="igno-btn igno-btn--primary w-full sm:w-auto"
               >
                 <span>09:00 출근하기</span>
@@ -304,9 +337,8 @@ export function EntranceExamView({
 
         <div className="mt-5 grid grid-cols-5 gap-1.5" aria-hidden="true">
           {questions.map((q, idx) => {
-            const ans = selectedAnswers[idx]
-            const done = ans !== -1
-            const ok = done && ans === q.correctIndex
+            const done = Boolean(feedback[idx])
+            const ok = Boolean(feedback[idx]?.isCorrect)
             const isCurr = idx === currentIndex
             return (
               <div
@@ -335,7 +367,7 @@ export function EntranceExamView({
           <div className="mt-8 space-y-2.5">
             {currentQuestion.choices.map((choice, cIdx) => {
               const isPicked = currentSelected === cIdx
-              const isCorrectChoice = cIdx === currentQuestion.correctIndex
+              const isCorrectChoice = cIdx === currentFeedback?.correctIndex
 
               let stateClass = ''
               if (hasAnsweredCurrent) {
@@ -348,9 +380,10 @@ export function EntranceExamView({
                 <button
                   key={cIdx}
                   type="button"
-                  disabled={hasAnsweredCurrent}
-                  onClick={() => handleSelectChoice(cIdx)}
-                  className={`ws-choice items-center ${stateClass}`}
+                  disabled={hasAnsweredCurrent || pendingChoice !== null}
+                  aria-busy={pendingChoice === cIdx}
+                  onClick={() => void handleSelectChoice(cIdx)}
+                  className={`ws-choice items-center ${stateClass} ${pendingChoice === cIdx ? '!border-[var(--charcoal)]' : ''}`}
                 >
                   <span
                     className={`ws-num flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[16px] ${
@@ -382,19 +415,24 @@ export function EntranceExamView({
               >
                 {isCurrentCorrect
                   ? '맞았어요. +30 XP'
-                  : `아쉬워요. 정답은 ${currentQuestion.correctIndex + 1}번입니다.`}
+                  : `아쉬워요. 정답은 ${(currentFeedback?.correctIndex ?? 0) + 1}번입니다.`}
                 {liveStreak >= 3 && isCurrentCorrect && (
                   <span className="ml-2 text-[var(--pending)]">연속 정답 보너스 +15 XP</span>
                 )}
               </div>
-              <p className="ws-prose mt-2"><GlossaryText text={currentQuestion.explanation} /></p>
+              <p className="ws-prose mt-2"><GlossaryText text={currentFeedback?.explanation ?? ''} /></p>
             </div>
+          )}
+          {answerError && (
+            <p className="mt-6 text-[13px] text-[var(--revise)]" role="alert">
+              {answerError}
+            </p>
           )}
 
           <div className="mt-10 flex justify-end">
             <button
               type="button"
-              disabled={!hasAnsweredCurrent}
+              disabled={!hasAnsweredCurrent || (currentIndex + 1 >= questions.length && !serverResult)}
               onClick={handleNext}
               className="igno-btn igno-btn--primary w-full sm:w-auto"
             >

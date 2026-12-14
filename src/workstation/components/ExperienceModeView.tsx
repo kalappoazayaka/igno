@@ -103,7 +103,7 @@ function IgniumSampleCard({ sample }: { sample: ExperienceIgniumSample }) {
   return (
     <div className="space-y-3 border-t border-[var(--border)] pt-6">
       <div>
-        <span className="igno-overline">60분 실제 과제 수료 예시</span>
+        <span className="igno-overline">실제 과제 수료 예시</span>
         <h3 className="font-serif-editorial mt-1 text-[19px] font-bold text-[var(--charcoal)]">
           실제 과제를 마치면 이런 IGNIUM 인증서를 받아요
         </h3>
@@ -477,7 +477,7 @@ export function ExperienceModeView({
                 <div>
                   <span className="igno-overline">내 판단 성향 해석</span>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]">
-                    오늘 고른 선택이 어떤 업무 습관을 뜻하는지, 실제 60분 과제와는 어떻게 이어지는지 정리했어요.
+                    오늘 고른 선택이 어떤 업무 습관을 뜻하는지, 실제 과제와는 어떻게 이어지는지 정리했어요.
                   </p>
                 </div>
 

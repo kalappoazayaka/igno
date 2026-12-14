@@ -19,16 +19,18 @@ import {
 } from './levels.ts'
 import { calculateMarginPct, gradeTargetSelection } from './salesData.ts'
 import { createInitialGamification } from './entranceExam.ts'
-import { ADMIN_OPTION_QUALITY } from './adminTracks.ts'
-import { MARKETING_OPTION_QUALITY } from './marketingTracks.ts'
+import { NUMERIC_KEYS, ROI_KEYS, TARGET_KEYS, optionQuality } from './answerKeys.server.ts'
+
+// The option ratings live with the other answer keys; re-exported for the tests and prompts
+export { OPTION_QUALITY, optionQuality, type OptionQuality } from './answerKeys.server.ts'
 
 /*
  * Grading: numbers by code, words by AI.
  *
  * The verdict (PASS / REVISE), the four competency scores and the sales figures are all
  * decided here, by fixed rules over what the candidate submitted. The AI only writes the
- * feedback text around a verdict it cannot change. The Edge Function is the only caller
- * whose result counts; the page may use the same functions to preview, never to decide.
+ * feedback text around a verdict it cannot change. SERVER ONLY: this file reads the answer
+ * keys (answerKeys.server.ts), so the page never imports it (vite.config.ts refuses).
  */
 
 /* ---------- What a submission carries ---------- */
@@ -71,48 +73,6 @@ export interface GradingResult {
   level: CompetencyLevel
   /** The pass line the verdict was decided against (absent on older records: 'normal'). */
   difficulty?: DifficultyMode
-}
-
-/* ---------- Decision options ----------
- * Each option is the recommended move (best), a defensible but weaker one (ok) or a known
- * anti-pattern (avoid: guessing instead of asking, passing the decision on, breaking specs).
- */
-export type OptionQuality = 'best' | 'ok' | 'avoid'
-
-export const OPTION_QUALITY: Record<string, OptionQuality> = {
-  // UI/UX
-  'ux1-a': 'best', 'ux1-b': 'best', 'ux1-c': 'avoid',
-  'ux2-a': 'best', 'ux2-b': 'ok', 'ux2-c': 'avoid',
-  'ux3-a': 'best', 'ux3-b': 'avoid', 'ux3-c': 'avoid',
-  'ux4-a': 'best', 'ux4-b': 'avoid',
-  // Brand
-  'br1-a': 'best', 'br1-b': 'best', 'br1-c': 'avoid',
-  'br2-a': 'best', 'br2-b': 'ok', 'br2-c': 'avoid',
-  'br3-a': 'best', 'br3-b': 'avoid', 'br3-c': 'avoid',
-  'br4-a': 'best', 'br4-b': 'avoid',
-  // Content
-  'ct1-a': 'best', 'ct1-b': 'best', 'ct1-c': 'avoid',
-  'ct2-a': 'best', 'ct2-b': 'ok', 'ct2-c': 'avoid',
-  'ct3-a': 'best', 'ct3-b': 'avoid', 'ct3-c': 'avoid',
-  'ct4-a': 'best', 'ct4-b': 'avoid',
-  // Sales B2B
-  'sb1-a': 'best', 'sb1-b': 'avoid', 'sb1-c': 'best',
-  'sb2-a': 'best', 'sb2-b': 'avoid', 'sb2-c': 'avoid',
-  'sb3-a': 'best', 'sb3-b': 'avoid', 'sb3-c': 'avoid',
-  'sb4-a': 'best', 'sb4-b': 'avoid',
-  // Sales retail
-  'sr1-a': 'best', 'sr1-b': 'avoid', 'sr1-c': 'best',
-  'sr2-a': 'best', 'sr2-b': 'avoid', 'sr2-c': 'avoid',
-  'sr3-a': 'best', 'sr3-b': 'avoid', 'sr3-c': 'avoid',
-  'sr4-a': 'best', 'sr4-b': 'avoid',
-  // 경영·사무
-  ...ADMIN_OPTION_QUALITY,
-  // 마케팅·광고
-  ...MARKETING_OPTION_QUALITY,
-}
-
-export function optionQuality(optionId: string): OptionQuality {
-  return OPTION_QUALITY[optionId] ?? 'ok'
 }
 
 /* ---------- Keyword coverage ----------
@@ -222,6 +182,18 @@ const CHALLENGE_HIT = 0.3
 
 /* ---------- Sales figures, from the raw inputs ---------- */
 
+/** quote-margin: the list price a quote is cut from when the task names none (8,000만 원). */
+export const DEFAULT_LIST_PRICE = 80_000_000
+
+/**
+ * Where a quote may lie: above the cost (below it the deal loses money and the margin formula
+ * stops meaning anything) and at most the list price (a quote is a discount from it).
+ */
+export function quoteRange(task: Pick<TaskScenario, 'salesConfig'>): { min: number; max: number } {
+  const cfg = task.salesConfig
+  return { min: cfg?.defaultCost ?? 52_000_000, max: cfg?.listPrice ?? DEFAULT_LIST_PRICE }
+}
+
 export function computeSalesEval(
   task: TaskScenario,
   level: CompetencyLevel,
@@ -233,31 +205,35 @@ export function computeSalesEval(
   const levelProfile = getLevelProfile(level)
   const rules = getPassRules(level, mode)
 
-  if (cfg.inputMode === 'select-targets' && cfg.groundTruthTargetIds) {
+  const truth = TARGET_KEYS[task.id]
+  if (cfg.inputMode === 'select-targets' && truth) {
     const selectedIds = (input.selectedTargetIds ?? []).filter((id) => typeof id === 'string').slice(0, 50)
-    const graded = gradeTargetSelection(selectedIds, cfg.groundTruthTargetIds)
+    const graded = gradeTargetSelection(selectedIds, truth)
     return {
       targetAccuracyPct: graded.accuracyPct,
       selectedTargetIds: selectedIds,
-      groundTruthTargetIds: cfg.groundTruthTargetIds,
+      targetHitCount: graded.hits.length,
+      targetMissedCount: graded.missed.length,
+      targetFalsePositiveCount: graded.falsePositives.length,
+      groundTruthTargetIds: truth,
       targetHits: graded.hits,
       targetMissed: graded.missed,
       targetFalsePositives: graded.falsePositives,
       targetDenominator: graded.denominator,
-      formulaNote: `정답 적중(${graded.hits.length}) ÷ max(선택 ${selectedIds.length}개, 정답 ${cfg.groundTruthTargetIds.length}개) × 100 = ${graded.accuracyPct}%`,
+      formulaNote: `맞힌 수(${graded.hits.length}) ÷ max(선택 ${selectedIds.length}개, 찾아야 할 ${truth.length}개) × 100 = ${graded.accuracyPct}%`,
       summaryLine: `선별 정확도 ${graded.accuracyPct}% (적중 ${graded.hits.length}/${graded.denominator} · 누락 ${graded.missed.length}건 · 오답 선택 ${graded.falsePositives.length}건)`,
     }
   }
 
   if (cfg.inputMode === 'quote-margin') {
     const cost = cfg.defaultCost ?? 52_000_000
+    const list = cfg.listPrice ?? DEFAULT_LIST_PRICE
     const targetMargin = Math.max(cfg.targetMarginPct ?? 25, rules.b2bTargetMarginPct)
-    const rawPrice = Number(input.proposedPrice)
+    // The server's readAnswer has already refused a price outside the cost..list range
+    const rawPrice = Math.round(Number(input.proposedPrice))
     const price = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : (cfg.defaultQuotePrice ?? 76_000_000)
-    const rawDiscount = Number(input.discountRate)
-    const discount = Number.isFinite(rawDiscount)
-      ? Number(rawDiscount.toFixed(1))
-      : Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
+    // The discount follows from the price: a figure typed beside it is not taken
+    const discount = Number((((list - price) / list) * 100).toFixed(1))
     const marginPct = Number(calculateMarginPct(price, cost).toFixed(1))
     const marginPassed = marginPct >= targetMargin
     return {
@@ -270,26 +246,29 @@ export function computeSalesEval(
     }
   }
 
-  if (cfg.inputMode === 'promo-roi') {
-    const expected = cfg.expectedNetRoiPct ?? 52.0
+  const expectedRoi = ROI_KEYS[task.id]
+  if (cfg.inputMode === 'promo-roi' && expectedRoi !== undefined) {
     // Easy mode widens the window past the brief's own; the other modes stay inside it
     const tol =
       rules.mode === 'easy' ? rules.retailRoiTolerancePct : Math.min(cfg.roiTolerancePct ?? 2.0, rules.retailRoiTolerancePct)
     const raw = Number(input.submittedRoiPct)
     const submittedRoi = Number((Number.isFinite(raw) ? raw : 0).toFixed(1))
-    const roiPassed = Math.abs(submittedRoi - expected) <= tol
+    const roiPassed = Math.abs(submittedRoi - expectedRoi) <= tol
+    const shown = submittedRoi >= 0 ? `+${submittedRoi.toFixed(1)}` : submittedRoi.toFixed(1)
     return {
       submittedRoiPct: submittedRoi,
-      expectedRoiPct: expected,
+      expectedRoiPct: expectedRoi,
       roiPassed,
-      formulaNote: `(총 행사 매출 - 총 행사비) ÷ 총 행사비 × 100 · 정답 +${expected.toFixed(1)}% (${levelProfile.code} ±${tol}%p 이내 PASS)`,
-      summaryLine: `제출 순 판촉 ROI ${submittedRoi >= 0 ? `+${submittedRoi.toFixed(1)}` : submittedRoi.toFixed(1)}% (정답 +${expected.toFixed(1)}%, ±${tol}%p 허용) [${roiPassed ? 'PASS' : '오차 초과 FAIL'}]`,
+      // The right figure is named only once it is matched
+      formulaNote: `(총 행사 매출 - 총 행사비) ÷ 총 행사비 × 100${roiPassed ? ` = +${expectedRoi.toFixed(1)}%` : ''} (${levelProfile.code} ±${tol}%p 이내 PASS)`,
+      summaryLine: `제출 순 판촉 ROI ${shown}% (±${tol}%p 허용) [${roiPassed ? '정답 범위 PASS' : '정답 범위 밖 FAIL · 대상 거래처와 계산을 다시 확인하세요'}]`,
     }
   }
 
-  if (cfg.inputMode === 'numeric' && cfg.numericInput) {
+  const expected = NUMERIC_KEYS[task.id]
+  if (cfg.inputMode === 'numeric' && cfg.numericInput && expected !== undefined) {
     // The figure is a business fact (가산세, 일할계산, 1원 대사): the same line in every mode
-    const { expected, tolerance, unit, formula } = cfg.numericInput
+    const { tolerance, unit, formula } = cfg.numericInput
     const raw = Number(input.numericValue)
     const value = Number.isFinite(raw) ? raw : null
     const passed = value !== null && Math.abs(value - expected) <= tolerance + 1e-9
@@ -309,6 +288,24 @@ export function computeSalesEval(
   }
 
   return undefined
+}
+
+/**
+ * What a candidate may see of the figures before the task is closed: the counts and pass
+ * marks, never the rows to pick or the figure to reach. Every grading the server stores or
+ * returns for a REVISE goes through this (owners can read their own rows).
+ */
+export function redactSalesEval(e: SalesQuantitativeEval): SalesQuantitativeEval {
+  const {
+    groundTruthTargetIds: _truth,
+    targetHits: _hits,
+    targetMissed: _missed,
+    targetFalsePositives: _wrong,
+    expectedRoiPct: _roi,
+    expectedValue: _value,
+    ...rest
+  } = e
+  return rest
 }
 
 /* ---------- The grader ---------- */
@@ -514,7 +511,8 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
     verdict,
     scores,
     checks,
-    salesEval,
+    // A REVISE keeps only counts and marks: the answer is not handed over for the next attempt
+    salesEval: salesEval && verdict === 'REVISE' ? redactSalesEval(salesEval) : salesEval,
     coveredConstraints: covered,
     missedConstraints: missed,
     level,

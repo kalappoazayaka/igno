@@ -12,6 +12,7 @@ import { ensureFreshSession, ensureGuestToken, forgetGuestSession, isAuthAvailab
 import type {
   CertificateLookup,
   DifficultyMode,
+  EntranceExamAnswerReply,
   LeadReview,
   TrackId,
   WorkdayState,
@@ -105,15 +106,35 @@ export async function startWorkday(params: {
   owner: WorkdayOwner
   trackId: TrackId
   candidateName: string
-  /** The exam answers (choice index per question), or null when the exam was skipped. */
-  examAnswers: number[] | null
+  /** The finished exam attempt recorded by answerExam, or null when the exam was skipped. */
+  examAttemptId: string | null
 }): Promise<WorkdayState> {
   const { state } = await post<{ state: WorkdayState }>('session/start', params.owner, {
     trackId: params.trackId,
     candidateName: params.candidateName,
-    exam: params.examAnswers ? { answers: params.examAnswers } : null,
+    examAttemptId: params.examAttemptId,
   })
   return state
+}
+
+/**
+ * Answer one exam question. The server keeps the answer key: the reply says whether this
+ * answer was right, which choice was and why, and carries the whole result after the last
+ * question. Leave attemptId out for question 0 to start a new attempt.
+ */
+export async function answerExam(params: {
+  owner: WorkdayOwner
+  trackId: TrackId
+  attemptId: string | null
+  questionIndex: number
+  choice: number
+}): Promise<EntranceExamAnswerReply> {
+  return post<EntranceExamAnswerReply>('exam/answer', params.owner, {
+    trackId: params.trackId,
+    attemptId: params.attemptId,
+    questionIndex: params.questionIndex,
+    choice: params.choice,
+  }, 20_000)
 }
 
 export async function fetchWorkday(owner: WorkdayOwner, sessionId: string): Promise<WorkdayState> {

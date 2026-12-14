@@ -4,12 +4,18 @@ import {
   ADMIN_LV3_CHALLENGES,
   ADMIN_LV4_CHALLENGES,
   ADMIN_TRACKS,
+  computeAdminCertificateMetrics,
+} from './adminTracks.ts'
+import {
+  EXAM_KEYS,
   FPA_VARIANCE_IDS,
   GA_CARD_FLAGGED_IDS,
   GA_DISPOSABLE_BOX_IDS,
-  computeAdminCertificateMetrics,
-} from './adminTracks.ts'
-import { OPTION_QUALITY, computeProgress, gradeSubmission } from './grading.ts'
+  NUMERIC_KEYS,
+  OPTION_QUALITY,
+  TARGET_KEYS,
+} from './answerKeys.server.ts'
+import { computeProgress, gradeSubmission } from './grading.ts'
 import { DESIGNER_TRACKS, TRACK_LIST } from './scenarios.ts'
 import { ENTRANCE_EXAMS } from './entranceExam.ts'
 import type { CompetencyLevel, TaskScenario } from './types.ts'
@@ -54,18 +60,28 @@ Deno.test('every admin track has the workday shape the clock expects', () => {
       const cfg = x.salesConfig
       if (cfg?.inputMode === 'select-targets') {
         const ids = new Set(cfg.auditTable?.rows.map((r) => r.id))
-        for (const id of cfg.groundTruthTargetIds ?? []) assert(ids.has(id), `${x.id}: ${id} is not in the table`)
+        const truth = TARGET_KEYS[x.id] ?? []
+        assert(truth.length > 0, `${x.id}: no answer key`)
+        assert(cfg.targetCount === truth.length, `${x.id}: targetCount ${cfg.targetCount} ≠ ${truth.length}`)
+        for (const id of truth) assert(ids.has(id), `${x.id}: ${id} is not in the table`)
       }
       if (cfg?.auditTable) {
         for (const r of cfg.auditTable.rows) {
           assert(r.cells.length === cfg.auditTable.columns.length, `${x.id}/${r.id}: cell count`)
         }
       }
-      if (cfg?.inputMode === 'numeric') assert(cfg.numericInput, `${x.id}: numeric task without a figure`)
+      if (cfg?.inputMode === 'numeric') {
+        assert(cfg.numericInput, `${x.id}: numeric task without a figure`)
+        assert(NUMERIC_KEYS[x.id] !== undefined, `${x.id}: no answer key`)
+      }
     }
   }
   for (const exam of Object.values(ADMIN_ENTRANCE_EXAMS)) {
-    for (const q of exam) assert(q.correctIndex >= 0 && q.correctIndex < q.choices.length, `${q.id}: answer out of range`)
+    for (const q of exam) {
+      const k = EXAM_KEYS[q.id]
+      assert(k && k.correctIndex >= 0 && k.correctIndex < q.choices.length && k.explanation, `${q.id}: answer out of range`)
+      assert(!('correctIndex' in q), `${q.id}: the answer is back in the public question`)
+    }
   }
 })
 
@@ -76,15 +92,15 @@ Deno.test('법인카드 대사: the expected gap is the ledger’s own gap', () 
   const claimed = r.reduce((s, x) => s + num(x.cells[3]), 0)
   const booked = r.reduce((s, x) => s + (x.cells[4].includes('미기표') ? 0 : num(x.cells[4])), 0)
   assert(claimed === 1_102_820, `claimed total ${claimed}`)
-  assert(claimed - booked === task('admin-finance-02').salesConfig?.numericInput?.expected, `gap ${claimed - booked}`)
+  assert(claimed - booked === NUMERIC_KEYS['admin-finance-02'], `gap ${claimed - booked}`)
 })
 
 Deno.test('지연발급 가산세 is 1% of the supply value', () => {
-  assert(task('admin-finance-03').salesConfig?.numericInput?.expected === 2_000_000 * 0.01)
+  assert(NUMERIC_KEYS['admin-finance-03'] === 2_000_000 * 0.01)
 })
 
 Deno.test('P2P 검수: every flagged row has a reason in the data, the rest match', () => {
-  const flagged = new Set(task('admin-finance-01').salesConfig?.groundTruthTargetIds)
+  const flagged = new Set(TARGET_KEYS['admin-finance-01'])
   const r = rows('admin-finance-01')
   const seen = new Map<string, string>()
   for (const x of r) {
@@ -122,7 +138,7 @@ Deno.test('손익표: subtotals add up and the variance rule picks the answer ke
     })
     .map((x) => x.id)
   assert(JSON.stringify(picked) === JSON.stringify(FPA_VARIANCE_IDS), `picked ${picked}`)
-  assert(task('admin-fpa-02').salesConfig?.numericInput?.expected === 638 - 680 + 35)
+  assert(NUMERIC_KEYS['admin-fpa-02'] === 638 - 680 + 35)
 })
 
 Deno.test('일할계산: the table’s correct rows follow the rule, and the expected figure does too', () => {
@@ -136,13 +152,13 @@ Deno.test('일할계산: the table’s correct rows follow the rule, and the exp
     const entered = num(x.cells[5])
     assert((due === entered) === (x.id !== 'PY-02'), `${x.id}: due ${due}, entered ${entered}`)
   }
-  assert(task('admin-hr-02').salesConfig?.numericInput?.expected === (3_000_000 * 13) / 30)
-  assert(task('admin-hr-03').salesConfig?.numericInput?.expected === (3_135_000 / 209) * 8 * 5)
+  assert(NUMERIC_KEYS['admin-hr-02'] === (3_000_000 * 13) / 30)
+  assert(NUMERIC_KEYS['admin-hr-03'] === (3_135_000 / 209) * 8 * 5)
 })
 
 Deno.test('복합기 품의: the yearly budget is the chosen vendor’s rent × 12', () => {
   const a = rows('admin-ga-02').find((x) => x.id === 'QT-A')
-  assert(a && task('admin-ga-02').salesConfig?.numericInput?.expected === num(a.cells[1]) * 12)
+  assert(a && NUMERIC_KEYS['admin-ga-02'] === num(a.cells[1]) * 12)
 })
 
 Deno.test('법인카드 검수: weekdays match the 2026 calendar and the key catches every rule', () => {

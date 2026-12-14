@@ -674,6 +674,7 @@ export function WorkspaceView({
                       sandboxType={activeTask.salesConfig.sandboxType}
                       auditTable={activeTask.salesConfig.auditTable}
                       bare={guide?.mode === 'hard'}
+                      helpers={session.salesHelpers}
                       onLogAction={onLogCustomAction}
                     />
                   )}
@@ -1083,6 +1084,7 @@ export function WorkspaceView({
                         sandboxType={activeTask.salesConfig.sandboxType}
                         auditTable={activeTask.salesConfig.auditTable}
                         bare={guide?.mode === 'hard'}
+                        helpers={session.salesHelpers}
                         onLogAction={onLogCustomAction}
                       />
                     )}
@@ -1132,6 +1134,7 @@ export function WorkspaceView({
                         sandboxType={activeTask.salesConfig.sandboxType}
                         auditTable={activeTask.salesConfig.auditTable}
                         bare={guide?.mode === 'hard'}
+                        helpers={session.salesHelpers}
                         onLogAction={onLogCustomAction}
                       />
                     )}

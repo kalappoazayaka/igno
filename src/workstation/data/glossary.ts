@@ -1038,7 +1038,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     full: 'Cost Per Action',
     group: '마케팅·광고',
     meaning: '구매 같은 전환 한 건을 얻는 데 든 광고비예요. 광고비 ÷ 전환수.',
-    example: '562,500원으로 18건이면 CPA 31,250원',
+    example: '50만 원으로 20건이면 CPA 25,000원',
     match: ['CPA'],
   },
   {

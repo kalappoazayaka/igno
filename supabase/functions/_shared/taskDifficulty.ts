@@ -7,9 +7,10 @@
  * the numeric formula, the calculator and the sales tables' marked-up views.
  *
  * Both the page and igno-workday run every task through taskForDifficulty with the session's
- * difficulty, so the candidate is graded on exactly the task they see.
+ * difficulty, so the candidate is graded on exactly the task they see. Which option is a trap
+ * is part of the answer key, so this file does not know it: the server works it out
+ * (easyRemovedOptionId in answerKeys.server.ts) and hands the page the id to take out.
  */
-import { optionQuality } from './grading.ts'
 import type { DifficultyMode, TaskScenario } from './types.ts'
 
 export interface TaskDifficultyContent {
@@ -126,7 +127,7 @@ export const TASK_DIFFICULTY_CONTENT: Record<string, TaskDifficultyContent> = {
   'sales-b2b-01': {
     easySteps: [
       '"8,000만원", "6500", "5000"처럼 섞인 예산을 원 단위로 맞추세요.',
-      '중복(LD-110)과 예산 빈칸(NaN) 줄을 후보에서 지우세요.',
+      '중복 줄과 예산 빈칸(NaN) 줄을 후보에서 지우세요.',
       '남은 고객 가운데 이익률 25% 이상을 지킬 수 있는 3곳을 고르세요.',
     ],
     hardConstraint: '제외한 리드마다 제외 사유를 중복·빈칸·저마진으로 분류해 적을 것',
@@ -151,7 +152,7 @@ export const TASK_DIFFICULTY_CONTENT: Record<string, TaskDifficultyContent> = {
     easySteps: [
       '한빛테크 최종 금액과 이익률(25% 이상)을 먼저 적으세요.',
       '합의한 대안 조건과 분할 결제를 회수할 방법을 적으세요.',
-      'LD-106·LD-109 다음 주 계획과 명단 입력 오류를 막을 방법을 덧붙이세요.',
+      '남은 2곳의 다음 주 계획과 명단 입력 오류를 막을 방법을 덧붙이세요.',
     ],
     hardConstraint: '분할 결제가 늦어질 때 회사가 취할 조치(지연 이자·서비스 중지 등)를 계약 조항으로 적을 것',
   },
@@ -183,7 +184,7 @@ export const TASK_DIFFICULTY_CONTENT: Record<string, TaskDifficultyContent> = {
   },
   'sales-retail-04': {
     easySteps: [
-      '정리한 순 ROI(+52.0%)와 다음 목표를 먼저 적으세요.',
+      '정리한 순 ROI와 다음 목표를 먼저 적으세요.',
       '음수·NaN·오타가 다시 생기지 않게 막을 규칙을 요약하세요.',
       'B유통·E리테일 재고 보충 일정과 적자 2곳 성과연동 전환안을 적으세요.',
     ],
@@ -464,13 +465,16 @@ export const TASK_DIFFICULTY_CONTENT: Record<string, TaskDifficultyContent> = {
 }
 
 /** The task as the candidate meets it at this difficulty. Normal returns it unchanged. */
-export function taskForDifficulty(task: TaskScenario, mode: DifficultyMode | null | undefined): TaskScenario {
+export function taskForDifficulty(
+  task: TaskScenario,
+  mode: DifficultyMode | null | undefined,
+  /** 쉬움: the trap option to take out, from the server (null or missing: none) */
+  removedOptionId?: string | null,
+): TaskScenario {
   const content = TASK_DIFFICULTY_CONTENT[task.id]
   if (!content || (mode !== 'easy' && mode !== 'hard')) return task
   if (mode === 'easy') {
-    const avoid = task.options.filter((o) => optionQuality(o.id) === 'avoid')
-    // Take one trap out only where another remains, so the choice still has a wrong answer
-    const removed = avoid.length >= 2 ? avoid[avoid.length - 1] : null
+    const removed = removedOptionId ? (task.options.find((o) => o.id === removedOptionId) ?? null) : null
     return {
       ...task,
       options: removed ? task.options.filter((o) => o.id !== removed.id) : task.options,

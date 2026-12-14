@@ -25,21 +25,6 @@ const MARKETING_COMPETENCY_LABELS = {
   communication: '유관부서 조율 · 위기 대응 · 리포팅',
 }
 
-/* ---------- Ground truth, checked by the grader ---------- */
-
-/** 2주차 UTM 12개 중 사내 표준(소문자·언더바·필수 3종)이나 랜딩 상태를 어긴 링크. */
-export const PERFORMANCE_UTM_FLAGGED_IDS = ['UTM-03', 'UTM-04', 'UTM-07', 'UTM-09', 'UTM-10', 'UTM-12']
-/** 카피 10줄 중 실증 근거 없는 최상급·단정 표현이나 의약품 오인 표현. */
-export const BRAND_COPY_FLAGGED_IDS = ['CP-02', 'CP-03', 'CP-04', 'CP-07', 'CP-10']
-/** 인플루언서 시안 8건 중 경제적 이해관계 표시가 지침에 어긋난 건. */
-export const BRAND_INFLUENCER_FLAGGED_IDS = ['IF-02', 'IF-04', 'IF-06', 'IF-07']
-/** 장바구니 이탈 후보 12명 중 발송 모수에서 빼야 할 고객. */
-export const CRM_EXCLUDED_IDS = ['CU-02', 'CU-03', 'CU-04', 'CU-05', 'CU-06', 'CU-10']
-/** 발송 전 검수표 9개 항목 중 통과하지 못한 항목. */
-export const CRM_QA_FAILED_IDS = ['QA-03', 'QA-05', 'QA-06', 'QA-09']
-/** RFP 10개 항목 중 질의서로 확인해야 할 항목. */
-export const AGENCY_RFP_QUERY_IDS = ['RFP-03', 'RFP-04', 'RFP-07', 'RFP-08']
-
 export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm' | 'mkt-agency', DesignerTrack> = {
   /* ================= Track 1. 퍼포먼스·그로스 ================= */
   'mkt-performance': {
@@ -171,7 +156,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: '구매 완료만 기본 전환으로 셌을 때의 ROAS',
             unit: '%',
-            expected: 350,
             tolerance: 0.5,
             formula: '구매 완료 전환 값 합계 ÷ 지출 합계 × 100',
             placeholder: '예: 280',
@@ -213,25 +197,25 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: true,
         options: [
           {
-            id: 'mp2-a',
-            code: 'UTM A',
-            title: '표준을 어긴 값은 소문자·언더바·필수 3종으로 고치고, 고친 링크를 다시 클릭해 GA4 실시간 보고서에서 확인',
-            tradeoff: '30분 늦게 배포하는 대신 2주차 데이터가 매체별로 깨끗하게 쌓입니다',
-            detail: '관리대장에 수정 전·후 값과 확인 시각을 남깁니다.',
-          },
-          {
             id: 'mp2-b',
-            code: 'UTM B',
+            code: 'UTM A',
             title: '링크가 열리기만 하면 그대로 배포하고 GA4에서 나중에 합치기',
             tradeoff: '지금은 빠르지만 지난 데이터는 다시 합칠 수 없고 (not set)이 쌓입니다',
             detail: '대소문자나 누락은 리포트를 만들 때 손으로 정리하기로 합니다.',
           },
           {
             id: 'mp2-c',
-            code: 'UTM C',
+            code: 'UTM B',
             title: '404 링크는 배포에서 빼고 MD·개발팀에 공유해 정상 랜딩으로 바꾼 뒤 다시 검수',
             tradeoff: '깨진 페이지에 광고비가 나가지 않는 대신 해당 소재의 시작이 늦어집니다',
             detail: '교체 요청 티켓에 링크 번호와 오류 화면을 붙입니다.',
+          },
+          {
+            id: 'mp2-a',
+            code: 'UTM C',
+            title: '표준을 어긴 값은 소문자·언더바·필수 3종으로 고치고, 고친 링크를 다시 클릭해 GA4 실시간 보고서에서 확인',
+            tradeoff: '30분 늦게 배포하는 대신 2주차 데이터가 매체별로 깨끗하게 쌓입니다',
+            detail: '관리대장에 수정 전·후 값과 확인 시각을 남깁니다.',
           },
         ],
         rationalePrompt: '배포하면 안 되는 링크의 번호와 어긴 규칙, 고친 값을 적어 주세요.',
@@ -246,8 +230,8 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         salesConfig: {
           sandboxType: 'audit',
           inputMode: 'select-targets',
+          targetCount: 6,
           targetLabel: '배포하면 안 되는 링크 고르기',
-          groundTruthTargetIds: PERFORMANCE_UTM_FLAGGED_IDS,
           auditTable: {
             fileName: 'utm_ledger_win26_w2.csv',
             columns: ['관리번호', '집행 채널', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', '랜딩 상태'],
@@ -304,11 +288,11 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: false,
         options: [
           {
-            id: 'mp3-a',
+            id: 'mp3-c',
             code: 'LEARN A',
-            title: '지금 크게 바꾸면 학습이 초기화돼 CPA가 더 오른다고 설명하고 7일 안정화 대기, 꼭 늘려야 하면 별도 테스트 세트로 분리',
-            tradeoff: '학습이 끝나기까지 며칠은 CPA가 목표보다 높고 그 뒤로 안정된 단가를 얻습니다',
-            detail: '기존 세트는 건드리지 않고 학습 종료 예상 시점과 재검토 날짜를 함께 보고합니다.',
+            title: '예산은 그대로 두고 소재만 매일 하나씩 바꿔 반응 보기',
+            tradeoff: '잦은 소재 수정도 학습을 흔들어 성과가 계속 불안정합니다',
+            detail: '매일 오전에 가장 약한 소재를 새것으로 바꿉니다.',
           },
           {
             id: 'mp3-b',
@@ -318,11 +302,11 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
             detail: '오늘 안에 모든 설정을 바꿉니다.',
           },
           {
-            id: 'mp3-c',
+            id: 'mp3-a',
             code: 'LEARN C',
-            title: '예산은 그대로 두고 소재만 매일 하나씩 바꿔 반응 보기',
-            tradeoff: '잦은 소재 수정도 학습을 흔들어 성과가 계속 불안정합니다',
-            detail: '매일 오전에 가장 약한 소재를 새것으로 바꿉니다.',
+            title: '지금 크게 바꾸면 학습이 초기화돼 CPA가 더 오른다고 설명하고 7일 안정화 대기, 꼭 늘려야 하면 별도 테스트 세트로 분리',
+            tradeoff: '학습이 끝나기까지 며칠은 CPA가 목표보다 높고 그 뒤로 안정된 단가를 얻습니다',
+            detail: '기존 세트는 건드리지 않고 학습 종료 예상 시점과 재검토 날짜를 함께 보고합니다.',
           },
         ],
         rationalePrompt: '현재 CPA와 계산 근거, 팀장에게 보고할 대안을 적어 주세요.',
@@ -342,7 +326,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: 'UGC 후기 전환 세트의 현재 CPA',
             unit: '원',
-            expected: 31_250,
             tolerance: 0,
             formula: '지출 562,500원 ÷ 구매 전환 18건',
             placeholder: '예: 27,500',
@@ -385,11 +368,11 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: false,
         options: [
           {
-            id: 'mp4-a',
+            id: 'mp4-c',
             code: 'REPORT A',
-            title: '첫 줄에 통합 ROAS와 승인 요청을 쓰고, CFO에게는 DDA·브랜드 검색량 근거로 상단 퍼널을 지키되 비효율 소재 정리와 상단 예산 20% 효율화를 절충안으로 제안',
-            tradeoff: 'CFO 지시를 그대로 따르지는 않지만 다음 달 매출을 지킬 근거와 대안을 함께 줍니다',
-            detail: '상단 퍼널을 끄면 2주 뒤 브랜드 검색 모수가 줄어든다는 점을 숫자로 보여 줍니다.',
+            title: '매체별 숫자를 표로만 정리해 보내고 결론은 회의에서 말하기',
+            tradeoff: '읽는 사람이 무엇을 승인해야 하는지 알 수 없습니다',
+            detail: '해석과 요청은 따로 적지 않습니다.',
           },
           {
             id: 'mp4-b',
@@ -399,11 +382,11 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
             detail: '남는 예산은 브랜드 검색광고로 옮깁니다.',
           },
           {
-            id: 'mp4-c',
+            id: 'mp4-a',
             code: 'REPORT C',
-            title: '매체별 숫자를 표로만 정리해 보내고 결론은 회의에서 말하기',
-            tradeoff: '읽는 사람이 무엇을 승인해야 하는지 알 수 없습니다',
-            detail: '해석과 요청은 따로 적지 않습니다.',
+            title: '첫 줄에 통합 ROAS와 승인 요청을 쓰고, CFO에게는 DDA·브랜드 검색량 근거로 상단 퍼널을 지키되 비효율 소재 정리와 상단 예산 20% 효율화를 절충안으로 제안',
+            tradeoff: 'CFO 지시를 그대로 따르지는 않지만 다음 달 매출을 지킬 근거와 대안을 함께 줍니다',
+            detail: '상단 퍼널을 끄면 2주 뒤 브랜드 검색 모수가 줄어든다는 점을 숫자로 보여 줍니다.',
           },
         ],
         rationalePrompt: '통합 ROAS와 계산 근거, BLUF 첫 문장, CFO에게 줄 답을 적어 주세요.',
@@ -432,7 +415,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: '1주차 통합 ROAS',
             unit: '%',
-            expected: 380,
             tolerance: 0.5,
             formula: '매출 합계 ÷ 지출 합계 × 100',
             placeholder: '예: 365',
@@ -497,25 +479,25 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: true,
         options: [
           {
-            id: 'mb1-a',
+            id: 'mb1-c',
             code: 'COPY A',
+            title: '고친 카피를 법무팀 검토에 올리고, 심의 대상 지면은 자율심의 절차를 밟기',
+            tradeoff: '하루 이틀 늦어지는 대신 집행 뒤에 문구를 바꿀 일이 없습니다',
+            detail: '심의 대상 여부와 접수 일정을 표에 함께 적습니다.',
+          },
+          {
+            id: 'mb1-a',
+            code: 'COPY B',
             title: '근거 없는 최상급·단정 표현과 의약품 오인 표현은 지우거나 누그러뜨리고, 남기는 수치에는 조사 출처를 함께 적기',
             tradeoff: '문구는 덜 자극적이지만 과징금·시정명령 위험이 사라집니다',
             detail: '문구마다 수정안과 근거 자료 위치를 표에 적습니다.',
           },
           {
             id: 'mb1-b',
-            code: 'COPY B',
+            code: 'COPY C',
             title: '자극적인 카피가 클릭률이 높으니 법무 검토 없이 그대로 집행',
             tradeoff: '클릭은 늘어도 표시광고법 위반으로 과징금과 광고 중단을 맞을 수 있습니다',
             detail: '문제가 되면 그때 내리기로 합니다.',
-          },
-          {
-            id: 'mb1-c',
-            code: 'COPY C',
-            title: '고친 카피를 법무팀 검토에 올리고, 심의 대상 지면은 자율심의 절차를 밟기',
-            tradeoff: '하루 이틀 늦어지는 대신 집행 뒤에 문구를 바꿀 일이 없습니다',
-            detail: '심의 대상 여부와 접수 일정을 표에 함께 적습니다.',
           },
         ],
         rationalePrompt: '걸러 낸 카피의 ID와 문제, 바꿀 문구를 적어 주세요.',
@@ -558,8 +540,8 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           ],
           sandboxType: 'audit',
           inputMode: 'select-targets',
+          targetCount: 5,
           targetLabel: '그대로 쓰면 안 되는 카피 고르기',
-          groundTruthTargetIds: BRAND_COPY_FLAGGED_IDS,
           auditTable: {
             fileName: 'copy_review_w2.csv',
             columns: ['ID', '지면', '문구', '근거 자료'],
@@ -613,25 +595,25 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: true,
         options: [
           {
-            id: 'mb2-a',
+            id: 'mb2-c',
             code: 'SEED A',
+            title: '수정한 시안을 업로드 48시간 전까지 다시 받아 표시 위치까지 확인한 뒤 발행 승인',
+            tradeoff: '업로드 일정은 빠듯해지고 발행 뒤 수정할 일은 없습니다',
+            detail: '재검수 기한을 인플루언서별로 정해 알립니다.',
+          },
+          {
+            id: 'mb2-a',
+            code: 'SEED B',
             title: '어긴 시안은 반려하고 제목이나 첫 줄에 "유료광고(원고료·제품 제공)"를 또렷하게 쓰도록 수정 요청',
             tradeoff: '인플루언서는 반응이 줄까 걱정하지만 뒷광고 제재 위험이 사라집니다',
             detail: '가이드라인의 표준 문구와 위치를 예시로 붙여 보냅니다.',
           },
           {
             id: 'mb2-b',
-            code: 'SEED B',
+            code: 'SEED C',
             title: '"자연스러워야 반응이 좋다"는 요청을 받아들여 시안을 그대로 승인',
             tradeoff: '조회수는 지켜도 브랜드와 인플루언서 모두 뒷광고 제재를 받을 수 있습니다',
             detail: '표시는 인플루언서 재량에 맡깁니다.',
-          },
-          {
-            id: 'mb2-c',
-            code: 'SEED C',
-            title: '수정한 시안을 업로드 48시간 전까지 다시 받아 표시 위치까지 확인한 뒤 발행 승인',
-            tradeoff: '업로드 일정은 빠듯해지고 발행 뒤 수정할 일은 없습니다',
-            detail: '재검수 기한을 인플루언서별로 정해 알립니다.',
           },
         ],
         rationalePrompt: '반려할 시안의 ID와 어긴 기준, 수정 요청 내용을 적어 주세요.',
@@ -646,8 +628,8 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         salesConfig: {
           sandboxType: 'audit',
           inputMode: 'select-targets',
+          targetCount: 4,
           targetLabel: '반려할 시안 고르기',
-          groundTruthTargetIds: BRAND_INFLUENCER_FLAGGED_IDS,
           auditTable: {
             fileName: 'influencer_drafts_w2.csv',
             columns: ['ID', '채널', '제공 대가', '표시 위치', '표시 문구·방식'],
@@ -699,25 +681,25 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: false,
         options: [
           {
-            id: 'mb3-a',
-            code: 'KARB A',
-            title: '임의 변경 금지 규정을 근거로 보고하고, 수정심의를 바로 접수해 통과 전까지는 심의필 원안 "최대 30%"로 집행',
-            tradeoff: '50% 문구는 늦게 나가도 심의 위반과 광고 중단 위험은 없습니다',
-            detail: '50% 쿠폰은 심의 대상이 아닌 앱 내 공지·CRM으로 먼저 알리는 방법을 함께 제안합니다.',
-          },
-          {
             id: 'mb3-b',
-            code: 'KARB B',
+            code: 'KARB A',
             title: '숫자 하나만 바뀌니 심의필 번호를 그대로 두고 "최대 50%"로 바꿔 오늘 밤 집행',
             tradeoff: '심의받지 않은 내용을 심의필로 내보내 규정 위반이 됩니다',
             detail: '심의기구에는 따로 알리지 않습니다.',
           },
           {
             id: 'mb3-c',
-            code: 'KARB C',
+            code: 'KARB B',
             title: '심의필 번호를 지우고 "최대 50%" 버전을 심의 없이 집행',
             tradeoff: '심의 대상 광고를 무심의로 집행하는 셈이라 더 큰 문제가 됩니다',
             detail: '심의필이 없으면 괜찮다고 보고 바로 올립니다.',
+          },
+          {
+            id: 'mb3-a',
+            code: 'KARB C',
+            title: '임의 변경 금지 규정을 근거로 보고하고, 수정심의를 바로 접수해 통과 전까지는 심의필 원안 "최대 30%"로 집행',
+            tradeoff: '50% 문구는 늦게 나가도 심의 위반과 광고 중단 위험은 없습니다',
+            detail: '50% 쿠폰은 심의 대상이 아닌 앱 내 공지·CRM으로 먼저 알리는 방법을 함께 제안합니다.',
           },
         ],
         rationalePrompt: '본부장에게 보고할 근거와 대안, 수정심의 일정을 적어 주세요.',
@@ -767,11 +749,11 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: false,
         options: [
           {
-            id: 'mb4-a',
+            id: 'mb4-c',
             code: 'BRIEF A',
-            title: '저장·공유·VTR과 검색량 변화로 성과를 정리하고, 브리프는 핵심 메시지 하나와 필수 고지사항을 담아 전달',
-            tradeoff: '할 말을 줄여야 하지만 제작팀이 같은 방향으로 소재를 만듭니다',
-            detail: '반응이 좋았던 요소를 근거로 UGC 후기형 3종의 차이를 한 가지 변수로만 둡니다.',
+            title: '가격·성분·포장·후기 메시지를 브리프에 모두 넣어 제작팀이 고르게 하기',
+            tradeoff: '메시지가 흩어져 소재마다 말하는 것이 달라집니다',
+            detail: '우선순위 없이 요구사항을 나열합니다.',
           },
           {
             id: 'mb4-b',
@@ -781,11 +763,11 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
             detail: '조회수 순위표만 붙입니다.',
           },
           {
-            id: 'mb4-c',
+            id: 'mb4-a',
             code: 'BRIEF C',
-            title: '가격·성분·포장·후기 메시지를 브리프에 모두 넣어 제작팀이 고르게 하기',
-            tradeoff: '메시지가 흩어져 소재마다 말하는 것이 달라집니다',
-            detail: '우선순위 없이 요구사항을 나열합니다.',
+            title: '저장·공유·VTR과 검색량 변화로 성과를 정리하고, 브리프는 핵심 메시지 하나와 필수 고지사항을 담아 전달',
+            tradeoff: '할 말을 줄여야 하지만 제작팀이 같은 방향으로 소재를 만듭니다',
+            detail: '반응이 좋았던 요소를 근거로 UGC 후기형 3종의 차이를 한 가지 변수로만 둡니다.',
           },
         ],
         rationalePrompt: '브랜드 검색량 증가율과 계산 근거, 콘텐츠 성과 해석, 브리프 요지를 적어 주세요.',
@@ -815,7 +797,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: '런칭 후 브랜드 키워드 검색량 증가율 (하루 평균 기준)',
             unit: '%',
-            expected: 40,
             tolerance: 0.5,
             formula: '(런칭 후 하루 평균 - 런칭 전 하루 평균) ÷ 런칭 전 하루 평균 × 100',
             placeholder: '예: 25',
@@ -887,18 +868,18 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
             detail: '빼는 이유를 고객마다 코드로 남겨 발송 검수표에 붙입니다.',
           },
           {
-            id: 'mc1-b',
-            code: 'SEG B',
-            title: '회원가입 때 받은 필수 동의도 동의니까 미동의 고객까지 넣어 모수를 키우기',
-            tradeoff: '도달은 늘지만 사전 동의 없는 광고성 정보 전송이 됩니다',
-            detail: '필수 동의와 선택 동의를 구분하지 않습니다.',
-          },
-          {
             id: 'mc1-c',
-            code: 'SEG C',
+            code: 'SEG B',
             title: '발송 직전에 수신거부 목록을 다시 대조해 그사이 거부한 고객까지 빼기',
             tradeoff: '발송 준비가 조금 늦어져도 마지막 거부자까지 걸러집니다',
             detail: '19:00에 수신거부 목록을 다시 내려받아 대조합니다.',
+          },
+          {
+            id: 'mc1-b',
+            code: 'SEG C',
+            title: '회원가입 때 받은 필수 동의도 동의니까 미동의 고객까지 넣어 모수를 키우기',
+            tradeoff: '도달은 늘지만 사전 동의 없는 광고성 정보 전송이 됩니다',
+            detail: '필수 동의와 선택 동의를 구분하지 않습니다.',
           },
         ],
         rationalePrompt: '뺄 고객의 ID와 빼는 이유를 고객마다 적어 주세요.',
@@ -941,8 +922,8 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           ],
           sandboxType: 'audit',
           inputMode: 'select-targets',
+          targetCount: 6,
           targetLabel: '발송 모수에서 빼야 할 고객 고르기',
-          groundTruthTargetIds: CRM_EXCLUDED_IDS,
           auditTable: {
             fileName: 'cart_abandon_sample_1217.csv',
             columns: ['고객 ID', '장바구니 담은 시각', '결제', '마케팅 수신 동의', '수신거부', '비고'],
@@ -1044,7 +1025,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: '푸시 때문에 추가로 일어난 구매 (증분 구매 수)',
             unit: '건',
-            expected: 144,
             tolerance: 0,
             formula: '(실험군 구매율 - 대조군 구매율) × 실험군 인원',
             placeholder: '예: 120',
@@ -1139,7 +1119,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: '오늘 22:00에 광고성 푸시를 받을 수 있는 최대 인원',
             unit: '명',
-            expected: 15_600,
             tolerance: 0,
             formula: '야간 수신 별도 동의자 - 그중 수신거부 등록자',
             placeholder: '예: 12,000',
@@ -1182,18 +1161,18 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: false,
         options: [
           {
-            id: 'mc4-a',
-            code: 'QA A',
-            title: '실패 항목을 모두 고치고 테스트 기기로 다시 보내 확인한 뒤 상신, EOD에 결과 정리',
-            tradeoff: '19:00 상신에 빠듯하게 맞춰 법정 표기 누락 없이 나갑니다',
-            detail: '수정 전·후 화면을 검수표에 붙여 남깁니다.',
-          },
-          {
             id: 'mc4-b',
-            code: 'QA B',
+            code: 'QA A',
             title: '19:30이 코앞이니 일단 보내고 문제는 다음 발송부터 고치기',
             tradeoff: '(광고)·수신거부 누락으로 불법 스팸이 그대로 나갑니다',
             detail: '검수표 실패 항목을 다음 주 과제로 넘깁니다.',
+          },
+          {
+            id: 'mc4-a',
+            code: 'QA B',
+            title: '실패 항목을 모두 고치고 테스트 기기로 다시 보내 확인한 뒤 상신, EOD에 결과 정리',
+            tradeoff: '19:00 상신에 빠듯하게 맞춰 법정 표기 누락 없이 나갑니다',
+            detail: '수정 전·후 화면을 검수표에 붙여 남깁니다.',
           },
         ],
         rationalePrompt: '통과하지 못한 항목과 고친 내용, 재테스트 결과, 오늘 EOD를 적어 주세요.',
@@ -1208,8 +1187,8 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         salesConfig: {
           sandboxType: 'audit',
           inputMode: 'select-targets',
+          targetCount: 4,
           targetLabel: '통과하지 못한 검수 항목 고르기',
-          groundTruthTargetIds: CRM_QA_FAILED_IDS,
           auditTable: {
             fileName: 'push_qa_1217.csv',
             columns: ['ID', '검수 항목', '현재 설정'],
@@ -1285,25 +1264,25 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: true,
         options: [
           {
-            id: 'ma1-a',
+            id: 'ma1-c',
             code: 'RFP A',
+            title: '심의 접수와 컨펌 일정을 런칭일에서 거꾸로 계산해 위험 항목으로 질의서에 함께 올리기',
+            tradeoff: '광고주에게 불편한 일정 이야기를 먼저 꺼내야 하지만 온에어 연기를 막습니다',
+            detail: '심의 주체와 접수일, 컨펌 날짜를 표로 제안합니다.',
+          },
+          {
+            id: 'ma1-a',
+            code: 'RFP B',
             title: '해석이 갈리는 조건(예산 구성·KPI 기준)을 질의서로 정리해 회신 기한과 함께 광고주에게 확인',
             tradeoff: '하루를 기다려야 하지만 PT 숫자가 광고주 기준과 어긋나지 않습니다',
             detail: '질문마다 답이 없을 때 쓸 가정값을 붙여 회신을 빨리 받습니다.',
           },
           {
             id: 'ma1-b',
-            code: 'RFP B',
+            code: 'RFP C',
             title: '물어보면 준비가 덜 돼 보이니 3,000만 원을 모두 매체비로 보고 PT 준비',
             tradeoff: '제작비·수수료가 포함이었다면 PT 숫자가 전부 틀어집니다',
             detail: '가정은 PT 당일에 설명하기로 합니다.',
-          },
-          {
-            id: 'ma1-c',
-            code: 'RFP C',
-            title: '심의 접수와 컨펌 일정을 런칭일에서 거꾸로 계산해 위험 항목으로 질의서에 함께 올리기',
-            tradeoff: '광고주에게 불편한 일정 이야기를 먼저 꺼내야 하지만 온에어 연기를 막습니다',
-            detail: '심의 주체와 접수일, 컨펌 날짜를 표로 제안합니다.',
           },
         ],
         rationalePrompt: '질의할 항목의 ID와 질문, 답이 없을 때의 가정을 적어 주세요.',
@@ -1346,8 +1325,8 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           ],
           sandboxType: 'audit',
           inputMode: 'select-targets',
+          targetCount: 4,
           targetLabel: '질의서로 확인해야 할 항목 고르기',
-          groundTruthTargetIds: AGENCY_RFP_QUERY_IDS,
           auditTable: {
             fileName: 'RFP_이그노커머스_WIN26.pdf',
             columns: ['ID', '항목', 'RFP 기재 내용'],
@@ -1408,18 +1387,18 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
             detail: '퍼널마다 매체의 역할과 예상 지표를 한 표에 둡니다.',
           },
           {
-            id: 'ma2-b',
-            code: 'PLAN B',
-            title: 'CPA가 가장 낮은 네이버 검색광고에 2,700만 원을 모두 배정',
-            tradeoff: '검색할 사람이 늘지 않으면 예산을 다 쓰지도 못하고 신규 고객이 들어오지 않습니다',
-            detail: 'Meta와 Google은 뺍니다.',
-          },
-          {
             id: 'ma2-c',
-            code: 'PLAN C',
+            code: 'PLAN B',
             title: '예상 지표는 빼고 "연말 감성 캠페인" 콘셉트 위주로 제안',
             tradeoff: '광고주가 예산과 KPI를 판단할 근거가 없습니다',
             detail: '숫자는 수주 뒤에 정하기로 합니다.',
+          },
+          {
+            id: 'ma2-b',
+            code: 'PLAN C',
+            title: 'CPA가 가장 낮은 네이버 검색광고에 2,700만 원을 모두 배정',
+            tradeoff: '검색할 사람이 늘지 않으면 예산을 다 쓰지도 못하고 신규 고객이 들어오지 않습니다',
+            detail: 'Meta와 Google은 뺍니다.',
           },
         ],
         rationalePrompt: '매체별 예상 클릭·전환과 합계 CPA, 계산 근거를 적어 주세요.',
@@ -1448,7 +1427,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: '매체 합계 예상 CPA',
             unit: '원',
-            expected: 20_000,
             tolerance: 0,
             formula: '매체비 합계 ÷ 매체별 예상 전환수(예산 ÷ CPC × CVR)의 합',
             placeholder: '예: 22,500',
@@ -1491,25 +1469,25 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
         decisionMultiSelect: false,
         options: [
           {
-            id: 'ma3-a',
+            id: 'ma3-c',
             code: 'PAUSE A',
+            title: '예산만 절반으로 줄이고 원인은 월요일에 확인',
+            tradeoff: '손실이 줄어들 뿐 깨진 페이지로 계속 광고비가 나갑니다',
+            detail: '일일 예산을 250만 원으로 낮춥니다.',
+          },
+          {
+            id: 'ma3-a',
+            code: 'PAUSE B',
             title: '바로 일시중지하고 랜딩을 확인해 품절·404를 MD·개발팀에 알린 뒤, 정상 랜딩으로 바꿔 2인 크로스체크 후 재가동',
             tradeoff: '좋은 CTR이 잠시 끊기지만 깨진 페이지에 광고비가 나가지 않습니다',
             detail: '멈춘 시각과 막은 금액을 광고주에게 바로 보고합니다.',
           },
           {
             id: 'ma3-b',
-            code: 'PAUSE B',
+            code: 'PAUSE C',
             title: '주말이 지나면 전환이 잡힐 거라 보고 월요일까지 그대로 두기',
             tradeoff: '원인을 모른 채 주말 예산이 전부 나갑니다',
             detail: '월요일 아침에 다시 봅니다.',
-          },
-          {
-            id: 'ma3-c',
-            code: 'PAUSE C',
-            title: '예산만 절반으로 줄이고 원인은 월요일에 확인',
-            tradeoff: '손실이 줄어들 뿐 깨진 페이지로 계속 광고비가 나갑니다',
-            detail: '일일 예산을 250만 원으로 낮춥니다.',
           },
         ],
         rationalePrompt: '멈추지 않으면 오늘 더 나갈 수 있는 예산과 계산 근거, 조치 순서를 적어 주세요.',
@@ -1529,7 +1507,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: '지금 멈추지 않으면 오늘 더 나갈 수 있는 예산',
             unit: '원',
-            expected: 2_800_000,
             tolerance: 0,
             formula: '일일 예산 5,000,000원 - 이미 소진한 금액',
             placeholder: '예: 1,500,000',
@@ -1613,7 +1590,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
           numericInput: {
             label: '광고주 청구 총액 (확정 실집행 + 대행 수수료 15%, VAT 별도)',
             unit: '원',
-            expected: 25_040_790,
             tolerance: 0,
             formula: '매체사 확정 실집행 합계 × 1.15',
             placeholder: '예: 24,000,000',
@@ -1627,24 +1603,6 @@ export const MARKETING_TRACKS: Record<'mkt-performance' | 'mkt-brand' | 'mkt-crm
 
 /* ---------- Option ratings ---------- */
 
-export const MARKETING_OPTION_QUALITY: Record<string, 'best' | 'ok' | 'avoid'> = {
-  'mp1-a': 'best', 'mp1-b': 'avoid', 'mp1-c': 'avoid',
-  'mp2-a': 'best', 'mp2-b': 'avoid', 'mp2-c': 'best',
-  'mp3-a': 'best', 'mp3-b': 'avoid', 'mp3-c': 'avoid',
-  'mp4-a': 'best', 'mp4-b': 'avoid', 'mp4-c': 'avoid',
-  'mb1-a': 'best', 'mb1-b': 'avoid', 'mb1-c': 'best',
-  'mb2-a': 'best', 'mb2-b': 'avoid', 'mb2-c': 'best',
-  'mb3-a': 'best', 'mb3-b': 'avoid', 'mb3-c': 'avoid',
-  'mb4-a': 'best', 'mb4-b': 'avoid', 'mb4-c': 'avoid',
-  'mc1-a': 'best', 'mc1-b': 'avoid', 'mc1-c': 'best',
-  'mc2-a': 'best', 'mc2-b': 'avoid', 'mc2-c': 'avoid',
-  'mc3-a': 'best', 'mc3-b': 'avoid', 'mc3-c': 'avoid',
-  'mc4-a': 'best', 'mc4-b': 'avoid',
-  'ma1-a': 'best', 'ma1-b': 'avoid', 'ma1-c': 'best',
-  'ma2-a': 'best', 'ma2-b': 'avoid', 'ma2-c': 'avoid',
-  'ma3-a': 'best', 'ma3-b': 'avoid', 'ma3-c': 'avoid',
-  'ma4-a': 'best', 'ma4-b': 'avoid',
-}
 
 /* ---------- Level tips (LV.1·2) and missions (LV.3·4) ---------- */
 
@@ -1713,56 +1671,46 @@ export const MARKETING_ENTRANCE_EXAMS: Record<'mkt-performance' | 'mkt-brand' | 
       id: 'exam-mp-1',
       skillTag: 'UTM 표준',
       prompt: '사내 UTM 표준이 "영문 소문자 + 언더바"일 때 맞게 쓴 것은?',
-      choices: ['utm_source=Instagram', 'utm_source=instagram', 'utm_campaign=연말 프로모션', 'utm_medium 생략'],
-      correctIndex: 1,
-      explanation: '대소문자가 섞이면 GA4에서 같은 매체가 둘로 갈라지고, 필수 3종이 빠지면 (not set)이 생깁니다.',
+      choices: ['utm_source=Instagram', 'utm_medium 생략', 'utm_campaign=연말 프로모션', 'utm_source=instagram'],
     },
     {
       id: 'exam-mp-2',
       skillTag: 'ROAS 계산',
-      prompt: '광고비 2,700,000원으로 구매 완료 매출 9,450,000원을 냈습니다. ROAS는?',
-      choices: ['285%', '350%', '450%', '800%'],
-      correctIndex: 1,
-      explanation: 'ROAS = 매출 ÷ 광고비 × 100 = 9,450,000 ÷ 2,700,000 × 100 = 350%입니다.',
+      prompt: '광고비 3,200,000원으로 구매 완료 매출 10,400,000원을 냈습니다. ROAS는?',
+      choices: ['31%', '325%', '650%', '225%'],
     },
     {
       id: 'exam-mp-3',
       skillTag: '전환 집계',
       prompt: '대시보드 ROAS가 갑자기 두 배가 됐는데 실제 매출은 그대로입니다. 먼저 의심할 것은?',
       choices: [
+        '환율이 바뀌었다',
         '경쟁사가 광고를 멈췄다',
         '장바구니 담기 같은 이벤트가 구매와 함께 기본 전환으로 잡혀 중복 집계되고 있다',
         '광고 소재가 좋아졌다',
-        '환율이 바뀌었다',
       ],
-      correctIndex: 1,
-      explanation: '장바구니 이벤트는 보조 전환(관찰용)으로 두고 실제 매출과 연동된 구매 완료만 기본 전환으로 둡니다.',
     },
     {
       id: 'exam-mp-4',
       skillTag: '학습 단계',
       prompt: 'Meta 광고 세트가 학습 단계를 마치는 기준으로 가장 가까운 것은?',
       choices: [
-        '런칭 후 24시간',
-        '마지막 대폭 수정 후 약 7일 안에 최적화 이벤트 약 50건',
-        '노출 10만 회',
         '예산을 두 배로 올린 직후',
+        '런칭 후 24시간',
+        '노출 10만 회',
+        '마지막 대폭 수정 후 약 7일 안에 최적화 이벤트 약 50건',
       ],
-      correctIndex: 1,
-      explanation: '그 전에 예산을 크게 바꾸거나 소재를 자주 고치면 학습이 다시 시작돼 CPA가 오릅니다.',
     },
     {
       id: 'exam-mp-5',
       skillTag: '기여 분석',
       prompt: '마지막 클릭 기준으로 유튜브 신규 유입 캠페인의 ROAS가 낮게 나옵니다. 끄기 전에 볼 것은?',
       choices: [
-        '유튜브 조회수',
         '데이터 기반 기여 분석(DDA)과 브랜드 검색량 추이',
-        '경쟁사 유튜브 채널',
+        '유튜브 조회수',
         '지난해 같은 달 예산',
+        '경쟁사 유튜브 채널',
       ],
-      correctIndex: 1,
-      explanation: '상단 퍼널은 마지막 클릭에서 낮게 보이기 쉽습니다. 끄면 몇 주 뒤 브랜드 검색 모수가 줄어듭니다.',
     },
   ],
   'mkt-brand': [
@@ -1770,61 +1718,51 @@ export const MARKETING_ENTRANCE_EXAMS: Record<'mkt-performance' | 'mkt-brand' | 
       id: 'exam-mb-1',
       skillTag: '최상급 표현',
       prompt: '"업계 1위" 문구를 광고에 쓰려면 무엇이 있어야 할까요?',
-      choices: ['팀장 승인', '조사기관·기간·표본이 있는 객관적 실증 자료', '경쟁사 동의', '인플루언서 후기 3건'],
-      correctIndex: 1,
-      explanation: '표시광고법상 실증할 수 없는 최상급·단정 표현은 쓸 수 없습니다. 근거를 받거나 삭제합니다.',
+      choices: ['조사기관·기간·표본이 있는 객관적 실증 자료', '경쟁사 동의', '인플루언서 후기 3건', '팀장 승인'],
     },
     {
       id: 'exam-mb-2',
       skillTag: '뒷광고 표시',
       prompt: '원고료를 받은 블로그 글의 협찬 표시로 맞는 것은?',
       choices: [
-        '본문 맨 아래 회색 작은 글씨 "#선물받음"',
-        '제목이나 본문 첫 부분에 "제품과 소정의 원고료를 제공받아 작성"을 또렷하게',
-        '해시태그 끝에 "#AD"만',
         '"더보기" 뒤 설명란에 "협찬"',
+        '해시태그 끝에 "#AD"만',
+        '제목이나 본문 첫 부분에 "제품과 소정의 원고료를 제공받아 작성"을 또렷하게',
+        '본문 맨 아래 회색 작은 글씨 "#선물받음"',
       ],
-      correctIndex: 1,
-      explanation: '소비자가 바로 알아볼 수 있는 위치와 크기, 명확한 문구여야 합니다.',
     },
     {
       id: 'exam-mb-3',
       skillTag: '자율심의',
       prompt: '"최대 30% 할인"으로 심의를 받은 광고를 "최대 50% 할인"으로 바꾸려면?',
       choices: [
-        '숫자만 바꿔 바로 집행한다',
+        '광고주가 승인하면 된다',
         '심의필 번호를 지우고 집행한다',
         '수정심의를 받고, 그동안은 심의받은 원안으로 집행한다',
-        '광고주가 승인하면 된다',
+        '숫자만 바꿔 바로 집행한다',
       ],
-      correctIndex: 2,
-      explanation: '심의받은 내용과 다르게 임의로 바꿔 집행하는 것은 금지되어 있습니다.',
     },
     {
       id: 'exam-mb-4',
       skillTag: '크리에이티브 브리프',
       prompt: '크리에이티브 브리프의 "SMP"는 무엇일까요?',
       choices: [
-        '소재 제작 일정',
         '단 하나의 핵심 메시지(Single-Minded Proposition)',
-        '매체별 예산표',
+        '소재 제작 일정',
         '경쟁사 광고 모음',
+        '매체별 예산표',
       ],
-      correctIndex: 1,
-      explanation: '메시지를 하나로 좁혀야 소재마다 같은 이야기를 합니다. 필수 고지사항(Mandatories)도 함께 적습니다.',
     },
     {
       id: 'exam-mb-5',
       skillTag: '콘텐츠 성과',
       prompt: '브랜드 콘텐츠 성과를 볼 때 조회수보다 먼저 볼 지표는?',
       choices: [
-        '좋아요 수',
         '저장·공유, 완시청률(VTR), 브랜드 검색량 변화',
+        '좋아요 수',
         '팔로워 수',
         '댓글에 쓰인 이모지 수',
       ],
-      correctIndex: 1,
-      explanation: '저장·공유와 검색량은 관심이 실제 행동으로 이어졌는지를 보여 줍니다.',
     },
   ],
   'mkt-crm': [
@@ -1832,51 +1770,41 @@ export const MARKETING_ENTRANCE_EXAMS: Record<'mkt-performance' | 'mkt-brand' | 
       id: 'exam-mc-1',
       skillTag: '야간 발송',
       prompt: '정보통신망법상 별도 야간 수신 동의가 필요한 시간대는?',
-      choices: ['20:00 ~ 07:00', '21:00 ~ 다음 날 08:00', '22:00 ~ 다음 날 06:00', '자정 ~ 06:00'],
-      correctIndex: 1,
-      explanation: '21:00부터 다음 날 08:00까지는 일반 마케팅 동의와 별도로 야간 수신 동의를 받아야 합니다.',
+      choices: ['20:00 ~ 07:00', '22:00 ~ 다음 날 06:00', '21:00 ~ 다음 날 08:00', '자정 ~ 06:00'],
     },
     {
       id: 'exam-mc-2',
       skillTag: '법정 표기',
       prompt: '광고성 앱 푸시에 꼭 들어가야 하는 것이 아닌 것은?',
-      choices: ['메시지 시작 부분의 (광고)', '전송자 명칭과 연락처', '무료 수신거부 방법', '이모지'],
-      correctIndex: 3,
-      explanation: '(광고), 전송자 명칭·연락처, 무료 수신거부 방법이 빠지면 발송을 막아야 합니다.',
+      choices: ['전송자 명칭과 연락처', '메시지 시작 부분의 (광고)', '이모지', '무료 수신거부 방법'],
     },
     {
       id: 'exam-mc-3',
       skillTag: '대조군',
-      prompt: '실험군 7,200명 중 432명(6.0%), 대조군 800명 중 32명(4.0%)이 샀습니다. 푸시로 늘어난 구매는?',
-      choices: ['32건', '144건', '432건', '464건'],
-      correctIndex: 1,
-      explanation: '(6.0% - 4.0%) × 7,200명 = 144건이 푸시의 순수 효과입니다.',
+      prompt: '실험군 6,000명 중 330명(5.5%), 대조군 1,000명 중 40명(4.0%)이 샀습니다. 푸시로 늘어난 구매는?',
+      choices: ['90건', '370건', '330건', '40건'],
     },
     {
       id: 'exam-mc-4',
       skillTag: '동의 구분',
       prompt: '회원가입 때 필수 항목에만 동의한 고객에게 광고 푸시를 보낼 수 있을까요?',
       choices: [
+        '야간만 아니면 보낼 수 있다',
         '회원이니 보낼 수 있다',
         '마케팅 활용 선택 동의가 없으면 보낼 수 없다',
-        '야간만 아니면 보낼 수 있다',
         '(광고)를 붙이면 보낼 수 있다',
       ],
-      correctIndex: 1,
-      explanation: '필수 동의와 마케팅 선택 동의는 따로 받습니다. 단순 회원가입은 거래 관계 예외에도 해당하지 않습니다.',
     },
     {
       id: 'exam-mc-5',
       skillTag: '개인화 변수',
       prompt: '"#{고객명}님" 메시지에서 이름이 없는 고객에게 보일 값을 정해 두는 이유는?',
       choices: [
+        '야간 발송을 하려고',
+        '수신거부를 줄이려고',
         '발송 속도를 높이려고',
         '"님"만 보이거나 변수 코드가 그대로 노출되는 오류를 막으려고',
-        '수신거부를 줄이려고',
-        '야간 발송을 하려고',
       ],
-      correctIndex: 1,
-      explanation: '기본값(예: "고객")을 정하고 테스트 기기로 딥링크·UTM까지 확인한 뒤 보냅니다.',
     },
   ],
   'mkt-agency': [
@@ -1885,21 +1813,17 @@ export const MARKETING_ENTRANCE_EXAMS: Record<'mkt-performance' | 'mkt-brand' | 
       skillTag: 'RFP 해독',
       prompt: 'RFP에 "총예산 3,000만 원"만 적혀 있습니다. 가장 먼저 확인할 것은?',
       choices: [
-        '광고주 회사의 매출',
-        '제작비와 대행 수수료가 포함된 금액인지',
         '경쟁 대행사 이름',
+        '제작비와 대행 수수료가 포함된 금액인지',
         'PT 장소의 빔프로젝터',
+        '광고주 회사의 매출',
       ],
-      correctIndex: 1,
-      explanation: '예산 구성이 다르면 미디어 플랜의 숫자가 전부 달라집니다. 가정하지 말고 질의서로 확인합니다.',
     },
     {
       id: 'exam-ma-2',
       skillTag: '미디어 플랜',
       prompt: '예산 8,100,000원, 예상 CPC 450원, 예상 CVR 3.0%일 때 예상 전환수는?',
-      choices: ['243건', '540건', '1,800건', '18,000건'],
-      correctIndex: 1,
-      explanation: '클릭 = 8,100,000 ÷ 450 = 18,000, 전환 = 18,000 × 3.0% = 540건입니다.',
+      choices: ['18,000건', '1,800건', '243건', '540건'],
     },
     {
       id: 'exam-ma-3',
@@ -1907,28 +1831,22 @@ export const MARKETING_ENTRANCE_EXAMS: Record<'mkt-performance' | 'mkt-brand' | 
       prompt: 'CTR은 높은데 전환율이 2시간째 0%입니다. 가장 먼저 할 일은?',
       choices: [
         '예산을 늘린다',
-        '광고 세트를 일시중지하고 랜딩페이지를 확인한다',
-        '주말이 지날 때까지 기다린다',
         '소재를 바꾼다',
+        '주말이 지날 때까지 기다린다',
+        '광고 세트를 일시중지하고 랜딩페이지를 확인한다',
       ],
-      correctIndex: 1,
-      explanation: '품절이나 링크 오류에 광고비가 계속 나가지 않게 먼저 멈추고 원인을 찾습니다.',
     },
     {
       id: 'exam-ma-4',
       skillTag: '정산',
-      prompt: '매체사 확정 실집행이 21,774,600원이고 대행 수수료가 15%일 때 광고주 청구 총액은? (VAT 별도)',
-      choices: ['21,774,600원', '25,040,790원', '25,300,000원', '18,508,410원'],
-      correctIndex: 1,
-      explanation: '21,774,600 × 1.15 = 25,040,790원입니다. 부킹 금액이 아니라 확정 실집행 기준입니다.',
+      prompt: '매체사 확정 실집행이 18,400,000원이고 대행 수수료가 15%일 때 광고주 청구 총액은? (VAT 별도)',
+      choices: ['23,000,000원', '21,160,000원', '18,400,000원', '15,640,000원'],
     },
     {
       id: 'exam-ma-5',
       skillTag: '제작 조율',
       prompt: '제작팀에 작업 요청서를 보낼 때 광고주 컨펌 리드타임은 최소 얼마를 잡을까요?',
-      choices: ['런칭 당일', 'D-2 버퍼', '런칭 한 달 전', '컨펌 없이 진행'],
-      correctIndex: 1,
-      explanation: '매체 규격, A/B 변형 수량, 필수 법적 문구와 함께 최소 D-2 버퍼를 둔 컨펌 일정을 적습니다.',
+      choices: ['런칭 당일', '런칭 한 달 전', 'D-2 버퍼', '컨펌 없이 진행'],
     },
   ],
 }

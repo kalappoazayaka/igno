@@ -44,7 +44,7 @@ export function DifficultyPicker({
         <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">
           {saving
             ? '난이도를 바꾸는 중이에요…'
-            : `${getDifficultyMode(value).summary} 지금 기준: 판단 근거 ${rules.minRationaleLength}자 이상${rules.missionRequired ? '' : ' · 추가 미션 선택'}. 점수 산정 방식은 그대로라 인증서 점수는 부풀지 않아요.`}
+            : `${getDifficultyMode(value).summary} 지금 기준: 판단 근거 ${rules.minRationaleLength}자 이상${rules.missionRequired ? '' : ' · 추가 미션 선택'}. 점수 산정 방식은 그대로라 인증서 점수는 부풀지 않아요. 인증서에는 이 근무에서 한 번이라도 고른 가장 쉬운 난이도가 적혀요.`}
         </p>
       )}
     </div>

@@ -122,6 +122,8 @@ function sessionFromState(state: WorkdayState, owner: WorkdayOwner, prev: Simula
     igniumReport: state.certificate,
     examResult: state.exam,
     gamification: state.gamification,
+    removedOptionIds: state.removedOptionIds ?? {},
+    salesHelpers: state.salesHelpers ?? null,
   }
 }
 
@@ -332,7 +334,10 @@ export default function App() {
     const mode = session.difficulty ?? 'normal'
     const sourceTrack = DESIGNER_TRACKS[session.trackId]
     // Each task as the chosen difficulty shapes it (the server grades the same version)
-    const baseTrack = { ...sourceTrack, tasks: sourceTrack.tasks.map((t) => taskForDifficulty(t, mode)) }
+    const baseTrack = {
+      ...sourceTrack,
+      tasks: sourceTrack.tasks.map((t) => taskForDifficulty(t, mode, session.removedOptionIds?.[t.id] ?? null)),
+    }
     const regularTasks = baseTrack.tasks.filter((t) => !t.isTwist)
     const baseTwist = baseTrack.tasks.find((t) => t.isTwist)
     if (!baseTwist) return baseTrack
@@ -443,8 +448,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  /** Clock in: the server opens the workday, scores the exam from the answers and rolls the twist. */
-  const handleStartWorkday = async (candidateName: string, trackId: TrackId, examResult: EntranceExamResult | null) => {
+  /** Clock in: the server opens the workday, takes the exam result it recorded and rolls the twist. */
+  const handleStartWorkday = async (
+    candidateName: string,
+    trackId: TrackId,
+    examResult: EntranceExamResult | null,
+    examAttemptId?: string,
+  ) => {
     if (isStarting) return
     const owner: WorkdayOwner = account ? 'account' : 'guest'
     setIsStarting(true)
@@ -454,7 +464,7 @@ export default function App() {
         owner,
         trackId,
         candidateName,
-        examAnswers: examResult && !examResult.skipped ? examResult.answers.map((a) => a.selectedIndex) : null,
+        examAttemptId: examResult && !examResult.skipped ? (examAttemptId ?? null) : null,
       })
       setSession(sessionFromState(state, owner, null))
       setPendingCandidate(null)
@@ -759,12 +769,13 @@ export default function App() {
           <EntranceExamView
             candidateName={pendingCandidate.candidateName}
             track={DESIGNER_TRACKS[pendingCandidate.trackId]}
+            owner={account ? 'account' : 'guest'}
             onBackToOnboarding={() => {
               setPendingCandidate(null)
               setView('onboarding')
             }}
-            onCompleteExam={(examResult) =>
-              void handleStartWorkday(pendingCandidate.candidateName, pendingCandidate.trackId, examResult)
+            onCompleteExam={(examResult, attemptId) =>
+              void handleStartWorkday(pendingCandidate.candidateName, pendingCandidate.trackId, examResult, attemptId)
             }
           />
         ) : !session || !activeTrack || view === 'onboarding' ? (

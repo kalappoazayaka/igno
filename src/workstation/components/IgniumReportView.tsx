@@ -220,7 +220,7 @@ export function IgniumReportView({
                     sub: salesCertMetrics.targetSubText,
                   },
                   {
-                    label: track.id === 'sales-b2b' ? '목표 마진율(25%) 준수 여부' : '판촉 ROI(+52%) 기준 준수',
+                    label: track.id === 'sales-b2b' ? '목표 마진율(25%) 준수 여부' : '판촉 ROI 기준 준수',
                     value: salesCertMetrics.profitabilityLabel,
                     sub: salesCertMetrics.profitabilityDetail,
                   },

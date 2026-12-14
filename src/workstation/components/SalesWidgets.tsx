@@ -10,6 +10,13 @@ import {
   formatKrwShort,
 } from '@/workstation/data/salesData'
 import type {
+  CrmLeadHelper,
+  CrmLeadRow,
+  RetailAccountHelper,
+  RetailAccountRow,
+  SalesTableHelpers,
+} from '@/workstation/data/salesData'
+import type {
   AuditTable,
   InboxEmailItem,
   SalesQuantitativeEval,
@@ -128,17 +135,23 @@ export function SalesDataSandbox({
   sandboxType,
   auditTable,
   bare = false,
+  helpers,
   onLogAction,
 }: {
   sandboxType: 'crm-leads' | 'retail-accounts' | 'audit'
   auditTable?: AuditTable
   /** 어려움: the raw export only, with no marked rows, worked-out figures or cleaned view. */
   bare?: boolean
+  /** Each row's diagnosis, sent by the server below 어려움; without it the table is bare. */
+  helpers?: SalesTableHelpers | null
   onLogAction: (title: string, detail: string) => void
 }) {
   if (sandboxType === 'audit') return auditTable ? <AuditSandbox table={auditTable} /> : null
-  return <DirtyDataSandbox sandboxType={sandboxType} bare={bare} onLogAction={onLogAction} />
+  return <DirtyDataSandbox sandboxType={sandboxType} bare={bare} helpers={helpers} onLogAction={onLogAction} />
 }
+
+type CrmView = CrmLeadRow & Partial<CrmLeadHelper>
+type RetailView = RetailAccountRow & Partial<Omit<RetailAccountHelper, 'anomalyTypes'>> & Pick<RetailAccountHelper, 'anomalyTypes'>
 
 /**
  * A ledger shown as it came out of the system (ERP·HRMS·카드 관리시스템): no row is marked,
@@ -230,13 +243,27 @@ function AuditSandbox({ table }: { table: AuditTable }) {
  */
 function DirtyDataSandbox({
   sandboxType,
-  bare,
+  bare: bareMode,
+  helpers,
   onLogAction,
 }: {
   sandboxType: 'crm-leads' | 'retail-accounts'
   bare: boolean
+  helpers?: SalesTableHelpers | null
   onLogAction: (title: string, detail: string) => void
 }) {
+  // The diagnosis of each row comes from the server; without it there is nothing to mark
+  const crmHelp = helpers?.crm
+  const retailHelp = helpers?.retail
+  const bare = bareMode || !(sandboxType === 'crm-leads' ? crmHelp : retailHelp)
+  const crmData = useMemo<CrmView[]>(
+    () => CRM_LEADS_DIRTY.map((r) => ({ ...r, ...(crmHelp?.[r.rowKey] ?? {}) })),
+    [crmHelp],
+  )
+  const retailData = useMemo<RetailView[]>(
+    () => RETAIL_ACCOUNTS_DIRTY.map((r) => ({ ...r, anomalyTypes: [], ...(retailHelp?.[r.rowKey] ?? {}) })),
+    [retailHelp],
+  )
   // 어려움 shows the export as it came: no colour marks, no diagnosis, no worked-out figures
   const tone = (cls: string) => (bare ? '' : cls)
   const [filterMode, setFilterMode] = useState<'all' | 'anomalies' | 'cleaned'>('all')
@@ -261,7 +288,7 @@ function DirtyDataSandbox({
 
   const crmRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
-    return CRM_LEADS_DIRTY.filter((row) => {
+    return crmData.filter((row) => {
       if (viewMode === 'anomalies' && !row.anomalyType) return false
       if (
         viewMode === 'cleaned' &&
@@ -276,13 +303,13 @@ function DirtyDataSandbox({
         row.decision_maker.toLowerCase().includes(q)
       )
     })
-  }, [viewMode, searchQuery])
+  }, [crmData, viewMode, searchQuery])
 
   const retailRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
-    return RETAIL_ACCOUNTS_DIRTY.filter((row) => {
+    return retailData.filter((row) => {
       if (viewMode === 'anomalies' && row.anomalyTypes.length === 0) return false
-      if (viewMode === 'cleaned' && row.anomalyTypes.includes('duplicate')) return false
+      if (viewMode === 'cleaned' && row.isDuplicate) return false
       if (!q) return true
       return (
         row.account_id.toLowerCase().includes(q) ||
@@ -290,7 +317,7 @@ function DirtyDataSandbox({
         row.account_name.toLowerCase().includes(q)
       )
     })
-  }, [viewMode, searchQuery])
+  }, [retailData, viewMode, searchQuery])
 
   const fileName = sandboxType === 'crm-leads' ? 'crm_leads_dirty.csv' : 'retail_accounts_dirty.csv'
 
@@ -388,7 +415,7 @@ function DirtyDataSandbox({
                       {row.company_name}
                     </td>
                     <td className="tabular-nums px-2.5 py-2">
-                      {showClean && row.normalized_budget !== null ? (
+                      {showClean && row.normalized_budget != null ? (
                         <span className={`font-semibold ${tone('text-[var(--pass)]')}`}>
                           {formatKrwShort(row.normalized_budget)}
                         </span>
@@ -479,7 +506,7 @@ function DirtyDataSandbox({
                     <td className="tabular-nums px-2.5 py-2 font-mono font-semibold text-[var(--charcoal)]">
                       {showClean ? (
                         <span className="text-[var(--charcoal)]">{row.account_id}</span>
-                      ) : row.anomalyTypes.includes('typo') ? (
+                      ) : row.raw_account_id !== row.account_id ? (
                         <span className={`${tone('text-[var(--pending)]')}`}>"{row.raw_account_id}"</span>
                       ) : (
                         row.account_id
@@ -583,8 +610,8 @@ export function SalesMiniCalculator({
   const [proposedPrice, setProposedPrice] = useState(defaultQuotePrice)
   const [cost, setCost] = useState(defaultCost)
 
-  const [promoRevenue, setPromoRevenue] = useState(76_000_000)
-  const [promoCost, setPromoCost] = useState(50_000_000)
+  const [promoRevenue, setPromoRevenue] = useState(10_000_000)
+  const [promoCost, setPromoCost] = useState(8_000_000)
 
   if (type === 'margin') {
     const marginPct = calculateMarginPct(proposedPrice, cost)
@@ -689,25 +716,9 @@ export function SalesMiniCalculator({
         />
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-1.5">
-        {[
-          { label: '정제 10개처 합계', rev: 76_000_000, cost: 50_000_000 },
-          { label: 'D리빙 적자 (ACC-04)', rev: 7_800_000, cost: 12_000_000 },
-          { label: 'H백화점몰 적자 (ACC-08)', rev: 6_300_000, cost: 9_000_000 },
-        ].map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() => {
-              setPromoRevenue(preset.rev)
-              setPromoCost(preset.cost)
-            }}
-            className="border border-[var(--border)] bg-[var(--ivory)] px-2 py-1 text-[11px] text-[var(--charcoal)] hover:border-[var(--charcoal)]"
-          >
-            {preset.label}
-          </button>
-        ))}
-      </div>
+      <p className="mb-3 text-[11.5px] text-[var(--muted)]">
+        정리한 표에서 합계를 직접 더해 넣으세요. 계산기는 공식만 대신 계산해요.
+      </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -785,7 +796,7 @@ export function SalesReportInputs({
           sub: r.cells.slice(2, 4).filter((c) => c && c !== '—').join(' · '),
         }))
       : cfg.sandboxType === 'retail-accounts'
-        ? RETAIL_ACCOUNTS_DIRTY.filter((r) => !r.anomalyTypes.includes('duplicate')).map((r) => ({
+        ? RETAIL_ACCOUNTS_DIRTY.filter((r) => !r.isDuplicate).map((r) => ({
             id: r.account_id,
             title: `${r.account_id} · ${r.account_name}`,
             sub: hard
@@ -798,7 +809,7 @@ export function SalesReportInputs({
             sub: `${r.budget_krw || '(빈값)'} · need ${r.need_score}`,
           }))
 
-    const targetCount = cfg.groundTruthTargetIds?.length ?? 3
+    const targetCount = cfg.targetCount ?? 3
     const toggleId = (id: string) => {
       const exists = selected.includes(id)
       const next = exists ? selected.filter((x) => x !== id) : [...selected, id]
@@ -890,11 +901,15 @@ export function SalesReportInputs({
 
   if (cfg.inputMode === 'quote-margin') {
     const cost = cfg.defaultCost ?? 52_000_000
+    const list = cfg.listPrice ?? 80_000_000
     const targetMargin = overrideTargetMarginPct ?? cfg.targetMarginPct ?? 25
     const price = draft.proposedPrice ?? cfg.defaultQuotePrice ?? 76_000_000
-    const discount = draft.discountRate ?? Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
+    const discount = draft.discountRate ?? Number((((list - price) / list) * 100).toFixed(1))
+    const maxDiscount = Number((((list - cost) / list) * 100).toFixed(1))
     const marginPct = calculateMarginPct(price, cost)
     const passed = marginPct >= targetMargin
+    // The server takes a quote only between the cost and the list price
+    const outOfRange = !Number.isFinite(price) || price < cost || price > list
 
     return (
       <div className="mt-5 border border-[var(--border)] bg-[var(--sand)]/40 p-4">
@@ -921,27 +936,39 @@ export function SalesReportInputs({
               id="sales-proposed-price"
               type="number"
               step={500_000}
+              min={cost}
+              max={list}
               value={price}
+              aria-invalid={outOfRange}
+              aria-describedby="sales-price-range"
               onChange={(e) => {
-                const nextPrice = Math.max(0, Number(e.target.value))
-                const nextDisc = Number((((80_000_000 - nextPrice) / 80_000_000) * 100).toFixed(1))
+                const nextPrice = Math.max(0, Math.round(Number(e.target.value)))
+                const nextDisc = Number((((list - nextPrice) / list) * 100).toFixed(1))
                 onUpdateDraft({ proposedPrice: nextPrice, discountRate: nextDisc })
               }}
               className="igno-input mt-1.5"
             />
+            <p
+              id="sales-price-range"
+              className={`mt-1 text-[11.5px] ${outOfRange ? 'text-[var(--revise)]' : 'text-[var(--muted)]'}`}
+            >
+              원가 {formatKrwShort(cost)}부터 정가 {formatKrwShort(list)}까지만 낼 수 있어요
+            </p>
           </div>
           <div>
             <label htmlFor="sales-discount-rate" className="block text-[12px] font-medium text-[var(--charcoal)]">
-              적용 할인율 (% · 정가 8,000만 원 대비)
+              적용 할인율 (% · 정가 {formatKrwShort(list)} 대비)
             </label>
             <input
               id="sales-discount-rate"
               type="number"
               step="0.5"
+              min={0}
+              max={maxDiscount}
               value={discount}
               onChange={(e) => {
-                const nextDisc = Math.max(0, Math.min(50, Number(e.target.value)))
-                const nextPrice = Math.round(80_000_000 * (1 - nextDisc / 100))
+                const nextDisc = Math.max(0, Math.min(maxDiscount, Number(e.target.value)))
+                const nextPrice = Math.round(list * (1 - nextDisc / 100))
                 onUpdateDraft({ discountRate: nextDisc, proposedPrice: nextPrice })
               }}
               className="igno-input mt-1.5"
@@ -1011,7 +1038,7 @@ export function SalesReportInputs({
             id="sales-promo-roi"
             type="number"
             step="0.1"
-            placeholder="예: 52.0"
+            placeholder="예: 12.5"
             value={roiVal}
             onChange={(e) =>
               onUpdateDraft({
@@ -1035,12 +1062,14 @@ export function SalesReportInputs({
 export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitativeEval }) {
   const hasTargetEval = typeof salesEval.targetAccuracyPct === 'number'
   const selectedIds = salesEval.selectedTargetIds ?? []
-  const truthIds = salesEval.groundTruthTargetIds ?? []
-  const truthSet = new Set(truthIds)
-  const hits = salesEval.targetHits ?? selectedIds.filter((id) => truthSet.has(id))
-  const falsePositives = salesEval.targetFalsePositives ?? selectedIds.filter((id) => !truthSet.has(id))
-  const missed = salesEval.targetMissed ?? truthIds.filter((id) => !selectedIds.includes(id))
-  const denom = salesEval.targetDenominator ?? Math.max(selectedIds.length, truthIds.length)
+  // The rows themselves come back only once the task passes; a sent-back attempt gets counts
+  const truthIds = salesEval.groundTruthTargetIds
+  const truthSet = new Set(truthIds ?? [])
+  const hitCount = salesEval.targetHits?.length ?? salesEval.targetHitCount ?? 0
+  const missedIds = salesEval.targetMissed ?? []
+  const missedCount = salesEval.targetMissed?.length ?? salesEval.targetMissedCount ?? 0
+  const falseCount = salesEval.targetFalsePositives?.length ?? salesEval.targetFalsePositiveCount ?? 0
+  const denom = salesEval.targetDenominator ?? Math.max(selectedIds.length, hitCount + missedCount)
 
   return (
     <div className="border border-[var(--charcoal)] bg-[var(--sand)] px-3.5 py-3">
@@ -1052,7 +1081,7 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
         {hasTargetEval && (
           <StatusChip
             status={(salesEval.targetAccuracyPct ?? 0) >= 100 ? 'PASS' : 'PENDING'}
-            label={`정확도 ${salesEval.targetAccuracyPct}% (${hits.length}/${denom})`}
+            label={`정확도 ${salesEval.targetAccuracyPct}% (${hitCount}/${denom})`}
           />
         )}
         {typeof salesEval.marginPassed === 'boolean' && (
@@ -1090,19 +1119,19 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
             <div className="border border-[var(--pass-border)] bg-[var(--pass-bg)] px-2 py-1.5">
               <div className="text-[10px] text-[var(--pass)]">정답 적중</div>
               <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--pass)]">
-                {hits.length}건
+                {hitCount}건
               </div>
             </div>
             <div className="border border-[var(--border)] bg-[var(--ivory)] px-2 py-1.5">
               <div className="text-[10px] text-[var(--muted)]">놓친 정답</div>
               <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--charcoal)]">
-                {missed.length}건
+                {missedCount}건
               </div>
             </div>
             <div className="border border-[var(--revise-border)] bg-[var(--revise-bg)] px-2 py-1.5">
               <div className="text-[10px] text-[var(--revise)]">오답 선택</div>
               <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--revise)]">
-                {falsePositives.length}건
+                {falseCount}건
               </div>
             </div>
           </div>
@@ -1119,21 +1148,27 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
                     <span
                       key={id}
                       className={`tabular-nums border px-1.5 py-0.5 text-[10.5px] font-semibold ${
-                        ok
-                          ? 'border-[var(--pass-border)] bg-[var(--pass-bg)] text-[var(--pass)]'
-                          : 'border-[var(--revise-border)] bg-[var(--revise-bg)] text-[var(--revise)]'
+                        !truthIds
+                          ? 'border-[var(--border)] bg-[var(--ivory)] text-[var(--charcoal)]'
+                          : ok
+                            ? 'border-[var(--pass-border)] bg-[var(--pass-bg)] text-[var(--pass)]'
+                            : 'border-[var(--revise-border)] bg-[var(--revise-bg)] text-[var(--revise)]'
                       }`}
                     >
-                      {id} {ok ? '✓' : '✕'}
+                      {id}
+                      {truthIds ? (ok ? ' ✓' : ' ✕') : ''}
                     </span>
                   )
                 })
               )}
             </div>
-            {missed.length > 0 && (
+            {missedIds.length > 0 && (
               <div className="text-[var(--muted)]">
-                놓친 정답: <span className="tabular-nums font-medium text-[var(--charcoal)]">{missed.join(', ')}</span>
+                놓친 정답: <span className="tabular-nums font-medium text-[var(--charcoal)]">{missedIds.join(', ')}</span>
               </div>
+            )}
+            {!truthIds && (
+              <div className="text-[var(--muted)]">어느 행이 맞고 틀렸는지는 승인되면 알려 드려요.</div>
             )}
           </div>
         </div>

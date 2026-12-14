@@ -3,15 +3,21 @@ import {
   BRAND_INFLUENCER_FLAGGED_IDS,
   CRM_EXCLUDED_IDS,
   CRM_QA_FAILED_IDS,
+  EXAM_KEYS,
+  NUMERIC_KEYS,
+  OPTION_QUALITY,
+  PERFORMANCE_UTM_FLAGGED_IDS,
+  TARGET_KEYS,
+} from './answerKeys.server.ts'
+import {
   MARKETING_ENTRANCE_EXAMS,
   MARKETING_LEVEL_HINTS,
   MARKETING_LV3_CHALLENGES,
   MARKETING_LV4_CHALLENGES,
   MARKETING_TRACKS,
-  PERFORMANCE_UTM_FLAGGED_IDS,
   computeMarketingCertificateMetrics,
 } from './marketingTracks.ts'
-import { OPTION_QUALITY, gradeSubmission } from './grading.ts'
+import { gradeSubmission } from './grading.ts'
 import { DESIGNER_TRACKS, TRACK_LIST } from './scenarios.ts'
 import { ENTRANCE_EXAMS } from './entranceExam.ts'
 import type { CompetencyLevel, TaskScenario } from './types.ts'
@@ -29,7 +35,7 @@ const task = (id: string): TaskScenario => {
 }
 const num = (cell: string) => Number(cell.replace(/[^0-9.-]/g, ''))
 const rows = (id: string) => task(id).salesConfig?.auditTable?.rows ?? []
-const expected = (id: string) => task(id).salesConfig?.numericInput?.expected
+const expected = (id: string) => NUMERIC_KEYS[id]
 const same = (a: string[], b: string[]) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort())
 
 Deno.test('marketing tracks are wired into the shared lists', () => {
@@ -58,7 +64,10 @@ Deno.test('every marketing track has the workday shape the clock expects', () =>
       const cfg = x.salesConfig
       if (cfg?.inputMode === 'select-targets') {
         const ids = new Set(cfg.auditTable?.rows.map((r) => r.id))
-        for (const id of cfg.groundTruthTargetIds ?? []) assert(ids.has(id), `${x.id}: ${id} is not in the table`)
+        const truth = TARGET_KEYS[x.id] ?? []
+        assert(truth.length > 0, `${x.id}: no answer key`)
+        assert(cfg.targetCount === truth.length, `${x.id}: targetCount ${cfg.targetCount} ≠ ${truth.length}`)
+        for (const id of truth) assert(ids.has(id), `${x.id}: ${id} is not in the table`)
       }
       if (cfg?.auditTable) {
         for (const r of cfg.auditTable.rows) {
@@ -70,7 +79,11 @@ Deno.test('every marketing track has the workday shape the clock expects', () =>
     }
   }
   for (const exam of Object.values(MARKETING_ENTRANCE_EXAMS)) {
-    for (const q of exam) assert(q.correctIndex >= 0 && q.correctIndex < q.choices.length, `${q.id}: answer out of range`)
+    for (const q of exam) {
+      const k = EXAM_KEYS[q.id]
+      assert(k && k.correctIndex >= 0 && k.correctIndex < q.choices.length && k.explanation, `${q.id}: answer out of range`)
+      assert(!('correctIndex' in q), `${q.id}: the answer is back in the public question`)
+    }
   }
 })
 
@@ -119,7 +132,7 @@ Deno.test('카피 검수: the flagged lines are the unsupported claims', () => {
   const flagged = rows('mkt-brand-01')
     .filter((x) => claim.test(x.cells[2]) && x.cells[3] === '—')
     .map((x) => x.id)
-  const key = task('mkt-brand-01').salesConfig?.groundTruthTargetIds ?? []
+  const key = TARGET_KEYS['mkt-brand-01'] ?? []
   assert(same(flagged, key), `flagged ${flagged}`)
 })
 

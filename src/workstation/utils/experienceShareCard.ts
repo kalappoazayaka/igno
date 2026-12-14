@@ -544,7 +544,7 @@ function layoutAndDraw(
     ctx.fillStyle = PALETTE.ivory
     ctx.font = `700 26px ${FONT_SERIF}`
     ctx.fillText(
-      '실제 60분 모의근무 완주 시 IGNIUM 과정 인증서를 발급합니다.',
+      '실제 모의근무 완주 시 IGNIUM 과정 인증서를 발급합니다.',
       PAD_X + 34,
       footerY + 62,
       footerMaxW,

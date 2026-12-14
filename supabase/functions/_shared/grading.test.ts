@@ -1,5 +1,6 @@
 import { DESIGNER_TRACKS } from './scenarios.ts'
 import { OPTION_QUALITY, computeProgress, computeSalesEval, gradeSubmission, ownWords } from './grading.ts'
+import { TARGET_KEYS } from './answerKeys.server.ts'
 import type { CompetencyLevel, TaskScenario } from './types.ts'
 
 function assert(cond: unknown, msg = 'assertion failed'): asserts cond {
@@ -104,7 +105,7 @@ Deno.test('the margin is recomputed from the raw price', () => {
 
 Deno.test('target accuracy comes from the ids, not a claimed number', () => {
   const { task } = taskById('sales-b2b-01')
-  const truth = task.salesConfig?.groundTruthTargetIds ?? []
+  const truth = TARGET_KEYS[task.id] ?? []
   assert(truth.length > 0)
   const right = computeSalesEval(task, 1, { selectedTargetIds: truth })
   assert(right?.targetAccuracyPct === 100)

@@ -11,6 +11,7 @@ import type {
 } from './types.ts'
 import { getLevelProfile, getTaskLevelChallenge, getTaskLevelHint } from './levels.ts'
 import { type GradingResult, type SubmissionAnswer, optionQuality } from './grading.ts'
+import { NUMERIC_KEYS, ROI_KEYS } from './answerKeys.server.ts'
 
 /*
  * What the AI is asked, and what is kept of its answer.
@@ -558,7 +559,11 @@ const COACHING_BY_CHECK: Record<string, string> = {
   numeric: '숫자는 계산식을 근거에 그대로 적고, 표의 원본 값으로 한 번 더 검산한 뒤 입력하세요. 경영·사무에서는 1원 차이도 오류예요.',
 }
 
-/** The parts of the advice that come from the rules, whatever the AI writes. */
+/**
+ * The parts of the advice that come from the rules, whatever the AI writes. A skipped task is
+ * closed, so this is where its answers are finally shown: pass the full grading (igno-workday's
+ * skipTask recomputes the figures the stored REVISE grading left out).
+ */
 export function skipAdviceFacts(input: SkipAdvicePromptInput): Pick<SkipAdvice, 'missed' | 'modelAnswer'> {
   const { task, grading, answer, level } = input
   const missed = grading.checks.filter((c) => !c.passed && !c.optional).map((c) => c.message)
@@ -574,12 +579,17 @@ export function skipAdviceFacts(input: SkipAdvicePromptInput): Pick<SkipAdvice, 
   const sales = grading.salesEval
   if (sales?.targetMissed?.length) modelAnswer.push(`놓친 대상: ${sales.targetMissed.join(', ')}`)
   if (sales?.targetFalsePositives?.length) modelAnswer.push(`잘못 고른 대상: ${sales.targetFalsePositives.join(', ')}`)
-  if ((sales?.marginPassed === false || sales?.roiPassed === false) && sales.formulaNote) {
+  if (sales?.marginPassed === false && sales.formulaNote) {
     modelAnswer.push(`계산식: ${sales.formulaNote}`)
   }
+  const roi = ROI_KEYS[task.id]
+  if (sales?.roiPassed === false && roi !== undefined) {
+    modelAnswer.push(`계산식: (총 행사 매출 - 총 행사비) ÷ 총 행사비 × 100 = +${roi.toFixed(1)}%`)
+  }
   const figure = task.salesConfig?.numericInput
-  if (sales?.numericPassed === false && figure) {
-    modelAnswer.push(`계산식: ${figure.formula} = ${figure.expected.toLocaleString('ko-KR')}${figure.unit}`)
+  const expected = NUMERIC_KEYS[task.id]
+  if (sales?.numericPassed === false && figure && expected !== undefined) {
+    modelAnswer.push(`계산식: ${figure.formula} = ${expected.toLocaleString('ko-KR')}${figure.unit}`)
   }
   // The LV.1/2 tip is the shortest statement of what a passing answer holds
   const gist = getTaskLevelHint(task.id, 1)

@@ -2441,6 +2441,18 @@ ol {
   line-height: 1.1;
 }
 
+.plan-card-price a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.plan-card-price a:hover {
+  text-decoration-color: var(--muted);
+}
+
 .plan-card-prose {
   margin-top: 14px;
   font-size: 13.5px;

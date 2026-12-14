@@ -75,7 +75,7 @@ export const EXPERIENCE_STYLE_GUIDES: Record<string, ExperienceStyleGuide> = {
     tag: '소통 조율형',
     meaning: '작업을 시작하기 전에 요청서에 빠진 전제 조건과 답변 시한을 먼저 물어 재작업을 막는 판단 유형입니다.',
     strength: '추측으로 시안을 엎는 일을 줄이고, 기획·법무·개발과 같은 기준선에서 출발합니다.',
-    realTaskLink: '실제 60분 과제 Gate 1(누락 조건 BLUF 역질문)에서 핵심 평가 요소로 다룹니다.',
+    realTaskLink: '실제 과제 Gate 1(누락 조건 BLUF 역질문)에서 핵심 평가 요소로 다룹니다.',
   },
   '선시안 착수형': {
     tag: '선시안 착수형',
@@ -155,7 +155,7 @@ export const EXPERIENCE_STYLE_GUIDES: Record<string, ExperienceStyleGuide> = {
     tag: '관계 호소형',
     meaning: '기존 거래 관계와 추가 지원을 통해 점장님의 마음을 돌리고 매대 유지 시간을 확보하려는 판단 유형입니다.',
     strength: '현장 관계를 부드럽게 유지하지만, 매출 근거 없이 행사비만 늘리면 적자 구조가 굳어질 수 있습니다.',
-    realTaskLink: '실제 과제에서는 추가 지원 시 순 ROI(+52.0% 목표)가 무너지지 않는지 함께 계산합니다.',
+    realTaskLink: '실제 과제에서는 추가 지원 뒤에도 순 ROI 목표가 무너지지 않는지 함께 계산합니다.',
   },
   '신속 수용형': {
     tag: '신속 수용형',
@@ -299,7 +299,7 @@ const DEFAULT_STYLE_GUIDE: ExperienceStyleGuide = {
   tag: '실무 판단형',
   meaning: '주어진 조건과 마감 안에서 나름의 근거를 세워 대응한 판단 스타일입니다.',
   strength: '현장 상황에 맞춰 선택 기준을 명확히 짚어 보려는 태도가 돋보입니다.',
-  realTaskLink: '실제 60분 과제에서는 과정 로그와 팀장 Q&A를 통해 근거를 더 정교하게 다듬습니다.',
+  realTaskLink: '실제 과제에서는 과정 로그와 팀장 Q&A를 통해 근거를 더 정교하게 다듬습니다.',
 }
 
 export function getExperienceStyleGuide(tag: string): ExperienceStyleGuide {
@@ -367,7 +367,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             { label: '안내 문구 대비', value: '3.1 : 1 (WCAG AA 4.5:1 미달)', tone: 'warning' },
             { label: '누락 조건 3건', value: '최소 기기 폭 · 법무 약관 길이 · API 수정 범위', tone: 'critical' },
           ],
-          footerNote: '실제 60분 과제에서는 위 메일을 보고 AI 팀장에게 BLUF(결론 우선) Q&A로 답을 확정한 뒤 시안에 들어갑니다.',
+          footerNote: '실제 과제에서는 위 메일을 보고 AI 팀장에게 BLUF(결론 우선) Q&A로 답을 확정한 뒤 시안에 들어갑니다.',
         },
         question: '3일 일정 압박 속에서 가장 먼저 어떤 선택을 할까요?',
         choices: [
@@ -596,7 +596,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
         timeLabel: '오전 11:00',
         title: '매장 철수 요청 앞에서 데이터로 대안 만들기',
         situation:
-          '유통 거래처 10곳의 순 판촉 ROI(+52.0% 목표)를 점검하는 날, 매장 점장님이 신상품이 안 나간다며 이번 주에 빼겠다고 연락했습니다. 가 보니 동선 구석 맨 아래 칸에 POP 없이 놓여 있습니다.',
+          '유통 거래처 10곳의 순 판촉 ROI를 점검하는 날, 매장 점장님이 신상품이 안 나간다며 이번 주에 빼겠다고 연락했습니다. 가 보니 동선 구석 맨 아래 칸에 POP 없이 놓여 있습니다.',
         quoteAuthor: '생활용품 매장 점장님',
         quoteText: '물건은 괜찮은데 회전이 안 돼서 자리만 차지하네요. 다른 잘 팔리는 상품으로 채워야겠어요.',
         image: DESIGNER_TRACKS['sales-retail'].heroImage,
@@ -605,7 +605,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
           badge: '매장 점검 · 판촉 ROI 리포트 샘플 · Stage 02',
           headerTitle: 'NORDIC HOME · 10개 거래처 행사 수익성 & 현장 현황',
           metaLines: [
-            '정제 10곳 목표: 순 행사 ROI +52.0% 이상 유지',
+            '정제 10곳 목표: 순 행사 ROI를 지금 수준 이상으로 유지',
             '예산 과제: 적자 거래처 2곳 손실(-690만) 축소 및 우량처 재배치',
           ],
           rows: [
@@ -719,7 +719,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
         '법인카드 규정 검수, 1원 단위 수치 정합성, 위임전결·보존연한 돌발 대응, 마감 EOD 보고까지 과정 로그로 증명합니다.',
       metrics: [
         { label: '증빙·규정 오류 적출률', value: '100% (6/6)', sub: '주말·심야·증빙 누락 검수' },
-        { label: '수치 정합성 (1원 단위)', value: '일치 PASS', sub: '연간 예산 2,640,000원 산출' },
+        { label: '수치 정합성 (1원 단위)', value: '일치 PASS', sub: '연간 예산 1원 단위 산출' },
         { label: '돌발 규정 조율 대응', value: '92 / 100', sub: '위임전결·법무/재무 합의선' },
         { label: '종합 역량 지수', value: '90점', sub: '등급 A · 질의 3회' },
       ],
@@ -736,7 +736,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
         timeLabel: '오전 09:00',
         title: '팀장 서명이 붙은 휴일 심야 법인카드 전표 검수',
         situation:
-          '11월 법인카드 정산 12건을 검수하다가 일요일 밤 23:20 호프집 180,000원 결제 건(CD-12)을 발견했습니다. "팀 회식비" 메모와 팀장 승인 서명은 있지만 사유서와 참석자 명단이 없습니다.',
+          '11월 법인카드 정산 12건을 검수하다가 토요일 밤 22:40 호프집 165,000원 결제 건(샘플 CD-S1)을 발견했습니다. "팀 회식비" 메모와 팀장 승인 서명은 있지만 사유서와 참석자 명단이 없습니다.',
         quoteAuthor: '영수증을 낸 영업2팀 과장',
         quoteText: '팀장님도 참석하셨고 서명까지 다 받았는데, 바쁜데 이번 건만 그냥 정산해 주시면 안 될까요?',
         image: DESIGNER_TRACKS['admin-ga'].heroImage,
@@ -749,11 +749,11 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
             '감사 기준: 결재 서명이 있어도 객관적 증빙 없으면 사적 사용 간주 위험',
           ],
           rows: [
-            { label: '승인번호 CD-12', value: '11-29 (일) 23:20 · 호프집(주점) · 180,000원', tone: 'critical' },
+            { label: '승인번호 CD-S1 (샘플)', value: '11-21 (토) 22:40 · 호프집(주점) · 165,000원', tone: 'critical' },
             { label: '기재 및 결재', value: '"팀 회식비" · 팀장 승인 서명만 존재', tone: 'warning' },
             { label: '누락 증빙', value: '휴일·심야 사용 사유서 · 참석자 명단 없음', tone: 'critical' },
           ],
-          footerNote: '실제 60분 과제에서는 12건의 법인카드 사용 내역 중 반려·소명·환수 대상 6건을 직접 골라 냅니다.',
+          footerNote: '실제 과제에서는 12건의 법인카드 사용 내역 중 반려·소명·환수 대상 6건을 직접 골라 냅니다.',
         },
         question: '팀장 서명이 있는 이 전표를 어떻게 처리할까요?',
         choices: [
@@ -911,13 +911,13 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
         '발송 모수의 동의 검증, 대조군 증분 계산, 야간 발송 요청 방어, 발송 전 법정 표기 검수까지 과정 로그로 증명합니다.',
       metrics: [
         { label: '트래킹·법령 오류 적출률', value: '100% (6/6)', sub: '미동의·수신거부·시간 조건' },
-        { label: '수치 정합성', value: '일치 PASS', sub: '증분 구매 144건 산출' },
+        { label: '수치 정합성', value: '일치 PASS', sub: '대조군 기준 증분 구매 산출' },
         { label: '위기 대응', value: '91 / 100', sub: '22시 발송 요청 방어·대안' },
         { label: '종합 역량 지수', value: '89점', sub: '등급 A · 질의 2회' },
       ],
       timeline: [
         { time: '09:00', step: '장바구니 이탈 모수 12명 표본 동의 검증' },
-        { time: '11:00', step: '지난 발송 대조군 비교 · 증분 144건' },
+        { time: '11:00', step: '지난 발송 대조군 비교 · 증분 구매 계산' },
         { time: '14:20', step: '22시 전체 발송 요청 방어 · 야간 동의자만 계산' },
         { time: '16:00', step: '발송 전 검수표 4개 항목 수정 · EOD' },
       ],
@@ -988,7 +988,7 @@ export const EXPERIENCE_SCENARIOS: Record<ExperienceRoleId, ExperienceRoleScenar
         artifact: {
           type: 'approval',
           badge: '인플루언서 협찬 시안 검수 샘플',
-          headerTitle: 'influencer_drafts_w2.csv · IF-02 (발췌)',
+          headerTitle: 'influencer_drafts_sample.csv · 샘플 1건',
           metaLines: [
             '공정위 추천·보증 심사지침: 제목이나 본문 첫 부분에 명확한 문구로 표시',
             '"더보기" 뒤·흐린 글씨·#체험·#감사합니다 같은 모호한 표현은 수정 요청',

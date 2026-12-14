@@ -6,6 +6,7 @@ import type {
   CompetencyScores,
   DesignerTrack,
   DifficultyMode,
+  EntranceExamAnswerReply,
   EntranceExamResult,
   IgniumReport,
   LeadReview,
@@ -23,7 +24,6 @@ import { DESIGNER_TRACKS } from '../_shared/scenarios.ts'
 import {
   ENTRANCE_EXAMS,
   createSkippedExamResult,
-  evaluateEntranceExam,
   getDifficultyMode,
   getLevelProfile,
   getTaskLevelHint,
@@ -34,9 +34,15 @@ import {
   type ProgressStep,
   averageScores,
   buildGamification,
+  computeSalesEval,
   gradeSubmission,
   overallGradeFor,
+  quoteRange,
+  redactSalesEval,
 } from '../_shared/grading.ts'
+import { evaluateEntranceExam, examFeedback } from '../_shared/exam.server.ts'
+import { easyRemovedOptionId } from '../_shared/answerKeys.server.ts'
+import { SALES_TABLE_HELPERS } from '../_shared/salesHelpers.server.ts'
 import {
   CHAT_SCHEMA,
   IGNIUM_SCHEMA,
@@ -69,8 +75,13 @@ import { aiProvider, generateJson } from './ai.ts'
  * the recorded state and shows it as it is.
  *
  * Abuse limits live in Postgres (ws_take_rate_limit), so they hold across function instances:
- * per IP, per user, per user for AI calls and a daily AI cap for the whole project. When an
- * AI limit is reached, grading still runs and the feedback falls back to template text.
+ * per IP, per user, per user for AI calls, daily AI caps per account, per guest, per guest IP
+ * and for all guests together, and a daily AI cap for the whole project. When an AI limit is
+ * reached, grading still runs and the feedback falls back to template text.
+ *
+ * Answers never leave in a form the page could reuse: the answer keys live in *.server.ts
+ * files, the exam is scored one question at a time (exam/answer), and a sent-back submission
+ * keeps counts and pass marks only (redactSalesEval).
  */
 
 /* ---------- Config ---------- */
@@ -91,7 +102,13 @@ const LIMITS = {
   userPerTenMinutes: 60,
   aiPerUserPerTenMinutes: 30,
   aiPerDay: Number(Deno.env.get('AI_DAILY_CAP')) > 0 ? Number(Deno.env.get('AI_DAILY_CAP')) : 2000,
+  // A guest is one anonymous sign-in, which anyone can repeat: guests share a pool of a quarter
+  // of the day's AI calls, and a guest and an address each have a cap of their own
+  aiPerGuestPerDay: 20,
+  aiGuestsPerIpPerDay: 60,
+  aiPerAccountPerDay: 150,
   startsPerUserPerDay: 15,
+  examAttemptsPerUserPerDay: 40,
   verifyPerIpPerTenMinutes: 60,
   questionsPerSession: 60,
   notesPerSession: 40,
@@ -199,9 +216,16 @@ async function limit(bucket: string, windowSeconds: number, max: number, message
 }
 
 /** Whether this call may use the AI; when not, the caller uses template text. */
-async function aiAllowed(userId: string): Promise<boolean> {
+async function aiAllowed(user: { id: string; isAnonymous: boolean }, ipKey: string): Promise<boolean> {
   if (!aiProvider()) return false
-  if (!(await take(`ai:user:${userId}`, 600, LIMITS.aiPerUserPerTenMinutes))) return false
+  if (!(await take(`ai:user:${user.id}`, 600, LIMITS.aiPerUserPerTenMinutes))) return false
+  if (user.isAnonymous) {
+    if (!(await take(`ai:guest:${user.id}`, 86_400, LIMITS.aiPerGuestPerDay))) return false
+    if (!(await take(`ai:guest-ip:${ipKey}`, 86_400, LIMITS.aiGuestsPerIpPerDay))) return false
+    if (!(await take('ai:guests', 86_400, Math.max(1, Math.floor(LIMITS.aiPerDay / 4))))) return false
+  } else if (!(await take(`ai:account:${user.id}`, 86_400, LIMITS.aiPerAccountPerDay))) {
+    return false
+  }
   return await take('ai:all', 86_400, LIMITS.aiPerDay)
 }
 
@@ -236,6 +260,8 @@ interface SessionRow {
   virtual_minute: number
   clock_at: string
   difficulty: DifficultyMode
+  /** The easiest difficulty the session has been set to (null on rows from before it existed) */
+  lowest_difficulty: DifficultyMode | null
   status: 'active' | 'completed'
   created_at: string
 }
@@ -345,7 +371,9 @@ async function loadRecords(sessionId: unknown, userId: string): Promise<Records>
     session,
     track,
     // Each task as the chosen difficulty shapes it, so grading uses exactly what the page shows
-    tasks: orderedTasks(track, session.twist_after_step).map((t) => taskForDifficulty(t, session.difficulty)),
+    tasks: orderedTasks(track, session.twist_after_step).map((t) =>
+      taskForDifficulty(t, session.difficulty, session.difficulty === 'easy' ? easyRemovedOptionId(t) : null),
+    ),
     events: must<EventRow[]>(events, 'load events') ?? [],
     submissions: must<SubmissionRow[]>(submissions, 'load submissions') ?? [],
     messages: must<MessageRow[]>(messages, 'load messages') ?? [],
@@ -406,7 +434,10 @@ function toState(r: Records): WorkdayState {
       rationale: s.answer.rationale,
       deliverableNotes: s.answer.deliverableNotes,
       attachedImage: null,
-      ...(s.grading.salesEval ? { salesEval: s.grading.salesEval } : {}),
+      // Rows stored before redaction existed may still hold the answer of a sent-back attempt
+      ...(s.grading.salesEval
+        ? { salesEval: s.verdict === 'PASS' ? s.grading.salesEval : redactSalesEval(s.grading.salesEval) }
+        : {}),
       review: s.review,
     })
   }
@@ -453,7 +484,24 @@ function toState(r: Records): WorkdayState {
     chat,
     gamification: gamificationOf(r),
     certificate: r.certificate?.report ?? null,
+    removedOptionIds: Object.fromEntries(
+      r.tasks.flatMap((t) => (t.difficultyGuide?.removedOptionId ? [[t.id, t.difficultyGuide.removedOptionId]] : [])),
+    ),
+    salesHelpers: salesHelpersFor(r.session),
   }
+}
+
+/** The marked-up sales table of this track, below 어려움 only. */
+function salesHelpersFor(s: Pick<SessionRow, 'track_id' | 'difficulty'>): WorkdayState['salesHelpers'] {
+  if (s.difficulty === 'hard') return null
+  if (s.track_id === 'sales-b2b') return { crm: SALES_TABLE_HELPERS.crm }
+  if (s.track_id === 'sales-retail') return { retail: SALES_TABLE_HELPERS.retail }
+  return null
+}
+
+const DIFFICULTY_ORDER: Record<DifficultyMode, number> = { easy: 0, normal: 1, hard: 2 }
+function easierOf(a: DifficultyMode, b: DifficultyMode): DifficultyMode {
+  return DIFFICULTY_ORDER[b] < DIFFICULTY_ORDER[a] ? b : a
 }
 
 type NewEvent = {
@@ -539,6 +587,86 @@ function stageOf(task: TaskScenario, twistMinute: number): string {
   return `${task.isTwist ? formatVirtualTime(twistMinute) : task.timeSlot} ${task.shortLabel}`
 }
 
+/* ---------- Entrance exam ---------- */
+
+interface ExamAttemptRow {
+  id: string
+  user_id: string
+  track_id: TrackId
+  answers: number[]
+  used_at: string | null
+}
+
+async function loadExamAttempt(id: unknown, userId: string): Promise<ExamAttemptRow> {
+  if (typeof id !== 'string' || !UUID.test(id)) throw new HttpError(400, 'INVALID_EXAM', '입사시험 정보가 올바르지 않습니다.')
+  const row = must<ExamAttemptRow | null>(
+    await db.from('ws_exam_attempts').select('*').eq('id', id).eq('user_id', userId).maybeSingle(),
+    'load exam attempt',
+  )
+  if (!row) throw new HttpError(404, 'EXAM_NOT_FOUND', '입사시험 기록을 찾을 수 없어요. 처음부터 다시 풀어 주세요.')
+  return { ...row, answers: Array.isArray(row.answers) ? row.answers : [] }
+}
+
+/**
+ * One exam answer. Questions are answered in order and the first answer to each is the one
+ * that counts; the reply names the right choice and why only for the question just answered,
+ * and the whole result once the last one is in. A new attempt starts at question 0.
+ */
+async function answerExam(userId: string, body: Record<string, unknown>): Promise<EntranceExamAnswerReply> {
+  const trackId = String(body.trackId ?? '') as TrackId
+  if (!(trackId in DESIGNER_TRACKS)) throw new HttpError(400, 'INVALID_TRACK', '트랙을 다시 골라 주세요.')
+  const questions = ENTRANCE_EXAMS[trackId]
+  const index = Number(body.questionIndex)
+  const choice = Number(body.choice)
+  if (!Number.isInteger(index) || index < 0 || index >= questions.length) {
+    throw new HttpError(400, 'INVALID_EXAM', '문항 번호가 올바르지 않습니다.')
+  }
+  if (!Number.isInteger(choice) || choice < 0 || choice >= questions[index].choices.length) {
+    throw new HttpError(400, 'INVALID_EXAM', '보기를 다시 골라 주세요.')
+  }
+
+  let attempt: ExamAttemptRow
+  if (body.attemptId === undefined || body.attemptId === null) {
+    if (index !== 0) throw new HttpError(409, 'EXAM_ORDER', '입사시험은 1번 문항부터 풀어 주세요.')
+    await limit(`exam:${userId}`, 86_400, LIMITS.examAttemptsPerUserPerDay, '오늘은 입사시험을 더 볼 수 없어요. 내일 다시 시도해 주세요.')
+    attempt = must<ExamAttemptRow>(
+      await db.from('ws_exam_attempts').insert({ user_id: userId, track_id: trackId, answers: [] }).select('*').single(),
+      'insert exam attempt',
+    )
+    attempt.answers = []
+  } else {
+    attempt = await loadExamAttempt(body.attemptId, userId)
+    if (attempt.track_id !== trackId) throw new HttpError(400, 'INVALID_EXAM', '입사시험 답안이 이 트랙의 것이 아닙니다.')
+    if (attempt.used_at) throw new HttpError(409, 'EXAM_USED', '이 입사시험 결과로는 이미 출근했어요.')
+  }
+
+  let answers = attempt.answers
+  if (index > answers.length) throw new HttpError(409, 'EXAM_ORDER', '앞 문항부터 차례로 풀어 주세요.')
+  if (index === answers.length) {
+    const next = [...answers, choice]
+    // Only from the count it had: a parallel answer to the same question does not count twice
+    const updated = must<Array<{ answers: number[] }>>(
+      await db
+        .from('ws_exam_attempts')
+        .update({ answers: next, answered: next.length })
+        .eq('id', attempt.id)
+        .eq('user_id', userId)
+        .eq('answered', answers.length)
+        .select('answers'),
+      'record exam answer',
+    )
+    answers = updated?.length ? next : (await loadExamAttempt(attempt.id, userId)).answers
+  }
+  // A question already answered keeps its first answer
+  const picked = answers[index]
+  if (!Number.isInteger(picked)) throw new HttpError(409, 'EXAM_RETRY', '답안을 기록하지 못했어요. 다시 골라 주세요.')
+  return {
+    attemptId: attempt.id,
+    feedback: examFeedback(trackId, index, picked),
+    result: answers.length === questions.length ? evaluateEntranceExam(trackId, answers) : null,
+  }
+}
+
 /* ---------- Routes ---------- */
 
 async function startSession(userId: string, body: Record<string, unknown>) {
@@ -548,14 +676,30 @@ async function startSession(userId: string, body: Record<string, unknown>) {
   const track = DESIGNER_TRACKS[trackId]
   const candidateName = sanitizeName(body.candidateName)
 
-  // The exam is scored here from the answers; a page-side score is never taken
-  const examBody = body.exam as { answers?: unknown } | null | undefined
+  // The exam is the one answered here through exam/answer (a page-side score is never taken);
+  // without a finished attempt the workday starts as a skipped exam
   let exam: EntranceExamResult
-  if (examBody && Array.isArray(examBody.answers)) {
-    const total = ENTRANCE_EXAMS[trackId].length
-    if (examBody.answers.length > total) throw new HttpError(400, 'INVALID_EXAM', '입사시험 답안이 올바르지 않습니다.')
-    const picks = examBody.answers.map((a) => (Number.isInteger(a) && (a as number) >= -1 && (a as number) < 10 ? (a as number) : -1))
-    exam = evaluateEntranceExam(trackId, picks)
+  let attemptId: string | null = null
+  if (body.examAttemptId !== undefined && body.examAttemptId !== null) {
+    const attempt = await loadExamAttempt(body.examAttemptId, userId)
+    if (attempt.track_id !== trackId) throw new HttpError(400, 'INVALID_EXAM', '입사시험 답안이 이 트랙의 것이 아닙니다.')
+    if (attempt.answers.length !== ENTRANCE_EXAMS[trackId].length) {
+      throw new HttpError(409, 'EXAM_UNFINISHED', '입사시험을 끝까지 풀어야 결과로 출근할 수 있어요.')
+    }
+    // Claimed before the session exists, so one attempt starts one workday at most
+    const claimed = must<Array<{ id: string }>>(
+      await db
+        .from('ws_exam_attempts')
+        .update({ used_at: new Date().toISOString() })
+        .eq('id', attempt.id)
+        .eq('user_id', userId)
+        .is('used_at', null)
+        .select('id'),
+      'claim exam attempt',
+    )
+    if (!claimed?.length) throw new HttpError(409, 'EXAM_USED', '이 입사시험 결과로는 이미 출근했어요. 시험을 다시 풀어 주세요.')
+    exam = evaluateEntranceExam(trackId, attempt.answers)
+    attemptId = attempt.id
   } else {
     exam = createSkippedExamResult(trackId)
   }
@@ -576,11 +720,15 @@ async function startSession(userId: string, body: Record<string, unknown>) {
         twist_after_step: twist.twistTriggerAfterStep,
         twist_minute: twist.twistTimeMinutes,
         difficulty,
+        lowest_difficulty: difficulty,
       })
       .select('*')
       .single(),
     'insert session',
   )
+  if (attemptId) {
+    must(await db.from('ws_exam_attempts').update({ used_session_id: session.id }).eq('id', attemptId), 'link exam attempt')
+  }
   const profile = getLevelProfile(start.startingLevel)
   const firstTask = orderedTasks(track, session.twist_after_step)[0]
   await addEvents(session, [
@@ -670,7 +818,7 @@ async function sessionAction(userId: string, body: Record<string, unknown>) {
       if (r.events.filter((e) => e.category === 'SETTING').length >= LIMITS.settingsPerSession) {
         throw new HttpError(429, 'RATE_LIMITED', '이 근무에서는 난이도를 더 바꿀 수 없어요.')
       }
-      await updateSession(s.id, { difficulty: next })
+      await updateSession(s.id, { difficulty: next, lowest_difficulty: easierOf(s.lowest_difficulty ?? current, next) })
       const vTime = formatVirtualTime(now)
       await addEvents(s, [
         {
@@ -713,15 +861,18 @@ function readAnswer(raw: unknown): { answer: WorkdaySubmitAnswer; image: Workday
     ? a.selectedOptionIds.filter((id): id is string => typeof id === 'string').slice(0, 10)
     : []
   const salesRaw = (a.sales && typeof a.sales === 'object' ? a.sales : {}) as Record<string, unknown>
-  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+  // Figures outside any sensible range are refused as missing, not clamped into one
+  const num = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= max ? v : null)
+  const price = num(salesRaw.proposedPrice, 1e12)
   const sales = {
     selectedTargetIds: Array.isArray(salesRaw.selectedTargetIds)
       ? salesRaw.selectedTargetIds.filter((id): id is string => typeof id === 'string').slice(0, 50)
       : [],
-    proposedPrice: num(salesRaw.proposedPrice),
-    discountRate: num(salesRaw.discountRate),
-    submittedRoiPct: num(salesRaw.submittedRoiPct),
-    numericValue: num(salesRaw.numericValue),
+    proposedPrice: price === null ? null : Math.round(price),
+    // The discount is worked out from the price on the server; a figure typed beside it is not taken
+    discountRate: null,
+    submittedRoiPct: num(salesRaw.submittedRoiPct, 1_000),
+    numericValue: num(salesRaw.numericValue, 1e12),
   }
   let image: WorkdaySubmitAnswer['image'] = null
   const img = a.image as Record<string, unknown> | null | undefined
@@ -762,6 +913,15 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
   }
   const attempt = previous.length + 1
   const { answer, image } = readAnswer(body.answer)
+  if (task.salesConfig?.inputMode === 'quote-margin') {
+    // A quote is a discount from the list price and above the cost; anything else is not a quote
+    const { min, max } = quoteRange(task)
+    const price = answer.sales?.proposedPrice
+    if (typeof price !== 'number' || price < min || price > max) {
+      const man = (n: number) => `${(n / 10_000).toLocaleString('ko-KR')}만 원`
+      throw new HttpError(400, 'INVALID_PRICE', `제안가는 원가 ${man(min)}과 정가 ${man(max)} 사이로 적어 주세요.`)
+    }
+  }
   const before = gamificationOf(r)
   const level = before.currentLevel
   const category = r.track.category ?? 'design'
@@ -931,6 +1091,9 @@ async function skipTask(userId: string, body: Record<string, unknown>, mayUseAi:
 
   const basis = r.submissions.filter((x) => x.task_id === task.id).at(-1)!
   const nextTask = r.tasks[taskIndex + 1] ?? null
+  // The task closes here, so the advice may name what was missed: the figures the stored
+  // (redacted) grading left out are worked out again from the same answer
+  const fullEval = computeSalesEval(task, basis.level, basis.answer.sales ?? {}, basis.grading.difficulty ?? s.difficulty)
   const adviceInput: SkipAdvicePromptInput = {
     track: r.track,
     task,
@@ -938,7 +1101,7 @@ async function skipTask(userId: string, body: Record<string, unknown>, mayUseAi:
     candidateName: s.candidate_name,
     attempt: basis.attempt,
     answer: basis.answer,
-    grading: basis.grading,
+    grading: fullEval ? { ...basis.grading, salesEval: fullEval } : basis.grading,
     nextTask,
   }
   let ai: { data: unknown; modelUsed: string } | null = null
@@ -1081,6 +1244,13 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
   const avg = averageScores(passReviews.map((x) => x.grading.scores))
   const grade = overallGradeFor(avg)
   const twistLabel = formatVirtualTime(s.twist_minute)
+  // The certificate names the easiest difficulty that counted: the one each counted submission
+  // was graded at, and the easiest the session was ever set to (easy shows helpers, which a
+  // later switch to a harder mode does not take back)
+  const current = s.difficulty ?? 'normal'
+  const certDifficulty = passReviews
+    .map((x) => x.grading.difficulty ?? current)
+    .reduce(easierOf, easierOf(current, s.lowest_difficulty ?? current))
   const input: IgniumPromptInput = {
     track: r.track,
     candidateName: s.candidate_name,
@@ -1089,7 +1259,7 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
     twistLabel,
     clarificationCount: r.messages.filter((m) => m.role === 'candidate').length,
     revisionCount: r.submissions.filter((x) => x.verdict === 'REVISE').length,
-    difficultyLabel: getDifficultyMode(s.difficulty).label,
+    difficultyLabel: getDifficultyMode(certDifficulty).label,
     submissions: r.tasks.map((t, i) => ({
       taskId: t.id,
       label: `${t.isTwist ? twistLabel : t.timeSlot} ${t.shortLabel}`,
@@ -1124,7 +1294,7 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
       overallGrade: grade,
       ...text,
       twistTimeLabel: twistLabel,
-      difficulty: s.difficulty ?? 'normal',
+      difficulty: certDifficulty,
       skippedTasks: input.submissions
         .filter((x) => x.skipped)
         .map((x) => ({ taskId: x.taskId, label: x.label, basedOnAttempt: x.attempts })),
@@ -1230,13 +1400,16 @@ Deno.serve(async (req: Request) => {
 
     // Only the site's own pages may call; a request without an Origin header is refused
     if (!originAllowed(origin)) throw new HttpError(403, 'ORIGIN_NOT_ALLOWED', '허용되지 않은 출처의 요청입니다.')
-    await limit(`ip:${await clientIpKey(req)}`, 600, LIMITS.ipPerTenMinutes, '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.')
+    const ipKey = await clientIpKey(req)
+    await limit(`ip:${ipKey}`, 600, LIMITS.ipPerTenMinutes, '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.')
     const user = await authenticate(req)
     await limit(`user:${user.id}`, 600, LIMITS.userPerTenMinutes, '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.')
     const body = await readBody(req)
-    const mayUseAi = () => aiAllowed(user.id)
+    const mayUseAi = () => aiAllowed(user, ipKey)
 
     switch (route) {
+      case 'exam/answer':
+        return json(await answerExam(user.id, body), 200, cors)
       case 'session/start':
         return json(await startSession(user.id, body), 200, cors)
       case 'session/state': {
