@@ -68,17 +68,27 @@ export default function Site() {
 
   // Pause 3D rendering while WorkstationOverlay is open or page is backgrounded
   useEffect(() => {
+    const intro = document.getElementById('intro-root')
     const syncPaused = () => {
-      const overlayOpen = window.location.hash.startsWith('#workstation')
+      const overlayOpen =
+        Boolean(intro?.hasAttribute('inert')) || window.location.hash.startsWith('#workstation')
       const hidden = document.visibilityState === 'hidden'
       engineRef.current?.setPaused(overlayOpen || hidden)
     }
     syncPaused()
     window.addEventListener('hashchange', syncPaused)
     document.addEventListener('visibilitychange', syncPaused)
+    const observer =
+      intro && typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(syncPaused)
+        : null
+    if (intro && observer) {
+      observer.observe(intro, { attributes: true, attributeFilter: ['inert'] })
+    }
     return () => {
       window.removeEventListener('hashchange', syncPaused)
       document.removeEventListener('visibilitychange', syncPaused)
+      observer?.disconnect()
     }
   }, [])
 
@@ -127,7 +137,12 @@ export default function Site() {
   // Keyboard navigation when workstation overlay is closed
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (window.location.hash.startsWith('#workstation')) return
+      if (
+        window.location.hash.startsWith('#workstation') ||
+        document.getElementById('intro-root')?.hasAttribute('inert')
+      ) {
+        return
+      }
       if (phase === 'carousel') {
         if (e.key === 'ArrowRight') {
           e.preventDefault()

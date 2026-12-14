@@ -19,26 +19,53 @@ export interface StageCallbacks {
   onWebGLUnsupported?: () => void
 }
 
+type AnyTexture = THREE.Texture<any>
+
+type CardUniforms = {
+  [uniform: string]: THREE.IUniform<any>
+  uTexture: THREE.IUniform<AnyTexture>
+  uFallbackTex: THREE.IUniform<AnyTexture>
+  uTexLoaded: THREE.IUniform<number>
+  uImageAspect: THREE.IUniform<number>
+  uPlaneAspect: THREE.IUniform<number>
+  uVelocity: THREE.IUniform<number>
+  uCurve: THREE.IUniform<number>
+  uHover: THREE.IUniform<number>
+  uOpacity: THREE.IUniform<number>
+  uDarkMode: THREE.IUniform<number>
+  uTime: THREE.IUniform<number>
+  uFocusAmount: THREE.IUniform<number>
+  uAccentColor: THREE.IUniform<THREE.Color>
+}
+
+type ShadowUniforms = {
+  [uniform: string]: THREE.IUniform<any>
+  uOpacity: THREE.IUniform<number>
+  uDarkMode: THREE.IUniform<number>
+}
+
+type ShardUniforms = {
+  [uniform: string]: THREE.IUniform<any>
+  uTexture: THREE.IUniform<AnyTexture>
+  uFallbackTex: THREE.IUniform<AnyTexture>
+  uTexLoaded: THREE.IUniform<number>
+  uImageAspect: THREE.IUniform<number>
+  uPlaneAspect: THREE.IUniform<number>
+  uShatter: THREE.IUniform<number>
+  uClickUV: THREE.IUniform<THREE.Vector2>
+  uCurve: THREE.IUniform<number>
+  uDarkMode: THREE.IUniform<number>
+  uTime: THREE.IUniform<number>
+  uAccentColor: THREE.IUniform<THREE.Color>
+}
+
 interface CardRecord {
   index: number
   family: JobFamilyItem
   mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
   shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
-  uniforms: {
-    uTexture: { value: THREE.Texture }
-    uFallbackTex: { value: THREE.Texture }
-    uTexLoaded: { value: number }
-    uImageAspect: { value: number }
-    uPlaneAspect: { value: number }
-    uVelocity: { value: number }
-    uCurve: { value: number }
-    uHover: { value: number }
-    uOpacity: { value: number }
-    uDarkMode: { value: number }
-    uTime: { value: number }
-    uFocusAmount: { value: number }
-    uAccentColor: { value: THREE.Color }
-  }
+  uniforms: CardUniforms
+  shadowUniforms: ShadowUniforms
   hoverTarget: number
   hoverCurrent: number
   loadedTarget: number
@@ -191,19 +218,7 @@ export class StageEngine {
   private shadowGeometry: THREE.PlaneGeometry | null = null
   private shardGeometry: THREE.BufferGeometry | null = null
   private shardMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null
-  private shardUniforms: {
-    uTexture: { value: THREE.Texture }
-    uFallbackTex: { value: THREE.Texture }
-    uTexLoaded: { value: number }
-    uImageAspect: { value: number }
-    uPlaneAspect: { value: number }
-    uShatter: { value: number }
-    uClickUV: { value: THREE.Vector2 }
-    uCurve: { value: number }
-    uDarkMode: { value: number }
-    uTime: { value: number }
-    uAccentColor: { value: THREE.Color }
-  } | null = null
+  private shardUniforms: ShardUniforms | null = null
 
   private raycaster = new THREE.Raycaster()
   private pointerNDC = new THREE.Vector2(99, 99)
@@ -251,7 +266,7 @@ export class StageEngine {
   private lastFrameTime = 0
   private elapsed = 0
 
-  private texturesToDispose: THREE.Texture[] = []
+  private texturesToDispose: AnyTexture[] = []
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -302,9 +317,12 @@ export class StageEngine {
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40)
     this.camera = camera
 
-    this.cardGeometry = new THREE.PlaneGeometry(CARD_BASE_WIDTH, CARD_BASE_HEIGHT, 48, 32)
-    this.shadowGeometry = new THREE.PlaneGeometry(CARD_BASE_WIDTH * 1.15, 0.72, 1, 1)
-    this.shardGeometry = buildGlassShardGeometry(CARD_BASE_WIDTH, CARD_BASE_HEIGHT)
+    const cardGeometry = new THREE.PlaneGeometry(CARD_BASE_WIDTH, CARD_BASE_HEIGHT, 48, 32)
+    const shadowGeometry = new THREE.PlaneGeometry(CARD_BASE_WIDTH * 1.15, 0.72, 1, 1)
+    const shardGeometry = buildGlassShardGeometry(CARD_BASE_WIDTH, CARD_BASE_HEIGHT)
+    this.cardGeometry = cardGeometry
+    this.shadowGeometry = shadowGeometry
+    this.shardGeometry = shardGeometry
 
     this.families.forEach((family, index) => {
       const fallbackCanvas = createEditorialFallbackCanvas(family.id)
@@ -313,19 +331,12 @@ export class StageEngine {
       fallbackTex.minFilter = THREE.LinearFilter
       fallbackTex.magFilter = THREE.LinearFilter
 
-      // Start photo texture bound to fallback until Unsplash finishes loading
-      const photoTex = new THREE.Texture(fallbackCanvas)
-      photoTex.needsUpdate = true
-      photoTex.colorSpace = THREE.SRGBColorSpace
-      photoTex.minFilter = THREE.LinearFilter
-      photoTex.magFilter = THREE.LinearFilter
-
-      this.texturesToDispose.push(fallbackTex, photoTex)
+      this.texturesToDispose.push(fallbackTex)
 
       const accent = new THREE.Color(this.isDark ? family.accentHexDark : family.accentHexLight)
 
-      const uniforms: CardRecord['uniforms'] = {
-        uTexture: { value: photoTex },
+      const uniforms: CardUniforms = {
+        uTexture: { value: fallbackTex },
         uFallbackTex: { value: fallbackTex },
         uTexLoaded: { value: 0 },
         uImageAspect: { value: CARD_ASPECT },
@@ -343,26 +354,27 @@ export class StageEngine {
       const material = new THREE.ShaderMaterial({
         vertexShader: CARD_VERTEX_SHADER,
         fragmentShader: CARD_FRAGMENT_SHADER,
-        uniforms: uniforms as Record<string, THREE.IUniform>,
+        uniforms,
         transparent: true,
         depthWrite: false,
       })
 
-      const mesh = new THREE.Mesh(this.cardGeometry!, material)
+      const mesh = new THREE.Mesh(cardGeometry, material)
       mesh.userData = { familyIndex: index }
       scene.add(mesh)
 
+      const shadowUniforms: ShadowUniforms = {
+        uOpacity: { value: 1 },
+        uDarkMode: { value: this.darkValue },
+      }
       const shadowMat = new THREE.ShaderMaterial({
         vertexShader: SHADOW_VERTEX_SHADER,
         fragmentShader: SHADOW_FRAGMENT_SHADER,
-        uniforms: {
-          uOpacity: { value: 1 },
-          uDarkMode: { value: this.darkValue },
-        },
+        uniforms: shadowUniforms,
         transparent: true,
         depthWrite: false,
       })
-      const shadow = new THREE.Mesh(this.shadowGeometry!, shadowMat)
+      const shadow = new THREE.Mesh(shadowGeometry, shadowMat)
       shadow.rotation.x = -Math.PI * 0.44
       scene.add(shadow)
 
@@ -372,6 +384,7 @@ export class StageEngine {
         mesh,
         shadow,
         uniforms,
+        shadowUniforms,
         hoverTarget: 0,
         hoverCurrent: 0,
         loadedTarget: 0,
@@ -385,12 +398,19 @@ export class StageEngine {
       img.decoding = 'async'
       img.onload = () => {
         if (this.disposed) return
-        photoTex.image = img
-        photoTex.needsUpdate = true
+        const loadedTex = new THREE.Texture(img)
+        loadedTex.colorSpace = THREE.SRGBColorSpace
+        loadedTex.minFilter = THREE.LinearFilter
+        loadedTex.magFilter = THREE.LinearFilter
+        loadedTex.needsUpdate = true
+        this.texturesToDispose.push(loadedTex)
+
+        uniforms.uTexture.value = loadedTex
         uniforms.uImageAspect.value = img.naturalWidth / Math.max(1, img.naturalHeight)
         record.loadedTarget = 1
         // Keep shard uniforms synced if this card is currently shattering/exiting
         if (this.activeDetailIndex === index && this.shardUniforms) {
+          this.shardUniforms.uTexture.value = loadedTex
           this.shardUniforms.uImageAspect.value = uniforms.uImageAspect.value
         }
       }
@@ -399,7 +419,7 @@ export class StageEngine {
 
     // Single reusable shard mesh initialized from card 0
     const firstCard = this.cards[0]
-    this.shardUniforms = {
+    const shardUniforms: ShardUniforms = {
       uTexture: { value: firstCard.uniforms.uTexture.value },
       uFallbackTex: { value: firstCard.uniforms.uFallbackTex.value },
       uTexLoaded: { value: 0 },
@@ -412,17 +432,18 @@ export class StageEngine {
       uTime: { value: 0 },
       uAccentColor: { value: firstCard.uniforms.uAccentColor.value.clone() },
     }
+    this.shardUniforms = shardUniforms
 
     const shardMat = new THREE.ShaderMaterial({
       vertexShader: SHARD_VERTEX_SHADER,
       fragmentShader: SHARD_FRAGMENT_SHADER,
-      uniforms: this.shardUniforms as Record<string, THREE.IUniform>,
+      uniforms: shardUniforms,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
     })
 
-    this.shardMesh = new THREE.Mesh(this.shardGeometry, shardMat)
+    this.shardMesh = new THREE.Mesh(shardGeometry, shardMat)
     this.shardMesh.visible = false
     this.shardMesh.renderOrder = 10
     scene.add(this.shardMesh)
@@ -944,12 +965,8 @@ export class StageEngine {
       card.shadow.position.set(x, y - CARD_BASE_HEIGHT * 0.54 * scale - 0.12, z - 0.08)
       card.shadow.rotation.y = card.mesh.rotation.y * 0.7
       card.shadow.scale.setScalar(scale)
-      const shadowUniforms = card.shadow.material.uniforms as {
-        uOpacity: { value: number }
-        uDarkMode: { value: number }
-      }
-      shadowUniforms.uOpacity.value = cardOpacity * (0.55 + focusAmount * 0.45)
-      shadowUniforms.uDarkMode.value = this.darkValue
+      card.shadowUniforms.uOpacity.value = cardOpacity * (0.55 + focusAmount * 0.45)
+      card.shadowUniforms.uDarkMode.value = this.darkValue
       if (this.phase === 'carousel') {
         card.shadow.visible = cardOpacity > 0.02
       } else if (!isActiveCard) {
