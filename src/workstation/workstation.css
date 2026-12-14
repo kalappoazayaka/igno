@@ -10,19 +10,19 @@
 
 :root {
   /* Core Palette */
-  --ivory: #fdfbf7;
-  --charcoal: #141414;
+  --ivory: #f5f5f7;
+  --charcoal: #1d1d1f;
 
   /* Neutrals */
-  --sand: #f3efe7;
-  --stone-surface: #eee8dd;
-  --mist: #ebe9e4;
-  --border: #d8d5ce;
-  --stone: #8d8a84;
-  --muted: #5c5a55;
-  --graphite: #3a3936;
-  --line: rgba(20, 20, 20, 0.2);
-  --line-light: rgba(253, 251, 247, 0.2);
+  --sand: #ececef;
+  --stone-surface: #e6e6ea;
+  --mist: #dcdce0;
+  --border: #d2d2d7;
+  --stone: #86868b;
+  --muted: #5e5e63;
+  --graphite: #3a3a3e;
+  --line: rgba(29, 29, 31, 0.2);
+  --line-light: rgba(245, 245, 247, 0.2);
 
   /* Functional Semantic Colors (Always paired with explicit text label + dot) */
   --active: #c26d1f;
@@ -430,10 +430,11 @@
   animation: ignoPulse 1.5s ease-in-out infinite;
 }
 
+/* A view coming in: the intro's reveal (rise and fade on --ease-reveal) */
 @keyframes ignoFadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -442,7 +443,7 @@
 }
 
 .igno-enter {
-  animation: ignoFadeIn 220ms var(--ease-editorial) both;
+  animation: ignoFadeIn 640ms var(--ease-reveal) both;
 }
 
 /* ==========================================================================
@@ -796,7 +797,7 @@
   position: static;
   margin-top: 40px;
   border-top: 1px solid var(--border);
-  background-color: rgba(253, 251, 247, 0.94);
+  background-color: rgba(245, 245, 247, 0.94);
   backdrop-filter: blur(8px);
 }
 
@@ -1389,7 +1390,7 @@
   }
 
   body {
-    background: #fdfbf7 !important;
+    background: #f5f5f7 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -1462,7 +1463,7 @@
   gap: 5px;
   border: 1px solid rgba(20, 20, 20, 0.12);
   border-radius: var(--radius-pill);
-  background: rgba(253, 251, 247, 0.86);
+  background: rgba(245, 245, 247, 0.86);
   cursor: pointer;
   transition: border-color 200ms ease;
 }
@@ -1488,7 +1489,7 @@
   align-items: center;
   border: 1px solid rgba(20, 20, 20, 0.12);
   border-radius: var(--radius-pill);
-  background: rgba(253, 251, 247, 0.86);
+  background: rgba(245, 245, 247, 0.86);
 }
 
 .ws-topbar-pill {
@@ -1519,7 +1520,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: #141414;
+  background: #1d1d1f;
   color: var(--ivory);
   display: flex;
   flex-direction: column;
@@ -1542,7 +1543,7 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(253, 251, 247, 0.16);
+  border-bottom: 1px solid rgba(245, 245, 247, 0.16);
 }
 
 .ws-menu-brand {
@@ -1564,7 +1565,7 @@
   min-height: 36px;
   padding: 0 16px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(253, 251, 247, 0.28);
+  border: 1px solid rgba(245, 245, 247, 0.28);
   color: var(--ivory);
   background: transparent;
   font-size: 12px;
@@ -1591,7 +1592,7 @@
   gap: 20px;
   padding: 18px 0;
   border: 0;
-  border-bottom: 1px solid rgba(253, 251, 247, 0.14);
+  border-bottom: 1px solid rgba(245, 245, 247, 0.14);
   background: transparent;
   color: var(--ivory);
   text-align: left;
@@ -1610,7 +1611,7 @@
 
 .ws-menu-link-num {
   font-size: 12px;
-  color: rgba(253, 251, 247, 0.56);
+  color: rgba(245, 245, 247, 0.56);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1629,7 +1630,7 @@
 
 .ws-menu-link-sub {
   font-size: 12.5px;
-  color: rgba(253, 251, 247, 0.62);
+  color: rgba(245, 245, 247, 0.62);
   white-space: nowrap;
 }
 
@@ -1640,7 +1641,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-top: 20px;
-  border-top: 1px solid rgba(253, 251, 247, 0.16);
+  border-top: 1px solid rgba(245, 245, 247, 0.16);
 }
 
 .ws-menu-meta {
@@ -1648,7 +1649,7 @@
   flex-wrap: wrap;
   gap: 14px;
   font-size: 12.5px;
-  color: rgba(253, 251, 247, 0.65);
+  color: rgba(245, 245, 247, 0.65);
 }
 
 .ws-menu-actions {
@@ -1664,7 +1665,7 @@
   height: 36px;
   padding: 0 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(253, 251, 247, 0.24);
+  border: 1px solid rgba(245, 245, 247, 0.24);
   color: var(--ivory);
   background: transparent;
   font-size: 12px;
@@ -1674,7 +1675,7 @@
 }
 
 .ws-menu-action:hover {
-  background: rgba(253, 251, 247, 0.12);
+  background: rgba(245, 245, 247, 0.12);
 }
 
 .ws-menu-action--primary {
@@ -1684,7 +1685,7 @@
 }
 
 .ws-menu-action--primary:hover {
-  background: #ebe9e4;
+  background: #dcdce0;
 }
 
 @media (max-width: 639px) {

@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Workstation motion: the intro's motion language on the workstation's own
+   layout. Nothing here moves a control or changes a flow; it only says how
+   things arrive. Timing and easing are the intro's (src/site/intro.css,
+   scenes.css): rises on --ease-reveal, the heading typed in character by
+   character, lists and the stair coming in one after another.
+   Every animation fills backwards only, so nothing keeps a transform once it
+   has arrived. Loaded after glass.css and before dark.css.
+   ========================================================================== */
+
+/* ---------- Headings, character by character (SplitText.tsx) ---------- */
+.ws-split-line {
+  display: block;
+}
+
+.ws-split .w {
+  white-space: nowrap;
+}
+
+.ws-split .ch {
+  display: inline-block;
+  animation: wsCharIn 900ms var(--ease-reveal) backwards;
+  animation-delay: calc(80ms + var(--ci, 0) * 26ms);
+}
+
+@keyframes wsCharIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+
+/* ---------- Lists and cards, one after another ---------- */
+@keyframes wsItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.ws-family-list > *,
+.ws-slider-item {
+  animation: wsItemIn 620ms var(--ease-reveal) backwards;
+  animation-delay: calc(160ms + var(--ws-i, 0) * 70ms);
+}
+
+:is(.ws-family-list > *, .ws-slider-item, .ws-stair, .ws-stair-prog > *):nth-child(1) { --ws-i: 0; }
+:is(.ws-family-list > *, .ws-slider-item, .ws-stair, .ws-stair-prog > *):nth-child(2) { --ws-i: 1; }
+:is(.ws-family-list > *, .ws-slider-item, .ws-stair, .ws-stair-prog > *):nth-child(3) { --ws-i: 2; }
+:is(.ws-family-list > *, .ws-slider-item, .ws-stair, .ws-stair-prog > *):nth-child(4) { --ws-i: 3; }
+:is(.ws-family-list > *, .ws-slider-item, .ws-stair, .ws-stair-prog > *):nth-child(5) { --ws-i: 4; }
+:is(.ws-family-list > *, .ws-slider-item, .ws-stair, .ws-stair-prog > *):nth-child(n + 6) { --ws-i: 5; }
+
+/* ---------- The stair: each step rises in turn, like the logo's steps ---------- */
+.ws-stair .ws-stair-bar,
+.ws-stair-prog [class*='igno-stair-'] {
+  animation: wsStepRise 600ms var(--ease-reveal) backwards;
+  animation-delay: calc(240ms + var(--ws-i, 0) * 140ms);
+}
+
+@keyframes wsStepRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- The floating top-bar controls arrive after the page ---------- */
+.ws-topbar > * {
+  animation: wsDockIn 700ms var(--ease-reveal) 240ms backwards;
+}
+
+@keyframes wsDockIn {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+/* ---------- Steps of a task, toasts and chat lines ---------- */
+@keyframes wsLevelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.ws-step {
+  animation: wsLevelIn 420ms var(--ease-reveal) backwards;
+}
+
+.ws-toast {
+  animation: wsLevelIn 420ms var(--ease-reveal) backwards;
+}
+
+.ws-bubble {
+  animation: wsLevelIn 380ms var(--ease-reveal) backwards;
+}
+
+/* ---------- Sheets, dialogs and the chat drawer ---------- */
+.ws-scrim {
+  animation: wsScrimIn 240ms ease backwards;
+}
+
+@keyframes wsScrimIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.ws-scrim .ws-sheet {
+  animation: wsSheetIn 460ms var(--ease-reveal) backwards;
+}
+
+@keyframes wsSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.ws-drawer {
+  animation: wsDrawerIn 460ms var(--ease-reveal) backwards;
+}
+
+@keyframes wsDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* ---------- Reduced motion and print: everything is simply there ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ws-split .ch,
+  .ws-family-list > *,
+  .ws-slider-item,
+  .ws-stair .ws-stair-bar,
+  .ws-stair-prog [class*='igno-stair-'],
+  .ws-topbar > *,
+  .ws-step,
+  .ws-toast,
+  .ws-bubble,
+  .ws-scrim,
+  .ws-scrim .ws-sheet,
+  .ws-drawer {
+    animation: none;
+  }
+}
+
+@media print {
+  .ws-split .ch,
+  .ws-stair .ws-stair-bar,
+  .ws-stair-prog [class*='igno-stair-'],
+  .ws-step {
+    animation: none;
+  }
+}

@@ -26,7 +26,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose?: (
   // Portal to <body>: an animated (transformed) ancestor would otherwise trap `position: fixed`.
   return createPortal(
     <div
-      className="no-print fixed inset-0 z-50 overflow-y-auto bg-[#141414]/65 backdrop-blur-xs"
+      className="ws-scrim no-print fixed inset-0 z-50 overflow-y-auto bg-[#1d1d1f]/65 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label={label}

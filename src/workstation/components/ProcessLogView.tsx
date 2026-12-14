@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { StatusChip } from '@/workstation/components/IgnoBrand'
 import type { DesignerTrack, SimulationSession } from '@/workstation/types/simulation'
 import { formatClockTimestamp } from '@/workstation/utils/image'
+import { SplitText } from '@/workstation/components/SplitText'
 
 interface ProcessLogViewProps {
   track: DesignerTrack
@@ -62,7 +63,9 @@ export function ProcessLogView({
 
       <section className="mt-7 md:mt-8">
         <span className="igno-overline">과정 기록</span>
-        <h1 className="ws-display mt-4">오늘 한 일</h1>
+        <h1 className="ws-display mt-4">
+          <SplitText text="오늘 한 일" />
+        </h1>
         <p className="ws-prose mt-4 max-w-2xl">
           {session.candidateName} 님이 {track.company}에서 확인하고 조율한 순서를 시간대로 기록했습니다. 기록은 서버가
           일이 일어난 순간에 남긴 것이라 화면에서 고칠 수 없고, 직접 남긴 메모는 ‘내 메모’로 따로 표시돼요.
