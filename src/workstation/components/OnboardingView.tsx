@@ -10,6 +10,7 @@ import { AccountDialog } from '@/workstation/components/AccountDialog'
 import { isAuthAvailable } from '@/workstation/services/auth'
 import { useAccount } from '@/workstation/services/useAccount'
 import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
+import { SplitText } from '@/workstation/components/SplitText'
 
 interface OnboardingViewProps {
   /** The workday server's health: null while it is being asked. */
@@ -219,9 +220,7 @@ export function OnboardingView({
         <div className="lg:col-span-8">
           <span className="igno-overline">첫 출근</span>
           <h1 className="ws-display mt-4">
-            어떤 일로
-            <br />
-            출근할까요?
+            <SplitText text={'어떤 일로\n출근할까요?'} />
           </h1>
         </div>
         <p className="ws-prose lg:col-span-4">

@@ -20,6 +20,7 @@ import {
   getLevelProfile,
 } from '@/workstation/data/entranceExam'
 import type { DesignerTrack, EntranceExamResult } from '@/workstation/types/simulation'
+import { SplitText } from '@/workstation/components/SplitText'
 
 interface EntranceExamViewProps {
   candidateName: string
@@ -117,9 +118,7 @@ export function EntranceExamView({
                   입사시험 결과
                 </span>
                 <h1 className="font-serif-editorial mt-4 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[44px]">
-                  {assignedProfile.code} {assignedProfile.title}로
-                  <br />
-                  출근합니다
+                  <SplitText text={`${assignedProfile.code} ${assignedProfile.title}로\n출근합니다`} />
                 </h1>
                 <p className="mt-3 text-[14px] leading-relaxed text-[var(--ivory)]/70">{assignedProfile.tagline}</p>
               </div>

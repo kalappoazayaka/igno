@@ -51,6 +51,7 @@ import type {
   TaskStatus,
 } from '@/workstation/types/simulation'
 import { formatVirtualTime, processUploadedImage } from '@/workstation/utils/image'
+import { SplitText } from '@/workstation/components/SplitText'
 
 interface WorkspaceViewProps {
   track: DesignerTrack
@@ -365,7 +366,9 @@ export function WorkspaceView({
             {activeStatus === 'REVISE' && <StatusChip status="REVISE" label="수정 요청" />}
             {activeStatus === 'SKIPPED' && <StatusChip status="NEUTRAL" label="건너뜀" />}
           </div>
-          <h1 className="ws-title mt-3">{activeTask.shortLabel}</h1>
+          <h1 className="ws-title mt-3">
+            <SplitText text={activeTask.shortLabel} />
+          </h1>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -550,7 +553,7 @@ export function WorkspaceView({
 
       {/* ================= STEP 1: BRIEF & INTEGRATED MATERIALS ================= */}
       {workStep === 'brief' && (
-        <article>
+        <article className="ws-step">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div className="min-w-0 lg:col-span-5">
               <div className="flex items-center gap-3">
@@ -767,7 +770,7 @@ export function WorkspaceView({
 
       {/* ================= STEP 2: FOCUSED SUBMISSION FORM ================= */}
       {workStep === 'submit' && activeSkip && (
-        <div className="max-w-[640px] py-6">
+        <div className="ws-step max-w-[640px] py-6">
           <h2 className="font-serif-editorial text-[22px] font-bold tracking-[-0.02em]">건너뛴 과제예요</h2>
           <p className="ws-prose mt-3">
             {activeSkip.basedOnAttempt}차 제출 결과로 마무리했어요. 건너뛴 과제는 다시 제출할 수 없고, 팀장의 조언은
@@ -987,7 +990,7 @@ export function WorkspaceView({
         )
 
         return (
-          <form onSubmit={handleFormSubmit}>
+          <form className="ws-step" onSubmit={handleFormSubmit}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-serif-editorial text-[22px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
                 {activeStatus === 'REVISE' ? '수정본 작성' : '답안 작성'}
@@ -1222,7 +1225,7 @@ export function WorkspaceView({
 
       {/* ================= STEP 3: AI GRADING & FEEDBACK ================= */}
       {workStep === 'review' && (
-        <section>
+        <section className="ws-step">
           {isReviewLoading && (
             <div className="space-y-4 py-4">
               <div className="flex items-center gap-2.5 text-[14px] font-semibold text-[var(--charcoal)]">
@@ -1494,7 +1497,7 @@ export function WorkspaceView({
       {/* ================= WIDE FLOATING BURGER MENU OVERLAY ================= */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-[150] flex items-center justify-center bg-[#141414]/45 p-3 backdrop-blur-xs sm:p-5 md:p-6"
+          className="ws-scrim fixed inset-0 z-[150] flex items-center justify-center bg-[#1d1d1f]/45 p-3 backdrop-blur-xs sm:p-5 md:p-6"
           onClick={() => setDrawerOpen(false)}
         >
           <div
@@ -1723,7 +1726,7 @@ export function WorkspaceView({
       {/* ================= RIGHT AI TEAM LEAD CHAT DRAWER ================= */}
       {chatOpen && (
         <div
-          className="fixed inset-0 z-[150] flex justify-end bg-[#141414]/45 backdrop-blur-xs"
+          className="ws-scrim fixed inset-0 z-[150] flex justify-end bg-[#1d1d1f]/45 backdrop-blur-xs"
           onClick={() => setChatOpen(false)}
         >
           <div
@@ -1732,7 +1735,7 @@ export function WorkspaceView({
             aria-modal="true"
             aria-label="AI 팀장 질문"
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-[460px] flex-col border-l border-[var(--charcoal)] bg-[var(--ivory)]"
+            className="ws-drawer flex h-full w-full max-w-[460px] flex-col border-l border-[var(--charcoal)] bg-[var(--ivory)]"
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
               <div className="flex items-center gap-2.5">

@@ -29,13 +29,13 @@ const FONT_SANS = '"Noto Sans KR", "DM Sans", -apple-system, BlinkMacSystemFont,
 const FONT_LOCKUP = '"Newsreader", Georgia, serif'
 
 const PALETTE = {
-  ivory: '#FDFBF7',
-  charcoal: '#141414',
-  sand: '#F3EFE7',
-  border: '#D8D5CE',
-  line: 'rgba(20, 20, 20, 0.12)',
-  muted: '#5C5A55',
-  graphite: '#3A3936',
+  ivory: '#F5F5F7',
+  charcoal: '#1D1D1F',
+  sand: '#ECECEF',
+  border: '#D2D2D7',
+  line: 'rgba(29, 29, 31, 0.12)',
+  muted: '#5E5E63',
+  graphite: '#3A3A3E',
   pass: '#2F5D46',
   passBg: 'rgba(47, 93, 70, 0.09)',
   passBorder: 'rgba(47, 93, 70, 0.42)',
@@ -537,7 +537,7 @@ function layoutAndDraw(
     ctx.save()
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
-    ctx.fillStyle = 'rgba(253, 251, 247, 0.65)'
+    ctx.fillStyle = 'rgba(245, 245, 247, 0.65)'
     ctx.font = `500 17px ${FONT_SANS}`
     ctx.fillText(siteLabel, PAD_X + 34, footerY + 30, footerMaxW)
 
@@ -550,7 +550,7 @@ function layoutAndDraw(
       footerMaxW,
     )
 
-    ctx.fillStyle = 'rgba(253, 251, 247, 0.72)'
+    ctx.fillStyle = 'rgba(245, 245, 247, 0.72)'
     ctx.font = `400 17px ${FONT_SANS}`
     ctx.fillText('회원가입 없이 사원증 이름만으로 바로 출근 가능', PAD_X + 34, footerY + 102, footerMaxW)
     ctx.restore()

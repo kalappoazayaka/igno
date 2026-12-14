@@ -159,7 +159,7 @@ export function StairProgress({ steps, compact = false }: { steps: StairStepItem
   const stepInc = compact ? 11 : 18
 
   return (
-    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+    <div className="ws-stair-prog grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
       {steps.map((step, index) => {
         const height = baseH + index * stepInc
         const barClass =

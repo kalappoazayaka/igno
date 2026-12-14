@@ -43,7 +43,7 @@ export async function processUploadedImage(file: File): Promise<AttachedImage> {
     throw new Error('브라우저 캔버스 초기화에 실패했습니다. 페이지를 새로고침해 주세요.')
   }
 
-  ctx.fillStyle = '#FDFBF7'
+  ctx.fillStyle = '#F5F5F7'
   ctx.fillRect(0, 0, targetWidth, targetHeight)
   ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
 

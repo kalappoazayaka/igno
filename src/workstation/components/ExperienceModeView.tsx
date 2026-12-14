@@ -27,6 +27,7 @@ import {
   shareExperienceShareCard,
   type ExperienceShareCardData,
 } from '@/workstation/utils/experienceShareCard'
+import { SplitText } from '@/workstation/components/SplitText'
 
 const ROLE_ORDER: ExperienceRoleId[] = ['design', 'sales', 'admin', 'marketing']
 
@@ -345,7 +346,9 @@ export function ExperienceModeView({
       <div className="mb-12 grid gap-6 border-b border-[var(--border)] pb-10 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-8">
           <span className="igno-overline">{scenario.label} · 2분</span>
-          <h1 className="ws-display mt-4 !text-[clamp(26px,3vw,40px)]">{scenario.subtitle}</h1>
+          <h1 className="ws-display mt-4 !text-[clamp(26px,3vw,40px)]">
+            <SplitText text={scenario.subtitle} />
+          </h1>
         </div>
         <p className="ws-prose lg:col-span-4">{scenario.dailyGoal}</p>
       </div>

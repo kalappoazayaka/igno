@@ -4,6 +4,7 @@ import { IgnoLockup } from '@/workstation/components/IgnoBrand'
 import { getDifficultyMode } from '@/workstation/data/entranceExam'
 import { ApiClientError, lookupCertificate } from '@/workstation/services/api'
 import type { CertificateLookup } from '@/workstation/types/simulation'
+import { SplitText } from '@/workstation/components/SplitText'
 
 /*
  * Public certificate check (`?workstation&verify=IGN-XXXX-XXXX-XXXX-XXXX`). Anyone holding a
@@ -69,7 +70,9 @@ export function VerifyCertificateView({ initialCode }: { initialCode: string }) 
     <div className="igno-enter ws-shell pb-24 pt-10 md:pt-16">
       <div className="mx-auto max-w-[720px]">
         <span className="igno-overline">IGNIUM 인증서 확인</span>
-        <h1 className="ws-display mt-4 text-[34px] md:text-[44px]">이 인증서, 진짜일까요?</h1>
+        <h1 className="ws-display mt-4 text-[34px] md:text-[44px]">
+          <SplitText text="이 인증서, 진짜일까요?" />
+        </h1>
         <p className="mt-4 text-[14px] leading-relaxed text-[var(--graphite)]">
           인증서에 적힌 번호를 넣으면 IGNO 서버에 남은 근무 기록과 맞춰 봅니다. 번호는 근무 하루에 하나만 발급되고,
           서버 기록에 없는 번호는 확인되지 않아요.

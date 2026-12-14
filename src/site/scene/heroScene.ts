@@ -43,8 +43,8 @@ const STEPS_REST = STEP_GAP - (Math.PI + 0.5)
 
 /** Ink and paper per theme, as in the logo (dark mode flips them). */
 const PALETTE = {
-  light: { globe: '#171614', ink: '#1d1b19', glow: '#000000', haloOpacity: 0.2 },
-  dark: { globe: '#f3eadb', ink: '#e9e1d4', glow: '#ffcf8f', haloOpacity: 0.5 },
+  light: { globe: '#1d1d1f', ink: '#1d1d1f', glow: '#000000', haloOpacity: 0.2 },
+  dark: { globe: '#f2f2f4', ink: '#e6e6ea', glow: '#ffffff', haloOpacity: 0.5 },
 }
 
 type SceneHandle = { destroy: () => void }
@@ -115,12 +115,12 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   /* ---------- Lighting: warm morning key from the upper right + warm rim fill ---------- */
   const ambient = new AmbientLight(0xffffff, 0.36)
   scene.add(ambient)
-  const hemi = new HemisphereLight(0xf6efe4, 0x4e4237, 0.65)
+  const hemi = new HemisphereLight(0xf5f5f7, 0x3a3a3e, 0.65)
   scene.add(hemi)
-  const sun = new DirectionalLight('#fff4e2', 2.3)
+  const sun = new DirectionalLight('#ffffff', 2.3)
   sun.position.set(5, 3.5, 6.5)
   scene.add(sun)
-  const rimLight = new DirectionalLight('#ffe4bd', 0.5)
+  const rimLight = new DirectionalLight('#e6e6ea', 0.5)
   rimLight.position.set(-5, -2, -4)
   scene.add(rimLight)
 
