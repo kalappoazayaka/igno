@@ -929,6 +929,7 @@ html:has(.fam-sheet[open]) {
   display: inline-flex;
   align-items: baseline;
   padding: 0.06em 0;
+  text-align: left;
   font-family: var(--serif);
   font-size: min(3.4vw, 7svh);
   font-weight: 500;
@@ -2836,6 +2837,7 @@ html:has(.fam-sheet[open]) {
 
   .sub-link {
     min-height: 44px;
+    cursor: default;
     font-size: clamp(26px, 7.6vw, 36px);
     color: var(--charcoal);
   }

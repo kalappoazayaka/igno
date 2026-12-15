@@ -170,9 +170,11 @@ function initSheets(wide) {
 
     subs.forEach((li, i) => {
       const link = li.querySelector('.sub-link')
+      // A sub-role's name only brings it into focus; clocking in is the 이 직무로 출근하기 button
       const pick = () => wide.matches && selectSub(i)
       link?.addEventListener('pointerenter', pick)
       link?.addEventListener('focus', pick)
+      link?.addEventListener('click', pick)
     })
 
     // Keyboard up/down navigation across sub-roles while the sheet is open

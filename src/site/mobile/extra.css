@@ -90,6 +90,7 @@
   line-height: 1.65;
   color: var(--graphite);
   word-break: keep-all;
+  margin-bottom: 8px;
 }
 
 /* The original greys were too faint for small text on the light paper */
