@@ -741,15 +741,6 @@
   transition: border-color 180ms ease;
 }
 
-.role-card:hover {
-  border-color: var(--charcoal);
-}
-
-.role-card:focus-visible {
-  outline: 2px solid var(--family);
-  outline-offset: 2px;
-}
-
 .role-card-body {
   display: flex;
   flex: 1;
@@ -774,26 +765,31 @@
   word-break: keep-all;
 }
 
+/* Only this button clocks in; the card itself just shows the sub-role */
 .role-card-cta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
   margin-top: auto;
-  padding-top: 8px;
+  padding: 0 18px;
+  border-radius: 999px;
   font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--stone);
-  transition: color 180ms ease, transform 180ms ease;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ivory);
+  text-decoration: none;
+  background: var(--charcoal);
+  transition: opacity 180ms ease;
 }
 
-.role-card:hover .role-card-title {
-  text-decoration: underline;
-  text-decoration-color: var(--family);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+.role-card-cta:hover {
+  opacity: 0.85;
 }
 
-.role-card:hover .role-card-cta {
-  color: var(--family);
-  transform: translateX(3px);
+.role-card-cta:focus-visible {
+  outline: 2px solid var(--family);
+  outline-offset: 2px;
 }
 
 .role-slider-dots {
