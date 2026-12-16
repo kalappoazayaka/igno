@@ -496,9 +496,18 @@ export function templateIgnium(input: IgniumPromptInput): IgniumText {
   }
 }
 
+/**
+ * A link, an e-mail address or a phone number. The closing note is shown to anyone who looks a
+ * certificate up, and the AI writes it after reading the candidate's own text, so a note that
+ * carries any of these is dropped for the rule-written one.
+ */
+const LINK_OR_CONTACT =
+  /https?:\/\/|www\.|[a-z0-9-]+\.(?:com|net|org|kr|io|co|me|ly|gg|app|dev|xyz|link|site|shop)\b|[\w.+-]+@[\w-]+\.[a-z]{2,}|\b0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b/i
+
 export function finaliseIgnium(ai: unknown, input: IgniumPromptInput): IgniumText {
   const fallback = templateIgnium(input)
   const raw = (ai && typeof ai === 'object' ? ai : {}) as Record<string, unknown>
+  const closingNote = cleanText(raw.leadClosingNote, 900)
   const realTimes = new Set(input.logs.map((l) => l.virtualTime))
   const points = Array.isArray(raw.interviewTalkingPoints)
     ? (raw.interviewTalkingPoints as unknown[])
@@ -515,7 +524,7 @@ export function finaliseIgnium(ai: unknown, input: IgniumPromptInput): IgniumTex
         .slice(0, 3)
     : []
   return {
-    leadClosingNote: cleanText(raw.leadClosingNote, 900) || fallback.leadClosingNote,
+    leadClosingNote: closingNote && !LINK_OR_CONTACT.test(closingNote) ? closingNote : fallback.leadClosingNote,
     processHighlight: cleanText(raw.processHighlight, 600) || fallback.processHighlight,
     crisisAssessment: cleanText(raw.crisisAssessment, 600) || fallback.crisisAssessment,
     interviewTalkingPoints: points.length ? points : fallback.interviewTalkingPoints,

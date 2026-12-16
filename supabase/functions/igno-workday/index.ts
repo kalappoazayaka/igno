@@ -35,6 +35,7 @@ import {
   averageScores,
   buildGamification,
   gradeSubmission,
+  lowestDifficulty,
   overallGradeFor,
 } from '../_shared/grading.ts'
 import {
@@ -86,11 +87,16 @@ const DEFAULT_ALLOWED_ORIGINS = [
 ]
 const VERCEL_ORIGIN_PATTERN = /^https:\/\/igno(?:-[a-z0-9-]+)?\.vercel\.app$/
 
+const AI_PER_DAY = Number(Deno.env.get('AI_DAILY_CAP')) > 0 ? Number(Deno.env.get('AI_DAILY_CAP')) : 2000
+
 const LIMITS = {
   ipPerTenMinutes: 120,
   userPerTenMinutes: 60,
   aiPerUserPerTenMinutes: 30,
-  aiPerDay: Number(Deno.env.get('AI_DAILY_CAP')) > 0 ? Number(Deno.env.get('AI_DAILY_CAP')) : 2000,
+  aiPerDay: AI_PER_DAY,
+  // A guest sign-in costs nothing to make, so all guests together get part of the day's AI
+  // and accounts keep the rest: guests running the cap dry cannot switch the lead off for members
+  aiGuestsPerDay: Math.max(1, Math.floor(AI_PER_DAY * 0.7)),
   startsPerUserPerDay: 15,
   verifyPerIpPerTenMinutes: 60,
   questionsPerSession: 60,
@@ -199,9 +205,10 @@ async function limit(bucket: string, windowSeconds: number, max: number, message
 }
 
 /** Whether this call may use the AI; when not, the caller uses template text. */
-async function aiAllowed(userId: string): Promise<boolean> {
+async function aiAllowed(user: { id: string; isAnonymous: boolean }): Promise<boolean> {
   if (!aiProvider()) return false
-  if (!(await take(`ai:user:${userId}`, 600, LIMITS.aiPerUserPerTenMinutes))) return false
+  if (!(await take(`ai:user:${user.id}`, 600, LIMITS.aiPerUserPerTenMinutes))) return false
+  if (user.isAnonymous && !(await take('ai:guests', 86_400, LIMITS.aiGuestsPerDay))) return false
   return await take('ai:all', 86_400, LIMITS.aiPerDay)
 }
 
@@ -1080,6 +1087,8 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
   })
   const avg = averageScores(passReviews.map((x) => x.grading.scores))
   const grade = overallGradeFor(avg)
+  // Not the session's last setting: that can be changed after the last task closed
+  const difficulty = lowestDifficulty(passReviews.map((x) => x.grading.difficulty))
   const twistLabel = formatVirtualTime(s.twist_minute)
   const input: IgniumPromptInput = {
     track: r.track,
@@ -1089,7 +1098,7 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
     twistLabel,
     clarificationCount: r.messages.filter((m) => m.role === 'candidate').length,
     revisionCount: r.submissions.filter((x) => x.verdict === 'REVISE').length,
-    difficultyLabel: getDifficultyMode(s.difficulty).label,
+    difficultyLabel: getDifficultyMode(difficulty).label,
     submissions: r.tasks.map((t, i) => ({
       taskId: t.id,
       label: `${t.isTwist ? twistLabel : t.timeSlot} ${t.shortLabel}`,
@@ -1124,7 +1133,7 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
       overallGrade: grade,
       ...text,
       twistTimeLabel: twistLabel,
-      difficulty: s.difficulty ?? 'normal',
+      difficulty,
       skippedTasks: input.submissions
         .filter((x) => x.skipped)
         .map((x) => ({ taskId: x.taskId, label: x.label, basedOnAttempt: x.attempts })),
@@ -1176,7 +1185,13 @@ async function lookupCertificate(url: URL): Promise<{ status: number; body: Cert
   if (!cert) return { status: 404, body: { valid: false } }
   const [subs, msgs, skips] = await Promise.all([
     db.from('ws_submissions').select('task_id, verdict').eq('session_id', cert.session_id),
-    db.from('ws_messages').select('id', { count: 'exact', head: true }).eq('session_id', cert.session_id).eq('role', 'candidate'),
+    // Questions asked after clocking out are not part of what the certificate certifies
+    db
+      .from('ws_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('session_id', cert.session_id)
+      .eq('role', 'candidate')
+      .lte('created_at', cert.issued_at),
     db.from('ws_skips').select('id', { count: 'exact', head: true }).eq('session_id', cert.session_id),
   ])
   const rows = must<Array<{ task_id: string; verdict: string }>>(subs, 'lookup submissions') ?? []
@@ -1234,7 +1249,7 @@ Deno.serve(async (req: Request) => {
     const user = await authenticate(req)
     await limit(`user:${user.id}`, 600, LIMITS.userPerTenMinutes, '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.')
     const body = await readBody(req)
-    const mayUseAi = () => aiAllowed(user.id)
+    const mayUseAi = () => aiAllowed(user)
 
     switch (route) {
       case 'session/start':

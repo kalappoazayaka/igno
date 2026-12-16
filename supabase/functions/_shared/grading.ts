@@ -222,6 +222,9 @@ const CHALLENGE_HIT = 0.3
 
 /* ---------- Sales figures, from the raw inputs ---------- */
 
+/** The list price a quote is discounted from (the page works from the same figure). */
+export const QUOTE_LIST_PRICE = 80_000_000
+
 export function computeSalesEval(
   task: TaskScenario,
   level: CompetencyLevel,
@@ -254,19 +257,22 @@ export function computeSalesEval(
     const targetMargin = Math.max(cfg.targetMarginPct ?? 25, rules.b2bTargetMarginPct)
     const rawPrice = Number(input.proposedPrice)
     const price = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : (cfg.defaultQuotePrice ?? 76_000_000)
-    const rawDiscount = Number(input.discountRate)
-    const discount = Number.isFinite(rawDiscount)
-      ? Number(rawDiscount.toFixed(1))
-      : Number((((80_000_000 - price) / 80_000_000) * 100).toFixed(1))
+    // The discount is whatever the price makes it, never a figure sent alongside; and a quote
+    // above the list price is not a quote, however good its margin looks
+    const overList = price > QUOTE_LIST_PRICE
+    const discount = Number((((QUOTE_LIST_PRICE - price) / QUOTE_LIST_PRICE) * 100).toFixed(1))
     const marginPct = Number(calculateMarginPct(price, cost).toFixed(1))
-    const marginPassed = marginPct >= targetMargin
+    const marginPassed = !overList && marginPct >= targetMargin
+    const listLabel = `${(QUOTE_LIST_PRICE / 10_000).toLocaleString()}만 원`
     return {
       calculatedMarginPct: marginPct,
       marginPassed,
       proposedPrice: price,
       discountRate: discount,
       formulaNote: `(제안가 ${(price / 10_000).toLocaleString()}만 - 원가 ${(cost / 10_000).toLocaleString()}만) ÷ 제안가 × 100 = ${marginPct.toFixed(1)}% (${levelProfile.code} 기준 ≥ ${targetMargin}%)`,
-      summaryLine: `제안가 ${(price / 10_000).toLocaleString()}만 원 (할인 ${discount}%) · 마진율 ${marginPct.toFixed(1)}% [${marginPassed ? `${targetMargin}% 기준 PASS` : `${targetMargin}% 미달 FAIL`}]`,
+      summaryLine: overList
+        ? `제안가 ${(price / 10_000).toLocaleString()}만 원 · 정가 ${listLabel}을 넘는 견적은 낼 수 없어요 [FAIL]`
+        : `제안가 ${(price / 10_000).toLocaleString()}만 원 (할인 ${discount}%) · 마진율 ${marginPct.toFixed(1)}% [${marginPassed ? `${targetMargin}% 기준 PASS` : `${targetMargin}% 미달 FAIL`}]`,
     }
   }
 
@@ -523,6 +529,22 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
 }
 
 /* ---------- Certificate grade ---------- */
+
+const DIFFICULTY_RANK: Record<DifficultyMode, number> = { easy: 0, normal: 1, hard: 2 }
+
+/**
+ * The pass line a certificate states: the easiest one among the gradings it counts. The
+ * difficulty can be changed during the day, so the session's last setting says nothing about
+ * the line each task was actually passed on. Gradings from before difficulty existed are 'normal'.
+ */
+export function lowestDifficulty(list: Array<DifficultyMode | undefined>): DifficultyMode {
+  let lowest: DifficultyMode | null = null
+  for (const d of list) {
+    const mode = d ?? 'normal'
+    if (lowest === null || DIFFICULTY_RANK[mode] < DIFFICULTY_RANK[lowest]) lowest = mode
+  }
+  return lowest ?? 'normal'
+}
 
 export function averageScores(list: CompetencyScores[]): CompetencyScores {
   if (list.length === 0) return { problemDefinition: 0, visualCraft: 0, designRationale: 0, communication: 0 }

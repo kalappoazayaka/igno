@@ -592,7 +592,7 @@ export function SalesMiniCalculator({
     const passed = marginPct >= targetMarginPct
 
     const handlePriceChange = (val: number) => {
-      const safe = Math.max(0, val)
+      const safe = Math.min(BASE_LIST_PRICE, Math.max(0, val))
       setProposedPrice(safe)
       setDiscountPct(Number((((BASE_LIST_PRICE - safe) / BASE_LIST_PRICE) * 100).toFixed(1)))
     }
@@ -923,7 +923,7 @@ export function SalesReportInputs({
               step={500_000}
               value={price}
               onChange={(e) => {
-                const nextPrice = Math.max(0, Number(e.target.value))
+                const nextPrice = Math.min(80_000_000, Math.max(0, Number(e.target.value)))
                 const nextDisc = Number((((80_000_000 - nextPrice) / 80_000_000) * 100).toFixed(1))
                 onUpdateDraft({ proposedPrice: nextPrice, discountRate: nextDisc })
               }}

@@ -45,7 +45,10 @@ function isBenched(model: string): boolean {
   return true
 }
 
-/** The text models this key can call, Flash before Pro, newest first. Listed once an hour. */
+/**
+ * The Flash text models this key can call, newest first. Listed once an hour. Only Flash: when
+ * the configured models are busy or over quota the call must not slide onto a dearer tier.
+ */
 async function discoverGeminiModels(apiKey: string): Promise<string[]> {
   if (Date.now() - discoveredAt < 60 * 60 * 1000) return discoveredModels
   discoveredAt = Date.now()
@@ -64,7 +67,7 @@ async function discoverGeminiModels(apiKey: string): Promise<string[]> {
           Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'),
       )
       .map((m: { name: string }) => String(m.name).replace(/^models\//, ''))
-      .filter((name: string) => name.startsWith('gemini-') && !skip.test(name))
+      .filter((name: string) => name.startsWith('gemini-') && name.includes('flash') && !skip.test(name))
     const version = (name: string) => Number(name.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? 0)
     const tier = (name: string) => (name.includes('flash-lite') ? 1 : name.includes('flash') ? 0 : 2)
     names.sort((a: string, b: string) => tier(a) - tier(b) || version(b) - version(a))
