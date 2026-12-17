@@ -37,7 +37,7 @@ import {
   SalesMiniCalculator,
   SalesReportInputs,
 } from '@/workstation/components/SalesWidgets'
-import { DifficultyPicker, SkipAdviceCard, SkipOffer, DifficultyGuideCard } from '@/workstation/components/SkipAndDifficulty'
+import { DifficultyFixed, SkipAdviceCard, SkipOffer, DifficultyGuideCard } from '@/workstation/components/SkipAndDifficulty'
 import { GlossaryList, GlossaryText } from '@/workstation/components/Glossary'
 import { glossaryTermsIn } from '@/workstation/data/glossary'
 import type {
@@ -76,8 +76,6 @@ interface WorkspaceViewProps {
   isSkipping: boolean
   /** Move past a task that was sent back (the server keeps its last grading and returns advice). */
   onSkipTask: (taskId: string) => void
-  isDifficultySaving: boolean
-  onChangeDifficulty: (mode: DifficultyMode) => void
   /** Why the last skip or difficulty change failed, shown beside those controls. */
   actionError: string | null
 }
@@ -122,8 +120,6 @@ export function WorkspaceView({
   onTriggerTwistNow,
   isSkipping,
   onSkipTask,
-  isDifficultySaving,
-  onChangeDifficulty,
   actionError,
 }: WorkspaceViewProps) {
   // Data tracks (영업, 경영·사무): tables, figures and reports instead of design visuals
@@ -1407,17 +1403,13 @@ export function WorkspaceView({
                 <SkipOffer
                   key={activeTask.id}
                   attempt={latestSubmission.attempt}
-                  difficulty={difficultyMode}
-                  level={gamification.currentLevel}
                   isSkipping={isSkipping}
-                  isDifficultySaving={isDifficultySaving}
                   error={actionError}
                   onSkip={() => {
                     setSelectedAttemptIdx(null)
                     onSkipTask(activeTask.id)
                     window.scrollTo({ top: 0, behavior: 'smooth' })
                   }}
-                  onChangeDifficulty={onChangeDifficulty}
                 />
               )}
 
@@ -1600,20 +1592,10 @@ export function WorkspaceView({
 
               {/* Right Column: Level/XP/Badges, Tools, How-To */}
               <div className="min-w-0 space-y-6 md:col-span-5">
-                {/* 0. Difficulty: the pass line for the submissions to come */}
+                {/* 0. Difficulty: the day's pass line, fixed when clocking in */}
                 <section>
                   <div className="igno-overline mb-3">채점 난이도</div>
-                  <DifficultyPicker
-                    value={difficultyMode}
-                    level={gamification.currentLevel}
-                    saving={isDifficultySaving}
-                    onChange={onChangeDifficulty}
-                  />
-                  {actionError && (
-                    <p className="mt-2 text-[12px] text-[var(--revise)]" role="alert">
-                      {actionError}
-                    </p>
-                  )}
+                  <DifficultyFixed value={difficultyMode} level={gamification.currentLevel} />
                 </section>
 
                 {/* 1. Level, XP & Badges */}

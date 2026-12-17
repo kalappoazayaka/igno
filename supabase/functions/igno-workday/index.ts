@@ -608,7 +608,7 @@ async function startSession(userId: string, body: Record<string, unknown>) {
       virtual_time: '09:00',
       stage_label: '출근 완료',
       title: `${candidateName} ${profile.title}(${profile.code}) 출근 완료 (${track.title})`,
-      detail: `${track.company} · ${track.teamName} 배정 (${track.leadName} ${track.leadTitle})`,
+      detail: `${track.company} · ${track.teamName} 배정 (${track.leadName} ${track.leadTitle}) · 채점 난이도 ${getDifficultyMode(difficulty).label}`,
       status: 'PASS',
     },
     {
@@ -669,26 +669,8 @@ async function sessionAction(userId: string, body: Record<string, unknown>) {
       ])
     }
   } else if (action === 'set-difficulty') {
-    if (s.status !== 'active') throw new HttpError(409, 'SESSION_CLOSED', '이미 퇴근한 근무입니다.')
-    const next = body.difficulty
-    if (!isDifficultyMode(next)) throw new HttpError(400, 'INVALID_DIFFICULTY', '난이도를 다시 골라 주세요.')
-    const current = s.difficulty ?? 'normal'
-    if (next !== current) {
-      if (r.events.filter((e) => e.category === 'SETTING').length >= LIMITS.settingsPerSession) {
-        throw new HttpError(429, 'RATE_LIMITED', '이 근무에서는 난이도를 더 바꿀 수 없어요.')
-      }
-      await updateSession(s.id, { difficulty: next })
-      const vTime = formatVirtualTime(now)
-      await addEvents(s, [
-        {
-          category: 'SETTING',
-          virtual_time: vTime,
-          stage_label: `${vTime} 난이도 변경`,
-          title: `채점 난이도 변경: ${getDifficultyMode(current).label} → ${getDifficultyMode(next).label}`,
-          detail: `${getDifficultyMode(next).summary} 이후 제출부터 적용돼요. 역량 점수 산정 방식은 그대로예요.`,
-        },
-      ])
-    }
+    // The pass line is chosen once, when clocking in, and goes on the certificate as chosen
+    throw new HttpError(409, 'DIFFICULTY_LOCKED', '난이도는 출근할 때 정하고, 근무 중에는 바꿀 수 없어요.')
   } else if (action === 'note') {
     const title = String(body.title ?? '').trim().slice(0, 120)
     const detail = String(body.detail ?? '').trim().slice(0, 500)
@@ -1087,7 +1069,8 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
   })
   const avg = averageScores(passReviews.map((x) => x.grading.scores))
   const grade = overallGradeFor(avg)
-  // Not the session's last setting: that can be changed after the last task closed
+  // The line the tasks were graded on. Since the difficulty is fixed at clock-in this is the
+  // session's own; a workday begun before that could still change it, even after its last task
   const difficulty = lowestDifficulty(passReviews.map((x) => x.grading.difficulty))
   const twistLabel = formatVirtualTime(s.twist_minute)
   const input: IgniumPromptInput = {

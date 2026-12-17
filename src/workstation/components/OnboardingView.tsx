@@ -9,7 +9,8 @@ import { TRACK_GUIDES } from '@/workstation/data/trackGuide'
 import { AccountDialog } from '@/workstation/components/AccountDialog'
 import { isAuthAvailable } from '@/workstation/services/auth'
 import { useAccount } from '@/workstation/services/useAccount'
-import type { TrackCategory, TrackId } from '@/workstation/types/simulation'
+import type { DifficultyMode, TrackCategory, TrackId } from '@/workstation/types/simulation'
+import { DifficultyChoice } from '@/workstation/components/SkipAndDifficulty'
 import { SplitText } from '@/workstation/components/SplitText'
 
 interface OnboardingViewProps {
@@ -21,13 +22,14 @@ interface OnboardingViewProps {
   family: TrackCategory | null
   onSelectFamily: (next: TrackCategory | null) => void
   initialTrackId?: TrackId
-  onStartExam: (candidateName: string, trackId: TrackId) => void
-  onSkipExamStart: (candidateName: string, trackId: TrackId) => void
+  onStartExam: (candidateName: string, trackId: TrackId, difficulty: DifficultyMode) => void
+  onSkipExamStart: (candidateName: string, trackId: TrackId, difficulty: DifficultyMode) => void
   onStartExperience: (role: TrackCategory) => void
   onRequestSignOut: () => void
 }
 
 const NAME_ERROR = '이름을 두 글자 이상 적어 주세요. 사원증과 퇴근 보고서에 들어가요.'
+const DIFFICULTY_ERROR = '채점 난이도를 골라 주세요. 출근한 뒤에는 바꿀 수 없어요.'
 
 export function OnboardingView({
   serverStatus,
@@ -79,6 +81,9 @@ export function OnboardingView({
   })
   const [candidateName, setCandidateName] = useState('')
   const [nameError, setNameError] = useState('')
+  // Chosen here and nowhere else: the day is graded on it and the certificate states it
+  const [difficulty, setDifficulty] = useState<DifficultyMode | null>(null)
+  const [difficultyError, setDifficultyError] = useState('')
   const nameInputRef = useRef<HTMLInputElement>(null)
 
   // 3D planet only where the opening has room for it (desktop); loaded after first paint.
@@ -132,17 +137,28 @@ export function OnboardingView({
     return trimmedName
   }
 
+  /** Name and difficulty both set, or the first one missing is pointed out. */
+  const validatePass = (): { name: string; difficulty: DifficultyMode } | null => {
+    const name = validateName()
+    if (!name) return null
+    if (!difficulty) {
+      setDifficultyError(DIFFICULTY_ERROR)
+      return null
+    }
+    return { name, difficulty }
+  }
+
   const handleSubmit = (event?: FormEvent) => {
     event?.preventDefault()
     if (!activeTrack) return
-    const name = validateName()
-    if (name) onStartExam(name, activeTrack.id)
+    const pass = validatePass()
+    if (pass) onStartExam(pass.name, activeTrack.id, pass.difficulty)
   }
 
   const handleSkipExam = () => {
     if (!activeTrack) return
-    const name = validateName()
-    if (name) onSkipExamStart(name, activeTrack.id)
+    const pass = validatePass()
+    if (pass) onSkipExamStart(pass.name, activeTrack.id, pass.difficulty)
   }
 
   const handleSelectFamily = (next: TrackCategory | null) => {
@@ -341,6 +357,17 @@ export function OnboardingView({
                                 </p>
                               )}
                             </form>
+
+                            <div className="mt-6">
+                              <DifficultyChoice
+                                value={difficulty}
+                                error={difficultyError}
+                                onChange={(mode) => {
+                                  setDifficulty(mode)
+                                  setDifficultyError('')
+                                }}
+                              />
+                            </div>
 
                             <button
                               type="button"

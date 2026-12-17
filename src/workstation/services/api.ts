@@ -107,11 +107,14 @@ export async function startWorkday(params: {
   candidateName: string
   /** The exam answers (choice index per question), or null when the exam was skipped. */
   examAnswers: number[] | null
+  /** The pass line for the whole day: chosen on the employee pass, fixed once clocked in. */
+  difficulty: DifficultyMode
 }): Promise<WorkdayState> {
   const { state } = await post<{ state: WorkdayState }>('session/start', params.owner, {
     trackId: params.trackId,
     candidateName: params.candidateName,
     exam: params.examAnswers ? { answers: params.examAnswers } : null,
+    difficulty: params.difficulty,
   })
   return state
 }
@@ -125,7 +128,6 @@ export type WorkdayAction =
   | { action: 'twist-acknowledge' }
   | { action: 'twist-trigger' }
   | { action: 'note'; title: string; detail: string }
-  | { action: 'set-difficulty'; difficulty: DifficultyMode }
 
 export async function workdayAction(owner: WorkdayOwner, sessionId: string, action: WorkdayAction): Promise<WorkdayState> {
   const { state } = await post<{ state: WorkdayState }>('session/action', owner, { sessionId, ...action }, 20_000)

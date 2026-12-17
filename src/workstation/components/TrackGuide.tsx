@@ -140,7 +140,7 @@ export function TrackBreakdown({ guide, leadName }: { guide: TrackGuide; leadNam
         </ol>
         <p className="mt-4 text-[12px] leading-relaxed text-[var(--muted)]">
           {leadName} 팀장 과제 {guide.tasks.length}개를 한 번에 통과하면 약 {workMinutes}분이에요. 다시 내면 더
-          걸려요. 어렵다면 일하는 중에 난이도를 낮추거나, 수정 요청을 받은 과제를 건너뛸 수 있어요.
+          걸려요. 채점 난이도는 출근할 때 한 번 정하면 바꿀 수 없어요. 수정 요청을 받은 과제는 건너뛸 수 있어요.
         </p>
       </PassFold>
     </section>

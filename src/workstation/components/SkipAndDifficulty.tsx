@@ -5,34 +5,37 @@ import { DIFFICULTY_MODE_LIST, getDifficultyMode, getPassRules } from '@/worksta
 import type { CompetencyLevel, DifficultyMode, TaskDifficultyGuide, TaskSkip } from '@/workstation/types/simulation'
 
 /*
- * Two ways past a task that feels too hard: lower the pass line (difficulty), or move on
- * once a submission has been sent back (skip). The server decides both; these only ask.
+ * The pass line (difficulty) is chosen once, on the employee pass, and stays for the whole day:
+ * the certificate states it, so it cannot be lowered for one task and raised again afterwards.
+ * A task that was sent back can still be skipped. The server decides both; these only ask.
  */
 
-/** Segmented picker for the pass line. Changing it applies to the next submission on. */
-export function DifficultyPicker({
+/** The choice on the employee pass. Nothing is picked until the candidate picks. */
+export function DifficultyChoice({
   value,
-  level,
-  saving,
+  error,
   onChange,
-  showSummary = true,
 }: {
-  value: DifficultyMode
-  level: CompetencyLevel
-  saving: boolean
+  value: DifficultyMode | null
+  error?: string
   onChange: (mode: DifficultyMode) => void
-  showSummary?: boolean
 }) {
-  const rules = getPassRules(level, value)
   return (
     <div>
-      <div className="ws-filter" role="group" aria-label="채점 난이도" aria-busy={saving}>
+      <div id="difficulty-choice-label" className="ws-label block text-[11.5px] text-[var(--muted)]">
+        채점 난이도
+      </div>
+      <div
+        className="ws-filter mt-2"
+        role="group"
+        aria-labelledby="difficulty-choice-label"
+        aria-describedby="difficulty-choice-note"
+      >
         {DIFFICULTY_MODE_LIST.map((mode) => (
           <button
             key={mode.id}
             type="button"
             aria-pressed={value === mode.id}
-            disabled={saving}
             onClick={() => onChange(mode.id)}
             title={mode.summary}
           >
@@ -40,105 +43,93 @@ export function DifficultyPicker({
           </button>
         ))}
       </div>
-      {showSummary && (
-        <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">
-          {saving
-            ? '난이도를 바꾸는 중이에요…'
-            : `${getDifficultyMode(value).summary} 지금 기준: 판단 근거 ${rules.minRationaleLength}자 이상${rules.missionRequired ? '' : ' · 추가 미션 선택'}. 점수 산정 방식은 그대로라 인증서 점수는 부풀지 않아요.`}
+      <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--graphite)]" aria-live="polite">
+        {value ? getDifficultyMode(value).summary : '쉬움·보통·어려움 중 하나를 골라 주세요.'}
+      </p>
+      <p id="difficulty-choice-note" className="mt-1 text-[11.5px] leading-relaxed text-[var(--muted)]">
+        출근하면 퇴근할 때까지 바꿀 수 없고, 인증서에 그대로 적혀요.
+      </p>
+      {error && (
+        <p className="mt-2 text-[12px] text-[var(--revise)]" role="alert">
+          {error}
         </p>
       )}
     </div>
   )
 }
 
-/**
- * Shown under a sent-back review: skip this task (after a confirm), or lower the pass line
- * and try again.
- */
+/** The day's pass line as the workspace shows it: stated, not changeable. */
+export function DifficultyFixed({ value, level }: { value: DifficultyMode; level: CompetencyLevel }) {
+  const rules = getPassRules(level, value)
+  return (
+    <div className="ws-card ws-card--tint p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[14px] font-medium text-[var(--charcoal)]">{getDifficultyMode(value).label}</span>
+        <span className="text-[11.5px] text-[var(--muted)]">출근할 때 정한 난이도</span>
+      </div>
+      <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">
+        {`${getDifficultyMode(value).summary} 지금 기준: 판단 근거 ${rules.minRationaleLength}자 이상${rules.missionRequired ? '' : ' · 추가 미션 선택'}. 근무 중에는 바꿀 수 없고, 인증서에 그대로 적혀요.`}
+      </p>
+    </div>
+  )
+}
+
+/** Shown under a sent-back review: skip this task (after a confirm) instead of sending it again. */
 export function SkipOffer({
   attempt,
-  difficulty,
-  level,
   isSkipping,
-  isDifficultySaving,
   error,
   onSkip,
-  onChangeDifficulty,
 }: {
   attempt: number
-  difficulty: DifficultyMode
-  level: CompetencyLevel
   isSkipping: boolean
-  isDifficultySaving: boolean
   error: string | null
   onSkip: () => void
-  onChangeDifficulty: (mode: DifficultyMode) => void
 }) {
   const [confirming, setConfirming] = useState(false)
   return (
     <div className="ws-card ws-card--tint p-5 sm:p-6">
       <div className="flex items-center gap-2 text-[13.5px] font-medium text-[var(--charcoal)]">
         <Compass className="h-4 w-4 text-[var(--muted)]" />
-        <span>막혔다면 이렇게 할 수 있어요</span>
+        <span>막혔다면 이 단계를 건너뛸 수 있어요</span>
       </div>
 
-      <div className="mt-4 grid gap-6 md:grid-cols-2">
-        <div>
-          <div className="igno-overline">난이도 낮추고 다시 내기</div>
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--graphite)]">
-            {difficulty === 'easy'
-              ? '이미 가장 쉬운 기준이에요. 아래 피드백을 반영해 다시 내거나 이 단계를 건너뛰세요.'
-              : '통과 기준만 낮아지고, 점수 계산은 그대로예요.'}
-          </p>
-          <div className="mt-3">
-            <DifficultyPicker
-              value={difficulty}
-              level={level}
-              saving={isDifficultySaving}
-              onChange={onChangeDifficulty}
-              showSummary={false}
-            />
-          </div>
-        </div>
-
-        <div>
-          <div className="igno-overline">이 단계 건너뛰기</div>
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--graphite)]">
-            {attempt}차 제출 결과가 그대로 인증서에 반영되고, 팀장이 통과 방법을 조언해 줘요. 건너뛴 과제는 다시
-            낼 수 없고 경험치(XP)도 받지 않아요.
-          </p>
-          {!confirming ? (
+      <div className="mt-4">
+        <p className="text-[12.5px] leading-relaxed text-[var(--graphite)]">
+          아래 피드백을 반영해 다시 내도 되고, 건너뛰어도 돼요. 건너뛰면 {attempt}차 제출 결과가 그대로 인증서에
+          반영되고, 팀장이 통과 방법을 조언해 줘요. 건너뛴 과제는 다시 낼 수 없고 경험치(XP)도 받지 않아요.
+        </p>
+        {!confirming ? (
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            disabled={isSkipping}
+            className="igno-btn igno-btn--secondary igno-btn--sm mt-3"
+          >
+            <SkipForward className="h-3.5 w-3.5" />
+            <span>건너뛰고 다음 단계로</span>
+          </button>
+        ) : (
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="건너뛰기 확인">
             <button
               type="button"
-              onClick={() => setConfirming(true)}
+              onClick={onSkip}
               disabled={isSkipping}
-              className="igno-btn igno-btn--secondary igno-btn--sm mt-3"
+              aria-busy={isSkipping}
+              className="igno-btn igno-btn--primary igno-btn--sm"
             >
-              <SkipForward className="h-3.5 w-3.5" />
-              <span>건너뛰고 다음 단계로</span>
+              <span>{isSkipping ? '조언을 받는 중…' : `${attempt}차 결과로 건너뛰기`}</span>
             </button>
-          ) : (
-            <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="건너뛰기 확인">
-              <button
-                type="button"
-                onClick={onSkip}
-                disabled={isSkipping}
-                aria-busy={isSkipping}
-                className="igno-btn igno-btn--primary igno-btn--sm"
-              >
-                <span>{isSkipping ? '조언을 받는 중…' : `${attempt}차 결과로 건너뛰기`}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                disabled={isSkipping}
-                className="igno-btn igno-btn--ghost igno-btn--sm"
-              >
-                취소
-              </button>
-            </div>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              disabled={isSkipping}
+              className="igno-btn igno-btn--ghost igno-btn--sm"
+            >
+              취소
+            </button>
+          </div>
+        )}
       </div>
       {error && (
         <p className="mt-4 text-[12.5px] text-[var(--revise)]" role="alert">
