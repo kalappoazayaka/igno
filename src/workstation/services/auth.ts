@@ -355,6 +355,13 @@ export async function updatePassword(password: string): Promise<void> {
   if (!session) throw new AuthError('session_expired', '로그인이 만료됐어요. 다시 로그인해 주세요.')
   const raw = await call<RawUser>('/user', { method: 'PUT', token: session.accessToken, body: { password } })
   writeStored({ ...session, user: toUser(raw) }, persistentPref)
+  // A new password signs every other device out: a session someone else got hold of must not
+  // outlive it. This device stays signed in.
+  try {
+    await call('/logout?scope=others', { token: session.accessToken })
+  } catch {
+    // The password is changed either way; the other sessions end when their tokens expire.
+  }
 }
 
 /**

@@ -1,5 +1,13 @@
 import { DESIGNER_TRACKS } from './scenarios.ts'
-import { OPTION_QUALITY, computeProgress, computeSalesEval, gradeSubmission, ownWords } from './grading.ts'
+import {
+  OPTION_QUALITY,
+  QUOTE_LIST_PRICE,
+  computeProgress,
+  computeSalesEval,
+  gradeSubmission,
+  lowestDifficulty,
+  ownWords,
+} from './grading.ts'
 import type { CompetencyLevel, TaskScenario } from './types.ts'
 
 function assert(cond: unknown, msg = 'assertion failed'): asserts cond {
@@ -252,4 +260,44 @@ Deno.test('skip advice names what was missing and how it would have passed', () 
   assert(ai.missed.join() === t.missed.join() && ai.modelAnswer.join() === t.modelAnswer.join())
   assert(ai.modelUsed === 'test')
   assert(finaliseSkipAdvice(null, input, 'test').modelUsed === 'rules-template')
+})
+
+Deno.test('a quote above the list price fails, and the discount comes from the price', () => {
+  const { task } = taskById('sales-b2b-02')
+  const over = computeSalesEval(task, 2, { proposedPrice: 999_999_999_999, discountRate: 0 })
+  assert(over?.marginPassed === false, 'a price above the list price must not pass the margin check')
+  assert(over?.summaryLine.includes('정가'), 'the message says why')
+
+  const list = computeSalesEval(task, 2, { proposedPrice: QUOTE_LIST_PRICE, discountRate: 0 })
+  assert(list?.marginPassed === true, 'the list price itself is a valid quote')
+
+  // 76,000,000 is 5% under the list price, whatever discount is sent with it
+  const lied = computeSalesEval(task, 2, { proposedPrice: 76_000_000, discountRate: 40 })
+  assert(lied?.discountRate === 5, `discount is worked out from the price, got ${lied?.discountRate}`)
+  assert(lied?.marginPassed === true)
+
+  // No price sent: the figure the page shows prefilled is graded, as before
+  const untouched = computeSalesEval(task, 2, {})
+  assert(untouched?.proposedPrice === 76_000_000 && untouched.marginPassed === true)
+})
+
+Deno.test('a certificate states the easiest pass line among the gradings it counts', () => {
+  assert(lowestDifficulty(['easy', 'easy', 'hard', 'hard']) === 'easy')
+  assert(lowestDifficulty(['hard', 'normal', 'hard']) === 'normal')
+  assert(lowestDifficulty(['hard', 'hard', 'hard', 'hard']) === 'hard')
+  // Gradings recorded before difficulty existed count as normal
+  assert(lowestDifficulty(['hard', undefined]) === 'normal')
+  assert(lowestDifficulty([]) === 'normal')
+
+  // What the function does at clock-out: every task graded on easy, then the setting moved to hard
+  const { task, category } = taskById('uiux-01')
+  const gradedOnEasy = [1, 2, 3, 4].map(
+    () =>
+      gradeSubmission(
+        { selectedOptionIds: [], rationale: UX1_GOOD, deliverableNotes: '', hasImage: false },
+        { task, category, level: 1, attempt: 1, questionsOnTask: 0, mode: 'easy' },
+      ).difficulty,
+  )
+  assert(gradedOnEasy.every((d) => d === 'easy'), 'each grading records the line it was decided on')
+  assert(lowestDifficulty(gradedOnEasy) === 'easy', 'the certificate cannot say hard')
 })

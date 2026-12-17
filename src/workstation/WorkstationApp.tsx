@@ -171,7 +171,11 @@ export default function App() {
     return id ? (DESIGNER_TRACKS[id]?.category ?? 'design') : null
   })
   const [session, setSession] = useState<SimulationSession | null>(() => loadSavedSession())
-  const [pendingCandidate, setPendingCandidate] = useState<{ candidateName: string; trackId: TrackId } | null>(null)
+  const [pendingCandidate, setPendingCandidate] = useState<{
+    candidateName: string
+    trackId: TrackId
+    difficulty: DifficultyMode
+  } | null>(null)
   const [experienceRole, setExperienceRole] = useState<TrackCategory>(() => getInitialExperienceFromUrl().role)
   const [view, setView] = useState<AppView>(() => {
     if (loadSavedSession()) return 'workspace'
@@ -187,7 +191,6 @@ export default function App() {
   const [isIgniumLoading, setIsIgniumLoading] = useState(false)
   const [igniumError, setIgniumError] = useState<{ message: string; detail?: string } | null>(null)
   const [isSkipping, setIsSkipping] = useState(false)
-  const [isDifficultySaving, setIsDifficultySaving] = useState(false)
   /** Why the last skip or difficulty change failed (shown beside those controls). */
   const [sideActionError, setSideActionError] = useState<string | null>(null)
 
@@ -431,8 +434,8 @@ export default function App() {
   }, [session, activeTrack])
 
 
-  const handleStartExam = (candidateName: string, trackId: TrackId) => {
-    setPendingCandidate({ candidateName, trackId })
+  const handleStartExam = (candidateName: string, trackId: TrackId, difficulty: DifficultyMode) => {
+    setPendingCandidate({ candidateName, trackId, difficulty })
     setView('exam')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -443,8 +446,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  /** Clock in: the server opens the workday, scores the exam from the answers and rolls the twist. */
-  const handleStartWorkday = async (candidateName: string, trackId: TrackId, examResult: EntranceExamResult | null) => {
+  /**
+   * Clock in: the server opens the workday, scores the exam from the answers and rolls the twist.
+   * The difficulty picked on the pass goes with it and stays for the whole day.
+   */
+  const handleStartWorkday = async (
+    candidateName: string,
+    trackId: TrackId,
+    difficulty: DifficultyMode,
+    examResult: EntranceExamResult | null,
+  ) => {
     if (isStarting) return
     const owner: WorkdayOwner = account ? 'account' : 'guest'
     setIsStarting(true)
@@ -455,6 +466,7 @@ export default function App() {
         trackId,
         candidateName,
         examAnswers: examResult && !examResult.skipped ? examResult.answers.map((a) => a.selectedIndex) : null,
+        difficulty,
       })
       setSession(sessionFromState(state, owner, null))
       setPendingCandidate(null)
@@ -613,23 +625,6 @@ export default function App() {
     void runAction({ action: 'note', title, detail })
   }
 
-  /** The pass line for the submissions still to come; past verdicts stay as they were. */
-  const handleChangeDifficulty = async (difficulty: DifficultyMode) => {
-    const current = sessionRef.current
-    if (!current || (current.difficulty ?? 'normal') === difficulty || isDifficultySaving) return
-    setSideActionError(null)
-    setIsDifficultySaving(true)
-    try {
-      const state = await workdayAction(current.owner, current.serverSessionId, { action: 'set-difficulty', difficulty })
-      applyState(state, current.owner)
-    } catch (err) {
-      if (isLostSession(err)) return handleLostSession()
-      setSideActionError(errorView(err, '난이도를 바꾸지 못했습니다.').message)
-    } finally {
-      setIsDifficultySaving(false)
-    }
-  }
-
   /** Move past a task that was sent back; the lead's advice comes back with the state. */
   const handleSkipTask = async (taskId: string) => {
     const current = sessionRef.current
@@ -764,7 +759,12 @@ export default function App() {
               setView('onboarding')
             }}
             onCompleteExam={(examResult) =>
-              void handleStartWorkday(pendingCandidate.candidateName, pendingCandidate.trackId, examResult)
+              void handleStartWorkday(
+                pendingCandidate.candidateName,
+                pendingCandidate.trackId,
+                pendingCandidate.difficulty,
+                examResult,
+              )
             }
           />
         ) : !session || !activeTrack || view === 'onboarding' ? (
@@ -780,7 +780,7 @@ export default function App() {
             }}
             initialTrackId={initialTrackId}
             onStartExam={handleStartExam}
-            onSkipExamStart={(name, tId) => void handleStartWorkday(name, tId, null)}
+            onSkipExamStart={(name, tId, difficulty) => void handleStartWorkday(name, tId, difficulty, null)}
             onStartExperience={handleStartExperience}
             onRequestSignOut={() => setSignOutOpen(true)}
           />
@@ -826,8 +826,6 @@ export default function App() {
             onTriggerTwistNow={handleTriggerTwistNow}
             isSkipping={isSkipping}
             onSkipTask={(taskId) => void handleSkipTask(taskId)}
-            isDifficultySaving={isDifficultySaving}
-            onChangeDifficulty={(mode) => void handleChangeDifficulty(mode)}
             actionError={sideActionError}
           />
         )}
