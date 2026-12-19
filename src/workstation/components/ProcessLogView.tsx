@@ -47,7 +47,7 @@ export function ProcessLogView({
         <button
           type="button"
           onClick={onBackToWorkspace}
-          className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
+          className="inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>하던 과제로 돌아가기</span>
@@ -80,7 +80,7 @@ export function ProcessLogView({
             { label: '팀장에게 한 질문', value: `${totalQuestions}` },
           ].map((stat) => (
             <div key={stat.label} className="bg-[var(--ivory)] p-4 sm:p-5">
-              <div className="text-[11px] text-[var(--muted)] sm:text-[11.5px]">{stat.label}</div>
+              <div className="text-[11px] text-[var(--muted)] sm:text-[12px]">{stat.label}</div>
               <div className="ws-num mt-2 text-[34px] leading-none text-[var(--charcoal)]">
                 {stat.value}
               </div>
@@ -93,7 +93,7 @@ export function ProcessLogView({
           {session.logs.map((log) => (
             <div key={log.id} className="py-4">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[11.5px] text-[var(--muted)]">
+                <div className="flex items-center gap-2 text-[12px] text-[var(--muted)]">
                   <span className="tabular-nums font-semibold text-[var(--charcoal)]">{log.virtualTime}</span>
                   <span>·</span>
                   <span className="tabular-nums">{formatClockTimestamp(log.timestamp)}</span>
@@ -113,16 +113,16 @@ export function ProcessLogView({
                   />
                 )}
               </div>
-              <div className="mt-1 text-[11.5px] font-medium text-[var(--muted)]">{log.stageLabel}</div>
-              <div className="mt-1 text-[13.5px] font-semibold text-[var(--charcoal)]">{log.title}</div>
-              <div className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]">{log.detail}</div>
+              <div className="mt-1 text-[12px] font-medium text-[var(--muted)]">{log.stageLabel}</div>
+              <div className="mt-1 text-[14px] font-semibold text-[var(--charcoal)]">{log.title}</div>
+              <div className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">{log.detail}</div>
             </div>
           ))}
         </div>
 
         {/* Desktop Chronological Architectural Log Table (md+) */}
         <div className="mt-10 hidden overflow-x-auto border-t border-[var(--charcoal)] md:block">
-          <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
+          <table className="w-full min-w-[680px] border-collapse text-left text-[14px]">
             <thead>
               <tr className="border-b border-[var(--border)] text-[12px] tracking-normal text-[var(--muted)]">
                 <th className="py-3 pr-4 font-medium">가상 시각</th>
@@ -142,13 +142,13 @@ export function ProcessLogView({
                   <td className="tabular-nums py-3.5 pr-4 text-[12px] text-[var(--muted)]">
                     {formatClockTimestamp(log.timestamp)}
                   </td>
-                  <td className="py-3.5 pr-4 text-[12.5px] text-[var(--graphite)]">{log.stageLabel}</td>
+                  <td className="py-3.5 pr-4 text-[13px] text-[var(--graphite)]">{log.stageLabel}</td>
                   <td className="py-3.5 pr-4 text-[12px] font-medium text-[var(--muted)]">
                     {log.source === 'candidate' ? '내 메모' : (CATEGORY_LABELS[log.category] ?? log.category)}
                   </td>
                   <td className="py-3.5 pr-4">
                     <div className="font-medium text-[var(--charcoal)]">{log.title}</div>
-                    <div className="mt-0.5 text-[12.5px] text-[var(--muted)]">{log.detail}</div>
+                    <div className="mt-0.5 text-[13px] text-[var(--muted)]">{log.detail}</div>
                   </td>
                   <td className="py-3.5">
                     {log.status ? (

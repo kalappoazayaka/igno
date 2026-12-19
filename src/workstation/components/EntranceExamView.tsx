@@ -100,7 +100,7 @@ export function EntranceExamView({
             <button
               type="button"
               onClick={onBackToOnboarding}
-              className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
+              className="inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>직무 다시 고르기</span>
@@ -143,8 +143,8 @@ export function EntranceExamView({
 
             <div className="grid gap-6 border-t border-[var(--line-light)] p-7 sm:px-10 md:grid-cols-2">
               <div>
-                <div className="text-[11.5px] text-[var(--ivory)]/55">이 직급에서 달라지는 점</div>
-                <ul className="mt-3 space-y-2 text-[13.5px] text-[var(--ivory)]/85">
+                <div className="text-[12px] text-[var(--ivory)]/55">이 직급에서 달라지는 점</div>
+                <ul className="mt-3 space-y-2 text-[14px] text-[var(--ivory)]/85">
                   {assignedProfile.perks.map((perk) => (
                     <li key={perk} className="flex items-baseline gap-2.5">
                       <span className="h-px w-3 shrink-0 translate-y-[-3px] bg-[var(--ivory)]/50" aria-hidden="true" />
@@ -154,7 +154,7 @@ export function EntranceExamView({
                 </ul>
               </div>
               <div>
-                <div className="text-[11.5px] text-[var(--ivory)]/55">받은 뱃지</div>
+                <div className="text-[12px] text-[var(--ivory)]/55">받은 뱃지</div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {initialGamification.badges.map((badge) => (
                     <span
@@ -237,7 +237,7 @@ export function EntranceExamView({
                         </div>
                         <p className="mt-2 text-[14px] font-medium leading-relaxed text-[var(--charcoal)]"><GlossaryText text={q.prompt} /></p>
                         <p className="mt-2 text-[13px] text-[var(--graphite)]">정답 · {q.choices[q.correctIndex]}</p>
-                        <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]"><GlossaryText text={q.explanation} /></p>
+                        <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]"><GlossaryText text={q.explanation} /></p>
                       </div>
                     </li>
                   )
@@ -275,7 +275,7 @@ export function EntranceExamView({
           <button
             type="button"
             onClick={onBackToOnboarding}
-            className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
+            className="inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>직무 다시 고르기</span>
@@ -293,7 +293,7 @@ export function EntranceExamView({
               <span className="ws-num text-[22px] text-[var(--stone)]">/ 0{questions.length}</span>
             </div>
           </div>
-          <div className="pb-1 text-right text-[12.5px] text-[var(--muted)]">
+          <div className="pb-1 text-right text-[13px] text-[var(--muted)]">
             {liveStreak >= 2 && (
               <div className="tabular-nums text-[var(--pending)]">{liveStreak}문제 연속 정답</div>
             )}
@@ -368,7 +368,7 @@ export function EntranceExamView({
                       cIdx + 1
                     )}
                   </span>
-                  <span className="text-[14.5px] leading-relaxed text-[var(--charcoal)]"><GlossaryText text={choice} /></span>
+                  <span className="text-[15px] leading-relaxed text-[var(--charcoal)]"><GlossaryText text={choice} /></span>
                 </button>
               )
             })}

@@ -81,7 +81,7 @@ function PassFold({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 py-3 text-left text-[12.5px] text-[var(--charcoal)]"
+        className="flex w-full items-center gap-3 py-3 text-left text-[13px] text-[var(--charcoal)]"
       >
         <span className="w-14 shrink-0 font-medium">{title}</span>
         <span className="min-w-0 flex-1 text-[var(--graphite)]">{summary}</span>
@@ -105,7 +105,7 @@ export function TrackBreakdown({ guide, leadName }: { guide: TrackGuide; leadNam
   return (
     <section aria-label="난이도와 스케줄" className="mt-6 border-t border-[var(--border)]">
       <PassFold title="난이도" summary={<TierMark tier={guide.tier} label={guide.tierLabel} />}>
-        {guide.why && <p className="text-[12.5px] leading-relaxed text-[var(--graphite)]">{guide.why}</p>}
+        {guide.why && <p className="text-[13px] leading-relaxed text-[var(--graphite)]">{guide.why}</p>}
         <dl className="mt-3 space-y-2">
           {(Object.keys(DEMAND_LABELS) as Array<keyof TrackDemands>).map((key) => (
             <DemandBar key={key} label={DEMAND_LABELS[key]} value={guide.demands[key]} />
@@ -124,13 +124,13 @@ export function TrackBreakdown({ guide, leadName }: { guide: TrackGuide; leadNam
       >
         <ol className="space-y-2 text-[13px] text-[var(--graphite)]">
           <li className="flex items-baseline gap-3">
-            <span className="ws-num w-11 shrink-0 text-[12.5px] text-[var(--stone)]">시험</span>
+            <span className="ws-num w-11 shrink-0 text-[13px] text-[var(--stone)]">시험</span>
             <span className="min-w-0 flex-1">입사시험 5문항 · 점수별 LV.1–4 배정</span>
             <span className="shrink-0 tabular-nums text-[12px] text-[var(--muted)]">{EXAM_MINUTES}분</span>
           </li>
           {guide.tasks.map((task) => (
             <li key={task.id} className="flex items-baseline gap-3">
-              <span className="ws-num w-11 shrink-0 text-[12.5px] text-[var(--stone)]">
+              <span className="ws-num w-11 shrink-0 text-[13px] text-[var(--stone)]">
                 {task.isTwist ? '돌발' : task.timeSlot}
               </span>
               <span className="min-w-0 flex-1">{task.label}</span>

@@ -22,7 +22,7 @@ export function DifficultyChoice({
 }) {
   return (
     <div>
-      <div id="difficulty-choice-label" className="ws-label block text-[11.5px] text-[var(--muted)]">
+      <div id="difficulty-choice-label" className="ws-label block text-[12px] text-[var(--muted)]">
         채점 난이도
       </div>
       <div
@@ -43,10 +43,10 @@ export function DifficultyChoice({
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--graphite)]" aria-live="polite">
+      <p className="mt-2 text-[12px] leading-relaxed text-[var(--graphite)]" aria-live="polite">
         {value ? getDifficultyMode(value).summary : '쉬움·보통·어려움 중 하나를 골라 주세요.'}
       </p>
-      <p id="difficulty-choice-note" className="mt-1 text-[11.5px] leading-relaxed text-[var(--muted)]">
+      <p id="difficulty-choice-note" className="mt-1 text-[12px] leading-relaxed text-[var(--muted)]">
         출근하면 퇴근할 때까지 바꿀 수 없고, 인증서에 그대로 적혀요.
       </p>
       {error && (
@@ -65,9 +65,9 @@ export function DifficultyFixed({ value, level }: { value: DifficultyMode; level
     <div className="ws-card ws-card--tint p-4">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[14px] font-medium text-[var(--charcoal)]">{getDifficultyMode(value).label}</span>
-        <span className="text-[11.5px] text-[var(--muted)]">출근할 때 정한 난이도</span>
+        <span className="text-[12px] text-[var(--muted)]">출근할 때 정한 난이도</span>
       </div>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">
+      <p className="mt-2 text-[12px] leading-relaxed text-[var(--muted)]">
         {`${getDifficultyMode(value).summary} 지금 기준: 판단 근거 ${rules.minRationaleLength}자 이상${rules.missionRequired ? '' : ' · 추가 미션 선택'}. 근무 중에는 바꿀 수 없고, 인증서에 그대로 적혀요.`}
       </p>
     </div>
@@ -89,13 +89,13 @@ export function SkipOffer({
   const [confirming, setConfirming] = useState(false)
   return (
     <div className="ws-card ws-card--tint p-5 sm:p-6">
-      <div className="flex items-center gap-2 text-[13.5px] font-medium text-[var(--charcoal)]">
+      <div className="flex items-center gap-2 text-[14px] font-medium text-[var(--charcoal)]">
         <Compass className="h-4 w-4 text-[var(--muted)]" />
         <span>막혔다면 이 단계를 건너뛸 수 있어요</span>
       </div>
 
       <div className="mt-4">
-        <p className="text-[12.5px] leading-relaxed text-[var(--graphite)]">
+        <p className="text-[13px] leading-relaxed text-[var(--graphite)]">
           아래 피드백을 반영해 다시 내도 되고, 건너뛰어도 돼요. 건너뛰면 {attempt}차 제출 결과가 그대로 인증서에
           반영되고, 팀장이 통과 방법을 조언해 줘요. 건너뛴 과제는 다시 낼 수 없고 경험치(XP)도 받지 않아요.
         </p>
@@ -132,7 +132,7 @@ export function SkipOffer({
         )}
       </div>
       {error && (
-        <p className="mt-4 text-[12.5px] text-[var(--revise)]" role="alert">
+        <p className="mt-4 text-[13px] text-[var(--revise)]" role="alert">
           {error}
         </p>
       )}
@@ -173,7 +173,7 @@ export function SkipAdviceCard({
         {advice.missed.length > 0 && (
           <div>
             <div className="igno-overline !text-[var(--revise)]">마지막 제출에서 남은 것</div>
-            <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+            <ul className="mt-3 space-y-2.5 text-[14px] leading-relaxed text-[var(--graphite)]">
               {advice.missed.map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--revise)]" />
@@ -186,7 +186,7 @@ export function SkipAdviceCard({
         {advice.modelAnswer.length > 0 && (
           <div>
             <div className="igno-overline !text-[var(--pass)]">이렇게 하면 통과였어요</div>
-            <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+            <ul className="mt-3 space-y-2.5 text-[14px] leading-relaxed text-[var(--graphite)]">
               {advice.modelAnswer.map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--pass)]" />
@@ -203,7 +203,7 @@ export function SkipAdviceCard({
           <div className="igno-overline">다음에 쓸 때</div>
           <ul className="mt-3 grid gap-3 md:grid-cols-2">
             {advice.coachingTips.map((tip, i) => (
-              <li key={i} className="border-l-2 border-[var(--charcoal)] pl-3.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+              <li key={i} className="border-l-2 border-[var(--charcoal)] pl-3.5 text-[14px] leading-relaxed text-[var(--graphite)]">
                 <GlossaryText text={tip} />
               </li>
             ))}
@@ -228,7 +228,7 @@ export function DifficultyGuideCard({ guide }: { guide?: TaskDifficultyGuide }) 
   if (guide.mode === 'easy') {
     return (
       <div className="mt-6 rounded-[12px] border border-[var(--border)] bg-[var(--sand)] px-4 py-3.5">
-        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[var(--charcoal)]">
+        <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--charcoal)]">
           <ListOrdered className="h-3.5 w-3.5 text-[var(--pass)]" />
           <span>쉬움 · 이 순서로 풀어 보세요</span>
         </div>
@@ -241,14 +241,14 @@ export function DifficultyGuideCard({ guide }: { guide?: TaskDifficultyGuide }) 
           ))}
         </ol>
         {guide.removedOptionId && (
-          <p className="mt-2.5 text-[11.5px] text-[var(--muted)]">함정 선택지 하나를 뺐어요.</p>
+          <p className="mt-2.5 text-[12px] text-[var(--muted)]">함정 선택지 하나를 뺐어요.</p>
         )}
       </div>
     )
   }
   return (
     <div className="mt-6 rounded-[12px] border border-[var(--charcoal)] px-4 py-3.5">
-      <div className="flex items-center gap-2 text-[12.5px] font-medium text-[var(--charcoal)]">
+      <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--charcoal)]">
         <Zap className="h-3.5 w-3.5 text-[var(--revise)]" />
         <span>어려움 · 조건이 하나 늘었어요</span>
       </div>
@@ -257,7 +257,7 @@ export function DifficultyGuideCard({ guide }: { guide?: TaskDifficultyGuide }) 
           <GlossaryText text={guide.extraConstraint} />
         </p>
       )}
-      <p className="mt-2 text-[11.5px] text-[var(--muted)]">팁, 계산식, 계산기와 표의 표시·정리 보기는 숨겼어요.</p>
+      <p className="mt-2 text-[12px] text-[var(--muted)]">팁, 계산식, 계산기와 표의 표시·정리 보기는 숨겼어요.</p>
     </div>
   )
 }

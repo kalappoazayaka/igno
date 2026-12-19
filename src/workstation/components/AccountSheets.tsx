@@ -113,7 +113,7 @@ export function SignOutSheet({
           </span>
           <span>
             브라우저에 남은 기록도 지우기
-            <span className="mt-0.5 block text-[11.5px] text-[var(--muted)]">
+            <span className="mt-0.5 block text-[12px] text-[var(--muted)]">
               삭제 후 복구할 수 없습니다.
             </span>
           </span>
@@ -214,7 +214,7 @@ export function NewPasswordSheet({ session, onDone }: { session: AuthSession; on
           className="igno-input mt-1.5"
         />
         {error && (
-          <p role="alert" className="mt-3 text-[12.5px] text-[var(--revise)]">
+          <p role="alert" className="mt-3 text-[13px] text-[var(--revise)]">
             {error}
           </p>
         )}
