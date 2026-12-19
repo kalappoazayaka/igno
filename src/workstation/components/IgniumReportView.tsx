@@ -189,7 +189,7 @@ export function IgniumReportView({
                 ? `IGNO 모의근무에서 증빙·데이터 검수, 법정 기한에 맞춘 계산·기안, ${twistTimeLabel} 돌발 요청 대응, 마감 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
                 : isSales
                 ? `IGNO 모의근무에서 데이터 정제, 수익성 산출, ${twistTimeLabel} 돌발 협상·클레임 대응, 최종 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
-                : `IGNO 모의근무에서 브리프 역질문(Gate 1), 구조·A/B 근거 제출(Gate 2), ${twistTimeLabel} 돌발 변수 조율(Gate 3), 규격 핸드오프·KPT까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`}
+                : `IGNO 모의근무에서 브리프 역질문, 구조·A/B 근거 제출, ${twistTimeLabel} 돌발 변수 조율, 규격 핸드오프·회고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`}
             </p>
           </div>
 

@@ -38,6 +38,40 @@ export function getScheduledMinute(task: { timeSlot: string; isTwist?: boolean }
   return 0
 }
 
+/** The last minute a task's entries may carry: 17:55, which leaves 18:00 to the certificate. */
+export const LAST_WORK_MINUTE = 535
+
+/**
+ * The stretch of the day a task's own log entries belong to: from its slot to the minute before
+ * the next task's slot (17:55 for the day's last task).
+ */
+export function taskWindow(
+  tasks: { timeSlot: string; isTwist?: boolean }[],
+  index: number,
+  twistTimeMinutes: number,
+): { start: number; end: number } {
+  const task = tasks[index]
+  if (!task) return { start: 0, end: LAST_WORK_MINUTE }
+  const start = Math.min(LAST_WORK_MINUTE, getScheduledMinute(task, twistTimeMinutes))
+  const next = tasks[index + 1]
+  const end = next ? Math.min(LAST_WORK_MINUTE, getScheduledMinute(next, twistTimeMinutes) - 1) : LAST_WORK_MINUTE
+  return { start, end: Math.max(start, end) }
+}
+
+/**
+ * The minute a log entry carries. The clock runs on real time, so someone who leaves the page
+ * open or comes back the next day would otherwise stamp a 09:00 task at 18:00 and the entries
+ * after it earlier than that. An entry stays inside its task's window and is never earlier than
+ * the entry before it (`notBefore`). When the day is already past the window (a twist worked
+ * ahead of its turn), the clock just keeps moving forward.
+ */
+export function stampMinute(wanted: number, notBefore: number, window: { start: number; end: number }): number {
+  const floor = Math.max(0, Math.min(LAST_WORK_MINUTE, Math.floor(notBefore)))
+  const want = Math.floor(wanted)
+  if (floor > window.end) return Math.min(LAST_WORK_MINUTE, Math.max(want, floor))
+  return Math.max(floor, Math.min(Math.max(want, window.start), window.end))
+}
+
 /** The day's tasks in order, the twist inserted after the rolled step. */
 export function orderedTasks(track: DesignerTrack, twistTriggerAfterStep: number): TaskScenario[] {
   const regular = track.tasks.filter((t) => !t.isTwist)

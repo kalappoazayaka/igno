@@ -390,7 +390,7 @@ export function gradeSubmission(answer: SubmissionAnswer, ctx: GradeContext): Gr
     code: 'rationale-length',
     passed: longEnough,
     message: longEnough
-      ? `판단 근거 ${rationale.length}자 (기준 ${minLen}자 이상)`
+      ? '판단 근거를 자기 말로 기준 분량 이상 적었어요.'
       : ownLength < rationale.length - 5
         ? `브리프 문장을 그대로 옮긴 부분을 빼면 판단 근거가 ${ownLength}자예요. 자기 말로 ${minLen}자 이상 써 주세요.`
         : `판단 근거가 ${rationale.length}자예요. ${getLevelProfile(level).code} 기준은 ${minLen}자 이상이에요.`,
@@ -656,7 +656,9 @@ export function buildGamification(
   }
   const passes = steps.filter((s): s is Extract<ProgressStep, { kind: 'pass' }> => s.kind === 'pass')
   add('curious-asker', '적극 질문가', 'AI 팀장에게 1:1 질문으로 업무 맥락 확인', steps.find((s) => s.kind === 'question')?.at)
-  add('one-shot', '원샷 통과', '수정 요청 없이 1차 제출 즉시 승인', passes.find((p) => p.attempt === 1)?.at)
+  // Counted, so a day with a task sent back does not read as a day passed in one go
+  const firstTry = passes.filter((p) => p.attempt === 1)
+  add('one-shot', `원샷 통과 ${firstTry.length}건`, `과제 ${firstTry.length}개를 수정 요청 없이 1차 제출에 승인`, firstTry[0]?.at)
   add('crisis-solver', '돌발 위기 해결사', '예고 없는 긴급 돌발 상황 대응', passes.find((p) => p.isTwist)?.at)
   add('data-sniper', '데이터 저격수', '오류 데이터에서 골라낼 대상을 100% 정확히 선별', passes.find((p) => p.salesEval?.targetAccuracyPct === 100)?.at)
   add(
@@ -668,8 +670,12 @@ export function buildGamification(
   add('one-won', '1원 정합성', '가산세·일할계산·대사 금액을 오차 없이 계산', passes.find((p) => p.salesEval?.numericPassed)?.at)
   const passedIds = new Set(passes.map((p) => p.taskId))
   if (allTaskIds.length && allTaskIds.every((id) => passedIds.has(id))) {
-    const lastPass = passes.filter((p) => allTaskIds.includes(p.taskId)).at(-1)
-    add('first-day-complete', '완벽한 첫 출근', '하루 4단계 실무 과제 전체 승인 완료', lastPass?.at)
+    const dayPasses = passes.filter((p) => allTaskIds.includes(p.taskId))
+    const lastPass = dayPasses.at(-1)
+    // "Perfect" only when nothing was sent back; otherwise the day was finished, with its revisions
+    const revisions = dayPasses.reduce((sum, p) => sum + Math.max(0, p.attempt - 1), 0)
+    if (revisions === 0) add('first-day-complete', '완벽한 첫 출근', '하루 실무 과제 전체를 수정 요청 없이 승인', lastPass?.at)
+    else add('first-day-complete', '첫 출근 완주', `하루 실무 과제 전체 승인 완료 (수정 반영 ${revisions}회)`, lastPass?.at)
   }
   return {
     startingLevel: start.startingLevel,
