@@ -181,11 +181,11 @@ export function StairProgress({ steps, compact = false }: { steps: StairStepItem
               />
             </div>
             <div className="border-t border-[var(--border)] pt-1">
-              <div className="tabular-nums text-[10px] font-medium text-[var(--muted)]">
+              <div className="tabular-nums text-[11px] font-medium text-[var(--muted)]">
                 {step.code}
               </div>
               <div
-                className={`truncate text-[10.5px] ${
+                className={`truncate text-[11px] ${
                   step.state === 'todo' ? 'text-[var(--stone)]' : 'font-medium text-[var(--charcoal)]'
                 }`}
               >

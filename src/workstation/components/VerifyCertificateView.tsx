@@ -107,14 +107,14 @@ export function VerifyCertificateView({ initialCode }: { initialCode: string }) 
             <section className="overflow-hidden rounded-[var(--radius-card)] bg-[var(--charcoal)] p-6 text-[var(--ivory)] sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line-light)] pb-5">
                 <IgnoLockup reverse size="sm" />
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--pass-dark)]">
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--pass-dark)]">
                   <ShieldCheck className="h-4 w-4" />
                   서버 기록과 일치
                 </span>
               </div>
               <div className="mt-5 text-[12px] text-[var(--ivory)]/55">인증 대상</div>
               <div className="font-serif-editorial mt-2 text-[28px] font-bold">{state.cert.candidateName}</div>
-              <div className="mt-1 text-[13.5px] text-[var(--ivory)]/80">
+              <div className="mt-1 text-[14px] text-[var(--ivory)]/80">
                 {state.cert.trackTitle} · {state.cert.company}
               </div>
               <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -127,7 +127,7 @@ export function VerifyCertificateView({ initialCode }: { initialCode: string }) 
                   <dd className="ws-num mt-1 text-[28px] leading-none">
                     {state.cert.tasksPassed}
                     {state.cert.tasksSkipped ? (
-                      <span className="ml-1.5 align-middle font-sans text-[11.5px] text-[var(--ivory)]/60">
+                      <span className="ml-1.5 align-middle font-sans text-[12px] text-[var(--ivory)]/60">
                         건너뜀 {state.cert.tasksSkipped}
                       </span>
                     ) : null}
@@ -151,7 +151,7 @@ export function VerifyCertificateView({ initialCode }: { initialCode: string }) 
                 ))}
               </dl>
               {state.cert.leadClosingNote && (
-                <p className="mt-6 border-t border-[var(--line-light)] pt-5 text-[13.5px] leading-relaxed text-[var(--ivory)]/85">
+                <p className="mt-6 border-t border-[var(--line-light)] pt-5 text-[14px] leading-relaxed text-[var(--ivory)]/85">
                   {state.cert.leadClosingNote}
                 </p>
               )}

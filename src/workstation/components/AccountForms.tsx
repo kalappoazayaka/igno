@@ -52,7 +52,7 @@ function FormAlert({ tone, children }: { tone: 'error' | 'info'; children: React
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`mt-4 rounded-[var(--radius-sm)] border px-3.5 py-3 text-[12.5px] leading-relaxed ${
+      className={`mt-4 rounded-[var(--radius-sm)] border px-3.5 py-3 text-[13px] leading-relaxed ${
         tone === 'error'
           ? 'border-[var(--revise)]/40 bg-[var(--revise)]/[0.06] text-[var(--revise)]'
           : 'border-[var(--border)] bg-[var(--sand)] text-[var(--graphite)]'
@@ -156,7 +156,7 @@ function AgreementRow({
               [{doc.required ? '필수' : '선택'}]
             </span>{' '}
             {doc.label}
-            {doc.summary && <span className="mt-0.5 block text-[11.5px] text-[var(--muted)]">{doc.summary}</span>}
+            {doc.summary && <span className="mt-0.5 block text-[12px] text-[var(--muted)]">{doc.summary}</span>}
           </span>
         </label>
         {hasDetail && (
@@ -414,7 +414,7 @@ export function SignUpForm({
       )}
 
       <div ref={agreeRef} className="mt-6 border-t border-[var(--border)] pt-4" role="group" aria-label="약관 동의">
-        <label className="flex cursor-pointer items-start gap-2.5 text-[13.5px] font-medium text-[var(--charcoal)]">
+        <label className="flex cursor-pointer items-start gap-2.5 text-[14px] font-medium text-[var(--charcoal)]">
           <input
             type="checkbox"
             className="sr-only"
@@ -428,7 +428,7 @@ export function SignUpForm({
           <Box checked={allChecked} />
           <span>
             전체 동의
-            <span className="mt-0.5 block text-[11.5px] font-normal text-[var(--muted)]">
+            <span className="mt-0.5 block text-[12px] font-normal text-[var(--muted)]">
               선택 항목까지 한 번에 동의해요. 내용은 각 항목의 '보기'에서 확인할 수 있어요.
             </span>
           </span>
@@ -456,7 +456,7 @@ export function SignUpForm({
         <span>{busy ? '가입하는 중…' : '가입하고 출근 준비'}</span>
         {!busy && <ArrowRight className="h-4 w-4" />}
       </button>
-      <p className="mt-3 text-center text-[12.5px] text-[var(--muted)]">
+      <p className="mt-3 text-center text-[13px] text-[var(--muted)]">
         이미 계정이 있나요?{' '}
         <button
           type="button"
@@ -502,7 +502,7 @@ function CheckEmailNotice({ email, onSwitchTab }: { email: string; onSwitchTab: 
   return (
     <div role="status">
       <span className="ws-num text-[28px] text-[var(--charcoal)]">i</span>
-      <h3 className="font-serif-editorial mt-2 text-[19px] font-bold leading-snug tracking-[-0.02em]">
+      <h3 className="font-serif-editorial mt-2 text-[20px] font-bold leading-snug tracking-[-0.02em]">
         받은편지함을 확인해 주세요
       </h3>
       <p className="mt-2 text-[13px] leading-relaxed text-[var(--graphite)]">
@@ -522,7 +522,7 @@ function CheckEmailNotice({ email, onSwitchTab }: { email: string; onSwitchTab: 
           type="button"
           onClick={() => void resend()}
           disabled={cooldown.left > 0}
-          className="igno-btn igno-btn--ghost text-[12.5px] disabled:opacity-50"
+          className="igno-btn igno-btn--ghost text-[13px] disabled:opacity-50"
         >
           {cooldown.left > 0 ? `메일 다시 보내기 (${cooldown.left}초)` : '메일 다시 보내기'}
         </button>
@@ -676,7 +676,7 @@ export function LoginForm({ onSwitchTab }: { onSwitchTab: (tab: AccountTab) => v
               setMode('login')
               setAlert(null)
             }}
-            className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
+            className="igno-btn igno-btn--ghost inline-flex text-[13px] text-[var(--muted)]"
           >
             로그인으로 돌아가기
           </button>
@@ -716,7 +716,7 @@ export function LoginForm({ onSwitchTab }: { onSwitchTab: (tab: AccountTab) => v
         <Box checked={remember} />
         <span>
           로그인 상태 유지
-          <span className="mt-0.5 block text-[11.5px] text-[var(--muted)]">공용 컴퓨터라면 끄세요. 창을 닫으면 로그아웃돼요.</span>
+          <span className="mt-0.5 block text-[12px] text-[var(--muted)]">공용 컴퓨터라면 끄세요. 창을 닫으면 로그아웃돼요.</span>
         </span>
       </label>
 
@@ -748,7 +748,7 @@ export function LoginForm({ onSwitchTab }: { onSwitchTab: (tab: AccountTab) => v
         <span>{busy ? '확인하는 중…' : '로그인'}</span>
         {!busy && <ArrowRight className="h-4 w-4" />}
       </button>
-      <p className="mt-3 text-center text-[12.5px] text-[var(--muted)]">
+      <p className="mt-3 text-center text-[13px] text-[var(--muted)]">
         처음이라면{' '}
         <button
           type="button"

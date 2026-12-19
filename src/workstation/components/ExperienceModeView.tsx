@@ -52,7 +52,7 @@ function ExperienceArtifactCard({ artifact }: { artifact: ExperienceArtifact }) 
           {artifact.headerTitle}
         </h3>
         {artifact.metaLines.length > 0 && (
-          <div className="mt-1.5 space-y-0.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+          <div className="mt-1.5 space-y-0.5 text-[12px] leading-relaxed text-[var(--muted)]">
             {artifact.metaLines.map((line) => (
               <div key={line}>{line}</div>
             ))}
@@ -62,7 +62,7 @@ function ExperienceArtifactCard({ artifact }: { artifact: ExperienceArtifact }) 
 
       <div className="space-y-3 p-4 sm:p-5">
         {artifact.excerpt && (
-          <p className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--ivory)] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[var(--graphite)]">
+          <p className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--ivory)] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--graphite)]">
             {artifact.excerpt}
           </p>
         )}
@@ -82,8 +82,8 @@ function ExperienceArtifactCard({ artifact }: { artifact: ExperienceArtifact }) 
                   key={row.label}
                   className="grid gap-1 px-3.5 py-2.5 sm:grid-cols-12 sm:items-baseline sm:gap-3"
                 >
-                  <dt className="text-[11.5px] font-medium text-[var(--muted)] sm:col-span-4">{row.label}</dt>
-                  <dd className={`text-[12.5px] leading-snug sm:col-span-8 ${toneClass}`}>{row.value}</dd>
+                  <dt className="text-[12px] font-medium text-[var(--muted)] sm:col-span-4">{row.label}</dt>
+                  <dd className={`text-[13px] leading-snug sm:col-span-8 ${toneClass}`}>{row.value}</dd>
                 </div>
               )
             })}
@@ -92,7 +92,7 @@ function ExperienceArtifactCard({ artifact }: { artifact: ExperienceArtifact }) 
       </div>
 
       {artifact.footerNote && (
-        <div className="border-t border-[var(--border)] bg-[var(--sand)]/50 px-4 py-2.5 text-[11.5px] leading-relaxed text-[var(--muted)] sm:px-5">
+        <div className="border-t border-[var(--border)] bg-[var(--sand)]/50 px-4 py-2.5 text-[12px] leading-relaxed text-[var(--muted)] sm:px-5">
           {artifact.footerNote}
         </div>
       )}
@@ -105,10 +105,10 @@ function IgniumSampleCard({ sample }: { sample: ExperienceIgniumSample }) {
     <div className="space-y-3 border-t border-[var(--border)] pt-6">
       <div>
         <span className="igno-overline">60분 실제 과제 수료 예시</span>
-        <h3 className="font-serif-editorial mt-1 text-[19px] font-bold text-[var(--charcoal)]">
+        <h3 className="font-serif-editorial mt-1 text-[20px] font-bold text-[var(--charcoal)]">
           실제 과제를 마치면 이런 IGNIUM 인증서를 받아요
         </h3>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]">
+        <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
           단순 점수가 아니라 지시 확인·수치 검증·돌발 대응 순서가 타임스탬프로 기록됩니다.
         </p>
       </div>
@@ -118,7 +118,7 @@ function IgniumSampleCard({ sample }: { sample: ExperienceIgniumSample }) {
           <div>
             <IgnoLockup reverse size="sm" />
             <p className="mt-3 text-[12px] text-[var(--ivory)]/60">IGNIUM 과정 검증 인증서</p>
-            <h4 className="font-serif-editorial mt-1 text-[19px] font-bold leading-snug sm:text-[21px]">
+            <h4 className="font-serif-editorial mt-1 text-[20px] font-bold leading-snug sm:text-[22px]">
               {sample.certificateTitle}
             </h4>
           </div>
@@ -132,15 +132,15 @@ function IgniumSampleCard({ sample }: { sample: ExperienceIgniumSample }) {
         </div>
 
         <div className="mt-4">
-          <div className="text-[12.5px] font-medium text-[var(--ivory)]/90">{sample.sampleTrack}</div>
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--ivory)]/75">{sample.summaryLine}</p>
+          <div className="text-[13px] font-medium text-[var(--ivory)]/90">{sample.sampleTrack}</div>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ivory)]/75">{sample.summaryLine}</p>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-px border border-[var(--line-light)] bg-[var(--line-light)] sm:grid-cols-2">
           {sample.metrics.map((cell) => (
             <div key={cell.label} className="bg-[var(--charcoal)] p-3.5">
-              <div className="text-[10.5px] text-[var(--ivory)]/60">{cell.label}</div>
-              <div className="tabular-nums font-serif-editorial mt-1 text-[19px] font-bold text-[var(--ivory)]">
+              <div className="text-[11px] text-[var(--ivory)]/60">{cell.label}</div>
+              <div className="tabular-nums font-serif-editorial mt-1 text-[20px] font-bold text-[var(--ivory)]">
                 {cell.value}
               </div>
               <div className="mt-0.5 text-[11px] text-[var(--ivory)]/55">{cell.sub}</div>
@@ -296,7 +296,7 @@ export function ExperienceModeView({
           <button
             type="button"
             onClick={onBackToOnboarding}
-            className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
+            className="inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>직무 고르기로</span>
@@ -364,18 +364,18 @@ export function ExperienceModeView({
                 <div className="ws-caption pt-1">
                   <span className="tabular-nums">{currentScene.timeLabel}</span> · 장면 {stepIdx + 1}/3
                 </div>
-                <h2 className="font-serif-editorial mt-1 text-[21px] font-bold leading-snug text-[var(--charcoal)] sm:text-[24px]">
+                <h2 className="font-serif-editorial mt-1 text-[22px] font-bold leading-snug text-[var(--charcoal)] sm:text-[24px]">
                   {currentScene.title}
                 </h2>
                 <p className="ws-prose mt-3">{currentScene.situation}</p>
               </div>
 
               <div className="ws-note flex-col gap-1">
-                <div className="mb-1 flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--muted)]">
+                <div className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--muted)]">
                   <MessageCircle className="h-3.5 w-3.5" />
                   <span>{currentScene.quoteAuthor}의 한마디</span>
                 </div>
-                <p className="text-[13.5px] font-medium leading-relaxed text-[var(--charcoal)]">
+                <p className="text-[14px] font-medium leading-relaxed text-[var(--charcoal)]">
                   “{currentScene.quoteText}”
                 </p>
               </div>
@@ -383,7 +383,7 @@ export function ExperienceModeView({
 
             {/* Right Column: Realistic Choices & Instant Reaction */}
             <div className="min-w-0 space-y-4 lg:col-span-7">
-              <div className="font-serif-editorial text-[19px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
+              <div className="font-serif-editorial text-[20px] font-bold tracking-[-0.02em] text-[var(--charcoal)]">
                 {currentScene.question}
               </div>
 
@@ -408,7 +408,7 @@ export function ExperienceModeView({
                         {isChosen ? <Check className="h-3.5 w-3.5" /> : idx + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[14.5px] font-medium text-[var(--charcoal)]">{choice.title}</div>
+                        <div className="text-[15px] font-medium text-[var(--charcoal)]">{choice.title}</div>
                         <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">{choice.detail}</p>
                       </div>
                     </button>
@@ -424,23 +424,23 @@ export function ExperienceModeView({
                       <span className="igno-overline">이렇게 고르면</span>
                       <StatusChip status="NEUTRAL" label={selectedChoice.styleTag} />
                     </div>
-                    <p className="text-[12.5px] leading-relaxed text-[var(--graphite)]">
+                    <p className="text-[13px] leading-relaxed text-[var(--graphite)]">
                       {selectedStyleGuide.meaning}
                     </p>
                   </div>
 
                   <div>
-                    <div className="text-[11.5px] font-semibold text-[var(--muted)]">현장 반응</div>
-                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--charcoal)]">
+                    <div className="text-[12px] font-semibold text-[var(--muted)]">현장 반응</div>
+                    <p className="mt-0.5 text-[14px] leading-relaxed text-[var(--charcoal)]">
                       {selectedChoice.reaction}
                     </p>
                   </div>
 
                   <div className="border-t border-[var(--border)] pt-3">
-                    <div className="text-[11.5px] font-semibold text-[var(--muted)]">
+                    <div className="text-[12px] font-semibold text-[var(--muted)]">
                       이 직군이 실제로 고민하는 포인트
                     </div>
-                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+                    <p className="mt-0.5 text-[14px] leading-relaxed text-[var(--graphite)]">
                       {selectedChoice.roleTakeaway}
                     </p>
                   </div>
@@ -472,14 +472,14 @@ export function ExperienceModeView({
                 <h2 className="font-serif-editorial mt-3 text-[22px] font-bold leading-snug text-[var(--charcoal)] sm:text-[26px]">
                   {resultSummary.headline}
                 </h2>
-                <p className="mt-2 text-[14.5px] leading-[1.7] text-[var(--graphite)]">{resultSummary.description}</p>
+                <p className="mt-2 text-[15px] leading-[1.7] text-[var(--graphite)]">{resultSummary.description}</p>
               </div>
 
               {/* Plain-Korean explanation for every earned style tag */}
               <div className="ws-card space-y-4 p-5 sm:p-6">
                 <div>
                   <span className="igno-overline">내 판단 성향 해석</span>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--muted)]">
+                  <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
                     오늘 고른 선택이 어떤 업무 습관을 뜻하는지, 실제 60분 과제와는 어떻게 이어지는지 정리했어요.
                   </p>
                 </div>
@@ -493,10 +493,10 @@ export function ExperienceModeView({
                         </span>
                       </dt>
                       <dd className="space-y-1">
-                        <p className="text-[13.5px] font-medium leading-relaxed text-[var(--charcoal)]">
+                        <p className="text-[14px] font-medium leading-relaxed text-[var(--charcoal)]">
                           {guide.meaning}
                         </p>
-                        <p className="text-[12.5px] leading-relaxed text-[var(--graphite)]">{guide.strength}</p>
+                        <p className="text-[13px] leading-relaxed text-[var(--graphite)]">{guide.strength}</p>
                         <p className="text-[12px] leading-relaxed text-[var(--muted)]">{guide.realTaskLink}</p>
                       </dd>
                     </div>
@@ -544,7 +544,7 @@ export function ExperienceModeView({
                 {shareNotice && (
                   <p
                     role={shareNotice.tone === 'error' ? 'alert' : 'status'}
-                    className={`text-[12.5px] font-medium ${
+                    className={`text-[13px] font-medium ${
                       shareNotice.tone === 'error' ? 'text-[var(--revise)]' : 'text-[var(--pass)]'
                     }`}
                   >
@@ -558,16 +558,16 @@ export function ExperienceModeView({
                 <div className="text-[12px] font-semibold text-[var(--muted)]">오늘 내가 고른 3가지 순간 돌아보기</div>
                 {chosenRecords.map(({ scene, choice }) => (
                   <div key={scene.id} className="border-b border-[var(--border)] pb-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--muted)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
                       <span>
                         <span className="tabular-nums font-semibold">{scene.timeLabel}</span> · {scene.title}
                       </span>
                       <span className="font-semibold text-[var(--charcoal)]">{choice.styleTag}</span>
                     </div>
-                    <div className="mt-1 text-[13.5px] font-semibold text-[var(--charcoal)]">
+                    <div className="mt-1 text-[14px] font-semibold text-[var(--charcoal)]">
                       선택: {choice.title}
                     </div>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--graphite)]">{choice.roleTakeaway}</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">{choice.roleTakeaway}</p>
                   </div>
                 ))}
               </div>
@@ -579,7 +579,7 @@ export function ExperienceModeView({
             {/* Right Column: Fit Points + Clear No-Signup Next Action */}
             <div className="ws-card ws-card--tint min-w-0 space-y-5 p-6 sm:p-7 lg:sticky lg:top-24 lg:col-span-5">
               <div>
-                <h3 className="font-serif-editorial text-[19px] font-bold text-[var(--charcoal)]">
+                <h3 className="font-serif-editorial text-[20px] font-bold text-[var(--charcoal)]">
                   이 직군, 이런 분과 잘 맞아요
                 </h3>
                 <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-[var(--graphite)]">

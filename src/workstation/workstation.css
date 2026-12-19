@@ -151,7 +151,7 @@
 .igno-editorial-body {
   font-family: var(--serif);
   font-weight: 300;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.75;
 }
 
@@ -287,7 +287,7 @@
   background-color: var(--ivory);
   color: var(--charcoal);
   font-family: var(--sans);
-  font-size: 14.5px;
+  font-size: 15px;
   transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
 }
 
@@ -330,7 +330,7 @@
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   font-family: var(--sans);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -512,7 +512,7 @@
 .ws-prose {
   font-family: 'Noto Serif KR', 'Newsreader', Georgia, serif;
   font-weight: 300;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.8;
   color: var(--graphite);
   text-wrap: pretty;
@@ -608,7 +608,7 @@
 }
 
 .ws-tab-meta {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--stone);
 }
@@ -626,7 +626,7 @@
   height: 30px;
   padding: 0 14px;
   border-radius: var(--radius-pill);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
   transition: background-color 200ms ease, color 200ms ease;
@@ -652,7 +652,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--stone);
   white-space: nowrap;
 }
@@ -726,7 +726,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--charcoal);
 }
 
@@ -858,6 +858,18 @@
 .ws-toast-mark {
   flex-shrink: 0;
   color: var(--ivory);
+}
+
+/* Stacked on a phone, the banner reads from the left edge. Written here because this file's
+   unlayered align-items would otherwise beat the items-start utility on the element */
+.ws-toast.items-start {
+  align-items: flex-start;
+}
+
+@media (min-width: 640px) {
+  .ws-toast.sm\:items-center {
+    align-items: center;
+  }
 }
 
 /* Quiet notice line */
@@ -1071,7 +1083,7 @@
   max-width: 110px;
   overflow: hidden;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--stone);
   opacity: 1;
   transition:
@@ -1164,7 +1176,7 @@
 }
 
 .ws-family-split[data-open='true'] .ws-family-row-title {
-  font-size: 16.5px;
+  font-size: 16px;
 }
 
 .ws-family-split[data-open='true'] .ws-family-row-tail {
@@ -1259,7 +1271,7 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 14.5px;
+    font-size: 15px;
   }
 
   .ws-family-split[data-open='true'] .ws-family-row[data-family] .ws-family-title::before {
@@ -1496,7 +1508,7 @@
   gap: 8px;
   padding: 0 16px;
   color: var(--charcoal);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -1513,6 +1525,35 @@
 
 .ws-topbar-pill:hover {
   border-color: var(--charcoal);
+}
+
+/* Once the page scrolls, the pills leave so they never cover the work; the menu button stays */
+.ws-topbar-pill,
+.ws-topbar-theme {
+  transition:
+    border-color 200ms ease,
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 0s linear 0s;
+}
+
+.ws-topbar[data-scrolled='true'] .ws-topbar-pill,
+.ws-topbar[data-scrolled='true'] .ws-topbar-theme {
+  opacity: 0;
+  transform: translateY(-8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 0s linear 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-topbar-pill,
+  .ws-topbar-theme {
+    transition: none;
+  }
 }
 
 /* Full-screen dark slide-down editorial menu overlay */
@@ -1629,7 +1670,7 @@
 }
 
 .ws-menu-link-sub {
-  font-size: 12.5px;
+  font-size: 13px;
   color: rgba(245, 245, 247, 0.62);
   white-space: nowrap;
 }
@@ -1648,7 +1689,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: rgba(245, 245, 247, 0.65);
 }
 
@@ -1802,7 +1843,7 @@
   padding: 1px 8px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
 }
 
