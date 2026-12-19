@@ -18,7 +18,7 @@
 .igno-theme-toggle__label {
   color: var(--muted, var(--stone, #5c5a55));
   font-family: var(--sans, 'DM Sans', 'Noto Sans KR', sans-serif);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
 }

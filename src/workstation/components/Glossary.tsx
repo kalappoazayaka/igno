@@ -180,7 +180,7 @@ export function Term({ entry, children }: { entry: GlossaryEntry; children: Reac
               <span className="text-[14px] font-semibold text-[var(--charcoal)]">{entry.term}</span>
               <span className="ws-term-group">{entry.group}</span>
             </div>
-            {entry.full && <div className="mt-0.5 text-[11.5px] text-[var(--muted)]">{entry.full}</div>}
+            {entry.full && <div className="mt-0.5 text-[12px] text-[var(--muted)]">{entry.full}</div>}
             <p className="mt-2 text-[13px] leading-relaxed text-[var(--graphite)]">{entry.meaning}</p>
             {entry.example && (
               <p className="mt-2 border-l-2 border-[var(--border)] pl-2.5 text-[12px] leading-relaxed text-[var(--muted)]">
@@ -204,13 +204,13 @@ export function GlossaryList({ entries }: { entries: GlossaryEntry[] }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 text-[12.5px] font-medium text-[var(--charcoal)]"
+        className="flex w-full items-center justify-between gap-2 text-[13px] font-medium text-[var(--charcoal)]"
       >
         <span className="inline-flex items-center gap-2">
           <BookOpen className="h-3.5 w-3.5 text-[var(--muted)]" />
           <span>이 과제의 실무 용어 {entries.length}개</span>
         </span>
-        <span className="text-[11.5px] font-normal text-[var(--muted)]">{open ? '접기' : '펼치기'}</span>
+        <span className="text-[12px] font-normal text-[var(--muted)]">{open ? '접기' : '펼치기'}</span>
       </button>
       {!open && (
         <p className="mt-1.5 text-[12px] text-[var(--muted)]">점선 밑줄이 그어진 말을 누르면 뜻을 볼 수 있어요.</p>
@@ -221,9 +221,9 @@ export function GlossaryList({ entries }: { entries: GlossaryEntry[] }) {
             <div key={e.id}>
               <dt className="text-[13px] font-medium text-[var(--charcoal)]">
                 {e.term}
-                {e.full && <span className="ml-1.5 text-[11.5px] font-normal text-[var(--muted)]">{e.full}</span>}
+                {e.full && <span className="ml-1.5 text-[12px] font-normal text-[var(--muted)]">{e.full}</span>}
               </dt>
-              <dd className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--graphite)]">{e.meaning}</dd>
+              <dd className="mt-0.5 text-[13px] leading-relaxed text-[var(--graphite)]">{e.meaning}</dd>
             </div>
           ))}
         </dl>

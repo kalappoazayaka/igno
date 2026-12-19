@@ -2,12 +2,14 @@ import { DESIGNER_TRACKS } from './scenarios.ts'
 import {
   OPTION_QUALITY,
   QUOTE_LIST_PRICE,
+  buildGamification,
   computeProgress,
   computeSalesEval,
   gradeSubmission,
   lowestDifficulty,
   ownWords,
 } from './grading.ts'
+import { createSkippedExamResult } from './entranceExam.ts'
 import type { CompetencyLevel, TaskScenario } from './types.ts'
 
 function assert(cond: unknown, msg = 'assertion failed'): asserts cond {
@@ -300,4 +302,28 @@ Deno.test('a certificate states the easiest pass line among the gradings it coun
   )
   assert(gradedOnEasy.every((d) => d === 'easy'), 'each grading records the line it was decided on')
   assert(lowestDifficulty(gradedOnEasy) === 'easy', 'the certificate cannot say hard')
+})
+
+Deno.test('the one-shot badge counts the tasks passed first time', () => {
+  const exam = createSkippedExamResult('uiux')
+  const ids = DESIGNER_TRACKS['uiux'].tasks.map((t) => t.id)
+  const pass = (taskId: string, attempt: number) => ({ kind: 'pass' as const, at: '2026-12-19T00:00:00Z', taskId, attempt, isTwist: false })
+  const mixed = buildGamification(exam, [pass(ids[0], 2), pass(ids[1], 1), pass(ids[2], 1), pass(ids[3], 1)], ids)
+  assert(mixed.badges.find((b) => b.id === 'one-shot')?.label === '원샷 통과 3건')
+  const done = mixed.badges.find((b) => b.id === 'first-day-complete')
+  assert(done?.label === '첫 출근 완주', `a day with a task sent back is not "완벽한": ${done?.label}`)
+  assert(done?.detail.includes('수정 반영 1회'))
+
+  const clean = buildGamification(exam, ids.map((id) => pass(id, 1)), ids)
+  assert(clean.badges.find((b) => b.id === 'one-shot')?.label === '원샷 통과 4건')
+  assert(clean.badges.find((b) => b.id === 'first-day-complete')?.label === '완벽한 첫 출근')
+
+  const none = buildGamification(exam, [pass(ids[0], 2)], ids)
+  assert(!none.badges.some((b) => b.id === 'one-shot'), 'no first-time pass, no badge')
+})
+
+Deno.test('passing the length check says nothing about how many characters were written', () => {
+  const r = grade('uiux-01', 1, { selectedOptionIds: ['ux1-a', 'ux1-b'], rationale: UX1_GOOD })
+  const length = r.checks.find((c) => c.code === 'rationale-length')
+  assert(length?.passed === true && !/\d+\s*자/.test(length.message), length?.message)
 })

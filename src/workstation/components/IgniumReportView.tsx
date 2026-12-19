@@ -9,6 +9,15 @@ import type { CompetencyScores, DesignerTrack, SimulationSession } from '@/works
 import { formatClockTimestamp } from '@/workstation/utils/image'
 import { certificateVerifyUrl } from '@/workstation/services/api'
 
+/** One cell of the certificate's figures: a single figure, or the four competency scores side by side. */
+interface CertCell {
+  label: string
+  value?: string | number
+  sub?: string
+  wide?: boolean
+  scores?: { label: string; value: number }[]
+}
+
 interface IgniumReportViewProps {
   track: DesignerTrack
   session: SimulationSession
@@ -98,7 +107,7 @@ export function IgniumReportView({
         <button
           type="button"
           onClick={onBackToWorkspace}
-          className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
+          className="inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)] transition-colors hover:text-[var(--charcoal)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>오늘 과제 다시 보기</span>
@@ -159,7 +168,7 @@ export function IgniumReportView({
                 </button>
               </div>
             )}
-            <div className="tabular-nums mt-1 text-[11.5px] text-[var(--ivory)]/55">
+            <div className="tabular-nums mt-1 text-[12px] text-[var(--ivory)]/55">
               발급일 {issuedDate} · 09:00—18:00 완주
             </div>
           </div>
@@ -170,17 +179,17 @@ export function IgniumReportView({
           <div className="md:col-span-6">
             <div className="text-[12px] text-[var(--ivory)]/55">인증 대상</div>
             <div className="font-serif-editorial mt-2 text-2xl font-bold sm:text-3xl">{session.candidateName}</div>
-            <div className="mt-1.5 text-[13.5px] text-[var(--ivory)]/80 sm:text-[14px]">
+            <div className="mt-1.5 text-[14px] text-[var(--ivory)]/80 sm:text-[14px]">
               {track.title} · {track.company} ({track.teamName})
             </div>
-            <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--ivory)]/75">
+            <p className="mt-4 text-[14px] leading-relaxed text-[var(--ivory)]/75">
               {isMarketing
                 ? `IGNO 모의근무에서 트래킹·광고 문구·발송 모수 검수, 성과 수치 계산, ${twistTimeLabel} 돌발 요청 대응, 결론부터 쓰는 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
                 : isAdmin
                 ? `IGNO 모의근무에서 증빙·데이터 검수, 법정 기한에 맞춘 계산·기안, ${twistTimeLabel} 돌발 요청 대응, 마감 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
                 : isSales
                 ? `IGNO 모의근무에서 데이터 정제, 수익성 산출, ${twistTimeLabel} 돌발 협상·클레임 대응, 최종 보고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`
-                : `IGNO 모의근무에서 브리프 역질문(Gate 1), 구조·A/B 근거 제출(Gate 2), ${twistTimeLabel} 돌발 변수 조율(Gate 3), 규격 핸드오프·KPT까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`}
+                : `IGNO 모의근무에서 브리프 역질문, 구조·A/B 근거 제출, ${twistTimeLabel} 돌발 변수 조율, 규격 핸드오프·회고까지 수행해 ${approvalPhrase} 과정 로그로 증명합니다.`}
             </p>
           </div>
 
@@ -247,23 +256,36 @@ export function IgniumReportView({
                     ? { label: `${twistTimeLabel} 돌발 대응`, value: '건너뜀', sub: '마지막 제출 결과 반영' }
                     : { label: `${twistTimeLabel} 돌발 대응`, value: 'PASS', sub: '수용·절충·설득 통과' },
                   {
-                    label: `${track.competencyLabels?.problemDefinition ?? '문제 해석 · 논리'} / ${track.competencyLabels?.designRationale ?? '핸드오프 · 위생'}`,
-                    value: `${averageScores.problemDefinition} · ${averageScores.designRationale}`,
-                    sub: '100점 만점',
-                  },
-                  {
-                    label: `${track.competencyLabels?.visualCraft ?? '시각 완성도 · 사용성'} / ${track.competencyLabels?.communication ?? '소통 · 돌발 대응'}`,
-                    value: `${averageScores.visualCraft} · ${averageScores.communication}`,
-                    sub: `제출 ${totalAttempts}회 · 질의 ${questionCount}회`,
+                    // Four competencies, each number under its own name
+                    label: '역량별 점수',
+                    wide: true,
+                    sub: `100점 만점 · 제출 ${totalAttempts}회 · 질의 ${questionCount}회`,
+                    scores: [
+                      { label: track.competencyLabels?.problemDefinition ?? '문제 해석 · 논리', value: averageScores.problemDefinition },
+                      { label: track.competencyLabels?.visualCraft ?? '시각 완성도 · 사용성', value: averageScores.visualCraft },
+                      { label: track.competencyLabels?.designRationale ?? '핸드오프 · 위생', value: averageScores.designRationale },
+                      { label: track.competencyLabels?.communication ?? '소통 · 돌발 대응', value: averageScores.communication },
+                    ],
                   },
                 ]
-            ).map((cell) => (
-              <div key={cell.label} className="bg-[var(--charcoal)] p-4">
+            ).map((cell: CertCell) => (
+              <div key={cell.label} className={`bg-[var(--charcoal)] p-4 ${cell.wide ? 'sm:col-span-2' : ''}`}>
                 <div className="text-[11px] text-[var(--ivory)]/60">{cell.label}</div>
-                <div className="tabular-nums font-serif-editorial mt-1.5 text-2xl font-bold text-[var(--ivory)]">
-                  {cell.value}
-                </div>
-                <div className="mt-1 text-[11px] text-[var(--ivory)]/55">{cell.sub}</div>
+                {cell.scores ? (
+                  <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                    {cell.scores.map((score) => (
+                      <div key={score.label} className="flex min-w-0 flex-col-reverse justify-end">
+                        <dt className="mt-0.5 text-[11px] leading-snug text-[var(--ivory)]/70">{score.label}</dt>
+                        <dd className="tabular-nums font-serif-editorial text-2xl font-bold text-[var(--ivory)]">{score.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <div className="tabular-nums font-serif-editorial mt-1.5 text-2xl font-bold text-[var(--ivory)]">
+                    {cell.value}
+                  </div>
+                )}
+                <div className={`${cell.scores ? 'mt-3' : 'mt-1'} text-[11px] text-[var(--ivory)]/55`}>{cell.sub}</div>
               </div>
             ))}
           </div>
@@ -273,7 +295,7 @@ export function IgniumReportView({
         {gamification && startProfile && finalProfile && (
           <div className="mt-6 border border-[var(--line-light)] bg-[var(--ivory)]/5 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-3 text-[12.5px]">
+              <div className="flex flex-wrap items-center gap-3 text-[13px]">
                 <span className="border border-[var(--line-light)] px-2 py-0.5 text-[11px] font-semibold text-[var(--pass-dark)]">
                   최종 {finalProfile.code} · {finalProfile.title}
                 </span>
@@ -310,7 +332,7 @@ export function IgniumReportView({
         )}
 
         {skippedTasks.length > 0 && (
-          <div className="mt-4 border border-[var(--line-light)] p-4 text-[12.5px] text-[var(--ivory)]/80">
+          <div className="mt-4 border border-[var(--line-light)] p-4 text-[13px] text-[var(--ivory)]/80">
             <div className="text-[12px] text-[var(--ivory)]/55">건너뛴 과제 · 마지막 제출 결과로 반영</div>
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
               {skippedTasks.map(({ task, skip }) => (
@@ -353,7 +375,7 @@ export function IgniumReportView({
             <h2 className="igno-heading mt-1">종합 평가 및 면접·자소서 어필 포인트</h2>
           </div>
           {report && (
-            <span className="tabular-nums text-[11.5px] text-[var(--muted)]">
+            <span className="tabular-nums text-[12px] text-[var(--muted)]">
               평가관: {track.leadName} {track.leadTitle}
             </span>
           )}
@@ -361,7 +383,7 @@ export function IgniumReportView({
 
         {isGenerating && (
           <div className="mt-6 space-y-4">
-            <div className="flex items-center gap-2 text-[13.5px] font-medium text-[var(--charcoal)]">
+            <div className="flex items-center gap-2 text-[14px] font-medium text-[var(--charcoal)]">
               <RefreshCw className="h-4 w-4 animate-spin" />
               <span>과정 로그 기반 리포트를 작성하고 있습니다...</span>
             </div>
@@ -410,13 +432,13 @@ export function IgniumReportView({
               <div className="space-y-4 border-t border-[var(--border)] pt-5 md:col-span-5 md:border-l md:border-t-0 md:pl-5 md:pt-0">
                 <div>
                   <div className="igno-overline">과정에서 잘한 점</div>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+                  <p className="mt-1 text-[14px] leading-relaxed text-[var(--graphite)]">
                     {report.processHighlight}
                   </p>
                 </div>
                 <div className="border-t border-[var(--border)] pt-3">
                   <div className="igno-overline">{twistTimeLabel} 돌발 대응</div>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--graphite)]">
+                  <p className="mt-1 text-[14px] leading-relaxed text-[var(--graphite)]">
                     {report.crisisAssessment}
                   </p>
                 </div>
@@ -449,7 +471,7 @@ export function IgniumReportView({
               <div className="igno-overline mb-3">입사 전 다음 단계</div>
               <ul className="grid gap-3 md:grid-cols-2">
                 {report.growthRecommendations.map((rec, i) => (
-                  <li key={i} className="border-l-2 border-[var(--charcoal)] pl-3.5 text-[13.5px] text-[var(--graphite)]">
+                  <li key={i} className="border-l-2 border-[var(--charcoal)] pl-3.5 text-[14px] text-[var(--graphite)]">
                     {rec}
                   </li>
                 ))}
@@ -482,10 +504,10 @@ export function IgniumReportView({
               </div>
               <div className="col-span-9 sm:col-span-10">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11.5px] font-medium text-[var(--muted)]">[{log.stageLabel}]</span>
+                  <span className="text-[12px] font-medium text-[var(--muted)]">[{log.stageLabel}]</span>
                   <span className="font-medium text-[var(--charcoal)]">{log.title}</span>
                 </div>
-                <p className="mt-0.5 text-[12.5px] text-[var(--muted)]">{log.detail}</p>
+                <p className="mt-0.5 text-[13px] text-[var(--muted)]">{log.detail}</p>
               </div>
             </div>
           ))}

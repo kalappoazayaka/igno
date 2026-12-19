@@ -55,6 +55,25 @@ export function Header({
     setMenuOpen(false)
   }, [])
 
+  // The pills sit over the page, so they step aside once it scrolls: only the menu stays in view
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    let frame = 0
+    const read = () => {
+      frame = 0
+      setScrolled(window.scrollY > 72)
+    }
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(read)
+    }
+    read()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
   useEffect(() => {
     if (menuOpen) {
       const prevOverflow = document.body.style.overflow
@@ -100,14 +119,14 @@ export function Header({
 
   return (
     <>
-      <header className="ws-topbar no-print">
+      <header className="ws-topbar no-print" data-scrolled={scrolled ? 'true' : undefined}>
         <div className="ws-topbar-theme">
           <ThemeToggle label="다크" compact />
         </div>
         <button type="button" className="ws-topbar-pill" onClick={floatingCta.onClick}>
           {floatingCta.label}
         </button>
-        {/* Always in view once a day has started, next to the menu */}
+        {/* Next to the menu while the page is at the top; the menu holds it too */}
         {session && (
           <button
             type="button"

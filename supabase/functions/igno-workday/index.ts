@@ -56,7 +56,7 @@ import {
   offlineLeadReply,
   sanitizeName,
 } from '../_shared/prompts.ts'
-import { formatVirtualTime, getScheduledMinute, orderedTasks, rollTwist } from '../_shared/workday.ts'
+import { formatVirtualTime, getScheduledMinute, orderedTasks, rollTwist, stampMinute, taskWindow } from '../_shared/workday.ts'
 import { taskForDifficulty } from '../_shared/taskDifficulty.ts'
 import { aiProvider, generateJson } from './ai.ts'
 
@@ -442,7 +442,7 @@ function toState(r: Records): WorkdayState {
       unlocked: r.session.twist_unlocked,
       acknowledged: r.session.twist_acknowledged,
     },
-    virtualMinute: clockMinute(r.session),
+    virtualMinute: shownMinute(r),
     difficulty: r.session.difficulty ?? 'normal',
     events: r.events.map((e) => ({
       id: `ev-${e.id}`,
@@ -542,6 +542,44 @@ function newCertificateCode(): string {
   return `IGN-${chars.slice(0, 4)}-${chars.slice(4, 8)}-${chars.slice(8, 12)}-${chars.slice(12, 16)}`
 }
 
+/** The four scores under the names this track's certificate and feedback use for them. */
+function competencyLine(track: DesignerTrack, scores: CompetencyScores): string {
+  const names = track.competencyLabels
+  const name = (key: keyof CompetencyScores, fallback: string) => (names?.[key] ?? fallback).replace(/\s*·\s*/g, '·')
+  return [
+    `${name('problemDefinition', '문제 해석·논리')} ${scores.problemDefinition}`,
+    `${name('visualCraft', '시각 완성도·사용성')} ${scores.visualCraft}`,
+    `${name('designRationale', '핸드오프·위생')} ${scores.designRationale}`,
+    `${name('communication', '소통·돌발 대응')} ${scores.communication}`,
+  ].join(', ')
+}
+
+/** The task the candidate is on: the first one not yet closed (the last one once all are). */
+function openTaskIndex(r: Pick<Records, 'tasks' | 'submissions' | 'session' | 'skips'>): number {
+  const statuses = taskStatuses(r)
+  const idx = r.tasks.findIndex((t) => !isClosed(statuses[t.id]))
+  return idx === -1 ? r.tasks.length - 1 : idx
+}
+
+/**
+ * The minute an entry of this task carries: the running clock (or a later minute asked for),
+ * held inside the task's window and never behind the last recorded minute. See `stampMinute`.
+ */
+function taskMinute(r: Pick<Records, 'tasks' | 'session'>, taskIndex: number, wanted?: number, notBefore?: number): number {
+  const s = r.session
+  return stampMinute(
+    wanted ?? clockMinute(s),
+    Math.max(s.virtual_minute, notBefore ?? 0),
+    taskWindow(r.tasks, taskIndex, s.twist_minute),
+  )
+}
+
+/** The clock the page shows, held to the task the candidate is on. */
+function shownMinute(r: Pick<Records, 'tasks' | 'submissions' | 'session' | 'skips'>): number {
+  if (r.session.status !== 'active') return clockMinute(r.session)
+  return taskMinute(r, openTaskIndex(r))
+}
+
 function stageOf(task: TaskScenario, twistMinute: number): string {
   return `${task.isTwist ? formatVirtualTime(twistMinute) : task.timeSlot} ${task.shortLabel}`
 }
@@ -629,20 +667,22 @@ async function sessionAction(userId: string, body: Record<string, unknown>) {
   const s = r.session
   const twistTask = r.tasks.find((t) => t.isTwist)
   const action = String(body.action ?? '')
-  const now = clockMinute(s)
+  // The clock of the task the candidate is on, so time away from the page does not run the day out
+  const now = taskMinute(r, openTaskIndex(r))
 
   if (action === 'twist-acknowledge') {
     if (!twistTask || !s.twist_unlocked) throw new HttpError(409, 'TWIST_LOCKED', '아직 돌발 업무가 도착하지 않았어요.')
     if (!s.twist_acknowledged) {
       const twistLabel = formatVirtualTime(s.twist_minute)
+      const opened = taskMinute(r, r.tasks.indexOf(twistTask), Math.max(clockMinute(s), s.twist_minute + 2))
       await updateSession(s.id, {
         twist_acknowledged: true,
-        virtual_minute: Math.max(now, s.twist_minute + 2),
+        virtual_minute: opened,
       })
       await addEvents(s, [
         {
           category: 'TWIST',
-          virtual_time: formatVirtualTime(s.twist_minute + 2),
+          virtual_time: formatVirtualTime(opened),
           stage_label: `${twistLabel} 돌발 업무`,
           title: '긴급 돌발 브리프 확인 및 대응 착수',
           detail: twistTask.subject,
@@ -797,11 +837,17 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
   }
   const review = finaliseReview(ai?.data, task, grading, Boolean(image), ai?.modelUsed ?? 'rules-template')
 
-  const now = clockMinute(s)
+  // Sent in, then judged: both inside this task's stretch of the day, the verdict never before
+  // the submission. A pass then moves the clock on to the next task's slot
   const scheduledStart = getScheduledMinute(task, s.twist_minute)
-  const submitMinute = Math.max(now, scheduledStart + 18)
-  const nextMinute =
-    grading.verdict === 'PASS' ? closedTaskMinute(r, taskIndex, now) : Math.min(535, Math.max(now + 12, scheduledStart + 30))
+  const submitMinute = taskMinute(r, taskIndex, Math.max(clockMinute(s), scheduledStart + 18))
+  const reviewMinute = taskMinute(
+    r,
+    taskIndex,
+    grading.verdict === 'PASS' ? submitMinute + 8 : Math.max(submitMinute + 12, scheduledStart + 30),
+    submitMinute,
+  )
+  const nextMinute = grading.verdict === 'PASS' ? closedTaskMinute(r, taskIndex, reviewMinute) : reviewMinute
 
   const stored: StoredAnswer = {
     selectedOptionIds: answer.selectedOptionIds,
@@ -839,36 +885,38 @@ async function submitTask(userId: string, body: Record<string, unknown>, mayUseA
       virtual_time: formatVirtualTime(submitMinute),
       stage_label: stage,
       title: `${attempt}차 ${category === 'marketing' ? '검수·기획 제출' : category === 'admin' ? '검수·기안 제출' : category === 'sales' ? '보고서·의사결정 제출' : '시안·의도 제출'}${image ? ' (첨부 이미지 포함)' : ''}`,
-      detail: `선택안: ${options.map((o) => o.code).join(', ') || '없음'} · 의도 ${answer.rationale.trim().length}자${grading.salesEval ? ` · ${grading.salesEval.summaryLine}` : ''}`,
+      // The choice in its own words: the option codes (MEDIATE A) mean nothing to someone reading the log
+      detail: `선택안: ${options.map((o) => o.title).join(' / ') || '없음'} · 의도 ${answer.rationale.trim().length}자${grading.salesEval ? ` · ${grading.salesEval.summaryLine}` : ''}`,
       status: 'PENDING',
       task_id: task.id,
     },
     {
       category: 'REVIEW',
-      virtual_time: formatVirtualTime(nextMinute),
+      virtual_time: formatVirtualTime(reviewMinute),
       stage_label: stage,
       title: `${r.track.leadName} ${r.track.leadTitle} 판정: ${grading.verdict} (${review.headline})`,
-      detail: `역량 점수: 문제정의 ${grading.scores.problemDefinition} · 시각 ${grading.scores.visualCraft} · 논리 ${grading.scores.designRationale} · 소통 ${grading.scores.communication} · 채점 ${grading.checks.filter((c) => c.passed).length}/${grading.checks.length} 통과`,
+      detail: `역량 점수: ${competencyLine(r.track, grading.scores)} · 채점 ${grading.checks.filter((c) => c.passed).length}/${grading.checks.length} 통과`,
       status: grading.verdict,
       task_id: task.id,
     },
   ]
-  const twistArrival = grading.verdict === 'PASS' ? twistArrivalEvent(r, taskIndex) : null
+  const twistArrival = grading.verdict === 'PASS' ? twistArrivalEvent(r, taskIndex, reviewMinute) : null
   const unlockTwist = Boolean(twistArrival)
-  if (twistArrival) events.push(twistArrival)
   const after = gamificationOf({ ...r, submissions: [...r.submissions, row] })
   if (after.currentLevel > before.currentLevel) {
     const from = getLevelProfile(before.currentLevel)
     const to = getLevelProfile(after.currentLevel)
     events.push({
       category: 'REVIEW',
-      virtual_time: formatVirtualTime(nextMinute),
+      virtual_time: formatVirtualTime(reviewMinute),
       stage_label: '역량 레벨 승급',
       title: `${to.code} ${to.title} 승급 (${after.xp} XP 달성)`,
       detail: `${from.code} ${from.title}에서 한 단계 성장했습니다.`,
       status: 'PASS',
     })
   }
+  // The twist arrives after everything this task recorded
+  if (twistArrival) events.push(twistArrival)
   await addEvents(s, events)
   await updateSession(s.id, {
     virtual_minute: nextMinute,
@@ -884,13 +932,14 @@ function closedTaskMinute(r: Pick<Records, 'tasks' | 'session'>, taskIndex: numb
 }
 
 /** When closing this task opens the twist, the log entry for its arrival. */
-function twistArrivalEvent(r: Pick<Records, 'tasks' | 'session'>, taskIndex: number): NewEvent | null {
+function twistArrivalEvent(r: Pick<Records, 'tasks' | 'session'>, taskIndex: number, notBefore: number): NewEvent | null {
   const nextTask = r.tasks[taskIndex + 1]
   if (!nextTask?.isTwist || r.session.twist_unlocked) return null
   const label = formatVirtualTime(r.session.twist_minute)
   return {
     category: 'TWIST',
-    virtual_time: label,
+    // Its own minute, unless the entry before it already carries a later one
+    virtual_time: formatVirtualTime(Math.max(r.session.twist_minute, notBefore)),
     stage_label: `${label} 돌발 업무`,
     title: `${label} 예고 없는 긴급 돌발 업무 도착`,
     detail: nextTask.twistBannerTitle || nextTask.subject,
@@ -937,7 +986,7 @@ async function skipTask(userId: string, body: Record<string, unknown>, mayUseAi:
   }
   const advice = finaliseSkipAdvice(ai?.data, adviceInput, ai?.modelUsed ?? 'rules-template')
 
-  const now = clockMinute(s)
+  const now = taskMinute(r, taskIndex)
   const vTime = formatVirtualTime(now)
   const inserted = await db.from('ws_skips').insert({
     session_id: s.id,
@@ -969,7 +1018,7 @@ async function skipTask(userId: string, body: Record<string, unknown>, mayUseAi:
       task_id: task.id,
     },
   ]
-  const twistArrival = twistArrivalEvent(r, taskIndex)
+  const twistArrival = twistArrivalEvent(r, taskIndex, now)
   if (twistArrival) events.push(twistArrival)
   await addEvents(s, events)
   await updateSession(s.id, {
@@ -1010,7 +1059,9 @@ async function askLead(userId: string, body: Record<string, unknown>, mayUseAi: 
     question,
   })
 
-  const now = clockMinute(s)
+  const taskIndex = r.tasks.indexOf(task)
+  const now = taskMinute(r, taskIndex)
+  const answered = taskMinute(r, taskIndex, now + 1, now)
   const asked = formatVirtualTime(now)
   must(
     await db.from('ws_messages').insert({
@@ -1031,7 +1082,7 @@ async function askLead(userId: string, body: Record<string, unknown>, mayUseAi: 
       role: 'lead',
       content: answer.reply,
       tagged_hint: answer.taggedHint || null,
-      virtual_time: formatVirtualTime(now + 1),
+      virtual_time: formatVirtualTime(answered),
       model_used: answer.modelUsed,
     }),
     'insert reply',
@@ -1046,7 +1097,7 @@ async function askLead(userId: string, body: Record<string, unknown>, mayUseAi: 
       task_id: task.id,
     },
   ])
-  await updateSession(s.id, { virtual_minute: Math.min(540, now + 1) })
+  await updateSession(s.id, { virtual_minute: answered })
   return { state: toState(await loadRecords(s.id, userId)), reply: answer }
 }
 
@@ -1147,7 +1198,8 @@ async function issueCertificate(userId: string, body: Record<string, unknown>, m
       virtual_time: '18:00',
       stage_label: '18:00 IGNIUM',
       title: `IGNIUM 인증서 발급 완료 (${code})`,
-      detail: `종합 등급 ${grade} · 서버 기록 ${r.events.length}건 기준${r.skips.length ? ` · 건너뛴 과제 ${r.skips.length}개는 마지막 제출 점수 반영` : ''}`,
+      // Counted with this entry, so it is the number the report's own log shows
+      detail: `종합 등급 ${grade} · 서버 기록 ${r.events.length + 1}건 기준${r.skips.length ? ` · 건너뛴 과제 ${r.skips.length}개는 마지막 제출 점수 반영` : ''}`,
       status: 'PASS',
     },
   ])

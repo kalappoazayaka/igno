@@ -54,7 +54,7 @@ export function SalesPipelineStepper({
                     : 'border-[var(--border)] bg-[var(--sand)]/50 text-[var(--muted)]'
               }`}
             >
-              <span className="tabular-nums shrink-0 text-[10.5px] opacity-75">0{idx + 1}</span>
+              <span className="tabular-nums shrink-0 text-[11px] opacity-75">0{idx + 1}</span>
               <span className="truncate">{label}</span>
             </div>
           )
@@ -89,7 +89,7 @@ export function SalesInboxSwitcher({ emails }: { emails: InboxEmailItem[] }) {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedId(mail.id)}
-                className={`border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                className={`border px-2.5 py-1 text-[12px] font-medium transition-colors ${
                   isSelected
                     ? 'border-[var(--charcoal)] bg-[var(--charcoal)] text-[var(--ivory)]'
                     : 'border-[var(--border)] bg-[var(--ivory)] text-[var(--charcoal)] hover:border-[var(--charcoal)]'
@@ -104,13 +104,13 @@ export function SalesInboxSwitcher({ emails }: { emails: InboxEmailItem[] }) {
 
       <div className="p-3.5 sm:p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border)] pb-2.5">
-          <div className="text-[12.5px] font-semibold text-[var(--charcoal)]">
+          <div className="text-[13px] font-semibold text-[var(--charcoal)]">
             {active.senderName}{' '}
             <span className="font-normal text-[var(--muted)]">&lt;{active.senderEmail}&gt;</span>
           </div>
           <span className="tabular-nums text-[11px] text-[var(--muted)]">{active.time}</span>
         </div>
-        <div className="mt-2.5 text-[13.5px] font-semibold text-[var(--charcoal)]">{active.subject}</div>
+        <div className="mt-2.5 text-[14px] font-semibold text-[var(--charcoal)]">{active.subject}</div>
         <div className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-[var(--graphite)]">
           {active.bodyParagraphs.map((p, i) => (
             <p key={i}><GlossaryText text={p} /></p>
@@ -158,7 +158,7 @@ function AuditSandbox({ table }: { table: AuditTable }) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-[var(--charcoal)]" />
-          <span className="font-mono text-[11.5px] font-semibold text-[var(--charcoal)]">
+          <span className="font-mono text-[12px] font-semibold text-[var(--charcoal)]">
             {table.fileName}
           </span>
         </div>
@@ -178,8 +178,8 @@ function AuditSandbox({ table }: { table: AuditTable }) {
       </div>
 
       <div className="max-h-80 overflow-auto">
-        <table className="w-full min-w-[640px] border-collapse text-left text-[11.5px]">
-          <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] tracking-[0.04em] text-[var(--muted)]">
+        <table className="w-full min-w-[640px] border-collapse text-left text-[12px]">
+          <thead className="sticky top-0 bg-[var(--sand)] text-[11px] tracking-[0.04em] text-[var(--muted)]">
             <tr className="border-b border-[var(--border)]">
               {table.columns.map((col, i) => (
                 <th key={col} className={`px-2.5 py-2 font-medium ${numeric.has(i) ? 'text-right' : ''}`}>
@@ -299,7 +299,7 @@ function DirtyDataSandbox({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sand)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-[var(--charcoal)]" />
-          <span className="font-mono text-[11.5px] font-semibold text-[var(--charcoal)]">
+          <span className="font-mono text-[12px] font-semibold text-[var(--charcoal)]">
             DATA SANDBOX · {fileName}
           </span>
           {cleanedApplied && <StatusChip status="PASS" label="정제 규칙 확인됨" />}
@@ -350,8 +350,8 @@ function DirtyDataSandbox({
       {/* Data Table */}
       <div className="max-h-72 overflow-auto">
         {sandboxType === 'crm-leads' ? (
-          <table className="w-full min-w-[660px] border-collapse text-left text-[11.5px]">
-            <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] tracking-[0.04em] text-[var(--muted)]">
+          <table className="w-full min-w-[660px] border-collapse text-left text-[12px]">
+            <thead className="sticky top-0 bg-[var(--sand)] text-[11px] tracking-[0.04em] text-[var(--muted)]">
               <tr className="border-b border-[var(--border)]">
                 <th className="px-2.5 py-2 font-medium">고객 ID</th>
                 <th className="px-2.5 py-2 font-medium">기업명</th>
@@ -418,23 +418,23 @@ function DirtyDataSandbox({
                     <td className="tabular-nums px-2.5 py-2 text-[var(--muted)]">
                       {formatKrwShort(row.estimated_cost)}
                       {!bare && estMargin !== null && (
-                        <span className="ml-1 text-[10px] opacity-75">({estMargin}%)</span>
+                        <span className="ml-1 text-[11px] opacity-75">({estMargin}%)</span>
                       )}
                     </td>
                     {!bare && (
                     <td className="px-2.5 py-2">
                       {row.anomalyType === 'duplicate' ? (
-                        <span className={`text-[10.5px] font-semibold ${tone('text-[var(--revise)]')}`}>중복</span>
+                        <span className={`text-[11px] font-semibold ${tone('text-[var(--revise)]')}`}>중복</span>
                       ) : row.anomalyType === 'missing' ? (
-                        <span className={`text-[10.5px] font-semibold ${tone('text-[var(--revise)]')}`}>빈칸</span>
+                        <span className={`text-[11px] font-semibold ${tone('text-[var(--revise)]')}`}>빈칸</span>
                       ) : row.anomalyType === 'unit' ? (
-                        <span className={`text-[10.5px] font-semibold ${tone('text-[var(--pending)]')}`}>
+                        <span className={`text-[11px] font-semibold ${tone('text-[var(--pending)]')}`}>
                           {showClean ? '단위맞춤' : '단위오류'}
                         </span>
                       ) : row.anomalyType === 'low-bant' ? (
-                        <span className="text-[10.5px] text-[var(--muted)]">조건미달</span>
+                        <span className="text-[11px] text-[var(--muted)]">조건미달</span>
                       ) : (
-                        <span className={`text-[10.5px] font-semibold ${tone('text-[var(--pass)]')}`}>정상</span>
+                        <span className={`text-[11px] font-semibold ${tone('text-[var(--pass)]')}`}>정상</span>
                       )}
                     </td>
                     )}
@@ -444,8 +444,8 @@ function DirtyDataSandbox({
             </tbody>
           </table>
         ) : (
-          <table className="w-full min-w-[660px] border-collapse text-left text-[11.5px]">
-            <thead className="sticky top-0 bg-[var(--sand)] text-[10.5px] tracking-[0.04em] text-[var(--muted)]">
+          <table className="w-full min-w-[660px] border-collapse text-left text-[12px]">
+            <thead className="sticky top-0 bg-[var(--sand)] text-[11px] tracking-[0.04em] text-[var(--muted)]">
               <tr className="border-b border-[var(--border)]">
                 <th className="px-2.5 py-2 font-medium">거래처 ID</th>
                 <th className="px-2.5 py-2 font-medium">거래처명</th>
@@ -523,7 +523,7 @@ function DirtyDataSandbox({
                       )}
                     </td>
                     {!bare && (
-                    <td className="px-2.5 py-2 text-[10.5px]">
+                    <td className="px-2.5 py-2 text-[11px]">
                       {row.anomalyTypes.length === 0 ? (
                         <span className={`font-semibold ${tone('text-[var(--pass)]')}`}>정상</span>
                       ) : (
@@ -628,7 +628,7 @@ export function SalesMiniCalculator({
               step="0.5"
               value={discountPct}
               onChange={(e) => handleDiscountChange(Number(e.target.value))}
-              className="igno-input mt-1 h-9 text-[12.5px]"
+              className="igno-input mt-1 h-9 text-[13px]"
             />
           </div>
           <div>
@@ -638,7 +638,7 @@ export function SalesMiniCalculator({
               step={1_000_000}
               value={proposedPrice}
               onChange={(e) => handlePriceChange(Number(e.target.value))}
-              className="igno-input mt-1 h-9 text-[12.5px]"
+              className="igno-input mt-1 h-9 text-[13px]"
             />
           </div>
           <div>
@@ -648,7 +648,7 @@ export function SalesMiniCalculator({
               step={1_000_000}
               value={cost}
               onChange={(e) => setCost(Math.max(0, Number(e.target.value)))}
-              className="igno-input mt-1 h-9 text-[12.5px]"
+              className="igno-input mt-1 h-9 text-[13px]"
             />
           </div>
         </div>
@@ -717,7 +717,7 @@ export function SalesMiniCalculator({
             step={1_000_000}
             value={promoRevenue}
             onChange={(e) => setPromoRevenue(Math.max(0, Number(e.target.value)))}
-            className="igno-input mt-1 h-9 text-[12.5px]"
+            className="igno-input mt-1 h-9 text-[13px]"
           />
         </div>
         <div>
@@ -727,7 +727,7 @@ export function SalesMiniCalculator({
             step={1_000_000}
             value={promoCost}
             onChange={(e) => setPromoCost(Math.max(1, Number(e.target.value)))}
-            className="igno-input mt-1 h-9 text-[12.5px]"
+            className="igno-input mt-1 h-9 text-[13px]"
           />
         </div>
       </div>
@@ -812,12 +812,12 @@ export function SalesReportInputs({
             정량 검증 · {cfg.targetLabel || '대상 ID 선택'} <span className="text-[var(--revise)]">*</span>
           </span>
           {audit ? (
-            <span className="tabular-nums text-[11.5px] font-semibold text-[var(--charcoal)]">
+            <span className="tabular-nums text-[12px] font-semibold text-[var(--charcoal)]">
               {selected.length}건 선택됨
             </span>
           ) : (
           <span
-            className={`tabular-nums text-[11.5px] font-semibold ${
+            className={`tabular-nums text-[12px] font-semibold ${
               selected.length === targetCount
                 ? 'text-[var(--pass)]'
                 : selected.length > targetCount
@@ -832,7 +832,7 @@ export function SalesReportInputs({
         </div>
 
         {audit ? (
-          <p className="mb-3 border-l-2 border-[var(--charcoal)]/40 bg-[var(--ivory)] px-2.5 py-1.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+          <p className="mb-3 border-l-2 border-[var(--charcoal)]/40 bg-[var(--ivory)] px-2.5 py-1.5 text-[12px] leading-relaxed text-[var(--muted)]">
             <strong className="font-semibold text-[var(--charcoal)]">적출률 계산 방식:</strong>{' '}
             <code className="bg-[var(--sand)] px-1 py-0.5 text-[11px] text-[var(--charcoal)]">
               맞게 고른 수 ÷ max(내가 고른 수, 정답 수) × 100
@@ -840,7 +840,7 @@ export function SalesReportInputs({
             · 정답이 몇 건인지는 알려 주지 않아요. 놓친 건도, 잘못 고른 건도 감점이에요.
           </p>
         ) : (
-        <p className="mb-3 border-l-2 border-[var(--charcoal)]/40 bg-[var(--ivory)] px-2.5 py-1.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+        <p className="mb-3 border-l-2 border-[var(--charcoal)]/40 bg-[var(--ivory)] px-2.5 py-1.5 text-[12px] leading-relaxed text-[var(--muted)]">
           <strong className="font-semibold text-[var(--charcoal)]">정확도 계산 방식:</strong>{' '}
           <code className="bg-[var(--sand)] px-1 py-0.5 text-[11px] text-[var(--charcoal)]">
             정답 적중 수 ÷ max(내가 고른 수, 정답 {targetCount}개) × 100
@@ -903,7 +903,7 @@ export function SalesReportInputs({
             정량 검증 · 최종 제안 견적가 및 할인율 입력 <span className="text-[var(--revise)]">*</span>
           </span>
           {hard ? (
-            <span className="text-[11.5px] text-[var(--muted)]">어려움 · 이익률은 직접 계산해 근거에 적으세요</span>
+            <span className="text-[12px] text-[var(--muted)]">어려움 · 이익률은 직접 계산해 근거에 적으세요</span>
           ) : (
             <StatusChip
               status={passed ? 'PASS' : 'REVISE'}
@@ -960,7 +960,7 @@ export function SalesReportInputs({
         <label htmlFor="admin-numeric-value" className="block text-[13px] font-semibold text-[var(--charcoal)]">
           정량 검증 · {ni.label} ({ni.unit}) <span className="text-[var(--revise)]">*</span>
         </label>
-        <p className="mt-1 text-[11.5px] text-[var(--muted)]">
+        <p className="mt-1 text-[12px] text-[var(--muted)]">
           {hard ? (
             '어려움 · 계산식은 스스로 세우세요. '
           ) : (
@@ -985,7 +985,7 @@ export function SalesReportInputs({
           />
           <span className="text-[13px] font-semibold text-[var(--charcoal)]">{ni.unit}</span>
           {typeof value === 'number' && Number.isFinite(value) && (
-            <span className="tabular-nums text-[11.5px] text-[var(--muted)]">
+            <span className="tabular-nums text-[12px] text-[var(--muted)]">
               = {value.toLocaleString('ko-KR')}
               {ni.unit}
             </span>
@@ -1003,7 +1003,7 @@ export function SalesReportInputs({
         <label htmlFor="sales-promo-roi" className="block text-[13px] font-semibold text-[var(--charcoal)]">
           정량 검증 · 정제 후 10개 거래처 순 판촉 ROI (%) 입력 <span className="text-[var(--revise)]">*</span>
         </label>
-        <p className="mt-1 text-[11.5px] text-[var(--muted)]">
+        <p className="mt-1 text-[12px] text-[var(--muted)]">
           공식: <code className="bg-[var(--ivory)] px-1 py-0.5">(총 판촉 매출 - 총 판촉비) / 총 판촉비 × 100</code> (현재 레벨 허용 오차 ±{tol}%p)
         </p>
         <div className="mt-2.5 flex items-center gap-2">
@@ -1075,7 +1075,7 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
         )}
       </div>
 
-      <p className="text-[12.5px] font-semibold text-[var(--charcoal)]">{salesEval.summaryLine}</p>
+      <p className="text-[13px] font-semibold text-[var(--charcoal)]">{salesEval.summaryLine}</p>
 
       {salesEval.formulaNote && (
         <div className="mt-1.5 border border-[var(--border)] bg-[var(--ivory)] px-2.5 py-1.5 text-[11px] text-[var(--graphite)]">
@@ -1088,19 +1088,19 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
         <div className="mt-2.5 space-y-2">
           <div className="grid grid-cols-3 gap-1.5 text-center text-[11px]">
             <div className="border border-[var(--pass-border)] bg-[var(--pass-bg)] px-2 py-1.5">
-              <div className="text-[10px] text-[var(--pass)]">정답 적중</div>
+              <div className="text-[11px] text-[var(--pass)]">정답 적중</div>
               <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--pass)]">
                 {hits.length}건
               </div>
             </div>
             <div className="border border-[var(--border)] bg-[var(--ivory)] px-2 py-1.5">
-              <div className="text-[10px] text-[var(--muted)]">놓친 정답</div>
+              <div className="text-[11px] text-[var(--muted)]">놓친 정답</div>
               <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--charcoal)]">
                 {missed.length}건
               </div>
             </div>
             <div className="border border-[var(--revise-border)] bg-[var(--revise-bg)] px-2 py-1.5">
-              <div className="text-[10px] text-[var(--revise)]">오답 선택</div>
+              <div className="text-[11px] text-[var(--revise)]">오답 선택</div>
               <div className="tabular-nums mt-0.5 text-[13px] font-bold text-[var(--revise)]">
                 {falsePositives.length}건
               </div>
@@ -1118,7 +1118,7 @@ export function SalesEvalSummaryCard({ salesEval }: { salesEval: SalesQuantitati
                   return (
                     <span
                       key={id}
-                      className={`tabular-nums border px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                      className={`tabular-nums border px-1.5 py-0.5 text-[11px] font-semibold ${
                         ok
                           ? 'border-[var(--pass-border)] bg-[var(--pass-bg)] text-[var(--pass)]'
                           : 'border-[var(--revise-border)] bg-[var(--revise-bg)] text-[var(--revise)]'
@@ -1151,10 +1151,10 @@ export function SalesTwistTriggerControl({ onTrigger }: { onTrigger: () => void 
       <div className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--revise)]" />
         <div className="min-w-0">
-          <div className="text-[11.5px] font-semibold text-[var(--revise)]">
+          <div className="text-[12px] font-semibold text-[var(--revise)]">
             돌발 협상·클레임 이벤트 대기 중
           </div>
-          <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--graphite)]">
+          <p className="mt-0.5 text-[12px] leading-snug text-[var(--graphite)]">
             단계 진행 시 랜덤 시각에 자동 발생하며, 지금 바로 테스트 발동할 수 있습니다.
           </p>
           <button

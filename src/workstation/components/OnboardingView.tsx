@@ -197,7 +197,7 @@ export function OnboardingView({
           <div className="flex min-h-7 items-center justify-between gap-3">
             <span className="igno-overline truncate">{track.company}</span>
             {isSelected ? (
-              <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-[var(--charcoal)] px-3 text-[11.5px] font-medium text-[var(--ivory)]">
+              <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-[var(--charcoal)] px-3 text-[12px] font-medium text-[var(--ivory)]">
                 <Check className="h-3 w-3" />
                 선택됨
               </span>
@@ -209,7 +209,7 @@ export function OnboardingView({
           <h3 className="font-serif-editorial mt-2.5 text-[20px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)]">
             {track.title}
           </h3>
-          <p className="mt-2.5 text-[13.5px] leading-relaxed text-[var(--graphite)]">{guide.about}</p>
+          <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--graphite)]">{guide.about}</p>
 
           <TrackFacts guide={guide} />
 
@@ -277,7 +277,7 @@ export function OnboardingView({
                         <button
                           type="button"
                           onClick={() => onStartExperience(renderedFamily)}
-                          className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
+                          className="igno-btn igno-btn--ghost inline-flex text-[13px] text-[var(--muted)]"
                         >
                           2분 둘러보기
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -313,7 +313,7 @@ export function OnboardingView({
                       <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
                         <div className="min-w-0">
                           <div className="text-[12px] text-[var(--muted)]">{activeTrack.company}</div>
-                          <div className="font-serif-editorial mt-1 text-[21px] font-bold leading-snug tracking-[-0.02em]">
+                          <div className="font-serif-editorial mt-1 text-[22px] font-bold leading-snug tracking-[-0.02em]">
                             {activeTrack.title}
                           </div>
                           {TRACK_GUIDES[activeTrack.id].example && (
@@ -328,7 +328,7 @@ export function OnboardingView({
                         <div className="flex flex-col justify-between border-t border-[var(--border)] pt-5 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
                           <div>
                             <form onSubmit={handleSubmit} noValidate>
-                              <label htmlFor="candidate-name" className="ws-label block text-[11.5px] text-[var(--muted)]">
+                              <label htmlFor="candidate-name" className="ws-label block text-[12px] text-[var(--muted)]">
                                 사원증 이름
                               </label>
                               <input
@@ -383,7 +383,7 @@ export function OnboardingView({
                                 onClick={handleSkipExam}
                                 disabled={isStarting}
                                 aria-busy={isStarting}
-                                className="igno-btn igno-btn--ghost inline-flex text-[12.5px] text-[var(--muted)]"
+                                className="igno-btn igno-btn--ghost inline-flex text-[13px] text-[var(--muted)]"
                               >
                                 {isStarting ? '출근 기록을 만드는 중…' : '시험 없이 LV.1로 바로 출근'}
                               </button>
@@ -399,7 +399,7 @@ export function OnboardingView({
                                       <span className="h-1.5 w-1.5 rounded-full bg-[var(--pass)]" aria-hidden="true" />
                                       계정
                                     </span>
-                                    <div className="mt-1 truncate text-[12.5px] text-[var(--charcoal)]">
+                                    <div className="mt-1 truncate text-[13px] text-[var(--charcoal)]">
                                       {account.user.email}
                                     </div>
                                   </div>
