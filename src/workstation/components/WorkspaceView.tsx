@@ -563,7 +563,7 @@ export function WorkspaceView({
                 </div>
               </div>
 
-              <h2 className="font-serif-editorial mt-6 text-[22px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)] sm:text-[26px]">
+              <h2 className="font-serif-editorial mt-6 text-[22px] font-bold leading-snug tracking-[-0.02em] text-[var(--charcoal)] sm:text-[24px]">
                 {activeTask.subject}
               </h2>
 

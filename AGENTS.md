@@ -60,7 +60,7 @@ Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascad
 
 ## Type scale and grouping (workstation)
 
-- Font sizes are whole pixels on one scale: 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 32 and up. No half-pixel sizes (`text-[12.5px]`) and nothing under 11px; pick the nearest step instead of adding one.
+- Font sizes are whole pixels on one scale: 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32 and up. No half-pixel sizes (`text-[12.5px]`) and nothing under 11px; pick the nearest step instead of adding one.
 - One figure sits under one name. The certificate's competency scores are four numbers, each above its own label (`CertCell.scores` in `IgniumReportView.tsx`), never two numbers joined by a dot under two names joined by a slash.
 - The dark `.ws-toast` is for something to act on now (the twist mail, the finished day). A notice that asks for nothing, such as a level-up, is a `.ws-note`.
 

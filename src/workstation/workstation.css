@@ -860,6 +860,18 @@
   color: var(--ivory);
 }
 
+/* Stacked on a phone, the banner reads from the left edge. Written here because this file's
+   unlayered align-items would otherwise beat the items-start utility on the element */
+.ws-toast.items-start {
+  align-items: flex-start;
+}
+
+@media (min-width: 640px) {
+  .ws-toast.sm\:items-center {
+    align-items: center;
+  }
+}
+
 /* Quiet notice line */
 .ws-note {
   display: flex;
