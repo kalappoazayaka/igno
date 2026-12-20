@@ -43,6 +43,7 @@ export default function WorkstationOverlay() {
   const [selectedTrack, setSelectedTrack] = useState<string | null>(() => extractTrackFromHash())
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
 
   const close = useCallback(() => {
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
@@ -100,6 +101,25 @@ export default function WorkstationOverlay() {
       )
   }, [open])
 
+  // The frame keeps its document once opened, so a half-finished workday survives a close.
+  // The cost was that the closed overlay went on painting the workstation — its scene, its
+  // React tree — at 60fps for the rest of the visit, which on a phone is the battery.
+  // content-visibility skips that rendering without discarding the document, so reopening
+  // still lands on the same workday. It waits out the 0.8s slide-out, the way the
+  // overlay's own `visibility` transition does.
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!frame) return
+    if (open) {
+      frame.style.contentVisibility = ''
+      return
+    }
+    const timer = window.setTimeout(() => {
+      frame.style.contentVisibility = 'hidden'
+    }, 850)
+    return () => window.clearTimeout(timer)
+  }, [open])
+
   useEffect(() => {
     const intro = document.getElementById('intro-root')
     intro?.toggleAttribute('inert', open)
@@ -153,7 +173,7 @@ export default function WorkstationOverlay() {
           <X size={16} strokeWidth={2.4} aria-hidden="true" />
         </button>
       </div>
-      <div className="gb-overlay-frame">
+      <div className="gb-overlay-frame" ref={frameRef}>
         {mounted && (
           <iframe
             ref={iframeRef}
