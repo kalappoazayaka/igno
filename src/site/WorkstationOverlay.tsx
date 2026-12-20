@@ -86,6 +86,20 @@ export default function WorkstationOverlay() {
     return () => window.removeEventListener('message', onMessage)
   }, [close])
 
+  // On phones the intro pins the layout viewport to 1280 (index.html) so the
+  // desktop layout renders scaled down. The workstation is form work, so while
+  // the overlay is open the viewport returns to device width (its own
+  // responsive styles take over) and is pinned again on close.
+  useEffect(() => {
+    if (!document.documentElement.classList.contains('is-pinned-viewport')) return
+    document
+      .querySelector('meta[name="viewport"]')
+      ?.setAttribute(
+        'content',
+        open ? 'width=device-width, initial-scale=1.0, viewport-fit=cover' : 'width=1280, viewport-fit=cover',
+      )
+  }, [open])
+
   useEffect(() => {
     const intro = document.getElementById('intro-root')
     intro?.toggleAttribute('inert', open)
