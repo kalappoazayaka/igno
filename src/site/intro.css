@@ -307,7 +307,8 @@ ol {
 .menu-link-sub {
   font-size: 12px;
   letter-spacing: 0;
-  color: #fdfbf766;
+  /* 0x8c, not 0x66: over the menu panel the lighter alphas only reach 3.3:1 (light) and 3.7:1 (dark) */
+  color: #fdfbf78c;
 }
 
 .menu-link:hover {
@@ -324,7 +325,8 @@ ol {
   justify-content: space-between;
   font-size: 12px;
   letter-spacing: 0;
-  color: #fdfbf773;
+  /* 0x8c clears 4.5:1 on the menu panel in both themes (4.82:1 / 6.00:1) */
+  color: #fdfbf78c;
   flex-wrap: wrap;
   gap: 12px;
 }
