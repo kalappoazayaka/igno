@@ -245,7 +245,10 @@ export function OnboardingView({
       </section>
 
       <section className="mt-10" aria-label="직무 선택">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        {/* Under 400px the hint only fits on one line in the fallback font, not in Noto Sans KR,
+            so the swap used to drop the whole job list 22px (CLS 0.09 on an iPhone 14). Stacked
+            below that width it is two lines either way — the same two lines the webfont settles on. */}
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 max-[399px]:flex-col max-[399px]:items-start">
           <span className="igno-overline">직무군 4개 · 세부 직무 13개</span>
           <span className="text-[12px] text-[var(--stone)]">
             {isOpen ? '왼쪽에서 다른 직무군을 바로 고를 수 있어요' : '직무군을 누르면 세부 직무 카드가 펼쳐져요'}
