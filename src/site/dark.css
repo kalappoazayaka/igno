@@ -54,7 +54,8 @@
   --sand: #f3efe7;
   --mist: #ebe9e4;
   --border: #d8d5ce;
-  --stone: #8d8a84;
+  /* 4.81:1 on this island's light paper */
+  --stone: #6f6c66;
   --muted: #5c5a55;
   --graphite: #3a3936;
   --line: #14141433;

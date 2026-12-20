@@ -670,28 +670,30 @@
             <span class="mock-foot">인증 코드로 누구나 확인할 수 있어요</span>
           </div>
         </div>
-        <ol class="day-steps" style="--day-i: 0">
-          <li class="day-step is-active" data-day-pick="0" tabindex="0" role="button">
+        <!-- Four picks, not a list: `role="button"` on an <li> strips the item out of its own
+             list, so these are plain <div>s under a labelled group. -->
+        <div class="day-steps" style="--day-i: 0" role="group" aria-label="하루의 네 단계">
+          <div class="day-step is-active" data-day-pick="0" tabindex="0" role="button" aria-pressed="true">
             <span class="num-pill">01</span>
             <h3>직무 고르기</h3>
             <p>디자인, 영업관리, 경영·사무, 마케팅·광고 가운데 직군을 고르고 그 안에서 세부 직무를 골라요. 사원증에 이름도 적어요.</p>
-          </li>
-          <li class="day-step" data-day-pick="1" tabindex="0" role="button">
+          </div>
+          <div class="day-step" data-day-pick="1" tabindex="0" role="button" aria-pressed="false">
             <span class="num-pill">02</span>
             <h3>입사시험</h3>
             <p>직무 지식을 묻는 짧은 시험이에요. 점수에 맞춰 시작 레벨이 정해지고 오전 9시가 되면 첫 메일이 와요.</p>
-          </li>
-          <li class="day-step" data-day-pick="2" tabindex="0" role="button">
+          </div>
+          <div class="day-step" data-day-pick="2" tabindex="0" role="button" aria-pressed="false">
             <span class="num-pill">03</span>
             <h3>실무 과제</h3>
             <p>무엇이 빠졌는지 찾아 되묻고 시안이나 데이터를 다듬어 제출해요. 일하는 중에 팀장이 지시를 바꾸기도 해요.</p>
-          </li>
-          <li class="day-step" data-day-pick="3" tabindex="0" role="button">
+          </div>
+          <div class="day-step" data-day-pick="3" tabindex="0" role="button" aria-pressed="false">
             <span class="num-pill">04</span>
             <h3>퇴근 보고</h3>
             <p>하루 동안 무엇을 확인하고 어떻게 고쳤는지가 담긴 IGNIUM 인증서를 받아요.</p>
-          </li>
-        </ol>
+          </div>
+        </div>
       </div>
       </div>
     </section>

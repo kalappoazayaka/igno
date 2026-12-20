@@ -18,7 +18,8 @@
   --stone-surface: #e6e6ea;
   --mist: #dcdce0;
   --border: #d2d2d7;
-  --stone: #86868b;
+  /* Same as the intro: 11-13px labels, so 4.5:1 on --ivory (4.66:1) */
+  --stone: #6e6e73;
   --muted: #5e5e63;
   --graphite: #3a3a3e;
   --line: rgba(29, 29, 31, 0.2);

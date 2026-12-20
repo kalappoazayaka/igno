@@ -2,7 +2,6 @@ import {
   ACESFilmicToneMapping,
   AmbientLight,
   CanvasTexture,
-  Clock,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -249,7 +248,14 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   if (!reduceMotion) window.addEventListener('scroll', onScroll, { passive: true })
 
   /* ---------- Animation loop (paused offscreen) ---------- */
-  const clock = new Clock()
+  // three's Clock is deprecated (it warns in the console), and getDelta() is all this needed.
+  let lastFrameAt = performance.now()
+  const frameDelta = () => {
+    const now = performance.now()
+    const seconds = (now - lastFrameAt) / 1000
+    lastFrameAt = now
+    return seconds
+  }
   const startAt = performance.now()
   let raf = 0
   let visible = true
@@ -260,7 +266,7 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
   function render() {
     raf = 0
     const t = reduceMotion ? 2 : (performance.now() - startAt) / 1000
-    const dt = Math.min(0.05, clock.getDelta())
+    const dt = Math.min(0.05, frameDelta())
     const k = (rate: number) => Math.min(1, dt * rate)
 
     const grow = reduceMotion ? 1 : easeOutCubic((t - 0.08) / 1.05)
@@ -288,7 +294,7 @@ export function mountHeroScene(host: HTMLElement, hero: HTMLElement, layout: Sce
 
   function wake() {
     if (!raf && visible) {
-      clock.getDelta()
+      lastFrameAt = performance.now() // the pause must not land in the next frame's delta
       raf = requestAnimationFrame(render)
     }
   }

@@ -264,7 +264,8 @@
   color: var(--muted);
   white-space: nowrap;
   writing-mode: vertical-rl;
-  opacity: 0.72;
+  /* --muted blended at 0.72 only reaches 3.24:1 at 10px; 0.9 reaches 4.73:1 */
+  opacity: 0.9;
   transition: opacity 240ms ease;
 }
 
@@ -2637,6 +2638,8 @@ html:has(.fam-sheet[open]) {
   width: max-content;
   max-width: 100%;
   margin-top: 0;
+  /* The 18px lockup draws 23.6px tall; the padding lifts the tap target over 24px */
+  padding-block: 2px;
   font-size: 18px;
   transition: opacity 180ms ease, transform 240ms var(--ease-reveal);
 }

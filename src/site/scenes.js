@@ -101,13 +101,17 @@ function nearestMiddle(els) {
   return best
 }
 
-/** Marks one of a list as active; returns the setter */
+/** Marks one of a list as active; returns the setter.
+ *  Items that are buttons (the day steps) carry the same state in aria-pressed. */
 function activeSetter(items) {
   let active = -1
   return (i) => {
     if (i === active) return
     active = i
-    items.forEach((el, k) => el.classList.toggle('is-active', k === i))
+    items.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i)
+      if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', k === i ? 'true' : 'false')
+    })
   }
 }
 
