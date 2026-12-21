@@ -28,13 +28,23 @@ let closeOpenTerm: (() => void) | null = null
 const POP_WIDTH = 300
 const GAP = 8
 
-export function GlossaryText({ text }: { text: string }) {
+/**
+ * `plain` draws the terms but leaves them inert. Use it wherever the text sits inside a
+ * button: a focusable control inside a button is invalid (axe `nested-interactive`), the
+ * screen reader flattens the option's name, and the term is unreachable by keyboard
+ * anyway. The same terms stay interactive in the brief above and in the task's term list.
+ */
+export function GlossaryText({ text, plain = false }: { text: string; plain?: boolean }) {
   const pieces = useMemo(() => splitGlossary(text), [text])
   return (
     <>
       {pieces.map((p, i) =>
         typeof p === 'string' ? (
           p
+        ) : plain ? (
+          <span key={i} className="ws-term ws-term--plain">
+            {p.text}
+          </span>
         ) : (
           <Term key={i} entry={p.entry}>
             {p.text}

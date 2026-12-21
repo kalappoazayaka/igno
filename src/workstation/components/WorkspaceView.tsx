@@ -812,10 +812,10 @@ export function WorkspaceView({
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-[14px] font-medium text-[var(--charcoal)]">
-                        <GlossaryText text={opt.title} />
+                        <GlossaryText text={opt.title} plain />
                       </div>
                       <p className="mt-1 text-[13px] leading-relaxed text-[var(--graphite)]">
-                        <GlossaryText text={opt.detail} />
+                        <GlossaryText text={opt.detail} plain />
                       </p>
                     </div>
                   </button>

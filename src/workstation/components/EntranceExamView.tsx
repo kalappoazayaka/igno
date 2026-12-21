@@ -368,7 +368,7 @@ export function EntranceExamView({
                       cIdx + 1
                     )}
                   </span>
-                  <span className="text-[15px] leading-relaxed text-[var(--charcoal)]"><GlossaryText text={choice} /></span>
+                  <span className="text-[15px] leading-relaxed text-[var(--charcoal)]"><GlossaryText text={choice} plain /></span>
                 </button>
               )
             })}
