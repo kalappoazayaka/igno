@@ -2740,6 +2740,21 @@ html:has(.fam-sheet[open]) {
     font-size: 13px;
   }
 
+  /* Under 480px the label eats the row: the example column falls to about 16 Korean
+     characters a line where the desktop reads 28. Stack them — the label keeps its
+     own line, the example gets the full width, and the picked row's bar stays put. */
+  @media (max-width: 479px) {
+    .kit li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+      padding: 13px 0 13px 14px;
+    }
+
+    .kit-detail {
+      grid-column: 1;
+    }
+  }
+
   /* The families: a plain list, every family shown in full */
   .fam-scene {
     height: auto;
