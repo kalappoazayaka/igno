@@ -177,7 +177,10 @@ export default function WorkstationOverlay() {
         {mounted && (
           <iframe
             ref={iframeRef}
-            tabIndex={-1}
+            /* No tabIndex={-1} here: it took the frame out of the tab order, and with it the
+               ten controls inside the workstation — a keyboard visitor could only ever reach
+               the close button. The closed overlay is visibility:hidden and the frame is
+               content-visibility:hidden, so neither is reachable when it is shut. */
             title="IGNO 모의근무 워크스테이션"
             src={`${window.location.pathname}?workstation${selectedTrack ? `&track=${encodeURIComponent(selectedTrack)}` : ''}`}
             onLoad={handleFrameLoad}
