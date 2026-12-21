@@ -303,8 +303,12 @@ export function OnboardingView({
                     </CardSlider>
                   </section>
 
-                  {/* Account bar + horizontal temporary employee pass beneath the slider */}
-                  <aside id="clock-in" className="scroll-mt-24 space-y-4" aria-labelledby="pass-heading">
+                  {/* Account bar + horizontal temporary employee pass beneath the slider.
+                      A <section>, not an <aside>: it sits inside the "직무 선택" region, and a
+                      complementary landmark nested in another landmark is reported by axe
+                      (landmark-complementary-is-top-level). It is also the truer element —
+                      the pass and the start buttons are the job-picking flow, not an aside to it. */}
+                  <section id="clock-in" className="scroll-mt-24 space-y-4" aria-labelledby="pass-heading">
                     <div className="ws-pass">
                       <div className="ws-pass-head">
                         <IgnoLockup size="sm" reverse />
@@ -440,7 +444,7 @@ export function OnboardingView({
                         </div>
                       </div>
                     </div>
-                  </aside>
+                  </section>
                 </div>
               )}
             </div>
