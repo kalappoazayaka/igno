@@ -4,26 +4,6 @@
     <!-- figma:head-start -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <script>
-      // Phones and foldables show the intro exactly as it opens on desktop,
-      // scaled to the screen: pin the layout viewport to 1280 before first
-      // paint, so every device (iPhone, Galaxy, Fold/Flip inner and cover
-      // screens) renders the same desktop layout and folding only changes
-      // the scale. 1280 keeps the narrowest screens (320px) within the
-      // browsers' 0.25 minimum page scale. The workstation stays at device
-      // width — its forms need full-size controls — so ?workstation and
-      // ?verify are left alone.
-      ;(function () {
-        var p = new URLSearchParams(location.search)
-        if (p.has('workstation') || p.has('verify')) return
-        if (!matchMedia('(pointer: coarse)').matches) return
-        if (Math.min(screen.width, screen.height) > 740) return
-        document
-          .querySelector('meta[name="viewport"]')
-          .setAttribute('content', 'width=1280, viewport-fit=cover')
-        document.documentElement.classList.add('is-pinned-viewport')
-      })()
-    </script>
     <title><!-- figma:title --></title>
     <!-- Tab icon: favicon.png (added by vite.config.ts), drawn from public/favicon.svg -->
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />

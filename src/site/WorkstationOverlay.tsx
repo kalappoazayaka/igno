@@ -87,20 +87,6 @@ export default function WorkstationOverlay() {
     return () => window.removeEventListener('message', onMessage)
   }, [close])
 
-  // On phones the intro pins the layout viewport to 1280 (index.html) so the
-  // desktop layout renders scaled down. The workstation is form work, so while
-  // the overlay is open the viewport returns to device width (its own
-  // responsive styles take over) and is pinned again on close.
-  useEffect(() => {
-    if (!document.documentElement.classList.contains('is-pinned-viewport')) return
-    document
-      .querySelector('meta[name="viewport"]')
-      ?.setAttribute(
-        'content',
-        open ? 'width=device-width, initial-scale=1.0, viewport-fit=cover' : 'width=1280, viewport-fit=cover',
-      )
-  }, [open])
-
   // The frame keeps its document once opened, so a half-finished workday survives a close.
   // The cost was that the closed overlay went on painting the workstation — its scene, its
   // React tree — at 60fps for the rest of the visit, which on a phone is the battery.
